@@ -1,0 +1,70 @@
+import { ReactNode } from "react";
+
+export type KVP = {
+	[key: string]: string | number;
+};
+
+export enum SortDirection {
+	Asc = "asc",
+	Desc = "desc"
+}
+
+export interface DataTableColumn {
+	header: string;
+	id: string;
+	key?: string;
+	/** Is this column filterable? */
+	filterable: boolean;
+	/** A set width for this column */
+	width?: string;
+	/** A min width for this column */
+	minWidth?: string;
+	/** A max width for this column */
+	maxWidth?: string;
+	/** Is this column hidden? */
+	isHidden: boolean;
+	/** Use this column for unique id selection? */
+	isSelectable?: boolean;
+	/** Automatically try to link this column? */
+	linkable?: boolean;
+	/** Is this column sortable? */
+	isSortable: boolean;
+	/** Is this column a date? */
+	isDate?: boolean;
+	/** Is this column a date with time? */
+	isDateTime?: boolean;
+	/**Expands the row for extra data */
+	isExpandingRow?: boolean;
+	/** Should this column text be truncated and not wrap? */
+	truncate?: boolean;
+	/** Should this column be given the entire row data? This is useful for the valueMap() function */
+	allData?: boolean; // Give column all row data
+	/** A custom value mapping function to return any custom html you want */
+	valueMap?: (input: any) => ReactNode;
+}
+
+export interface PaginationResponse {
+	total: number;
+	perPage: number;
+	current_page: number;
+	last_page: number;
+	first_page: number;
+	first_page_url: string;
+	last_page_url: string;
+	next_page_url?: string;
+	previous_page_url?: string;
+}
+
+export interface PaginationLinks {
+	url: string;
+	page: number;
+	isActive: boolean;
+}
+
+export interface PaginatedApiResponse {
+	data: { [key: string]: string | number }[];
+	meta: PaginationResponse;
+	hasMore: boolean;
+	paginationLinks: PaginationLinks[];
+	error?: string;
+}

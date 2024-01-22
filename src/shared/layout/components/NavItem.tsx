@@ -1,0 +1,42 @@
+import { Button, Flex, Heading, HStack, Tooltip } from "@chakra-ui/react";
+import { FunctionComponent, ReactElement } from "react";
+import { NavLink } from "react-router-dom";
+
+interface NavItemProps {
+	label: string;
+	icon: ReactElement;
+	path: string;
+	sidebarOpen: boolean;
+	firstElement?: boolean;
+}
+
+const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactElement => {
+	const { label, icon, path, sidebarOpen, firstElement } = props;
+	return (
+		<Tooltip hasArrow label={label} bg="gray.200" w="100%" color="black" isDisabled={sidebarOpen}>
+			<Button marginTop={firstElement ? "20px" : "0px"} bg="none" p={0} w="100%" borderRadius="0px">
+				<NavLink
+					to={path}
+					style={({ isActive }) => ({
+						color: isActive ? "#dd6b20" : "#606060",
+						width: "100%",
+						padding: "10px 15px"
+					})}
+				>
+					<HStack fontSize={"30px"} alignItems={"flex-end"}>
+						{icon}
+						{sidebarOpen && (
+							<Flex justifyContent={"space-between"} alignItems={"center"}>
+								<Heading as="h4" fontSize="20px" fontWeight="500" pb="1px">
+									{label}
+								</Heading>
+							</Flex>
+						)}
+					</HStack>
+				</NavLink>
+			</Button>
+		</Tooltip>
+	);
+};
+
+export default NavItem;

@@ -1,0 +1,45 @@
+import { Button, Flex, Grid, HStack, Heading, Tooltip, VStack } from "@chakra-ui/react";
+import { HiChevronDoubleLeft, HiChevronDoubleRight, HiHome } from "react-icons/hi";
+import NavItem from "./NavItem";
+import { FunctionComponent, ReactElement } from "react";
+
+interface SidebarProps {
+	sidebarOpen: boolean;
+	setSidebarOpen: (value: boolean) => void;
+};
+
+const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactElement => {
+	const { sidebarOpen, setSidebarOpen } = props;
+	const toggleSidebar = () => {
+		setSidebarOpen(!sidebarOpen);
+	};
+
+	return (
+		<VStack height={"100vh"} bg="white" display={"flex"} boxShadow="2px 5px 7px 3px rgb(0 0 0 / 5%)" zIndex="1">
+			<Grid>
+				<Flex alignItems={"flex-start"} flexDirection={"column"}>
+					<Tooltip hasArrow label="Expand" bg="gray.200" w="100%" color="black" isDisabled={sidebarOpen}>
+						<Button marginTop={"10px"} bg="none" w="100%" borderRadius="0px" onClick={toggleSidebar}>
+							<HStack fontSize={"30px"} alignItems={"flex-end"} w="100%" color="orange.500">
+								{!sidebarOpen && <HiChevronDoubleRight fontSize="25px" />}
+								{sidebarOpen && (
+									<>
+										<HiChevronDoubleLeft fontSize="25px" />
+										<Flex justifyContent={"space-between"} alignItems={"center"}>
+											<Heading as="h4" fontSize="20px" fontWeight="500" color="#606060" pb="1px">
+												Collapse
+											</Heading>
+										</Flex>
+									</>
+								)}
+							</HStack>
+						</Button>
+					</Tooltip>
+					<NavItem label="Home" icon={<HiHome fontSize="25px" />} path={"/"} sidebarOpen={sidebarOpen} firstElement />
+				</Flex>
+			</Grid>
+		</VStack>
+	);
+};
+
+export default Sidebar;
