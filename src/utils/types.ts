@@ -68,3 +68,10 @@ export interface PaginatedApiResponse {
 	paginationLinks: PaginationLinks[];
 	error?: string;
 }
+
+export interface User {
+	id: number;
+	username: string;
+	email: string;
+	name: string;
+}
