@@ -2,12 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import IndexPage from "./pages/index/IndexPage";
 import LoginPage from "./pages/login/LoginPage";
 import PrivateRoute from "./PrivateRoute";
-import { createContext, useState } from "react";
-import { User } from "./utils/types";
+import FatalErrorPage from "./pages/error/FatalErrorPage";
 
 function Router() {
-    const [currentUser, setCurrentUser] = useState<User | undefined>();
-    const userContext = createContext(currentUser);
     return (
         <BrowserRouter>
             <Routes>
@@ -16,6 +13,7 @@ function Router() {
                     <Route path={"/index"} element={<IndexPage />} />
                 </Route>
                 <Route path={"/login"} element={<LoginPage />} />
+                <Route path={"/error"} element={<FatalErrorPage />} />
             </Routes>
         </BrowserRouter>
     )

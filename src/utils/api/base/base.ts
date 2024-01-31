@@ -11,22 +11,26 @@ class grpcBase {
     private set setEnvoyUrl(s: string) { }
 };
 
-export const getAuthRequest = (token: string): AuthServiceClient => new AuthServiceClient(grpcBase.getEnvoyUrl, null, {
-    unaryInterceptors: [new AuthInterceptor(token)],
-    streamInterceptors: [new AuthInterceptor(token)]
-});
-
 class AuthInterceptor {
-  token: string
+  token: string;
 
   constructor(token: string) {
-    this.token = token
+    this.token = token;
   }
 
   intercept(request: any, invoker: any) {
-    console.log("we interceptin yo");
-    const metadata = request.getMetadata()
-    metadata.Authorization = 'Bearer ' + this.token
+    const metadata = request.getMetadata();
+    metadata.authorization = this.token;
     return invoker(request)
   }
+};
+
+export const getAuthRequest = (token: string, isLogin: boolean): AuthServiceClient => {
+  const clientOptions = isLogin
+    ? undefined
+    : {
+        unaryInterceptors: [new AuthInterceptor(token)],
+        streamInterceptors: [new AuthInterceptor(token)]
+    }
+  return new AuthServiceClient(grpcBase.getEnvoyUrl, null, clientOptions);
 };

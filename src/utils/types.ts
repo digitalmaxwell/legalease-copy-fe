@@ -75,3 +75,25 @@ export interface User {
 	email: string;
 	name: string;
 }
+
+export interface RefreshToken {
+	expires: number;
+	issuedAt: number;
+	token: string;
+}
+
+export interface JwtToken {
+	email: string;
+	expires: number;
+	issuedAt: number;
+	issuer: string;
+	// ???
+	sub: string;
+	token: string;
+}
+
+export interface ClaimsCookies {
+    user: User;
+    jwtToken: JwtToken;
+    refreshToken: RefreshToken;
+}

@@ -1,1 +1,5 @@
-export const DUMMY_VALUE: string = "yes";
+export enum EnvKeys {
+    JwtCookieKey,
+    RefreshCookieKey,
+    UserCookieKey
+}
