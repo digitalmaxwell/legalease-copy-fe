@@ -181,10 +181,6 @@ export const useAuth = (): IAuth => {
         const jwtToken = getJwtTokenCookie();
         jwtToken.expires = 5;
         setCookie(getEnvValue(EnvKeys.JwtCookieKey), jwtToken);
-
-        const refreshToken = getRefreshTokenCookie();
-        refreshToken.token = "5";
-        setCookie(getEnvValue(EnvKeys.RefreshCookieKey), refreshToken);
     }
 
     return {
