@@ -1,15 +1,25 @@
 import { Button, Flex, Grid, HStack, Heading, Tooltip, VStack } from "@chakra-ui/react";
 import { HiChevronDoubleLeft, HiChevronDoubleRight, HiHome } from "react-icons/hi";
-import NavItem from "./NavItem";
 import { FunctionComponent, ReactElement } from "react";
+
+// Components
+import NavItem from "./NavItem";
 
 interface SidebarProps {
 	sidebarOpen: boolean;
 	setSidebarOpen: (value: boolean) => void;
 };
 
+/**
+ * Handles the Sidebar displayed to the side of the common layout
+ */
 const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactElement => {
+	// Props
 	const { sidebarOpen, setSidebarOpen } = props;
+
+	/**
+	 * Handles toggling the Sidebar opened or closed
+	 */
 	const toggleSidebar = () => {
 		setSidebarOpen(!sidebarOpen);
 	};

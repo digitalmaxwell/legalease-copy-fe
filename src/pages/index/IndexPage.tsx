@@ -3,17 +3,18 @@ import LayoutWrapper from "../../shared/layout";
 import { useAuth } from "../../hooks/useAuth";
 import { Button } from "@chakra-ui/react";
 
-// interface IndexPageProps { }
+interface IndexPageProps { }
 
-const IndexPage: FunctionComponent<unknown> = (props: unknown): ReactElement => {
-    const { getUser, removeCookies, DEBUG_expireJwt } = useAuth();
+const IndexPage: FunctionComponent<IndexPageProps> = (props: IndexPageProps): ReactElement => {
+    const { getUser, removeCookies } = useAuth();
     const user = getUser();
     return (
         <>
-            <LayoutWrapper><>
-                <>Welcome to the index, {user?.name}!</>
-                <Button onClick={() => { removeCookies(); }}>Remove me</Button>
-                <Button onClick={() => { DEBUG_expireJwt(); }}>Expire me</Button></>
+            <LayoutWrapper>
+                <>
+                    <>Welcome to the index, {user?.name}!</>
+                    <Button onClick={() => { removeCookies(); }}>Remove me</Button>
+                </>
             </LayoutWrapper>
         </>
     );

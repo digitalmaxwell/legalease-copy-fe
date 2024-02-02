@@ -1,7 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+
+// Privacy Protector
+import PrivateRoute from "./PrivateRoute";
+
+// Pages
 import IndexPage from "./pages/index/IndexPage";
 import LoginPage from "./pages/login/LoginPage";
-import PrivateRoute from "./PrivateRoute";
 import FatalErrorPage from "./pages/error/FatalErrorPage";
 
 function Router() {

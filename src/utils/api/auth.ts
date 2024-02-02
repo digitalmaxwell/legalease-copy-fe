@@ -1,9 +1,15 @@
+// Base Client
 import { getAuthRequest } from "./base/base";
+
+// Protos
 import { AuthServiceClient } from "./protos/AuthServiceClientPb";
-import { AuthRequest, AuthResponse, LoginRequest, LoginResponse, RefreshTokenRequest, RefreshTokenResponse } from "./protos/auth_pb"
+import { AuthRequest, AuthResponse, LoginRequest, LoginResponse, RefreshTokenRequest, RefreshTokenResponse } from "./protos/auth_pb";
 
-
-
+/**
+ * Handles the AuthService::me endpoint
+ * @param token JWT Token string
+ * @returns AuthResponse object or void
+ */
 export const getCurrentUser = async (token: string): Promise<AuthResponse | void> => {
         const request: AuthRequest = new AuthRequest();
         request.setJwt(token);
@@ -17,6 +23,12 @@ export const getCurrentUser = async (token: string): Promise<AuthResponse | void
             });
 };
 
+/**
+ * Handles the AuthService::login endpoint
+ * @param username User entered Username string
+ * @param password User entered Password string
+ * @returns LoginResponse object or void
+ */
 export const login = async (username: string, password: string): Promise<LoginResponse | void> => {
     const request: LoginRequest = new LoginRequest();
     request.setUsernameOrEmail(username);
@@ -31,6 +43,12 @@ export const login = async (username: string, password: string): Promise<LoginRe
         });
 };
 
+/**
+ * Handles the AuthService::refresh_token endpoint
+ * @param userId ID of the current User
+ * @param token Refresh Token string
+ * @returns RefreshTokenResponse object or void
+ */
 export const refreshToken = async (userId: number, token: string): Promise<RefreshTokenResponse | void> => {
     const request: RefreshTokenRequest = new RefreshTokenRequest();
     request.setToken(token);

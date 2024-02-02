@@ -10,8 +10,13 @@ interface NavItemProps {
 	firstElement?: boolean;
 }
 
+/**
+ * Handles displaying individual Navigation items in the Sidebar
+ */
 const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactElement => {
+	// Props
 	const { label, icon, path, sidebarOpen, firstElement } = props;
+
 	return (
 		<Tooltip hasArrow label={label} bg="gray.200" w="100%" color="black" isDisabled={sidebarOpen}>
 			<Button marginTop={firstElement ? "20px" : "0px"} bg="none" p={0} w="100%" borderRadius="0px">

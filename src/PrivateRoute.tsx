@@ -6,10 +6,21 @@ import { convertUnixTimestampToLocalDate } from "./utils/helpers";
 
 interface PrivateRouteProps { }
 
+/**
+ * Handles validating users are authenticated to protect private routes
+ */
 const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteProps): ReactElement => {
+    // State
+
+    // Hooks
     const { getCookies, handleJwtRefresh } = useAuth();
     const cookies: ClaimsCookies | undefined = getCookies();
 
+    /**
+     * Utility function to determine whether we should redirect back to the login page
+     * Possible cases include manual routing without authn or an expired refresh token
+     * @returns True or False
+     */
     const shouldLoginAgain = (): boolean => {
         // If cookies just aren't set
         if (!cookies) return true;
@@ -20,21 +31,31 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
         if (convertUnixTimestampToLocalDate(cookies.refreshToken.expires) < new Date()) return true;
 
         return false;
-    }
+    };
 
+    /**
+     * Utility function to determine whether we should refresh the JWT Token
+     * Possible case is when the JWT Token is expired
+     * @returns 
+     */
     const shouldRefreshJwt = (): boolean => {
         if (cookies) {
             return convertUnixTimestampToLocalDate(cookies.jwtToken.expires) < new Date();
         }
 
         return true;
-    }
+    };
 
+    /**
+     * Handles determining whether the user has valid authn
+     * @returns 
+     */
     const isAuthenticated = (): ReactElement => {
         try {
             if (shouldLoginAgain()) {
                 return (<Navigate to={"/login"} />);
             } else if (shouldRefreshJwt()) {
+                // Refresh the JWT, it'll run in the background
                 handleJwtRefresh();
                 return <Outlet context={{ user: cookies?.user }} />
             }  else return <Outlet context={{ user: cookies?.user }} />
@@ -42,11 +63,7 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
             console.error(err);
             return <Navigate to={"/error"} />;
         }
-    }
-
-    useEffect(() => {
-        console.log("cookies changed...");
-    }, [cookies]);
+    };
 
     return isAuthenticated();
 };
