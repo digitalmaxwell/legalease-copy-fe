@@ -2,7 +2,7 @@ import { Box, Grid, GridItem, Heading, HStack, Image, Menu, MenuList } from "@ch
 import logo from "../../../assets/images/logo.png";
 import { FunctionComponent, ReactElement } from "react";
 
-interface HeaderProps { }
+interface HeaderProps {}
 
 /**
  * Handles the header bar displayed at the top of the common layout
@@ -20,8 +20,7 @@ const Header: FunctionComponent<HeaderProps> = (props: HeaderProps): ReactElemen
 					</Heading>
 					<HStack>
 						<Menu>
-							<MenuList>
-							</MenuList>
+							<MenuList></MenuList>
 						</Menu>
 					</HStack>
 				</GridItem>

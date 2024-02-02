@@ -93,7 +93,7 @@ export interface JwtToken {
 }
 
 export interface ClaimsCookies {
-    user: User;
-    jwtToken: JwtToken;
-    refreshToken: RefreshToken;
+	user: User;
+	jwtToken: JwtToken;
+	refreshToken: RefreshToken;
 }

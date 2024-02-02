@@ -31,7 +31,9 @@ interface DataTableHeaderActionsProps {
  * Custom options can be added via the `customHeaderActions` optional property
  * @param props typeof: DataTableHeaderActionProps
  */
-const DataTableHeaderActions: FunctionComponent<DataTableHeaderActionsProps> = (props: DataTableHeaderActionsProps): ReactElement => {
+const DataTableHeaderActions: FunctionComponent<DataTableHeaderActionsProps> = (
+	props: DataTableHeaderActionsProps
+): ReactElement => {
 	const {
 		meta,
 		searchEnabled,
@@ -44,7 +46,7 @@ const DataTableHeaderActions: FunctionComponent<DataTableHeaderActionsProps> = (
 		clearSelectedRows,
 		getCacheKey,
 		getTableColumns,
-		toggleSearch,
+		toggleSearch
 		// exportHandler
 	} = props;
 	const navigate = useNavigate();
@@ -146,9 +148,16 @@ const DataTableHeaderActions: FunctionComponent<DataTableHeaderActionsProps> = (
 						<IconButton aria-label="Export to CSV" icon={<FaFileExport />} onClick={() => void handleTableExport()} />
 					</Tooltip>
 				)} */}
-				{customSelectedActions && typeof customSelectedActions === "function" && customSelectedActions(getSelectedTableRows(), clearSelectedRows)}
+				{customSelectedActions &&
+					typeof customSelectedActions === "function" &&
+					customSelectedActions(getSelectedTableRows(), clearSelectedRows)}
 				<Tooltip label={searchEnabled ? "Hide Filters" : "Show Filters"}>
-					<IconButton aria-label="Show Filters" colorScheme={searchEnabled ? "orange" : "gray"} icon={<FaSearch />} onClick={() => toggleSearch()} />
+					<IconButton
+						aria-label="Show Filters"
+						colorScheme={searchEnabled ? "orange" : "gray"}
+						icon={<FaSearch />}
+						onClick={() => toggleSearch()}
+					/>
 				</Tooltip>
 			</HStack>
 		</HStack>

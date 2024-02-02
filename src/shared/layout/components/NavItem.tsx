@@ -26,8 +26,7 @@ const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactEle
 						color: isActive ? "#dd6b20" : "#606060",
 						width: "100%",
 						padding: "10px 15px"
-					})}
-				>
+					})}>
 					<HStack fontSize={"30px"} alignItems={"flex-end"}>
 						{icon}
 						{sidebarOpen && (

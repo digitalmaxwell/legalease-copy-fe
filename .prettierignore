@@ -1,0 +1,6 @@
+.env*
+package*.json
+proto-gen.sh
+
+## Ignore Protos
+**/utils/api/protos/*

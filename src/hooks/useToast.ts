@@ -10,13 +10,14 @@ export const useClaimsToast = () => {
 	 * @param title The title of the problem
 	 * @param description A string describing the problem
 	 * @param status typeof: "info" | "warning" | "success" | "error" | "loading" | undefined
-     * @param duration Milliseconds to show the toast
+	 * @param duration Milliseconds to show the toast
 	 */
 	const toast = (
-        title: string | undefined, 
-        description: string | undefined, 
-        status: "error" | "loading" | "success" | "info" | "warning" | undefined,
-        duration?: number) => {
+		title: string | undefined,
+		description: string | undefined,
+		status: "error" | "loading" | "success" | "info" | "warning" | undefined,
+		duration?: number
+	) => {
 		chakraToast({
 			title: title,
 			description: description,

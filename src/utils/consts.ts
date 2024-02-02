@@ -3,7 +3,7 @@
  * Use this so we don't have magic strings all over the shop
  */
 export enum EnvKeys {
-    JwtCookieKey,
-    RefreshCookieKey,
-    UserCookieKey
+	JwtCookieKey,
+	RefreshCookieKey,
+	UserCookieKey
 }

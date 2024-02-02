@@ -229,7 +229,8 @@ const LampDataTable: FunctionComponent<LampDataTableProps> = (props: LampDataTab
 	 * Helper function to return the currently selected rows
 	 * @returns typeof: Array<KVP>
 	 */
-	const getSelectedTableRows = (): Array<KVP> => data.data.filter((row: KVP) => selectedRows.indexOf(row["id"].toString()) > -1);
+	const getSelectedTableRows = (): Array<KVP> =>
+		data.data.filter((row: KVP) => selectedRows.indexOf(row["id"].toString()) > -1);
 
 	/**
 	 * Helper function to determine whether the given row is currently selected
@@ -294,8 +295,7 @@ const LampDataTable: FunctionComponent<LampDataTableProps> = (props: LampDataTab
 				mx="auto"
 				background="white"
 				padding={shouldShowTableContainer ? 5 : 0}
-				boxShadow={shouldShowTableContainer ? "1px 2px 9px 1px gainsboro" : "none"}
-			>
+				boxShadow={shouldShowTableContainer ? "1px 2px 9px 1px gainsboro" : "none"}>
 				<DataTableHeaderActions
 					title={title}
 					getCacheKey={getCacheKey}
@@ -325,7 +325,13 @@ const LampDataTable: FunctionComponent<LampDataTableProps> = (props: LampDataTab
 					/>
 					<Tbody>
 						{data.data.map((row: KVP) => (
-							<DataTableRow key={`datatable-${row.id}`} isSelected={isRowSelected(row)} row={row} columns={columns} updateSelected={handleSelectUpdate} />
+							<DataTableRow
+								key={`datatable-${row.id}`}
+								isSelected={isRowSelected(row)}
+								row={row}
+								columns={columns}
+								updateSelected={handleSelectUpdate}
+							/>
 						))}
 					</Tbody>
 				</Table>

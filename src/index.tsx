@@ -1,15 +1,13 @@
-import ReactDOM from 'react-dom/client';
-import reportWebVitals from './reportWebVitals';
-import { ChakraProvider } from '@chakra-ui/react';
-import Router from './Router';
+import ReactDOM from "react-dom/client";
+import reportWebVitals from "./reportWebVitals";
+import { ChakraProvider } from "@chakra-ui/react";
+import Router from "./Router";
 
-const root = ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement
-);
+const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 root.render(
-  <ChakraProvider>
-    <Router />
-  </ChakraProvider>
+	<ChakraProvider>
+		<Router />
+	</ChakraProvider>
 );
 
 // If you want to start measuring performance in your app, pass a function

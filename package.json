@@ -37,7 +37,8 @@
   "eslintConfig": {
     "extends": [
       "react-app",
-      "react-app/jest"
+      "react-app/jest",
+      "prettier"
     ]
   },
   "browserslist": {
@@ -53,6 +54,8 @@
     ]
   },
   "devDependencies": {
-    "@types/luxon": "^3.3.6"
+    "@types/luxon": "^3.3.6",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "3.2.4"
   }
 }

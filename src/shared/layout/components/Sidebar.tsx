@@ -8,7 +8,7 @@ import NavItem from "./NavItem";
 interface SidebarProps {
 	sidebarOpen: boolean;
 	setSidebarOpen: (value: boolean) => void;
-};
+}
 
 /**
  * Handles the Sidebar displayed to the side of the common layout
