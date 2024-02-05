@@ -176,7 +176,7 @@ export const useAuth = (): IAuth => {
 		const newRefreshToken: RefreshToken = {
 			expires: monoToken.getExpires(),
 			issuedAt: monoToken.getIssuedAt(),
-			token: monoToken.getToken(),
+			token: monoToken.getToken()
 		};
 
 		return newRefreshToken;
@@ -192,7 +192,7 @@ export const useAuth = (): IAuth => {
 			email: monoUser.getEmail(),
 			id: monoUser.getId(),
 			name: monoUser.getName(),
-			username: monoUser.getUsername(),
+			username: monoUser.getUsername()
 		};
 
 		return newUser;
@@ -268,7 +268,7 @@ export const useAuth = (): IAuth => {
 		const foundCookies: ClaimsCookies = {
 			jwtToken: getJwtTokenCookie(),
 			refreshToken: getRefreshTokenCookie(),
-			user: getUserCookie(),
+			user: getUserCookie()
 		};
 		return foundCookies;
 	};
@@ -285,6 +285,6 @@ export const useAuth = (): IAuth => {
 		setUser,
 		getCookies,
 		removeCookies,
-		handleJwtRefresh,
+		handleJwtRefresh
 	};
 };
