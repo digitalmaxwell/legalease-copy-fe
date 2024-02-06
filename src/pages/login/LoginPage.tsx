@@ -52,11 +52,8 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	const handleLogin = async (): Promise<void> => {
 		setIsLoading(true);
 		try {
-			const response: LoginResponse | void = await login(username, password);
-
-			if (response) {
-				setUser(response);
-			}
+			const response: LoginResponse = await login(username, password);
+			setUser(response);
 		} catch (err) {
 			toast("Error", (err as RpcError).message, "error");
 		} finally {

@@ -146,13 +146,11 @@ export const useAuth = (): IAuth => {
 	const handleUserFetch = async (jwtToken: string): Promise<void> => {
 		console.info("Refreshing User...");
 		try {
-			const response: AuthResponse | void = await getCurrentUser(jwtToken);
-			if (response) {
-				const foundUser: MonoUser | undefined = response.getUser();
-				if (foundUser) {
-					const newUser: User = convertMonoUserToClaimsUser(foundUser);
-					setUserCookie(newUser);
-				}
+			const response: AuthResponse = await getCurrentUser(jwtToken);
+			const foundUser: MonoUser | undefined = response.getUser();
+			if (foundUser) {
+				const newUser: User = convertMonoUserToClaimsUser(foundUser);
+				setUserCookie(newUser);
 			}
 		} catch (err) {
 			console.error((err as RpcError).message);
@@ -210,17 +208,15 @@ export const useAuth = (): IAuth => {
 
 		if (foundUser) {
 			try {
-				const response: RefreshTokenResponse | void = await refreshToken(foundUser.id, foundRefreshToken.token);
+				const response: RefreshTokenResponse = await refreshToken(foundUser.id, foundRefreshToken.token);
 
-				if (response) {
-					const returnedRefreshToken: MonoRefreshToken | undefined = response.getRefreshToken();
-					if (returnedRefreshToken) {
-						const newRefreshToken: RefreshToken = convertMonoRefreshTokenToClaimsToken(returnedRefreshToken);
-						setJwtTokenCookie(response.getJwt());
-						setRefreshTokenCookie(newRefreshToken);
+				const returnedRefreshToken: MonoRefreshToken | undefined = response.getRefreshToken();
+				if (returnedRefreshToken) {
+					const newRefreshToken: RefreshToken = convertMonoRefreshTokenToClaimsToken(returnedRefreshToken);
+					setJwtTokenCookie(response.getJwt());
+					setRefreshTokenCookie(newRefreshToken);
 
-						await handleUserFetch(response.getJwt());
-					}
+					await handleUserFetch(response.getJwt());
 				}
 			} catch (err) {
 				console.error((err as RpcError).message);

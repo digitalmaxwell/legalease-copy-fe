@@ -17,7 +17,7 @@ import {
  * @param token JWT Token string
  * @returns AuthResponse object or void
  */
-export const getCurrentUser = async (token: string): Promise<AuthResponse | void> => {
+export const getCurrentUser = async (token: string): Promise<AuthResponse | never> => {
 	const request: AuthRequest = new AuthRequest();
 	request.setJwt(token);
 
@@ -37,7 +37,7 @@ export const getCurrentUser = async (token: string): Promise<AuthResponse | void
  * @param password User entered Password string
  * @returns LoginResponse object or void
  */
-export const login = async (username: string, password: string): Promise<LoginResponse | void> => {
+export const login = async (username: string, password: string): Promise<LoginResponse | never> => {
 	const request: LoginRequest = new LoginRequest();
 	request.setUsernameOrEmail(username);
 	request.setPassword(password);
@@ -58,7 +58,7 @@ export const login = async (username: string, password: string): Promise<LoginRe
  * @param token Refresh Token string
  * @returns RefreshTokenResponse object or void
  */
-export const refreshToken = async (userId: number, token: string): Promise<RefreshTokenResponse | void> => {
+export const refreshToken = async (userId: number, token: string): Promise<RefreshTokenResponse | never> => {
 	const request: RefreshTokenRequest = new RefreshTokenRequest();
 	request.setToken(token);
 	request.setUserId(userId);
