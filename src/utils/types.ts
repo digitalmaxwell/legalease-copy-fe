@@ -87,7 +87,6 @@ export interface JwtToken {
 	expires: number;
 	issuedAt: number;
 	issuer: string;
-	// ???
 	sub: string;
 	token: string;
 }
