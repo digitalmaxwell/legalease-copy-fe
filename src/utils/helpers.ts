@@ -9,3 +9,5 @@ export const convertUnixTimestampToLocalDate = (timestamp: number): Date => {
 
 	return localDate;
 };
+
+export const utcNow = (): Date => new Date(`${new Date().toString()} UTC`);

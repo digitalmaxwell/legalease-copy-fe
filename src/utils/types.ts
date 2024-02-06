@@ -84,9 +84,9 @@ export interface RefreshToken {
 
 export interface JwtToken {
 	email: string;
-	expires: number;
-	issuedAt: number;
-	issuer: string;
+	exp: number;
+	iat: number;
+	iss: string;
 	sub: string;
 	token: string;
 }
