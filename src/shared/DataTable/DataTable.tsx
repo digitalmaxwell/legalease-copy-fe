@@ -16,7 +16,7 @@ import { KVP, SortDirection, DataTableColumn, PaginatedApiResponse, PaginationRe
 // Hooks
 import useSearchParams, { IParams, StaticKeys } from "./hooks/useSearchParams";
 
-interface LampDataTableProps {
+interface DataTableProps {
 	columns: Array<DataTableColumn>;
 	data: PaginatedApiResponse;
 	/**
@@ -150,7 +150,7 @@ const mapColumnsToSearchParams = (columns: Array<DataTableColumn>, existingParam
  * and Pagination
  * @param props typeof: DataTableProps
  */
-const LampDataTable: FunctionComponent<LampDataTableProps> = (props: LampDataTableProps): ReactElement => {
+const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): ReactElement => {
 	const {
 		columns,
 		data,
@@ -347,4 +347,4 @@ const LampDataTable: FunctionComponent<LampDataTableProps> = (props: LampDataTab
 	);
 };
 
-export default LampDataTable;
+export default DataTable;

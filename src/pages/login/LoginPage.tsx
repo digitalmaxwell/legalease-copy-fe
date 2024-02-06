@@ -71,6 +71,7 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	 */
 	useEffect(() => {
 		if (user) navigate("/");
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [user]);
 
 	return (

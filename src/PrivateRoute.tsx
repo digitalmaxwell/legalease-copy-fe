@@ -1,8 +1,17 @@
-import { FunctionComponent, ReactElement } from "react";
-import { useAuth } from "./hooks/useAuth";
+import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
+import { RpcError } from "grpc-web";
+
+// Hooks
+import { useAuth } from "./hooks/useAuth";
+
+// Utils
 import { ClaimsCookies } from "./utils/types";
 import { convertUnixTimestampToLocalDate } from "./utils/helpers";
+
+// Components
+import LoadingSpinner from "./shared/LoadingSpinner/LoadingSpinner";
+import useClaimsToast from "./hooks/useToast";
 
 interface PrivateRouteProps {}
 
@@ -11,10 +20,12 @@ interface PrivateRouteProps {}
  */
 const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteProps): ReactElement => {
 	// State
+	const [isLoading, setIsLoading] = useState<boolean>(false);
 
 	// Hooks
 	const { getCookies, handleJwtRefresh } = useAuth();
 	const cookies: ClaimsCookies | undefined = getCookies();
+	const toast = useClaimsToast();
 
 	/**
 	 * Utility function to determine whether we should redirect back to the login page
@@ -51,19 +62,34 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 	 * @returns
 	 */
 	const isAuthenticated = (): ReactElement => {
-		try {
-			if (shouldLoginAgain()) {
-				return <Navigate to={"/login"} />;
-			} else if (shouldRefreshJwt()) {
-				// Refresh the JWT, it'll run in the background
-				handleJwtRefresh();
-				return <Outlet context={{ user: cookies?.user }} />;
-			} else return <Outlet context={{ user: cookies?.user }} />;
-		} catch (err) {
-			console.error(err);
-			return <Navigate to={"/error"} />;
-		}
+		if (isLoading) {
+			return <LoadingSpinner />;
+		} else if (shouldLoginAgain()) {
+			return <Navigate to={"/login"} />;
+		} else if (shouldRefreshJwt()) {
+			if (!isLoading) setIsLoading(true);
+			return <LoadingSpinner />;
+		} else return <Outlet context={{ user: cookies?.user }} />;
 	};
+
+	useEffect(() => {
+		// Handles refreshing the JWT/Refresh Tokens
+		if (isLoading) {
+			const refreshWrapper = async () => {
+				try {
+					await handleJwtRefresh();
+				} catch (err) {
+					toast("Error", (err as RpcError).message, "error");
+				} finally {
+					setIsLoading(false);
+				}
+			};
+			refreshWrapper();
+		}
+		// Don't enable this rule, adding the dependency will cause
+		// a double fire that refreshes the token twice. Bad stuff
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isLoading]);
 
 	return isAuthenticated();
 };

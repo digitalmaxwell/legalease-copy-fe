@@ -1,5 +1,5 @@
 // Base Client
-import { getAuthRequest } from "./base/base";
+import { getAuthRequest } from "./base/api";
 
 // Protos
 import { AuthServiceClient } from "./protos/AuthServiceClientPb";

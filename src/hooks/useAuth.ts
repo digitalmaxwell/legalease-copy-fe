@@ -9,9 +9,6 @@ import { RefreshToken as MonoRefreshToken } from "../utils/api/protos/auth_pb";
 import { EnvKeys } from "../utils/consts";
 import { getCurrentUser, refreshToken } from "../utils/api/auth";
 
-// Hooks
-import useClaimsToast from "./useToast";
-
 interface IAuth {
 	/**
 	 * Utility function to return the currently logged in user
@@ -73,7 +70,6 @@ export const useAuth = (): IAuth => {
 		.filter((k: string) => k.length !== 0);
 
 	// Hooks
-	const toast = useClaimsToast();
 	const [cookies, setCookie, removeCookie] = useCookies(cookieKeys);
 
 	/**
@@ -148,7 +144,7 @@ export const useAuth = (): IAuth => {
 	 * @param jwtToken JWT Token String
 	 */
 	const handleUserFetch = async (jwtToken: string): Promise<void> => {
-		toast("Refreshing User...", undefined, "info", 2000);
+		console.info("Refreshing User...");
 		try {
 			const response: AuthResponse | void = await getCurrentUser(jwtToken);
 			if (response) {
@@ -159,7 +155,8 @@ export const useAuth = (): IAuth => {
 				}
 			}
 		} catch (err) {
-			toast("Error", (err as RpcError).message, "error");
+			console.error((err as RpcError).message);
+			throw err;
 		}
 	};
 
@@ -207,7 +204,7 @@ export const useAuth = (): IAuth => {
 	 * Will also update the User cookie
 	 */
 	const handleJwtRefresh = async (): Promise<void> => {
-		toast("Refreshing Tokens...", undefined, "info", 2000);
+		console.info("Refreshing tokens...");
 		const foundUser: User | undefined = getUser();
 		const foundRefreshToken: RefreshToken = getRefreshTokenCookie();
 
@@ -226,7 +223,8 @@ export const useAuth = (): IAuth => {
 					}
 				}
 			} catch (err) {
-				toast("Error", (err as RpcError).message, "error");
+				console.error((err as RpcError).message);
+				throw err;
 			}
 		}
 	};

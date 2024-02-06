@@ -18,7 +18,7 @@ import { CloseIcon, TriangleDownIcon, TriangleUpIcon, UpDownIcon } from "@chakra
 // Types
 // import { CustomColumnFilterType, DataTableColumn } from "./../../DataTable/types";
 import { DataTableColumn, KVP, SortDirection } from "../../../utils/types";
-// import LampMultiSelect, { LampMultiSelectOption } from "../../LampMultiSelect/LampMultiSelect";
+// import MultiSelect, { MultiSelectOption } from "../../MultiSelect/MultiSelect";
 
 interface DataTableHeaderProps {
 	columns: Array<DataTableColumn>;
@@ -74,13 +74,13 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 	// 			case CustomColumnFilterType.MultiSelect:
 	// 				if (column.customFilter.options)
 	// 					return (
-	// 						<LampMultiSelect
+	// 						<MultiSelect
 	// 							options={column.customFilter.options}
 	// 							existingValues={searchModel[column.id]}
 	// 							onChangeHandler={(newValues) =>
 	// 								handleMultiSearch(
 	// 									column.id,
-	// 									newValues.map((value: LampMultiSelectOption) => value.value.toString())
+	// 									newValues.map((value: MultiSelectOption) => value.value.toString())
 	// 								)
 	// 							}
 	// 						/>
