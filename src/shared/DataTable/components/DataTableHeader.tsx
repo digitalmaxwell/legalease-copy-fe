@@ -1,4 +1,16 @@
-import { Checkbox, Heading, HStack, IconButton, Input, InputGroup, InputRightElement, Td, Thead, Tr, VStack } from "@chakra-ui/react";
+import {
+	Checkbox,
+	Heading,
+	HStack,
+	IconButton,
+	Input,
+	InputGroup,
+	InputRightElement,
+	Td,
+	Thead,
+	Tr,
+	VStack
+} from "@chakra-ui/react";
 import { cloneDeep, isEmpty } from "lodash";
 import React, { FunctionComponent, ReactElement } from "react";
 import { CloseIcon, TriangleDownIcon, TriangleUpIcon, UpDownIcon } from "@chakra-ui/icons";
@@ -6,7 +18,7 @@ import { CloseIcon, TriangleDownIcon, TriangleUpIcon, UpDownIcon } from "@chakra
 // Types
 // import { CustomColumnFilterType, DataTableColumn } from "./../../DataTable/types";
 import { DataTableColumn, KVP, SortDirection } from "../../../utils/types";
-// import LampMultiSelect, { LampMultiSelectOption } from "../../LampMultiSelect/LampMultiSelect";
+// import MultiSelect, { MultiSelectOption } from "../../MultiSelect/MultiSelect";
 
 interface DataTableHeaderProps {
 	columns: Array<DataTableColumn>;
@@ -26,7 +38,17 @@ interface DataTableHeaderProps {
  * @param props typeof: DataTableHeaderProps
  */
 const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTableHeaderProps) => {
-	const { columns, sortField, sortDirection, searchModel, searchEnabled, sortFieldHandler, sortDirectionHandler, setSearchModel, handleBulkSelect } = props;
+	const {
+		columns,
+		sortField,
+		sortDirection,
+		searchModel,
+		searchEnabled,
+		sortFieldHandler,
+		sortDirectionHandler,
+		setSearchModel,
+		handleBulkSelect
+	} = props;
 
 	/**
 	 * Determines whether to render the Up, Down, or Indeterminate sort icon
@@ -52,13 +74,13 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 	// 			case CustomColumnFilterType.MultiSelect:
 	// 				if (column.customFilter.options)
 	// 					return (
-	// 						<LampMultiSelect
+	// 						<MultiSelect
 	// 							options={column.customFilter.options}
 	// 							existingValues={searchModel[column.id]}
 	// 							onChangeHandler={(newValues) =>
 	// 								handleMultiSearch(
 	// 									column.id,
-	// 									newValues.map((value: LampMultiSelectOption) => value.value.toString())
+	// 									newValues.map((value: MultiSelectOption) => value.value.toString())
 	// 								)
 	// 							}
 	// 						/>
@@ -102,7 +124,11 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 		<Thead>
 			<Tr>
 				<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
-					<Checkbox key="checkbox" maxWidth="20px" onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleBulkSelect(event.target.checked)} />
+					<Checkbox
+						key="checkbox"
+						maxWidth="20px"
+						onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleBulkSelect(event.target.checked)}
+					/>
 				</Td>
 				{columns.map((column) => (
 					<Td
@@ -112,8 +138,7 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 						display={column.isHidden ? "none" : "table-cell"}
 						paddingInlineStart={2}
 						paddingInlineEnd={2}
-						maxWidth={column.maxWidth}
-					>
+						maxWidth={column.maxWidth}>
 						<VStack>
 							<HStack justifyContent="space-between" width="100%" minHeight="38px">
 								{column.header && <Heading size="sm">{column.header}</Heading>}
@@ -137,42 +162,41 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 								// column.customFilter ? (
 								// 	getCustomSearchField(column)
 								// ) : (
-									<InputGroup size="md">
-										<Input
-											size="sm"
-											placeholder="⌕"
-											pl="7px"
-											pr={searchModel[column.id] ? "24px" : "10px"}
-											color={"white"}
-											background={"white"}
-											textColor={"black"}
-											css={{
-												"&::placeholder": {
-													textAlign: "right"
-												},
-												"&::-webKit-input-placeholder": {
-													textAlign: "right"
-												}
-											}}
-											value={searchModel[column.id]}
-											onChange={(event) => handleSearch(column.id, event.target.value)}
-										/>
-										{searchModel[column.id] && (
-											<InputRightElement h="32px" w="32px">
-												<IconButton
-													size="xs"
-													p="5px"
-													h="20px"
-													aria-label="sort"
-													minWidth="15px"
-													icon={<CloseIcon fontSize="9px" />}
-													onClick={() => handleSearch(column.id, "")}
-												></IconButton>
-											</InputRightElement>
-										)}
-									</InputGroup>
-								// )
-							) : null}
+								<InputGroup size="md">
+									<Input
+										size="sm"
+										placeholder="⌕"
+										pl="7px"
+										pr={searchModel[column.id] ? "24px" : "10px"}
+										color={"white"}
+										background={"white"}
+										textColor={"black"}
+										css={{
+											"&::placeholder": {
+												textAlign: "right"
+											},
+											"&::-webKit-input-placeholder": {
+												textAlign: "right"
+											}
+										}}
+										value={searchModel[column.id]}
+										onChange={(event) => handleSearch(column.id, event.target.value)}
+									/>
+									{searchModel[column.id] && (
+										<InputRightElement h="32px" w="32px">
+											<IconButton
+												size="xs"
+												p="5px"
+												h="20px"
+												aria-label="sort"
+												minWidth="15px"
+												icon={<CloseIcon fontSize="9px" />}
+												onClick={() => handleSearch(column.id, "")}></IconButton>
+										</InputRightElement>
+									)}
+								</InputGroup>
+							) : // )
+							null}
 						</VStack>
 					</Td>
 				))}

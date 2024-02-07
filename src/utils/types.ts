@@ -68,3 +68,31 @@ export interface PaginatedApiResponse {
 	paginationLinks: PaginationLinks[];
 	error?: string;
 }
+
+export interface User {
+	id: number;
+	username: string;
+	email: string;
+	name: string;
+}
+
+export interface RefreshToken {
+	expires: number;
+	issuedAt: number;
+	token: string;
+}
+
+export interface JwtToken {
+	email: string;
+	exp: number;
+	iat: number;
+	iss: string;
+	sub: string;
+	token: string;
+}
+
+export interface ClaimsCookies {
+	user: User;
+	jwtToken: JwtToken;
+	refreshToken: RefreshToken;
+}

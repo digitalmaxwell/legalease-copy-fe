@@ -34,7 +34,9 @@ type SingleSelectOption = SingleValue<ChakraReactSelectOption>;
  * page from the Select element
  * @param props typeof: DataTablePaginationProps
  */
-const DataTablePagination: FunctionComponent<DataTablePaginationProps> = (props: DataTablePaginationProps): ReactElement => {
+const DataTablePagination: FunctionComponent<DataTablePaginationProps> = (
+	props: DataTablePaginationProps
+): ReactElement => {
 	const { meta, paginationLinks, currentPage, limit, setCurrentPage } = props;
 
 	/**
@@ -53,7 +55,8 @@ const DataTablePagination: FunctionComponent<DataTablePaginationProps> = (props:
 	 * Event handler to manage skipping to a given page via the Select option
 	 * @param newValue typeof: SingleValue<{ label: string; value: string }>
 	 */
-	const handlePaginationSelectChange = (newValue: SingleSelectOption): void => setCurrentPage(parseInt(newValue?.value ?? "-1"));
+	const handlePaginationSelectChange = (newValue: SingleSelectOption): void =>
+		setCurrentPage(parseInt(newValue?.value ?? "-1"));
 
 	/**
 	 * Helper function to programmatically create navigation buttons for individual pages
@@ -68,8 +71,7 @@ const DataTablePagination: FunctionComponent<DataTablePaginationProps> = (props:
 					variant="solid"
 					colorScheme={link.isActive ? "orange" : "gray"}
 					backgroundColor={link.isActive ? "" : "white"}
-					onClick={() => handleGoToPage(link.page)}
-				>
+					onClick={() => handleGoToPage(link.page)}>
 					{link.page}
 				</Button>
 			);
@@ -128,17 +130,29 @@ const DataTablePagination: FunctionComponent<DataTablePaginationProps> = (props:
 	return (
 		<div style={{ backgroundColor: "white", maxWidth: "100%" }}>
 			<ButtonGroup justifyContent="center" display="flex" mt={5} pt={"10px"} id={"id"}>
-				<Button colorScheme="gray" disabled={isFirstPageDisabled()} onClick={() => handlePaginationAction(PaginationActions.FirstPage)}>
+				<Button
+					colorScheme="gray"
+					disabled={isFirstPageDisabled()}
+					onClick={() => handlePaginationAction(PaginationActions.FirstPage)}>
 					First Page
 				</Button>
-				<Button colorScheme="gray" disabled={isPreviousPageDisabled()} onClick={() => handlePaginationAction(PaginationActions.PreviousPage)}>
+				<Button
+					colorScheme="gray"
+					disabled={isPreviousPageDisabled()}
+					onClick={() => handlePaginationAction(PaginationActions.PreviousPage)}>
 					Previous Page
 				</Button>
 				{getPages()}
-				<Button colorScheme="gray" disabled={isNextPageDisabled()} onClick={() => handlePaginationAction(PaginationActions.NextPage)}>
+				<Button
+					colorScheme="gray"
+					disabled={isNextPageDisabled()}
+					onClick={() => handlePaginationAction(PaginationActions.NextPage)}>
 					Next Page
 				</Button>
-				<Button colorScheme="gray" disabled={isLastPageDisabled()} onClick={() => handlePaginationAction(PaginationActions.LastPage)}>
+				<Button
+					colorScheme="gray"
+					disabled={isLastPageDisabled()}
+					onClick={() => handlePaginationAction(PaginationActions.LastPage)}>
 					Last Page
 				</Button>
 			</ButtonGroup>

@@ -103,7 +103,12 @@ const useSearchParams = (props: UseSearchParamsProps) => {
 		// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
 		if (!firstPass || (existingParams as any).size === 0) {
 			// Compose url query params
-			const searchParams: Array<string> = [`page=${currentPage}`, `limit=${currentLimit}`, `sortField=${currentSortField}`, `sortDir=${currentSortDirection}`];
+			const searchParams: Array<string> = [
+				`page=${currentPage}`,
+				`limit=${currentLimit}`,
+				`sortField=${currentSortField}`,
+				`sortDir=${currentSortDirection}`
+			];
 
 			// Compose model query params
 			const customSearchFields: Array<string> = [];
@@ -224,14 +229,19 @@ const useSearchParams = (props: UseSearchParamsProps) => {
 						// The one time typescript pisses me off...
 						switch ((StaticKeys as unknown as { [key: string]: string })[staticKey]) {
 							case StaticKeys.Page:
-								setCurrentPage(parseInt(existingParamKvp[(StaticKeys as { [key: string]: string })[staticKey]].toString()));
+								setCurrentPage(
+									parseInt(existingParamKvp[(StaticKeys as { [key: string]: string })[staticKey]].toString())
+								);
 								break;
 							case StaticKeys.Limit:
-								setCurrentLimit(parseInt(existingParamKvp[(StaticKeys as { [key: string]: string })[staticKey]].toString()));
+								setCurrentLimit(
+									parseInt(existingParamKvp[(StaticKeys as { [key: string]: string })[staticKey]].toString())
+								);
 								break;
 							case StaticKeys.SortDir:
 								setCurrentSortDirection(
-									existingParamKvp[(StaticKeys as { [key: string]: string })[staticKey]].toString().toLowerCase() === "asc"
+									existingParamKvp[(StaticKeys as { [key: string]: string })[staticKey]].toString().toLowerCase() ===
+										"asc"
 										? SortDirection.Asc
 										: SortDirection.Desc
 								);
@@ -247,7 +257,9 @@ const useSearchParams = (props: UseSearchParamsProps) => {
 								break;
 						}
 					} catch (error: unknown) {
-						console.error(`Tried to parse an existing search parameter with invalid value: ${(error as Error).message}`);
+						console.error(
+							`Tried to parse an existing search parameter with invalid value: ${(error as Error).message}`
+						);
 					}
 				}
 			});
@@ -261,7 +273,9 @@ const useSearchParams = (props: UseSearchParamsProps) => {
 	const decodeParamStrings = (existingParamKvp: KVP): KVP => {
 		// Preprocessing
 		existingParamKvp[StaticKeys.SearchField] = decodeURIComponent(existingParamKvp[StaticKeys.SearchField].toString());
-		existingParamKvp[StaticKeys.SearchString] = decodeURIComponent(existingParamKvp[StaticKeys.SearchString].toString());
+		existingParamKvp[StaticKeys.SearchString] = decodeURIComponent(
+			existingParamKvp[StaticKeys.SearchString].toString()
+		);
 		return existingParamKvp;
 	};
 

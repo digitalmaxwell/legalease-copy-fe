@@ -69,10 +69,14 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 				key={`${row.id}${column.id}`}
 				paddingInlineStart={2}
 				paddingInlineEnd={2}
-				style={{ width: column.width, minWidth: column.minWidth, maxWidth: column.maxWidth, whiteSpace: column.truncate ? "nowrap" : "break-spaces" }}
+				style={{
+					width: column.width,
+					minWidth: column.minWidth,
+					maxWidth: column.maxWidth,
+					whiteSpace: column.truncate ? "nowrap" : "break-spaces"
+				}}
 				display={column.isHidden ? "none" : "table-cell"}
-				backgroundColor={getRowBackground()}
-			>
+				backgroundColor={getRowBackground()}>
 				{cellContents}
 			</Td>
 		);
@@ -100,8 +104,7 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 						whiteSpace: column.truncate ? "nowrap" : "break-spaces"
 					}}
 					display={column.isHidden ? "none" : "table-cell"}
-					backgroundColor={getRowBackground()}
-				>
+					backgroundColor={getRowBackground()}>
 					<Button
 						as={Link}
 						variant="ghost"
@@ -109,8 +112,7 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 						style={{ color: "#c05621", background: "transparent" }}
 						_hover={{ textDecoration: "underline" }}
 						to={`${window.location.pathname}/${row[column.id]}`}
-						state={{ from: window.location.pathname + window.location.search }}
-					>
+						state={{ from: window.location.pathname + window.location.search }}>
 						{row[column.id]}
 					</Button>
 				</Td>
@@ -120,7 +122,11 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 
 	return (
 		<Tr key={row["id"]} backgroundColor={getRowBackground()}>
-			<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }} backgroundColor={getRowBackground()}>
+			<Td
+				paddingInlineStart={2}
+				paddingInlineEnd={2}
+				style={{ maxWidth: "20px !important" }}
+				backgroundColor={getRowBackground()}>
 				<Checkbox maxWidth="20px" isChecked={isSelected} onChange={(event) => handleRowChecked(event)} />
 			</Td>
 			{columns.map((column: DataTableColumn) => mapRowToColumn(column))}
