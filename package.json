@@ -5,9 +5,6 @@
   "dependencies": {
     "@chakra-ui/icons": "^2.1.1",
     "@chakra-ui/react": "^2.8.2",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
     "@types/jest": "^27.5.2",
     "@types/node": "^16.18.67",
     "@types/react": "^18.2.41",
@@ -32,9 +29,9 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test",
+    "test": "jest --verbose --silent=false --setupFiles dotenv/config",
     "eject": "react-scripts eject",
-    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
+    "lint": "eslint src --ext .jsx,.ts,.tsx",
     "format": "prettier --check \"**/*.+(ts|tsx|js|jsx|json|yml|yaml|css|md)\"",
     "format:fix": "prettier --write \"**/*.+(ts|tsx|js|jsx|json|yml|yaml|css|md)\"",
     "prepare": "husky"
@@ -59,9 +56,19 @@
     ]
   },
   "devDependencies": {
+    "@babel/core": "^7.23.9",
+    "@babel/preset-env": "^7.23.9",
+    "@babel/preset-typescript": "^7.23.3",
+    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/user-event": "^13.5.0",
     "@types/luxon": "^3.3.6",
+    "babel-jest": "^29.7.0",
     "eslint-config-prettier": "^9.1.0",
     "husky": "^9.0.10",
-    "prettier": "3.2.4"
+    "jest-environment-jsdom": "^29.7.0",
+    "prettier": "3.2.4",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2"
   }
 }
