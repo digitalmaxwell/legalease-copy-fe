@@ -84,6 +84,7 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 							variant="mainInput"
 							type="text"
 							id="username"
+							data-testid="username-input"
 							placeholder="Username"
 							value={username}
 							disabled={isLoading}
@@ -95,6 +96,7 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 						<Input
 							variant="mainInput"
 							id="password"
+							data-testid="password-input"
 							type="Password"
 							placeholder="Password"
 							value={password}
@@ -103,7 +105,13 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 							onChange={(e) => handleFieldUpdate(e, setPassword)}
 						/>
 					</FormControl>
-					<Button type="submit" variant="mainOrange" mt={5} isLoading={isLoading} onClick={() => handleLogin()}>
+					<Button
+						type="submit"
+						data-testid="submit-login"
+						variant="mainOrange"
+						mt={5}
+						isLoading={isLoading}
+						onClick={() => handleLogin()}>
 						Login
 					</Button>
 				</Flex>

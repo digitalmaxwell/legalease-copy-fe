@@ -1,7 +1,7 @@
 import { FunctionComponent, ReactElement } from "react";
 import LayoutWrapper from "../../shared/layout";
 import { useAuth } from "../../hooks/useAuth";
-import { Button } from "@chakra-ui/react";
+import { Box, Button } from "@chakra-ui/react";
 
 interface IndexPageProps {}
 
@@ -11,7 +11,7 @@ const IndexPage: FunctionComponent<IndexPageProps> = (props: IndexPageProps): Re
 	return (
 		<>
 			<LayoutWrapper>
-				<>
+				<Box data-testid="index-wrapper">
 					<>Welcome to the index, {user?.name}!</>
 					<Button
 						onClick={() => {
@@ -19,7 +19,7 @@ const IndexPage: FunctionComponent<IndexPageProps> = (props: IndexPageProps): Re
 						}}>
 						Remove me
 					</Button>
-				</>
+				</Box>
 			</LayoutWrapper>
 		</>
 	);

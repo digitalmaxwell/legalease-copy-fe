@@ -1,4 +1,4 @@
-import { FunctionComponent, ReactElement, useEffect, useState } from "react";
+import { FunctionComponent, ReactElement, useCallback, useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { RpcError } from "grpc-web";
 
@@ -33,7 +33,7 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 	 * Possible cases include manual routing without authn or an expired refresh token
 	 * @returns True or False
 	 */
-	const shouldLoginAgain = (): boolean => {
+	const shouldLoginAgain = useCallback((): boolean => {
 		// If cookies just aren't set
 		if (!cookies) return true;
 		if (!cookies.user) return true;
@@ -43,21 +43,21 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 		if (convertUnixTimestampToLocalDate(cookies.refreshToken.expires) < utcNow()) return true;
 
 		return false;
-	};
+	}, [cookies]);
 
 	/**
 	 * Utility function to determine whether we should refresh the JWT Token
 	 * Possible case is when the JWT Token is expired
 	 * @returns
 	 */
-	const shouldRefreshJwt = (): boolean => {
+	const shouldRefreshJwt = useCallback((): boolean => {
 		if (cookies?.jwtToken?.exp) {
 			const jwtExpirationDate = convertUnixTimestampToLocalDate(cookies.jwtToken.exp);
 			return jwtExpirationDate < utcNow();
 		}
 
 		return true;
-	};
+	}, [cookies]);
 
 	useEffect(() => {
 		// Handles refreshing the JWT/Refresh Tokens
@@ -77,7 +77,7 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 		} else if (shouldRefreshJwt()) {
 			refreshWrapper();
 		}
-	}, [handleJwtRefresh, toast, shouldRefreshJwt, setIsLoading]);
+	}, [handleJwtRefresh, toast, shouldRefreshJwt, setIsLoading, navigate, shouldLoginAgain]);
 
 	/**
 	 * Handles determining whether the user has valid authn
