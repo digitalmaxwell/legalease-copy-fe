@@ -52,6 +52,21 @@ export const login = async (username: string, password: string): Promise<LoginRe
 		});
 };
 
+export const login_ad = async (username: string, password: string): Promise<LoginResponse | never> => {
+	const request: LoginRequest = new LoginRequest();
+	request.setUsernameOrEmail(username);
+	request.setPassword(password);
+
+	const client: AuthServiceClient = getAuthRequest("", true);
+	return client
+		.loginAD(request, null)
+		.then((response: LoginResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
 /**
  * Handles the AuthService::refresh_token endpoint
  * @param userId ID of the current User
