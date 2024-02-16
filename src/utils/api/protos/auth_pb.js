@@ -2606,7 +2606,8 @@ proto.auth_api.User.toObject = function(includeInstance, msg) {
     id: jspb.Message.getFieldWithDefault(msg, 1, 0),
     username: jspb.Message.getFieldWithDefault(msg, 2, ""),
     email: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    name: jspb.Message.getFieldWithDefault(msg, 4, "")
+    name: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    externalId: jspb.Message.getFieldWithDefault(msg, 5, "")
   };
 
   if (includeInstance) {
@@ -2658,6 +2659,10 @@ proto.auth_api.User.deserializeBinaryFromReader = function(msg, reader) {
     case 4:
       var value = /** @type {string} */ (reader.readString());
       msg.setName(value);
+      break;
+    case 5:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setExternalId(value);
       break;
     default:
       reader.skipField();
@@ -2713,6 +2718,13 @@ proto.auth_api.User.serializeBinaryToWriter = function(message, writer) {
   if (f.length > 0) {
     writer.writeString(
       4,
+      f
+    );
+  }
+  f = message.getExternalId();
+  if (f.length > 0) {
+    writer.writeString(
+      5,
       f
     );
   }
@@ -2788,6 +2800,24 @@ proto.auth_api.User.prototype.getName = function() {
  */
 proto.auth_api.User.prototype.setName = function(value) {
   return jspb.Message.setProto3StringField(this, 4, value);
+};
+
+
+/**
+ * optional string external_id = 5;
+ * @return {string}
+ */
+proto.auth_api.User.prototype.getExternalId = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 5, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.auth_api.User} returns this
+ */
+proto.auth_api.User.prototype.setExternalId = function(value) {
+  return jspb.Message.setProto3StringField(this, 5, value);
 };
 
 

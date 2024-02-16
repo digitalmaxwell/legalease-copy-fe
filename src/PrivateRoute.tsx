@@ -1,5 +1,5 @@
 import { FunctionComponent, ReactElement, useCallback, useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, Navigate } from "react-router-dom";
 import { RpcError } from "grpc-web";
 
 // Hooks
@@ -26,7 +26,6 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 	const { getCookies, handleJwtRefresh } = useAuth();
 	const cookies: ClaimsCookies | undefined = getCookies();
 	const toast = useClaimsToast();
-	const navigate = useNavigate();
 
 	/**
 	 * Utility function to determine whether we should redirect back to the login page
@@ -72,12 +71,10 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 			}
 		};
 
-		if (shouldLoginAgain()) {
-			navigate("/login");
-		} else if (shouldRefreshJwt()) {
+		if (shouldRefreshJwt()) {
 			refreshWrapper();
 		}
-	}, [handleJwtRefresh, toast, shouldRefreshJwt, setIsLoading, navigate, shouldLoginAgain]);
+	}, [handleJwtRefresh, toast, shouldRefreshJwt, setIsLoading, shouldLoginAgain]);
 
 	/**
 	 * Handles determining whether the user has valid authn
@@ -86,7 +83,11 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 	const isAuthenticated = (): ReactElement => {
 		if (isLoading) {
 			return <LoadingSpinner />;
-		} else return <Outlet context={{ user: cookies?.user }} />;
+		} else if (shouldLoginAgain()) {
+			return <Navigate to="/login" />;
+		} else {
+			return <Outlet context={{ user: cookies?.user }} />;
+		}
 	};
 
 	return isAuthenticated();

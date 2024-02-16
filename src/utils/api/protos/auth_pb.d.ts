@@ -323,6 +323,9 @@ export class User extends jspb.Message {
   getName(): string;
   setName(value: string): User;
 
+  getExternalId(): string;
+  setExternalId(value: string): User;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): User.AsObject;
   static toObject(includeInstance: boolean, msg: User): User.AsObject;
@@ -337,6 +340,7 @@ export namespace User {
     username: string,
     email: string,
     name: string,
+    externalId: string,
   }
 }
 

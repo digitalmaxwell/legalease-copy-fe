@@ -1,11 +1,11 @@
 import React, { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flex, Container, Heading, FormControl, Input, Button } from "@chakra-ui/react";
+import { Flex, Container, Heading, FormControl, Input, Button, HStack, Checkbox, Box } from "@chakra-ui/react";
 import { RpcError } from "grpc-web";
 import logo from "../../assets/images/logo.png";
 
 // Utils
-import { login } from "../../utils/api/auth";
+import { login, login_ad } from "../../utils/api/auth";
 import { LoginResponse } from "../../utils/api/protos/auth_pb";
 
 // Hooks
@@ -18,6 +18,7 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	// State
 	const [username, setUsername] = useState<string>("");
 	const [password, setPassword] = useState<string>("");
+	const [isAdLogin, setIsAdLogin] = useState<boolean>(true);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 
 	// Hooks
@@ -52,7 +53,12 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	const handleLogin = async (): Promise<void> => {
 		setIsLoading(true);
 		try {
-			const response: LoginResponse = await login(username, password);
+			let response: LoginResponse;
+			if (isAdLogin) {
+				response = await login_ad(username, password);
+			} else {
+				response = await login(username, password);
+			}
 			setUser(response);
 		} catch (err) {
 			toast("Error", (err as RpcError).message, "error");
@@ -72,7 +78,7 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	}, [user]);
 
 	return (
-		<Flex flexDirection={"column"} justifyContent="center" alignItems={"center"} m={7} w="100%">
+		<Flex flexDirection={"column"} justifyContent="center" alignItems={"center"} p={7} w="100%">
 			<img src={logo} alt={"logo"} />
 			<Container variant="formOutline" mt={6}>
 				<Heading mb={"5"} textAlign="center" color="secondary">
@@ -105,6 +111,18 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 							onChange={(e) => handleFieldUpdate(e, setPassword)}
 						/>
 					</FormControl>
+					<HStack>
+						<Box>
+							<Checkbox
+								defaultChecked
+								data-testid="ad-login-checkbox"
+								onChange={() => {
+									setIsAdLogin(!isAdLogin);
+								}}>
+								AD Login
+							</Checkbox>
+						</Box>
+					</HStack>
 					<Button
 						type="submit"
 						data-testid="submit-login"

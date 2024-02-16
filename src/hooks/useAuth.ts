@@ -94,6 +94,13 @@ export const useAuth = (): IAuth => {
 	};
 
 	/**
+	 * Utility function to remove the JWT Token Cookie
+	 */
+	const unsetJwtTokenCookie = (): void => {
+		removeCookie(getEnvValue(EnvKeys.JwtCookieKey));
+	};
+
+	/**
 	 * Utility function to return the Refresh Token Cookie
 	 * @returns RefreshToken object
 	 */
@@ -111,6 +118,13 @@ export const useAuth = (): IAuth => {
 	};
 
 	/**
+	 * Utility function to remove the Refresh Token Cookie
+	 */
+	const unsetRefreshTokenCookie = (): void => {
+		removeCookie(getEnvValue(EnvKeys.RefreshCookieKey));
+	};
+
+	/**
 	 * Utility function to return the User object Cookie
 	 * @returns User object
 	 */
@@ -125,6 +139,13 @@ export const useAuth = (): IAuth => {
 	 */
 	const setUserCookie = (value: User): void => {
 		setCookie(getEnvValue(EnvKeys.UserCookieKey), value);
+	};
+
+	/**
+	 * Utility function to remove the User Cookie
+	 */
+	const unsetUserCookie = (): void => {
+		removeCookie(getEnvValue(EnvKeys.UserCookieKey));
 	};
 
 	/**
@@ -220,6 +241,7 @@ export const useAuth = (): IAuth => {
 				}
 			} catch (err) {
 				console.error((err as RpcError).message);
+				removeCookies();
 				throw err;
 			}
 		}

@@ -125,6 +125,49 @@ export class AuthServiceClient {
     this.methodDescriptorLogin);
   }
 
+  methodDescriptorLoginAD = new grpcWeb.MethodDescriptor(
+    '/auth_api.AuthService/LoginAD',
+    grpcWeb.MethodType.UNARY,
+    auth_pb.LoginRequest,
+    auth_pb.LoginResponse,
+    (request: auth_pb.LoginRequest) => {
+      return request.serializeBinary();
+    },
+    auth_pb.LoginResponse.deserializeBinary
+  );
+
+  loginAD(
+    request: auth_pb.LoginRequest,
+    metadata: grpcWeb.Metadata | null): Promise<auth_pb.LoginResponse>;
+
+  loginAD(
+    request: auth_pb.LoginRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: auth_pb.LoginResponse) => void): grpcWeb.ClientReadableStream<auth_pb.LoginResponse>;
+
+  loginAD(
+    request: auth_pb.LoginRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: auth_pb.LoginResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/auth_api.AuthService/LoginAD',
+        request,
+        metadata || {},
+        this.methodDescriptorLoginAD,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/auth_api.AuthService/LoginAD',
+    request,
+    metadata || {},
+    this.methodDescriptorLoginAD);
+  }
+
   methodDescriptorCreateUser = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/CreateUser',
     grpcWeb.MethodType.UNARY,

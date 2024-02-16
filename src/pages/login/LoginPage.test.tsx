@@ -4,6 +4,8 @@ import * as authApi from "../../utils/api/auth";
 import { LoginResponse, RefreshToken, RefreshTokenResponse, User } from "../../utils/api/protos/auth_pb";
 import { ChakraProvider } from "@chakra-ui/react";
 import { RpcError } from "grpc-web";
+import { JwtToken } from "../../utils/types";
+import sign from "jwt-encode";
 
 describe("<LoginPage /> tests", () => {
 	// We don't want to blow up the output with console chatter
@@ -11,18 +13,29 @@ describe("<LoginPage /> tests", () => {
 	jest.spyOn(console, "info").mockImplementation(() => jest.fn());
 
 	/**
+	 * Utility function to generate a unix timestamp some date in the future
+	 * @param days How many days in the future
+	 * @returns Unix Timestamp
+	 */
+	const getDateByOffset = (days: number): number => {
+		const now = new Date();
+		const inSevenDays = new Date(new Date(now).setDate(now.getDate() + days));
+		const expiry: number = inSevenDays.getTime();
+
+		return expiry;
+	};
+
+	/**
 	 * Helper function to generate a jest spy for the login API call
 	 * @param usernameValue Valid username to check for
 	 * @param passwordValue Valid password to check for
 	 * @returns Jest spyOn instance
 	 */
-	const getLoginSpy = (usernameValue: string, passwordValue: string) => {
-		const loginSpy = jest.spyOn(authApi, "login");
+	const getLoginSpy = (usernameValue: string, passwordValue: string, useValidJwt: boolean) => {
+		const loginSpy = jest.spyOn(authApi, "login_ad");
 		loginSpy.mockImplementation(async (username: string, password: string): Promise<LoginResponse | never> => {
 			if (username === usernameValue && password === passwordValue) {
-				const now = new Date();
-				const inSevenDays = new Date(new Date(now).setDate(now.getDate() + 7));
-				const expiry: number = inSevenDays.getTime();
+				const expiry = getDateByOffset(7);
 				const refToken: RefreshToken = new RefreshToken();
 				refToken.setExpires(expiry);
 				refToken.setIssuedAt(5);
@@ -37,9 +50,13 @@ describe("<LoginPage /> tests", () => {
 				dummyUser.setUsername("username");
 
 				const retValue: LoginResponse = new LoginResponse();
-				retValue.setJwt(
-					"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJhdXRoZW50aWNhdGlvbiIsInN1YiI6IjEiLCJpYXQiOjE3MDc0MzYzNDcsImV4cCI6MTcwNzQzOTk0NywiZW1haWwiOiJ0ZXN0QHRlc3QuY29tIn0.Ha9r1vIbSYah_jsQwSAPvCjeuhG0ulRyOg2e7VthvUs"
-				);
+				if (useValidJwt) {
+					retValue.setJwt(generateValidJwt());
+				} else {
+					retValue.setJwt(
+						"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJhdXRoZW50aWNhdGlvbiIsInN1YiI6IjEiLCJpYXQiOjE3MDc0MzYzNDcsImV4cCI6MTcwNzQzOTk0NywiZW1haWwiOiJ0ZXN0QHRlc3QuY29tIn0.Ha9r1vIbSYah_jsQwSAPvCjeuhG0ulRyOg2e7VthvUs"
+					);
+				}
 				retValue.setRefreshToken(refToken);
 				retValue.setUser(dummyUser);
 
@@ -58,6 +75,24 @@ describe("<LoginPage /> tests", () => {
 		return loginSpy;
 	};
 
+	/**
+	 * Utility function to generate a valid JWT String
+	 * @returns JWT Token
+	 */
+	const generateValidJwt = (): string => {
+		const secretKey: string = "coolsecrethere";
+		const validJwtObject: JwtToken = {
+			email: "test@test.com",
+			exp: getDateByOffset(7),
+			iat: getDateByOffset(0),
+			iss: "authentication",
+			sub: "user",
+			token: "something"
+		};
+
+		return sign(validJwtObject, secretKey);
+	};
+
 	beforeEach(() => {
 		// Clear cookies before each test
 		document.cookie.split(";").forEach(function (c) {
@@ -69,7 +104,7 @@ describe("<LoginPage /> tests", () => {
 		// Arrange
 		const usernameValue: string = "user";
 		const passwordValue: string = "test";
-		const loginSpy = getLoginSpy(usernameValue, passwordValue);
+		const loginSpy = getLoginSpy(usernameValue, passwordValue, true);
 		render(
 			<ChakraProvider>
 				<Router />
@@ -101,7 +136,7 @@ describe("<LoginPage /> tests", () => {
 		// Arrange
 		const usernameValue: string = "user";
 		const passwordValue: string = "test";
-		const loginSpy = getLoginSpy(usernameValue, passwordValue);
+		const loginSpy = getLoginSpy(usernameValue, passwordValue, true);
 		render(
 			<ChakraProvider>
 				<Router />
