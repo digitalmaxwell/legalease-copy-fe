@@ -4,8 +4,13 @@ import { RpcError } from "grpc-web";
 
 // Utils
 import { ClaimsCookies, JwtToken, RefreshToken, User } from "../utils/types";
-import { AuthResponse, LoginResponse, User as MonoUser, RefreshTokenResponse } from "../utils/api/protos/auth_pb";
-import { RefreshToken as MonoRefreshToken } from "../utils/api/protos/auth_pb";
+import {
+	AuthResponse,
+	LoginResponse,
+	User as MonoUser,
+	RefreshTokenResponse
+} from "../utils/api/protos/messages/auth.message_pb";
+import { RefreshToken as MonoRefreshToken } from "../utils/api/protos/messages/auth.message_pb";
 import { EnvKeys } from "../utils/consts";
 import { getCurrentUser, refreshToken } from "../utils/api/auth";
 

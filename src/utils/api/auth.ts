@@ -1,8 +1,9 @@
 // Base Client
-import { getAuthRequest } from "./base/api";
+import { getAuthRequest, getAuthRequestBff } from "./base/api";
+import { AuthServiceClient } from "./protos/AuthServiceClientPb";
 
 // Protos
-import { AuthServiceClient } from "./protos/AuthServiceClientPb";
+import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import {
 	AuthRequest,
 	AuthResponse,
@@ -10,7 +11,7 @@ import {
 	LoginResponse,
 	RefreshTokenRequest,
 	RefreshTokenResponse
-} from "./protos/auth_pb";
+} from "./protos/messages/auth.message_pb";
 
 /**
  * Handles the AuthService::me endpoint
@@ -57,7 +58,7 @@ export const login_ad = async (username: string, password: string): Promise<Logi
 	request.setUsernameOrEmail(username);
 	request.setPassword(password);
 
-	const client: AuthServiceClient = getAuthRequest("", true);
+	const client: ClaimsBFFControllerClient = getAuthRequestBff("", true);
 	return client
 		.loginAD(request, null)
 		.then((response: LoginResponse) => response)

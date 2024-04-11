@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Router from "../../Router";
 import * as authApi from "../../utils/api/auth";
-import { LoginResponse, RefreshToken, RefreshTokenResponse, User } from "../../utils/api/protos/auth_pb";
+import {
+	LoginResponse,
+	RefreshToken,
+	RefreshTokenResponse,
+	User
+} from "../../utils/api/protos/messages/auth.message_pb";
 import { ChakraProvider } from "@chakra-ui/react";
 import { RpcError } from "grpc-web";
 import { JwtToken } from "../../utils/types";
