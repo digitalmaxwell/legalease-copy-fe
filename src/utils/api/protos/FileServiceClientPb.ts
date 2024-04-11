@@ -17,7 +17,7 @@
 
 import * as grpcWeb from 'grpc-web';
 
-import * as file_pb from './file_pb';
+import * as messages_file_message_pb from './messages/file.message_pb';
 
 
 export class FileServiceClient {
@@ -42,29 +42,29 @@ export class FileServiceClient {
   methodDescriptorUploadFile = new grpcWeb.MethodDescriptor(
     '/file_api.FileService/UploadFile',
     grpcWeb.MethodType.UNARY,
-    file_pb.UploadFileRequest,
-    file_pb.UploadFileResponse,
-    (request: file_pb.UploadFileRequest) => {
+    messages_file_message_pb.UploadFileRequest,
+    messages_file_message_pb.UploadFileResponse,
+    (request: messages_file_message_pb.UploadFileRequest) => {
       return request.serializeBinary();
     },
-    file_pb.UploadFileResponse.deserializeBinary
+    messages_file_message_pb.UploadFileResponse.deserializeBinary
   );
 
   uploadFile(
-    request: file_pb.UploadFileRequest,
-    metadata: grpcWeb.Metadata | null): Promise<file_pb.UploadFileResponse>;
+    request: messages_file_message_pb.UploadFileRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_file_message_pb.UploadFileResponse>;
 
   uploadFile(
-    request: file_pb.UploadFileRequest,
+    request: messages_file_message_pb.UploadFileRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: file_pb.UploadFileResponse) => void): grpcWeb.ClientReadableStream<file_pb.UploadFileResponse>;
+               response: messages_file_message_pb.UploadFileResponse) => void): grpcWeb.ClientReadableStream<messages_file_message_pb.UploadFileResponse>;
 
   uploadFile(
-    request: file_pb.UploadFileRequest,
+    request: messages_file_message_pb.UploadFileRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: file_pb.UploadFileResponse) => void) {
+               response: messages_file_message_pb.UploadFileResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -85,29 +85,29 @@ export class FileServiceClient {
   methodDescriptorDownloadFile = new grpcWeb.MethodDescriptor(
     '/file_api.FileService/DownloadFile',
     grpcWeb.MethodType.UNARY,
-    file_pb.DownloadFileRequest,
-    file_pb.DownloadFileResponse,
-    (request: file_pb.DownloadFileRequest) => {
+    messages_file_message_pb.DownloadFileRequest,
+    messages_file_message_pb.DownloadFileResponse,
+    (request: messages_file_message_pb.DownloadFileRequest) => {
       return request.serializeBinary();
     },
-    file_pb.DownloadFileResponse.deserializeBinary
+    messages_file_message_pb.DownloadFileResponse.deserializeBinary
   );
 
   downloadFile(
-    request: file_pb.DownloadFileRequest,
-    metadata: grpcWeb.Metadata | null): Promise<file_pb.DownloadFileResponse>;
+    request: messages_file_message_pb.DownloadFileRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_file_message_pb.DownloadFileResponse>;
 
   downloadFile(
-    request: file_pb.DownloadFileRequest,
+    request: messages_file_message_pb.DownloadFileRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: file_pb.DownloadFileResponse) => void): grpcWeb.ClientReadableStream<file_pb.DownloadFileResponse>;
+               response: messages_file_message_pb.DownloadFileResponse) => void): grpcWeb.ClientReadableStream<messages_file_message_pb.DownloadFileResponse>;
 
   downloadFile(
-    request: file_pb.DownloadFileRequest,
+    request: messages_file_message_pb.DownloadFileRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: file_pb.DownloadFileResponse) => void) {
+               response: messages_file_message_pb.DownloadFileResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +

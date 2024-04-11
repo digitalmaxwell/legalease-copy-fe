@@ -17,7 +17,7 @@
 
 import * as grpcWeb from 'grpc-web';
 
-import * as auth_pb from './auth_pb';
+import * as messages_auth_message_pb from './messages/auth.message_pb';
 
 
 export class AuthServiceClient {
@@ -42,29 +42,29 @@ export class AuthServiceClient {
   methodDescriptorMe = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/Me',
     grpcWeb.MethodType.UNARY,
-    auth_pb.AuthRequest,
-    auth_pb.AuthResponse,
-    (request: auth_pb.AuthRequest) => {
+    messages_auth_message_pb.AuthRequest,
+    messages_auth_message_pb.AuthResponse,
+    (request: messages_auth_message_pb.AuthRequest) => {
       return request.serializeBinary();
     },
-    auth_pb.AuthResponse.deserializeBinary
+    messages_auth_message_pb.AuthResponse.deserializeBinary
   );
 
   me(
-    request: auth_pb.AuthRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.AuthResponse>;
+    request: messages_auth_message_pb.AuthRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.AuthResponse>;
 
   me(
-    request: auth_pb.AuthRequest,
+    request: messages_auth_message_pb.AuthRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: auth_pb.AuthResponse) => void): grpcWeb.ClientReadableStream<auth_pb.AuthResponse>;
+               response: messages_auth_message_pb.AuthResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.AuthResponse>;
 
   me(
-    request: auth_pb.AuthRequest,
+    request: messages_auth_message_pb.AuthRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.AuthResponse) => void) {
+               response: messages_auth_message_pb.AuthResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -85,29 +85,29 @@ export class AuthServiceClient {
   methodDescriptorLogin = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/Login',
     grpcWeb.MethodType.UNARY,
-    auth_pb.LoginRequest,
-    auth_pb.LoginResponse,
-    (request: auth_pb.LoginRequest) => {
+    messages_auth_message_pb.LoginRequest,
+    messages_auth_message_pb.LoginResponse,
+    (request: messages_auth_message_pb.LoginRequest) => {
       return request.serializeBinary();
     },
-    auth_pb.LoginResponse.deserializeBinary
+    messages_auth_message_pb.LoginResponse.deserializeBinary
   );
 
   login(
-    request: auth_pb.LoginRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.LoginResponse>;
+    request: messages_auth_message_pb.LoginRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.LoginResponse>;
 
   login(
-    request: auth_pb.LoginRequest,
+    request: messages_auth_message_pb.LoginRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: auth_pb.LoginResponse) => void): grpcWeb.ClientReadableStream<auth_pb.LoginResponse>;
+               response: messages_auth_message_pb.LoginResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.LoginResponse>;
 
   login(
-    request: auth_pb.LoginRequest,
+    request: messages_auth_message_pb.LoginRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.LoginResponse) => void) {
+               response: messages_auth_message_pb.LoginResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -128,29 +128,29 @@ export class AuthServiceClient {
   methodDescriptorLoginAD = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/LoginAD',
     grpcWeb.MethodType.UNARY,
-    auth_pb.LoginRequest,
-    auth_pb.LoginResponse,
-    (request: auth_pb.LoginRequest) => {
+    messages_auth_message_pb.LoginRequest,
+    messages_auth_message_pb.LoginResponse,
+    (request: messages_auth_message_pb.LoginRequest) => {
       return request.serializeBinary();
     },
-    auth_pb.LoginResponse.deserializeBinary
+    messages_auth_message_pb.LoginResponse.deserializeBinary
   );
 
   loginAD(
-    request: auth_pb.LoginRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.LoginResponse>;
+    request: messages_auth_message_pb.LoginRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.LoginResponse>;
 
   loginAD(
-    request: auth_pb.LoginRequest,
+    request: messages_auth_message_pb.LoginRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: auth_pb.LoginResponse) => void): grpcWeb.ClientReadableStream<auth_pb.LoginResponse>;
+               response: messages_auth_message_pb.LoginResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.LoginResponse>;
 
   loginAD(
-    request: auth_pb.LoginRequest,
+    request: messages_auth_message_pb.LoginRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.LoginResponse) => void) {
+               response: messages_auth_message_pb.LoginResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -168,118 +168,32 @@ export class AuthServiceClient {
     this.methodDescriptorLoginAD);
   }
 
-  methodDescriptorCreateUser = new grpcWeb.MethodDescriptor(
-    '/auth_api.AuthService/CreateUser',
-    grpcWeb.MethodType.UNARY,
-    auth_pb.CreateUserRequest,
-    auth_pb.CreateUserResponse,
-    (request: auth_pb.CreateUserRequest) => {
-      return request.serializeBinary();
-    },
-    auth_pb.CreateUserResponse.deserializeBinary
-  );
-
-  createUser(
-    request: auth_pb.CreateUserRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.CreateUserResponse>;
-
-  createUser(
-    request: auth_pb.CreateUserRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback: (err: grpcWeb.RpcError,
-               response: auth_pb.CreateUserResponse) => void): grpcWeb.ClientReadableStream<auth_pb.CreateUserResponse>;
-
-  createUser(
-    request: auth_pb.CreateUserRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.CreateUserResponse) => void) {
-    if (callback !== undefined) {
-      return this.client_.rpcCall(
-        this.hostname_ +
-          '/auth_api.AuthService/CreateUser',
-        request,
-        metadata || {},
-        this.methodDescriptorCreateUser,
-        callback);
-    }
-    return this.client_.unaryCall(
-    this.hostname_ +
-      '/auth_api.AuthService/CreateUser',
-    request,
-    metadata || {},
-    this.methodDescriptorCreateUser);
-  }
-
-  methodDescriptorRefreshToken = new grpcWeb.MethodDescriptor(
-    '/auth_api.AuthService/RefreshToken',
-    grpcWeb.MethodType.UNARY,
-    auth_pb.RefreshTokenRequest,
-    auth_pb.RefreshTokenResponse,
-    (request: auth_pb.RefreshTokenRequest) => {
-      return request.serializeBinary();
-    },
-    auth_pb.RefreshTokenResponse.deserializeBinary
-  );
-
-  refreshToken(
-    request: auth_pb.RefreshTokenRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.RefreshTokenResponse>;
-
-  refreshToken(
-    request: auth_pb.RefreshTokenRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback: (err: grpcWeb.RpcError,
-               response: auth_pb.RefreshTokenResponse) => void): grpcWeb.ClientReadableStream<auth_pb.RefreshTokenResponse>;
-
-  refreshToken(
-    request: auth_pb.RefreshTokenRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.RefreshTokenResponse) => void) {
-    if (callback !== undefined) {
-      return this.client_.rpcCall(
-        this.hostname_ +
-          '/auth_api.AuthService/RefreshToken',
-        request,
-        metadata || {},
-        this.methodDescriptorRefreshToken,
-        callback);
-    }
-    return this.client_.unaryCall(
-    this.hostname_ +
-      '/auth_api.AuthService/RefreshToken',
-    request,
-    metadata || {},
-    this.methodDescriptorRefreshToken);
-  }
-
   methodDescriptorConfirmation = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/Confirmation',
     grpcWeb.MethodType.UNARY,
-    auth_pb.ConfirmationRequest,
-    auth_pb.ConfirmationResponse,
-    (request: auth_pb.ConfirmationRequest) => {
+    messages_auth_message_pb.ConfirmationRequest,
+    messages_auth_message_pb.ConfirmationResponse,
+    (request: messages_auth_message_pb.ConfirmationRequest) => {
       return request.serializeBinary();
     },
-    auth_pb.ConfirmationResponse.deserializeBinary
+    messages_auth_message_pb.ConfirmationResponse.deserializeBinary
   );
 
   confirmation(
-    request: auth_pb.ConfirmationRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.ConfirmationResponse>;
+    request: messages_auth_message_pb.ConfirmationRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.ConfirmationResponse>;
 
   confirmation(
-    request: auth_pb.ConfirmationRequest,
+    request: messages_auth_message_pb.ConfirmationRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: auth_pb.ConfirmationResponse) => void): grpcWeb.ClientReadableStream<auth_pb.ConfirmationResponse>;
+               response: messages_auth_message_pb.ConfirmationResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.ConfirmationResponse>;
 
   confirmation(
-    request: auth_pb.ConfirmationRequest,
+    request: messages_auth_message_pb.ConfirmationRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.ConfirmationResponse) => void) {
+               response: messages_auth_message_pb.ConfirmationResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -300,29 +214,29 @@ export class AuthServiceClient {
   methodDescriptorResendConfirmationCode = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/ResendConfirmationCode',
     grpcWeb.MethodType.UNARY,
-    auth_pb.ResendConfirmationCodeRequest,
-    auth_pb.ResendConfirmationCodeResponse,
-    (request: auth_pb.ResendConfirmationCodeRequest) => {
+    messages_auth_message_pb.ResendConfirmationCodeRequest,
+    messages_auth_message_pb.ResendConfirmationCodeResponse,
+    (request: messages_auth_message_pb.ResendConfirmationCodeRequest) => {
       return request.serializeBinary();
     },
-    auth_pb.ResendConfirmationCodeResponse.deserializeBinary
+    messages_auth_message_pb.ResendConfirmationCodeResponse.deserializeBinary
   );
 
   resendConfirmationCode(
-    request: auth_pb.ResendConfirmationCodeRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.ResendConfirmationCodeResponse>;
+    request: messages_auth_message_pb.ResendConfirmationCodeRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.ResendConfirmationCodeResponse>;
 
   resendConfirmationCode(
-    request: auth_pb.ResendConfirmationCodeRequest,
+    request: messages_auth_message_pb.ResendConfirmationCodeRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: auth_pb.ResendConfirmationCodeResponse) => void): grpcWeb.ClientReadableStream<auth_pb.ResendConfirmationCodeResponse>;
+               response: messages_auth_message_pb.ResendConfirmationCodeResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.ResendConfirmationCodeResponse>;
 
   resendConfirmationCode(
-    request: auth_pb.ResendConfirmationCodeRequest,
+    request: messages_auth_message_pb.ResendConfirmationCodeRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.ResendConfirmationCodeResponse) => void) {
+               response: messages_auth_message_pb.ResendConfirmationCodeResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -340,32 +254,118 @@ export class AuthServiceClient {
     this.methodDescriptorResendConfirmationCode);
   }
 
+  methodDescriptorCreateUser = new grpcWeb.MethodDescriptor(
+    '/auth_api.AuthService/CreateUser',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.CreateUserRequest,
+    messages_auth_message_pb.CreateUserResponse,
+    (request: messages_auth_message_pb.CreateUserRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.CreateUserResponse.deserializeBinary
+  );
+
+  createUser(
+    request: messages_auth_message_pb.CreateUserRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.CreateUserResponse>;
+
+  createUser(
+    request: messages_auth_message_pb.CreateUserRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.CreateUserResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.CreateUserResponse>;
+
+  createUser(
+    request: messages_auth_message_pb.CreateUserRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.CreateUserResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/auth_api.AuthService/CreateUser',
+        request,
+        metadata || {},
+        this.methodDescriptorCreateUser,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/auth_api.AuthService/CreateUser',
+    request,
+    metadata || {},
+    this.methodDescriptorCreateUser);
+  }
+
+  methodDescriptorRefreshToken = new grpcWeb.MethodDescriptor(
+    '/auth_api.AuthService/RefreshToken',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.RefreshTokenRequest,
+    messages_auth_message_pb.RefreshTokenResponse,
+    (request: messages_auth_message_pb.RefreshTokenRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.RefreshTokenResponse.deserializeBinary
+  );
+
+  refreshToken(
+    request: messages_auth_message_pb.RefreshTokenRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.RefreshTokenResponse>;
+
+  refreshToken(
+    request: messages_auth_message_pb.RefreshTokenRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RefreshTokenResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.RefreshTokenResponse>;
+
+  refreshToken(
+    request: messages_auth_message_pb.RefreshTokenRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RefreshTokenResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/auth_api.AuthService/RefreshToken',
+        request,
+        metadata || {},
+        this.methodDescriptorRefreshToken,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/auth_api.AuthService/RefreshToken',
+    request,
+    metadata || {},
+    this.methodDescriptorRefreshToken);
+  }
+
   methodDescriptorChangePassword = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/ChangePassword',
     grpcWeb.MethodType.UNARY,
-    auth_pb.ChangePasswordRequest,
-    auth_pb.ChangePasswordResponse,
-    (request: auth_pb.ChangePasswordRequest) => {
+    messages_auth_message_pb.ChangePasswordRequest,
+    messages_auth_message_pb.ChangePasswordResponse,
+    (request: messages_auth_message_pb.ChangePasswordRequest) => {
       return request.serializeBinary();
     },
-    auth_pb.ChangePasswordResponse.deserializeBinary
+    messages_auth_message_pb.ChangePasswordResponse.deserializeBinary
   );
 
   changePassword(
-    request: auth_pb.ChangePasswordRequest,
-    metadata: grpcWeb.Metadata | null): Promise<auth_pb.ChangePasswordResponse>;
+    request: messages_auth_message_pb.ChangePasswordRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.ChangePasswordResponse>;
 
   changePassword(
-    request: auth_pb.ChangePasswordRequest,
+    request: messages_auth_message_pb.ChangePasswordRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: auth_pb.ChangePasswordResponse) => void): grpcWeb.ClientReadableStream<auth_pb.ChangePasswordResponse>;
+               response: messages_auth_message_pb.ChangePasswordResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.ChangePasswordResponse>;
 
   changePassword(
-    request: auth_pb.ChangePasswordRequest,
+    request: messages_auth_message_pb.ChangePasswordRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: auth_pb.ChangePasswordResponse) => void) {
+               response: messages_auth_message_pb.ChangePasswordResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +

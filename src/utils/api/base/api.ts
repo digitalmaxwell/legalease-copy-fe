@@ -1,4 +1,5 @@
 import { AuthServiceClient } from "../protos/AuthServiceClientPb";
+import { ClaimsBFFControllerClient } from "../protos/Claims-bffServiceClientPb";
 
 /**
  * Internal, static class to hold the Envoy URL
@@ -50,4 +51,14 @@ export const getAuthRequest = (token: string, isLogin: boolean): AuthServiceClie
 				streamInterceptors: [new AuthInterceptor(token)]
 			};
 	return new AuthServiceClient(grpcBase.getEnvoyUrl, null, clientOptions);
+};
+
+export const getAuthRequestBff = (token: string, isLogin: boolean): ClaimsBFFControllerClient => {
+	const clientOptions = isLogin
+		? undefined
+		: {
+				unaryInterceptors: [new AuthInterceptor(token)],
+				streamInterceptors: [new AuthInterceptor(token)]
+			};
+	return new ClaimsBFFControllerClient(grpcBase.getEnvoyUrl, null, clientOptions);
 };

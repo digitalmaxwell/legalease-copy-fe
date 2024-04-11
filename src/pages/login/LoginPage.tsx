@@ -6,7 +6,7 @@ import logo from "../../assets/images/logo.png";
 
 // Utils
 import { login, login_ad } from "../../utils/api/auth";
-import { LoginResponse } from "../../utils/api/protos/auth_pb";
+import { LoginResponse } from "../../utils/api/protos/messages/auth.message_pb";
 
 // Hooks
 import { useAuth } from "../../hooks/useAuth";
