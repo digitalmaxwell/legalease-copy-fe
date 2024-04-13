@@ -43,7 +43,7 @@ export const login = async (username: string, password: string): Promise<LoginRe
 	request.setUsernameOrEmail(username);
 	request.setPassword(password);
 
-	const client: AuthServiceClient = getAuthRequest("", true);
+	const client: ClaimsBFFControllerClient = getAuthRequestBff("", true);
 	return client
 		.login(request, null)
 		.then((response: LoginResponse) => response)

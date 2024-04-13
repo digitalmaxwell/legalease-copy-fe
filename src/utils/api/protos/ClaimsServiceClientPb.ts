@@ -39,47 +39,47 @@ export class ClaimsControllerServiceClient {
     this.options_ = options;
   }
 
-  methodDescriptorCreate = new grpcWeb.MethodDescriptor(
-    '/claims_api.ClaimsControllerService/Create',
+  methodDescriptorUpsertClaim = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/UpsertClaim',
     grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.ClaimsCreateRequest,
-    messages_claims_message_pb.ClaimsCreateResponse,
-    (request: messages_claims_message_pb.ClaimsCreateRequest) => {
+    messages_claims_message_pb.UpsertClaimRequest,
+    messages_claims_message_pb.UpsertClaimResponse,
+    (request: messages_claims_message_pb.UpsertClaimRequest) => {
       return request.serializeBinary();
     },
-    messages_claims_message_pb.ClaimsCreateResponse.deserializeBinary
+    messages_claims_message_pb.UpsertClaimResponse.deserializeBinary
   );
 
-  create(
-    request: messages_claims_message_pb.ClaimsCreateRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsCreateResponse>;
+  upsertClaim(
+    request: messages_claims_message_pb.UpsertClaimRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UpsertClaimResponse>;
 
-  create(
-    request: messages_claims_message_pb.ClaimsCreateRequest,
+  upsertClaim(
+    request: messages_claims_message_pb.UpsertClaimRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsCreateResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsCreateResponse>;
+               response: messages_claims_message_pb.UpsertClaimResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UpsertClaimResponse>;
 
-  create(
-    request: messages_claims_message_pb.ClaimsCreateRequest,
+  upsertClaim(
+    request: messages_claims_message_pb.UpsertClaimRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsCreateResponse) => void) {
+               response: messages_claims_message_pb.UpsertClaimResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/claims_api.ClaimsControllerService/Create',
+          '/claims_api.ClaimsControllerService/UpsertClaim',
         request,
         metadata || {},
-        this.methodDescriptorCreate,
+        this.methodDescriptorUpsertClaim,
         callback);
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/claims_api.ClaimsControllerService/Create',
+      '/claims_api.ClaimsControllerService/UpsertClaim',
     request,
     metadata || {},
-    this.methodDescriptorCreate);
+    this.methodDescriptorUpsertClaim);
   }
 
   methodDescriptorGet = new grpcWeb.MethodDescriptor(
@@ -123,49 +123,6 @@ export class ClaimsControllerServiceClient {
     request,
     metadata || {},
     this.methodDescriptorGet);
-  }
-
-  methodDescriptorPushClaimDueDate = new grpcWeb.MethodDescriptor(
-    '/claims_api.ClaimsControllerService/PushClaimDueDate',
-    grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.ClaimsPushDueDateRequest,
-    messages_claims_message_pb.ClaimsPushDueDateResponse,
-    (request: messages_claims_message_pb.ClaimsPushDueDateRequest) => {
-      return request.serializeBinary();
-    },
-    messages_claims_message_pb.ClaimsPushDueDateResponse.deserializeBinary
-  );
-
-  pushClaimDueDate(
-    request: messages_claims_message_pb.ClaimsPushDueDateRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsPushDueDateResponse>;
-
-  pushClaimDueDate(
-    request: messages_claims_message_pb.ClaimsPushDueDateRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsPushDueDateResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsPushDueDateResponse>;
-
-  pushClaimDueDate(
-    request: messages_claims_message_pb.ClaimsPushDueDateRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsPushDueDateResponse) => void) {
-    if (callback !== undefined) {
-      return this.client_.rpcCall(
-        this.hostname_ +
-          '/claims_api.ClaimsControllerService/PushClaimDueDate',
-        request,
-        metadata || {},
-        this.methodDescriptorPushClaimDueDate,
-        callback);
-    }
-    return this.client_.unaryCall(
-    this.hostname_ +
-      '/claims_api.ClaimsControllerService/PushClaimDueDate',
-    request,
-    metadata || {},
-    this.methodDescriptorPushClaimDueDate);
   }
 
   methodDescriptorList = new grpcWeb.MethodDescriptor(
