@@ -393,6 +393,32 @@ export class ClaimsListRequest extends jspb.Message {
   hasAsignedAnalystId(): boolean;
   clearAsignedAnalystId(): ClaimsListRequest;
 
+  getPage(): number;
+  setPage(value: number): ClaimsListRequest;
+
+  getLimit(): number;
+  setLimit(value: number): ClaimsListRequest;
+
+  getSortField(): string;
+  setSortField(value: string): ClaimsListRequest;
+  hasSortField(): boolean;
+  clearSortField(): ClaimsListRequest;
+
+  getSortDir(): string;
+  setSortDir(value: string): ClaimsListRequest;
+  hasSortDir(): boolean;
+  clearSortDir(): ClaimsListRequest;
+
+  getSearchField(): string;
+  setSearchField(value: string): ClaimsListRequest;
+  hasSearchField(): boolean;
+  clearSearchField(): ClaimsListRequest;
+
+  getSearchString(): string;
+  setSearchString(value: string): ClaimsListRequest;
+  hasSearchString(): boolean;
+  clearSearchString(): ClaimsListRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsListRequest.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsListRequest): ClaimsListRequest.AsObject;
@@ -404,11 +430,37 @@ export class ClaimsListRequest extends jspb.Message {
 export namespace ClaimsListRequest {
   export type AsObject = {
     asignedAnalystId?: number,
+    page: number,
+    limit: number,
+    sortField?: string,
+    sortDir?: string,
+    searchField?: string,
+    searchString?: string,
   }
 
   export enum AsignedAnalystIdCase { 
     _ASIGNED_ANALYST_ID_NOT_SET = 0,
     ASIGNED_ANALYST_ID = 1,
+  }
+
+  export enum SortFieldCase { 
+    _SORT_FIELD_NOT_SET = 0,
+    SORT_FIELD = 4,
+  }
+
+  export enum SortDirCase { 
+    _SORT_DIR_NOT_SET = 0,
+    SORT_DIR = 5,
+  }
+
+  export enum SearchFieldCase { 
+    _SEARCH_FIELD_NOT_SET = 0,
+    SEARCH_FIELD = 6,
+  }
+
+  export enum SearchStringCase { 
+    _SEARCH_STRING_NOT_SET = 0,
+    SEARCH_STRING = 7,
   }
 }
 

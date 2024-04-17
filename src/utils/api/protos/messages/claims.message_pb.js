@@ -3259,7 +3259,13 @@ proto.claims_messages.ClaimsListRequest.prototype.toObject = function(opt_includ
  */
 proto.claims_messages.ClaimsListRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    asignedAnalystId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    asignedAnalystId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    page: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    sortField: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    sortDir: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    searchField: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    searchString: jspb.Message.getFieldWithDefault(msg, 7, "")
   };
 
   if (includeInstance) {
@@ -3300,6 +3306,30 @@ proto.claims_messages.ClaimsListRequest.deserializeBinaryFromReader = function(m
       var value = /** @type {number} */ (reader.readInt32());
       msg.setAsignedAnalystId(value);
       break;
+    case 2:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setPage(value);
+      break;
+    case 3:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setLimit(value);
+      break;
+    case 4:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSortField(value);
+      break;
+    case 5:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSortDir(value);
+      break;
+    case 6:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSearchField(value);
+      break;
+    case 7:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSearchString(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -3333,6 +3363,48 @@ proto.claims_messages.ClaimsListRequest.serializeBinaryToWriter = function(messa
   if (f != null) {
     writer.writeInt32(
       1,
+      f
+    );
+  }
+  f = message.getPage();
+  if (f !== 0) {
+    writer.writeInt32(
+      2,
+      f
+    );
+  }
+  f = message.getLimit();
+  if (f !== 0) {
+    writer.writeInt32(
+      3,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 4));
+  if (f != null) {
+    writer.writeString(
+      4,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 5));
+  if (f != null) {
+    writer.writeString(
+      5,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 6));
+  if (f != null) {
+    writer.writeString(
+      6,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 7));
+  if (f != null) {
+    writer.writeString(
+      7,
       f
     );
   }
@@ -3372,6 +3444,186 @@ proto.claims_messages.ClaimsListRequest.prototype.clearAsignedAnalystId = functi
  */
 proto.claims_messages.ClaimsListRequest.prototype.hasAsignedAnalystId = function() {
   return jspb.Message.getField(this, 1) != null;
+};
+
+
+/**
+ * optional int32 page = 2;
+ * @return {number}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.getPage = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 2, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.setPage = function(value) {
+  return jspb.Message.setProto3IntField(this, 2, value);
+};
+
+
+/**
+ * optional int32 limit = 3;
+ * @return {number}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.getLimit = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 3, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.setLimit = function(value) {
+  return jspb.Message.setProto3IntField(this, 3, value);
+};
+
+
+/**
+ * optional string sort_field = 4;
+ * @return {string}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.getSortField = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 4, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.setSortField = function(value) {
+  return jspb.Message.setField(this, 4, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.clearSortField = function() {
+  return jspb.Message.setField(this, 4, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.hasSortField = function() {
+  return jspb.Message.getField(this, 4) != null;
+};
+
+
+/**
+ * optional string sort_dir = 5;
+ * @return {string}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.getSortDir = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 5, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.setSortDir = function(value) {
+  return jspb.Message.setField(this, 5, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.clearSortDir = function() {
+  return jspb.Message.setField(this, 5, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.hasSortDir = function() {
+  return jspb.Message.getField(this, 5) != null;
+};
+
+
+/**
+ * optional string search_field = 6;
+ * @return {string}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.getSearchField = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 6, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.setSearchField = function(value) {
+  return jspb.Message.setField(this, 6, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.clearSearchField = function() {
+  return jspb.Message.setField(this, 6, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.hasSearchField = function() {
+  return jspb.Message.getField(this, 6) != null;
+};
+
+
+/**
+ * optional string search_string = 7;
+ * @return {string}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.getSearchString = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 7, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.setSearchString = function(value) {
+  return jspb.Message.setField(this, 7, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.ClaimsListRequest} returns this
+ */
+proto.claims_messages.ClaimsListRequest.prototype.clearSearchString = function() {
+  return jspb.Message.setField(this, 7, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.ClaimsListRequest.prototype.hasSearchString = function() {
+  return jspb.Message.getField(this, 7) != null;
 };
 
 
