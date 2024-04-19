@@ -13,7 +13,7 @@ interface DueTodayProps {
 	handleFetchClaims: (cacheKey: string) => void;
 }
 
-const defaultClaimsParans: Partial<IParams> = {
+const defaultClaimsParams: Partial<IParams> = {
 	sortDirection: SortDirection.Asc,
 	sortField: "id"
 };
@@ -40,7 +40,7 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 			refetchTrigger={handleFetchClaims}
 			customHeaderActions={getCustomHeader()}
 			customSelectedActions={getCustomSelectedActions}
-			defaultParams={defaultClaimsParans}
+			defaultParams={defaultClaimsParams}
 			existingParams={searchParams}
 			shouldUpdateUrl={true}
 		/>
