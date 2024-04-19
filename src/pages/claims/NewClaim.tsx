@@ -14,8 +14,13 @@ import {
 	useSteps
 } from "@chakra-ui/react";
 import { Claim } from "../../utils/types";
-import { initEmptyClaim } from "../../utils/helpers";
+import { convertBffClaimToLocalClaim, initEmptyClaim } from "../../utils/helpers";
 import BasicInfo from "./steps/BasicInfo";
+import { cloneDeep, merge } from "lodash";
+import LoadingSpinner from "../../shared/LoadingSpinner/LoadingSpinner";
+import { upsertClaim } from "../../utils/api/claims";
+import { Claim as BffClaim, UpsertClaimResponse } from "../../utils/api/protos/messages/claims.message_pb";
+import useClaimsToast from "../../hooks/useToast";
 
 interface NewClaimProps {}
 
@@ -28,11 +33,34 @@ const steps = [
 ];
 
 const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): ReactElement => {
+	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [newClaim, setNewClaim] = useState<Claim>(initEmptyClaim());
 	const { activeStep, setActiveStep } = useSteps({
 		index: 0,
 		count: steps.length
 	});
+
+	// Hooks
+	const toast = useClaimsToast();
+
+	const handleClaimUpsert = async (updatedClaim: Claim): Promise<void> => {
+		setIsLoading(true);
+
+		// Make upsert request to BFF
+		upsertClaim("", updatedClaim)
+			.then((response: UpsertClaimResponse) => {
+				// Update local copy with returned value
+				const responseClaim: BffClaim | undefined = response.getClaim();
+				if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
+				handleStepClick(activeStep + 1);
+			})
+			.catch((err) => {
+				// If bad call, merge anyway to persist local changes
+				setNewClaim(merge(newClaim, updatedClaim));
+				toast("Error", err.toString(), "error", 5000);
+			})
+			.finally(() => setIsLoading(false));
+	};
 
 	const handleStepClick = (index: number): void => {
 		// if (index <= activeStep && index !== activeStep) setActiveStep(index);
@@ -41,7 +69,13 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		setActiveStep(index);
 	};
 
-	return (
+	const handleStepClaimUpdate = async (updatedClaim: Claim): Promise<void> => {
+		await handleClaimUpsert(updatedClaim);
+	};
+
+	return isLoading ? (
+		<LoadingSpinner />
+	) : (
 		<>
 			<LayoutWrapper>
 				<Box data-testid="new-claim-wrapper" padding="10px">
@@ -62,7 +96,9 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 						</Stepper>
 					</Box>
 					<Box data-testid="new-claim-content-wrapper" margin="5px">
-						{activeStep === 0 && <BasicInfo />}
+						{activeStep === 0 && (
+							<BasicInfo claimsData={cloneDeep(newClaim)} handleClaimUpdate={handleStepClaimUpdate} />
+						)}
 						{activeStep === 1 && <>Hello1!!</>}
 					</Box>
 				</Box>

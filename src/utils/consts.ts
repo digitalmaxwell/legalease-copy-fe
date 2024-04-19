@@ -10,6 +10,12 @@ export enum EnvKeys {
 	UserCookieKey
 }
 
+/**
+ * Quite literally an empty function. Avoids eslint no-empty-function problems
+ * @returns undefined
+ */
+export const emptyFunc = () => undefined;
+
 export const dummyPaginatedApiResponse: PaginatedApiResponse = {
 	data: [],
 	meta: {} as PaginationResponse,

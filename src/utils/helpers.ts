@@ -1,5 +1,9 @@
+import dayjs, { Dayjs } from "dayjs";
 import { ClaimState } from "./consts";
+import { Claim as BffClaim } from "./api/protos/messages/claims.message_pb";
 import { Claim } from "./types";
+import { merge } from "lodash";
+// import utc from "dayjs/plugin/utc";
 
 /**
  * Helper function to convert a unix timestamp to the local datetime
@@ -13,13 +17,21 @@ export const convertUnixTimestampToLocalDate = (timestamp: number): Date => {
 	return localDate;
 };
 
+/**
+ * Helper function to return the current Date in UTC
+ * @returns Date object in UTC Timezone
+ */
 export const utcNow = (): Date => new Date(`${new Date().toString()} UTC`);
 
+/**
+ * Helper function to init a new, empty Claims object with default values
+ * @returns Claims object
+ */
 export const initEmptyClaim = (): Claim => {
 	const newClaim: Claim = {
-		caseId: -1,
-		attyId: -1,
-		memberId: -1,
+		caseId: undefined,
+		attyId: undefined,
+		memberId: undefined,
 		dateOfInitialConsultation: new Date(),
 		finalDateOfService: new Date(),
 		assignedAnalyst: 0,
@@ -31,4 +43,52 @@ export const initEmptyClaim = (): Claim => {
 	};
 
 	return newClaim;
+};
+
+export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
+	let convertedClaim: Partial<Claim> = {
+		attyId: bffClaim.getAttyId(),
+		memberId: bffClaim.getMemberId(),
+		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
+		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation())
+	};
+
+	// For development purposes, please fill this out later
+	return merge(initEmptyClaim(), convertedClaim);
+};
+
+/**
+ * This is a helper function used to adjust DatePicker values in the following scenarios:
+ * * Chakra-UI DatePicker is a wrapper around the native `<input type="date" />` element, this element
+ * 		selects the chosen date in UTC. However, when creating a JS Date object, it converts from UTC to local time.
+ * 		This creates the scenario in which the user selects 4/24 in UTC which can resolve to 4/23 because of UTC offset
+ * @param date string date or Date object
+ * @returns Date object with UTC offset added back to the Date
+ */
+export const adjustDatePickerOffset = (date: string | Date): Date => {
+	let rawDate: Date;
+	// If the input is of type string, create new Date
+	if (typeof date === "string") {
+		rawDate = new Date(date);
+	} else rawDate = date;
+	// Convert to dayjs object for ease of functionality
+	let newDate: Dayjs = dayjs(rawDate);
+	// Add the offset minutes
+	newDate = newDate.add(rawDate.getTimezoneOffset(), "minutes");
+	// Return result
+	return newDate.toDate();
+};
+
+/**
+ * Given a Date in local Timezone, converts it to UTC and then returns an Int64
+ * representation of the Date. Mostly used for BFF Operations
+ * @param date Date in local Timezone
+ * @returns Int64 representation of UTC Date
+ */
+export const dateToInt64UTC = (date: Date): number => {
+	// Retrieve the UTC Date
+	let newDate: Date = adjustDatePickerOffset(date);
+	let utcResult = newDate.getTime();
+
+	return utcResult;
 };

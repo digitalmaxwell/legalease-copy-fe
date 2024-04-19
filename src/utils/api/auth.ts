@@ -1,5 +1,5 @@
 // Base Client
-import { getAuthRequest, getAuthRequestBff } from "./base/api";
+import { getAuthRequest, getBffRequest } from "./base/api";
 import { AuthServiceClient } from "./protos/AuthServiceClientPb";
 
 // Protos
@@ -43,7 +43,7 @@ export const login = async (username: string, password: string): Promise<LoginRe
 	request.setUsernameOrEmail(username);
 	request.setPassword(password);
 
-	const client: ClaimsBFFControllerClient = getAuthRequestBff("", true);
+	const client: ClaimsBFFControllerClient = getBffRequest("", true);
 	return client
 		.login(request, null)
 		.then((response: LoginResponse) => response)
@@ -58,7 +58,7 @@ export const login_ad = async (username: string, password: string): Promise<Logi
 	request.setUsernameOrEmail(username);
 	request.setPassword(password);
 
-	const client: ClaimsBFFControllerClient = getAuthRequestBff("", true);
+	const client: ClaimsBFFControllerClient = getBffRequest("", true);
 	return client
 		.loginAD(request, null)
 		.then((response: LoginResponse) => response)

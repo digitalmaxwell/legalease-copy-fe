@@ -70,6 +70,24 @@ export interface PaginatedApiResponse {
 	error?: string;
 }
 
+/**
+ * Used for <DetailField type="chakra-select" />
+ */
+export interface ChakraSelectOption {
+	label: string;
+	value: string;
+	// options?: figure this out later
+}
+
+/**
+ * Used for <DetailField type="select" />
+ */
+export interface SelectOption {
+	// Resolves down to:
+	// [Value]: DisplayLabel
+	[id: string]: string;
+}
+
 export interface User {
 	id: number;
 	username: string;
@@ -109,9 +127,9 @@ export interface ClaimDocument {
 
 export interface Claim {
 	claimId?: number;
-	caseId: number;
-	attyId: number;
-	memberId: number;
+	caseId?: number;
+	attyId?: number;
+	memberId?: number;
 	dateOfInitialConsultation: Date;
 	finalDateOfService: Date;
 	assignedAnalyst: number;

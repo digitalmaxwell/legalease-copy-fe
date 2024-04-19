@@ -163,6 +163,11 @@ export class ClaimsService extends jspb.Message {
   clearBillingList(): ClaimsService;
   addBilling(value?: Billing, index?: number): Billing;
 
+  getDocumentsList(): Array<ClaimsDocument>;
+  setDocumentsList(value: Array<ClaimsDocument>): ClaimsService;
+  clearDocumentsList(): ClaimsService;
+  addDocuments(value?: ClaimsDocument, index?: number): ClaimsDocument;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsService.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsService): ClaimsService.AsObject;
@@ -177,6 +182,7 @@ export namespace ClaimsService {
     legalBenefitId: number,
     serviceProvidedFor: MemberType,
     billingList: Array<Billing.AsObject>,
+    documentsList: Array<ClaimsDocument.AsObject>,
   }
 }
 
@@ -246,11 +252,6 @@ export class Claim extends jspb.Message {
   hasBillingTotal(): boolean;
   clearBillingTotal(): Claim;
 
-  getDocumentsList(): Array<ClaimsDocument>;
-  setDocumentsList(value: Array<ClaimsDocument>): Claim;
-  clearDocumentsList(): Claim;
-  addDocuments(value?: ClaimsDocument, index?: number): ClaimsDocument;
-
   getDueInDays(): number;
   setDueInDays(value: number): Claim;
 
@@ -278,7 +279,6 @@ export namespace Claim {
     billingNonCoveredFees?: google_type_decimal_pb.Decimal.AsObject,
     billingNonCoveredServicesHours?: google_type_decimal_pb.Decimal.AsObject,
     billingTotal?: google_type_decimal_pb.Decimal.AsObject,
-    documentsList: Array<ClaimsDocument.AsObject>,
     dueInDays: number,
     state: ClaimsState,
   }

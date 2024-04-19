@@ -1577,7 +1577,7 @@ proto.claims_messages.Billing.prototype.hasHourly = function() {
  * @private {!Array<number>}
  * @const
  */
-proto.claims_messages.ClaimsService.repeatedFields_ = [4];
+proto.claims_messages.ClaimsService.repeatedFields_ = [4,5];
 
 
 
@@ -1614,7 +1614,9 @@ proto.claims_messages.ClaimsService.toObject = function(includeInstance, msg) {
     legalBenefitId: jspb.Message.getFieldWithDefault(msg, 2, 0),
     serviceProvidedFor: jspb.Message.getFieldWithDefault(msg, 3, 0),
     billingList: jspb.Message.toObjectList(msg.getBillingList(),
-    proto.claims_messages.Billing.toObject, includeInstance)
+    proto.claims_messages.Billing.toObject, includeInstance),
+    documentsList: jspb.Message.toObjectList(msg.getDocumentsList(),
+    proto.claims_messages.ClaimsDocument.toObject, includeInstance)
   };
 
   if (includeInstance) {
@@ -1667,6 +1669,11 @@ proto.claims_messages.ClaimsService.deserializeBinaryFromReader = function(msg, 
       var value = new proto.claims_messages.Billing;
       reader.readMessage(value,proto.claims_messages.Billing.deserializeBinaryFromReader);
       msg.addBilling(value);
+      break;
+    case 5:
+      var value = new proto.claims_messages.ClaimsDocument;
+      reader.readMessage(value,proto.claims_messages.ClaimsDocument.deserializeBinaryFromReader);
+      msg.addDocuments(value);
       break;
     default:
       reader.skipField();
@@ -1724,6 +1731,14 @@ proto.claims_messages.ClaimsService.serializeBinaryToWriter = function(message, 
       4,
       f,
       proto.claims_messages.Billing.serializeBinaryToWriter
+    );
+  }
+  f = message.getDocumentsList();
+  if (f.length > 0) {
+    writer.writeRepeatedMessage(
+      5,
+      f,
+      proto.claims_messages.ClaimsDocument.serializeBinaryToWriter
     );
   }
 };
@@ -1818,6 +1833,44 @@ proto.claims_messages.ClaimsService.prototype.addBilling = function(opt_value, o
  */
 proto.claims_messages.ClaimsService.prototype.clearBillingList = function() {
   return this.setBillingList([]);
+};
+
+
+/**
+ * repeated ClaimsDocument documents = 5;
+ * @return {!Array<!proto.claims_messages.ClaimsDocument>}
+ */
+proto.claims_messages.ClaimsService.prototype.getDocumentsList = function() {
+  return /** @type{!Array<!proto.claims_messages.ClaimsDocument>} */ (
+    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.ClaimsDocument, 5));
+};
+
+
+/**
+ * @param {!Array<!proto.claims_messages.ClaimsDocument>} value
+ * @return {!proto.claims_messages.ClaimsService} returns this
+*/
+proto.claims_messages.ClaimsService.prototype.setDocumentsList = function(value) {
+  return jspb.Message.setRepeatedWrapperField(this, 5, value);
+};
+
+
+/**
+ * @param {!proto.claims_messages.ClaimsDocument=} opt_value
+ * @param {number=} opt_index
+ * @return {!proto.claims_messages.ClaimsDocument}
+ */
+proto.claims_messages.ClaimsService.prototype.addDocuments = function(opt_value, opt_index) {
+  return jspb.Message.addToRepeatedWrapperField(this, 5, opt_value, proto.claims_messages.ClaimsDocument, opt_index);
+};
+
+
+/**
+ * Clears the list making it empty but non-null.
+ * @return {!proto.claims_messages.ClaimsService} returns this
+ */
+proto.claims_messages.ClaimsService.prototype.clearDocumentsList = function() {
+  return this.setDocumentsList([]);
 };
 
 
@@ -1978,7 +2031,7 @@ proto.claims_messages.ClaimsDocument.prototype.hasFile = function() {
  * @private {!Array<number>}
  * @const
  */
-proto.claims_messages.Claim.repeatedFields_ = [8,12];
+proto.claims_messages.Claim.repeatedFields_ = [8];
 
 
 
@@ -2023,10 +2076,8 @@ proto.claims_messages.Claim.toObject = function(includeInstance, msg) {
     billingNonCoveredFees: (f = msg.getBillingNonCoveredFees()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
     billingNonCoveredServicesHours: (f = msg.getBillingNonCoveredServicesHours()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
     billingTotal: (f = msg.getBillingTotal()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-    documentsList: jspb.Message.toObjectList(msg.getDocumentsList(),
-    proto.claims_messages.ClaimsDocument.toObject, includeInstance),
-    dueInDays: jspb.Message.getFieldWithDefault(msg, 13, 0),
-    state: jspb.Message.getFieldWithDefault(msg, 14, 0)
+    dueInDays: jspb.Message.getFieldWithDefault(msg, 12, 0),
+    state: jspb.Message.getFieldWithDefault(msg, 13, 0)
   };
 
   if (includeInstance) {
@@ -2112,15 +2163,10 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
       msg.setBillingTotal(value);
       break;
     case 12:
-      var value = new proto.claims_messages.ClaimsDocument;
-      reader.readMessage(value,proto.claims_messages.ClaimsDocument.deserializeBinaryFromReader);
-      msg.addDocuments(value);
-      break;
-    case 13:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setDueInDays(value);
       break;
-    case 14:
+    case 13:
       var value = /** @type {!proto.claims_messages.ClaimsState} */ (reader.readEnum());
       msg.setState(value);
       break;
@@ -2234,25 +2280,17 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
       google_type_decimal_pb.Decimal.serializeBinaryToWriter
     );
   }
-  f = message.getDocumentsList();
-  if (f.length > 0) {
-    writer.writeRepeatedMessage(
-      12,
-      f,
-      proto.claims_messages.ClaimsDocument.serializeBinaryToWriter
-    );
-  }
   f = message.getDueInDays();
   if (f !== 0) {
     writer.writeInt32(
-      13,
+      12,
       f
     );
   }
   f = message.getState();
   if (f !== 0.0) {
     writer.writeEnum(
-      14,
+      13,
       f
     );
   }
@@ -2571,49 +2609,11 @@ proto.claims_messages.Claim.prototype.hasBillingTotal = function() {
 
 
 /**
- * repeated ClaimsDocument documents = 12;
- * @return {!Array<!proto.claims_messages.ClaimsDocument>}
- */
-proto.claims_messages.Claim.prototype.getDocumentsList = function() {
-  return /** @type{!Array<!proto.claims_messages.ClaimsDocument>} */ (
-    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.ClaimsDocument, 12));
-};
-
-
-/**
- * @param {!Array<!proto.claims_messages.ClaimsDocument>} value
- * @return {!proto.claims_messages.Claim} returns this
-*/
-proto.claims_messages.Claim.prototype.setDocumentsList = function(value) {
-  return jspb.Message.setRepeatedWrapperField(this, 12, value);
-};
-
-
-/**
- * @param {!proto.claims_messages.ClaimsDocument=} opt_value
- * @param {number=} opt_index
- * @return {!proto.claims_messages.ClaimsDocument}
- */
-proto.claims_messages.Claim.prototype.addDocuments = function(opt_value, opt_index) {
-  return jspb.Message.addToRepeatedWrapperField(this, 12, opt_value, proto.claims_messages.ClaimsDocument, opt_index);
-};
-
-
-/**
- * Clears the list making it empty but non-null.
- * @return {!proto.claims_messages.Claim} returns this
- */
-proto.claims_messages.Claim.prototype.clearDocumentsList = function() {
-  return this.setDocumentsList([]);
-};
-
-
-/**
- * optional int32 due_in_days = 13;
+ * optional int32 due_in_days = 12;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getDueInDays = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 13, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 12, 0));
 };
 
 
@@ -2622,16 +2622,16 @@ proto.claims_messages.Claim.prototype.getDueInDays = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setDueInDays = function(value) {
-  return jspb.Message.setProto3IntField(this, 13, value);
+  return jspb.Message.setProto3IntField(this, 12, value);
 };
 
 
 /**
- * optional ClaimsState state = 14;
+ * optional ClaimsState state = 13;
  * @return {!proto.claims_messages.ClaimsState}
  */
 proto.claims_messages.Claim.prototype.getState = function() {
-  return /** @type {!proto.claims_messages.ClaimsState} */ (jspb.Message.getFieldWithDefault(this, 14, 0));
+  return /** @type {!proto.claims_messages.ClaimsState} */ (jspb.Message.getFieldWithDefault(this, 13, 0));
 };
 
 
@@ -2640,7 +2640,7 @@ proto.claims_messages.Claim.prototype.getState = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setState = function(value) {
-  return jspb.Message.setProto3EnumField(this, 14, value);
+  return jspb.Message.setProto3EnumField(this, 13, value);
 };
 
 
