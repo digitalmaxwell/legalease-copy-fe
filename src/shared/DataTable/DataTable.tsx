@@ -14,7 +14,7 @@ import DataTableHeaderActions from "./components/DataTableHeaderActions";
 import { KVP, SortDirection, DataTableColumn, PaginatedApiResponse, PaginationResponse } from "../../utils/types";
 
 // Hooks
-import useSearchParams, { IParams, StaticKeys } from "./hooks/useSearchParams";
+import useClaimsSearchParams, { IParams, StaticKeys } from "./hooks/useSearchParams";
 
 interface DataTableProps {
 	columns: Array<DataTableColumn>;
@@ -202,13 +202,15 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 		setCurrentSortDirection,
 		setParamModel,
 		getCacheKey
-	} = useSearchParams({
+	} = useClaimsSearchParams({
 		params: {
 			limit: defaultParams?.limit ?? 20,
 			model: defaultParams?.model ?? searchModel,
 			page: defaultParams?.page ?? 1,
 			sortDirection: defaultParams?.sortDirection ?? SortDirection.Asc,
-			sortField: defaultParams?.sortField ?? "id"
+			sortField: defaultParams?.sortField ?? "id",
+			searchField: defaultParams?.searchField ?? "",
+			searchString: defaultParams?.searchString ?? ""
 		},
 		existingParams: existingParams,
 		shouldUpdateUrl: shouldUpdateUrl,

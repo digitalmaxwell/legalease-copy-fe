@@ -40,6 +40,9 @@ import { emptyFunc } from "../../utils/consts";
 
 export type TextChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
 
+/**
+ * @TODO: This is gross, someone fix this :/
+ */
 interface DetailCustomFields {
 	isEdit: boolean;
 	isDeleteable?: boolean;

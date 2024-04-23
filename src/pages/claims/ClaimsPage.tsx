@@ -1,24 +1,41 @@
 import { FunctionComponent, ReactElement, useState } from "react";
-import LayoutWrapper from "../../shared/layout";
 import { Box, Tab, TabList, TabPanel, TabPanels, Tabs } from "@chakra-ui/react";
-import useIndex from "../../hooks/useIndex";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import DataTable from "../../shared/DataTable/DataTable";
-import { Claim, DataTableColumn, PaginatedApiResponse, SortDirection } from "../../utils/types";
+import { isEmpty } from "lodash";
+import { RpcError } from "grpc-web";
+
+// Components
+import LayoutWrapper from "../../shared/layout";
 import LinkableTableCell from "../../shared/DataTable/shared/LinkableTableCell";
-import { ClaimState, dummyPaginatedApiResponse } from "../../utils/consts";
-import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
 import LoadingSpinner from "../../shared/LoadingSpinner/LoadingSpinner";
 import DueToday from "./index/DueToday";
-import { isEmpty } from "lodash";
+
+// Hooks
+import useIndex from "../../hooks/useIndex";
+import { getCacheKeyObject } from "../../shared/DataTable/hooks/useSearchParams";
+import useClaimsToast from "../../hooks/useToast";
+
+// Utils
+import { DataTableColumn, PaginatedApiResponse } from "../../utils/types";
+import { dummyPaginatedApiResponse } from "../../utils/consts";
+import { getClaimsList } from "../../utils/api/claims";
+
+// Protos
+import { ClaimsListResponse } from "../../utils/api/protos/messages/claims.message_pb";
 
 interface ClaimsPageProps {}
 
+/**
+ * Define tabs on the page
+ */
 enum ClaimsTabs {
 	DueToday,
 	ComingUp
 }
 
+/**
+ * Define columns to show in the DataTable
+ */
 const columns: Array<DataTableColumn> = [
 	{
 		header: "Id",
@@ -41,6 +58,13 @@ const columns: Array<DataTableColumn> = [
 	}
 ];
 
+/**
+ * Handles the Claims listing page
+ * Shows different data depending on which tab is active
+ * Each individual tab is rendered as a child component
+ * @param props typeof: ClaimsPageProps
+ * @returns ReactElement
+ */
 const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps): ReactElement => {
 	// State
 	const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -54,17 +78,37 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 	});
 	const [searchParams] = useSearchParams();
 	const navigate = useNavigate();
+	const toast = useClaimsToast();
 
+	/**
+	 * Handles switching between active tabs
+	 * Note: Each tab has its own URL to allow for deep linking
+	 * @param index The index of the chosen tab
+	 */
 	const handleChangedTab = (index: number): void => {
 		setActiveTab(index);
 		navigate(`/claims/${getTabLabel(index)}?${getTabCacheKey(index)}`);
 	};
 
+	/**
+	 * Helper function to allow for child objects to trigger a fetch of Claims data
+	 * with the active tab's cacheKey
+	 * @param cacheKey The cacheKey of the currently active table
+	 */
 	const handleFetchClaimsData = (cacheKey: string): void => {
 		if (!isEmpty(cacheKey)) {
 			setIsLoading(true);
 			if (cacheKey !== localCacheKey) setLocalCacheKey(cacheKey);
-			// @TODO: Make networkcall
+			getClaimsList("test-token", getCacheKeyObject(cacheKey))
+				.then((response: ClaimsListResponse) => {
+					// Do nothing
+					// @TODO: The BFF/Core need to be updated to return PaginatedApiResponse
+					// Doesn't need to be exact 1:1 with LAMP but needs to return pagination
+					// metadata!
+				})
+				.catch((err) => {
+					toast("Error", (err as RpcError).message, "error");
+				});
 			setIsLoading(false);
 		}
 	};

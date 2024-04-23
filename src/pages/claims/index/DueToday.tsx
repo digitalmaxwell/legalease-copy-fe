@@ -1,9 +1,15 @@
 import { FunctionComponent, ReactElement } from "react";
-import { PaginatedApiResponse, DataTableColumn, SortDirection } from "../../../utils/types";
-import DataTable from "../../../shared/DataTable/DataTable";
-import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
 import { Button } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
+
+// Components
+import DataTable from "../../../shared/DataTable/DataTable";
+
+// Utils
+import { PaginatedApiResponse, DataTableColumn, SortDirection } from "../../../utils/types";
+
+// Hooks
+import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
 
 interface DueTodayProps {
 	claimsData: PaginatedApiResponse;
