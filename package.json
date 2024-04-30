@@ -44,6 +44,9 @@
       "react-app",
       "react-app/jest",
       "plugin:prettier/recommended"
+    ],
+    "ignorePatterns":[
+      "**/*.js"
     ]
   },
   "browserslist": {

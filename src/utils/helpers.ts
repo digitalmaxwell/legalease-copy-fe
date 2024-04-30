@@ -47,6 +47,7 @@ export const initEmptyClaim = (): Claim => {
 
 export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 	let convertedClaim: Partial<Claim> = {
+		claimId: bffClaim.getId(),
 		attyId: bffClaim.getAttyId(),
 		memberId: bffClaim.getMemberId(),
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
@@ -88,7 +89,7 @@ export const adjustDatePickerOffset = (date: string | Date): Date => {
 export const dateToInt64UTC = (date: Date): number => {
 	// Retrieve the UTC Date
 	let newDate: Date = adjustDatePickerOffset(date);
-	let utcResult = newDate.getTime();
+	let utcResult = parseInt((newDate.getTime() / 1000).toString());
 
 	return utcResult;
 };

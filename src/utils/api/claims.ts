@@ -1,7 +1,15 @@
-import { dateToInt64UTC } from "../helpers";
-import { Claim } from "../types";
 import { getBffRequest } from "./base/api";
-import { ClaimsControllerServiceClient } from "./protos/ClaimsServiceClientPb";
+
+// Types
+import { Claim } from "../types";
+
+// Helpers
+import { dateToInt64UTC } from "../helpers";
+
+// Hooks
+import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
+
+// Protos
 import {
 	Claim as BffClaim,
 	ClaimsListRequest,
@@ -9,12 +17,13 @@ import {
 	UpsertClaimRequest,
 	UpsertClaimResponse
 } from "./protos/messages/claims.message_pb";
-import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
+import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 
 export const upsertClaim = async (token: string, claim: Claim): Promise<UpsertClaimResponse> => {
 	const request: UpsertClaimRequest = new UpsertClaimRequest();
 	const bffClaim: BffClaim = new BffClaim();
 
+	if (claim.claimId) bffClaim.setId(claim.claimId);
 	if (claim.attyId) bffClaim.setAttyId(claim.attyId);
 	if (claim.memberId) bffClaim.setMemberId(claim.memberId);
 	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
@@ -22,7 +31,7 @@ export const upsertClaim = async (token: string, claim: Claim): Promise<UpsertCl
 
 	request.setClaim(bffClaim);
 
-	const client: ClaimsControllerServiceClient = getBffRequest(token, true);
+	const client: ClaimsBFFControllerClient = getBffRequest(token, true);
 	return client
 		.upsertClaim(request, {})
 		.then((response: UpsertClaimResponse) => response)
@@ -46,7 +55,7 @@ export const getClaimsList = async (
 	if (cacheKeyObject.searchString) request.setSearchString(cacheKeyObject.searchString);
 	if (assignedAnalystId) request.setAsignedAnalystId(assignedAnalystId);
 
-	const client: ClaimsControllerServiceClient = getBffRequest(token, true);
+	const client: ClaimsBFFControllerClient = getBffRequest(token, true);
 	return client
 		.list(request, {})
 		.then((response: ClaimsListResponse) => response)

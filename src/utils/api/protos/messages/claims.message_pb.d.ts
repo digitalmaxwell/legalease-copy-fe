@@ -148,9 +148,34 @@ export namespace Billing {
   }
 }
 
+export class ClaimsDocument extends jspb.Message {
+  getFile(): messages_file_message_pb.FileIdentifier | undefined;
+  setFile(value?: messages_file_message_pb.FileIdentifier): ClaimsDocument;
+  hasFile(): boolean;
+  clearFile(): ClaimsDocument;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsDocument.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsDocument): ClaimsDocument.AsObject;
+  static serializeBinaryToWriter(message: ClaimsDocument, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsDocument;
+  static deserializeBinaryFromReader(message: ClaimsDocument, reader: jspb.BinaryReader): ClaimsDocument;
+}
+
+export namespace ClaimsDocument {
+  export type AsObject = {
+    file?: messages_file_message_pb.FileIdentifier.AsObject,
+  }
+}
+
 export class ClaimsService extends jspb.Message {
   getId(): number;
   setId(value: number): ClaimsService;
+  hasId(): boolean;
+  clearId(): ClaimsService;
+
+  getClaimId(): number;
+  setClaimId(value: number): ClaimsService;
 
   getLegalBenefitId(): number;
   setLegalBenefitId(value: number): ClaimsService;
@@ -178,31 +203,17 @@ export class ClaimsService extends jspb.Message {
 
 export namespace ClaimsService {
   export type AsObject = {
-    id: number,
+    id?: number,
+    claimId: number,
     legalBenefitId: number,
     serviceProvidedFor: MemberType,
     billingList: Array<Billing.AsObject>,
     documentsList: Array<ClaimsDocument.AsObject>,
   }
-}
 
-export class ClaimsDocument extends jspb.Message {
-  getFile(): messages_file_message_pb.FileIdentifier | undefined;
-  setFile(value?: messages_file_message_pb.FileIdentifier): ClaimsDocument;
-  hasFile(): boolean;
-  clearFile(): ClaimsDocument;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): ClaimsDocument.AsObject;
-  static toObject(includeInstance: boolean, msg: ClaimsDocument): ClaimsDocument.AsObject;
-  static serializeBinaryToWriter(message: ClaimsDocument, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): ClaimsDocument;
-  static deserializeBinaryFromReader(message: ClaimsDocument, reader: jspb.BinaryReader): ClaimsDocument;
-}
-
-export namespace ClaimsDocument {
-  export type AsObject = {
-    file?: messages_file_message_pb.FileIdentifier.AsObject,
+  export enum IdCase { 
+    _ID_NOT_SET = 0,
+    ID = 1,
   }
 }
 
@@ -227,10 +238,10 @@ export class Claim extends jspb.Message {
   getFinalDateOfService(): number;
   setFinalDateOfService(value: number): Claim;
 
-  getAsignedAnalystId(): number;
-  setAsignedAnalystId(value: number): Claim;
-  hasAsignedAnalystId(): boolean;
-  clearAsignedAnalystId(): Claim;
+  getAssignedAnalystId(): number;
+  setAssignedAnalystId(value: number): Claim;
+  hasAssignedAnalystId(): boolean;
+  clearAssignedAnalystId(): Claim;
 
   getServicesList(): Array<ClaimsService>;
   setServicesList(value: Array<ClaimsService>): Claim;
@@ -247,16 +258,25 @@ export class Claim extends jspb.Message {
   hasBillingNonCoveredServicesHours(): boolean;
   clearBillingNonCoveredServicesHours(): Claim;
 
-  getBillingTotal(): google_type_decimal_pb.Decimal | undefined;
-  setBillingTotal(value?: google_type_decimal_pb.Decimal): Claim;
-  hasBillingTotal(): boolean;
-  clearBillingTotal(): Claim;
+  getClaimAndNonCoveredItemsTotal(): google_type_decimal_pb.Decimal | undefined;
+  setClaimAndNonCoveredItemsTotal(value?: google_type_decimal_pb.Decimal): Claim;
+  hasClaimAndNonCoveredItemsTotal(): boolean;
+  clearClaimAndNonCoveredItemsTotal(): Claim;
+
+  getMarketValueTotal(): google_type_decimal_pb.Decimal | undefined;
+  setMarketValueTotal(value?: google_type_decimal_pb.Decimal): Claim;
+  hasMarketValueTotal(): boolean;
+  clearMarketValueTotal(): Claim;
 
   getDueInDays(): number;
   setDueInDays(value: number): Claim;
+  hasDueInDays(): boolean;
+  clearDueInDays(): Claim;
 
-  getState(): ClaimsState;
-  setState(value: ClaimsState): Claim;
+  getState(): string;
+  setState(value: string): Claim;
+  hasState(): boolean;
+  clearState(): Claim;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
@@ -274,13 +294,14 @@ export namespace Claim {
     memberId: number,
     dateOfInitialConsultation: number,
     finalDateOfService: number,
-    asignedAnalystId?: number,
+    assignedAnalystId?: number,
     servicesList: Array<ClaimsService.AsObject>,
     billingNonCoveredFees?: google_type_decimal_pb.Decimal.AsObject,
     billingNonCoveredServicesHours?: google_type_decimal_pb.Decimal.AsObject,
-    billingTotal?: google_type_decimal_pb.Decimal.AsObject,
-    dueInDays: number,
-    state: ClaimsState,
+    claimAndNonCoveredItemsTotal?: google_type_decimal_pb.Decimal.AsObject,
+    marketValueTotal?: google_type_decimal_pb.Decimal.AsObject,
+    dueInDays?: number,
+    state?: string,
   }
 
   export enum IdCase { 
@@ -288,9 +309,9 @@ export namespace Claim {
     ID = 1,
   }
 
-  export enum AsignedAnalystIdCase { 
-    _ASIGNED_ANALYST_ID_NOT_SET = 0,
-    ASIGNED_ANALYST_ID = 7,
+  export enum AssignedAnalystIdCase { 
+    _ASSIGNED_ANALYST_ID_NOT_SET = 0,
+    ASSIGNED_ANALYST_ID = 7,
   }
 
   export enum BillingNonCoveredFeesCase { 
@@ -303,9 +324,24 @@ export namespace Claim {
     BILLING_NON_COVERED_SERVICES_HOURS = 10,
   }
 
-  export enum BillingTotalCase { 
-    _BILLING_TOTAL_NOT_SET = 0,
-    BILLING_TOTAL = 11,
+  export enum ClaimAndNonCoveredItemsTotalCase { 
+    _CLAIM_AND_NON_COVERED_ITEMS_TOTAL_NOT_SET = 0,
+    CLAIM_AND_NON_COVERED_ITEMS_TOTAL = 11,
+  }
+
+  export enum MarketValueTotalCase { 
+    _MARKET_VALUE_TOTAL_NOT_SET = 0,
+    MARKET_VALUE_TOTAL = 12,
+  }
+
+  export enum DueInDaysCase { 
+    _DUE_IN_DAYS_NOT_SET = 0,
+    DUE_IN_DAYS = 14,
+  }
+
+  export enum StateCase { 
+    _STATE_NOT_SET = 0,
+    STATE = 15,
   }
 }
 
@@ -346,6 +382,78 @@ export class UpsertClaimResponse extends jspb.Message {
 export namespace UpsertClaimResponse {
   export type AsObject = {
     claim?: Claim.AsObject,
+  }
+}
+
+export class UpsertServiceRequest extends jspb.Message {
+  getClaimsService(): ClaimsService | undefined;
+  setClaimsService(value?: ClaimsService): UpsertServiceRequest;
+  hasClaimsService(): boolean;
+  clearClaimsService(): UpsertServiceRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpsertServiceRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UpsertServiceRequest): UpsertServiceRequest.AsObject;
+  static serializeBinaryToWriter(message: UpsertServiceRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpsertServiceRequest;
+  static deserializeBinaryFromReader(message: UpsertServiceRequest, reader: jspb.BinaryReader): UpsertServiceRequest;
+}
+
+export namespace UpsertServiceRequest {
+  export type AsObject = {
+    claimsService?: ClaimsService.AsObject,
+  }
+}
+
+export class UpsertServiceResponse extends jspb.Message {
+  getClaimsService(): ClaimsService | undefined;
+  setClaimsService(value?: ClaimsService): UpsertServiceResponse;
+  hasClaimsService(): boolean;
+  clearClaimsService(): UpsertServiceResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpsertServiceResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: UpsertServiceResponse): UpsertServiceResponse.AsObject;
+  static serializeBinaryToWriter(message: UpsertServiceResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpsertServiceResponse;
+  static deserializeBinaryFromReader(message: UpsertServiceResponse, reader: jspb.BinaryReader): UpsertServiceResponse;
+}
+
+export namespace UpsertServiceResponse {
+  export type AsObject = {
+    claimsService?: ClaimsService.AsObject,
+  }
+}
+
+export class DeleteServiceRequest extends jspb.Message {
+  getClaimServiceId(): number;
+  setClaimServiceId(value: number): DeleteServiceRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DeleteServiceRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: DeleteServiceRequest): DeleteServiceRequest.AsObject;
+  static serializeBinaryToWriter(message: DeleteServiceRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DeleteServiceRequest;
+  static deserializeBinaryFromReader(message: DeleteServiceRequest, reader: jspb.BinaryReader): DeleteServiceRequest;
+}
+
+export namespace DeleteServiceRequest {
+  export type AsObject = {
+    claimServiceId: number,
+  }
+}
+
+export class DeleteServiceResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DeleteServiceResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: DeleteServiceResponse): DeleteServiceResponse.AsObject;
+  static serializeBinaryToWriter(message: DeleteServiceResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DeleteServiceResponse;
+  static deserializeBinaryFromReader(message: DeleteServiceResponse, reader: jspb.BinaryReader): DeleteServiceResponse;
+}
+
+export namespace DeleteServiceResponse {
+  export type AsObject = {
   }
 }
 
@@ -624,16 +732,6 @@ export namespace ClaimsAssociateDocsResponse {
   }
 }
 
-export enum ClaimsState { 
-  DRAFT = 0,
-  CREATED = 1,
-  SUBSTANTIATED = 2,
-  APPROVED = 3,
-  DENIED = 4,
-  QUEUED_AT_BILLING = 5,
-  COMPLETED = 6,
-  ARCHIVED = 7,
-}
 export enum MemberType { 
   PRIMARY = 0,
   SPOUSE = 1,

@@ -166,6 +166,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 									value={dayjs(workingCopy.finalDateOfService).format("YYYY-MM-DD")}
 									isEdit={true}
 									type="date"
+									onTextChange={(event) => handleDateChange(event, "finalDateOfService")}
 								/>
 							</DetailRow>
 						</HStack>

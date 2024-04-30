@@ -99,16 +99,16 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 		if (!isEmpty(cacheKey)) {
 			setIsLoading(true);
 			if (cacheKey !== localCacheKey) setLocalCacheKey(cacheKey);
-			getClaimsList("test-token", getCacheKeyObject(cacheKey))
-				.then((response: ClaimsListResponse) => {
-					// Do nothing
-					// @TODO: The BFF/Core need to be updated to return PaginatedApiResponse
-					// Doesn't need to be exact 1:1 with LAMP but needs to return pagination
-					// metadata!
-				})
-				.catch((err) => {
-					toast("Error", (err as RpcError).message, "error");
-				});
+			// getClaimsList("test-token", getCacheKeyObject(cacheKey))
+			// 	.then((response: ClaimsListResponse) => {
+			// 		// Do nothing
+			// 		// @TODO: The BFF/Core need to be updated to return PaginatedApiResponse
+			// 		// Doesn't need to be exact 1:1 with LAMP but needs to return pagination
+			// 		// metadata!
+			// 	})
+			// 	.catch((err) => {
+			// 		toast("Error", (err as RpcError).message, "error");
+			// 	});
 			setIsLoading(false);
 		}
 	};

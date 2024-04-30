@@ -82,6 +82,135 @@ export class ClaimsControllerServiceClient {
     this.methodDescriptorUpsertClaim);
   }
 
+  methodDescriptorUpsertService = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/UpsertService',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.UpsertServiceRequest,
+    messages_claims_message_pb.UpsertServiceResponse,
+    (request: messages_claims_message_pb.UpsertServiceRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.UpsertServiceResponse.deserializeBinary
+  );
+
+  upsertService(
+    request: messages_claims_message_pb.UpsertServiceRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UpsertServiceResponse>;
+
+  upsertService(
+    request: messages_claims_message_pb.UpsertServiceRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpsertServiceResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UpsertServiceResponse>;
+
+  upsertService(
+    request: messages_claims_message_pb.UpsertServiceRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpsertServiceResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_api.ClaimsControllerService/UpsertService',
+        request,
+        metadata || {},
+        this.methodDescriptorUpsertService,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_api.ClaimsControllerService/UpsertService',
+    request,
+    metadata || {},
+    this.methodDescriptorUpsertService);
+  }
+
+  methodDescriptorDeleteService = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/DeleteService',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.DeleteServiceRequest,
+    messages_claims_message_pb.DeleteServiceResponse,
+    (request: messages_claims_message_pb.DeleteServiceRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.DeleteServiceResponse.deserializeBinary
+  );
+
+  deleteService(
+    request: messages_claims_message_pb.DeleteServiceRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.DeleteServiceResponse>;
+
+  deleteService(
+    request: messages_claims_message_pb.DeleteServiceRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.DeleteServiceResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.DeleteServiceResponse>;
+
+  deleteService(
+    request: messages_claims_message_pb.DeleteServiceRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.DeleteServiceResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_api.ClaimsControllerService/DeleteService',
+        request,
+        metadata || {},
+        this.methodDescriptorDeleteService,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_api.ClaimsControllerService/DeleteService',
+    request,
+    metadata || {},
+    this.methodDescriptorDeleteService);
+  }
+
+  methodDescriptorAssociateDocs = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/AssociateDocs',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.ClaimsAssociateDocsRequest,
+    messages_claims_message_pb.ClaimsAssociateDocsResponse,
+    (request: messages_claims_message_pb.ClaimsAssociateDocsRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.ClaimsAssociateDocsResponse.deserializeBinary
+  );
+
+  associateDocs(
+    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsAssociateDocsResponse>;
+
+  associateDocs(
+    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsAssociateDocsResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsAssociateDocsResponse>;
+
+  associateDocs(
+    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsAssociateDocsResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_api.ClaimsControllerService/AssociateDocs',
+        request,
+        metadata || {},
+        this.methodDescriptorAssociateDocs,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_api.ClaimsControllerService/AssociateDocs',
+    request,
+    metadata || {},
+    this.methodDescriptorAssociateDocs);
+  }
+
   methodDescriptorGet = new grpcWeb.MethodDescriptor(
     '/claims_api.ClaimsControllerService/Get',
     grpcWeb.MethodType.UNARY,
@@ -295,49 +424,6 @@ export class ClaimsControllerServiceClient {
     request,
     metadata || {},
     this.methodDescriptorDeny);
-  }
-
-  methodDescriptorAssociateDocs = new grpcWeb.MethodDescriptor(
-    '/claims_api.ClaimsControllerService/AssociateDocs',
-    grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.ClaimsAssociateDocsRequest,
-    messages_claims_message_pb.ClaimsAssociateDocsResponse,
-    (request: messages_claims_message_pb.ClaimsAssociateDocsRequest) => {
-      return request.serializeBinary();
-    },
-    messages_claims_message_pb.ClaimsAssociateDocsResponse.deserializeBinary
-  );
-
-  associateDocs(
-    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsAssociateDocsResponse>;
-
-  associateDocs(
-    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsAssociateDocsResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsAssociateDocsResponse>;
-
-  associateDocs(
-    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsAssociateDocsResponse) => void) {
-    if (callback !== undefined) {
-      return this.client_.rpcCall(
-        this.hostname_ +
-          '/claims_api.ClaimsControllerService/AssociateDocs',
-        request,
-        metadata || {},
-        this.methodDescriptorAssociateDocs,
-        callback);
-    }
-    return this.client_.unaryCall(
-    this.hostname_ +
-      '/claims_api.ClaimsControllerService/AssociateDocs',
-    request,
-    metadata || {},
-    this.methodDescriptorAssociateDocs);
   }
 
 }
