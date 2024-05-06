@@ -30,6 +30,7 @@ import { Claim as BffClaim, UpsertClaimResponse } from "../../utils/api/protos/m
 
 // Hooks
 import useClaimsToast from "../../hooks/useToast";
+import Services from "./steps/Services";
 
 interface NewClaimProps {}
 
@@ -132,7 +133,9 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 						{activeStep === 0 && (
 							<BasicInfo claimsData={cloneDeep(newClaim)} handleClaimUpdate={handleStepClaimUpdate} />
 						)}
-						{activeStep === 1 && <>Hello1!!</>}
+						{activeStep === 1 && (
+							<Services claimsData={cloneDeep(newClaim)} handleClaimUpdate={handleStepClaimUpdate} />
+						)}
 					</Box>
 				</Box>
 			</LayoutWrapper>

@@ -36,9 +36,11 @@ export enum ClaimState {
 }
 
 export enum ClaimServiceProvidedFor {
-	CertificateHolder,
-	Spouse,
-	Dependent
+	PrimaryMember = "Primary Member",
+	Spouse = "Spouse",
+	DomesticPartner = "Domestic Partner",
+	DependentChild = "Dependent Child",
+	ElderParent = "Elder Parent"
 }
 
 export enum ClaimServiceBillingType {
