@@ -47,3 +47,13 @@ export enum ClaimServiceBillingType {
 	Flat,
 	Hourly
 }
+
+/**
+ * Object to hold footer styles so we don't copy/paste the same thing 400 times
+ */
+export const footerStyles: React.CSSProperties = {
+	width: "-webkit-fill-available",
+	display: "flex",
+	flexDirection: "row",
+	justifyContent: "flex-start"
+};

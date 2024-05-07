@@ -152,11 +152,11 @@ export interface ClaimServiceBillingHourly {
 }
 
 export interface ClaimService {
-	serviceId: number;
+	serviceId?: number;
 	claimId: number;
 	legalBenefit: LegalBenefit;
 	serviceProvidedFor: ClaimServiceProvidedFor;
-	billing: {
+	billing?: {
 		type: ClaimServiceBillingType;
 		flat: {
 			rate: number;

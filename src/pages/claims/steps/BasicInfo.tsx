@@ -12,7 +12,7 @@ import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
 // Utils
 import { Claim, SelectOption } from "../../../utils/types";
-import { emptyFunc } from "../../../utils/consts";
+import { emptyFunc, footerStyles } from "../../../utils/consts";
 import { adjustDatePickerOffset } from "../../../utils/helpers";
 
 interface BasicInfoProps {
@@ -29,16 +29,6 @@ interface BasicInfoProps {
 	 */
 	handleClaimUpdate: (updatedClaim: Claim) => void;
 }
-
-/**
- * Object to hold footer styles so we don't copy/paste the same thing 400 times
- */
-const footerStyles: React.CSSProperties = {
-	width: "-webkit-fill-available",
-	display: "flex",
-	flexDirection: "row",
-	justifyContent: "flex-start"
-};
 
 /**
  * !!!DUMMY DATA REMOVE WHEN REAL DATA IS AVAILABLE!!!

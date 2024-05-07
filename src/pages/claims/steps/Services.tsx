@@ -1,39 +1,42 @@
-import { FunctionComponent, ReactElement, useEffect, useState } from "react";
+import { FunctionComponent, ReactElement, useState } from "react";
 import DataCard from "../../../shared/DataCard/DataCard";
-import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
+import { ClaimServiceProvidedFor, emptyFunc, footerStyles } from "../../../utils/consts";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField, { TextChangeEvent } from "../../../shared/DetailElement/DetailField";
-import { Claim, SelectOption } from "../../../utils/types";
+import { Claim, ClaimService, SelectOption } from "../../../utils/types";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 import { cloneDeep, isEmpty } from "lodash";
-import { Button, Checkbox, CheckboxGroup, HStack, Stack, useCheckboxGroup } from "@chakra-ui/react";
+import {
+	Button,
+	Checkbox,
+	CheckboxGroup,
+	HStack,
+	Stack,
+	Table,
+	TableContainer,
+	Tbody,
+	Td,
+	Th,
+	Thead,
+	Tr
+} from "@chakra-ui/react";
 
 interface ServicesProps {
 	claimsData: Claim;
 	handleClaimUpdate: (updatedClaim: Claim) => void;
 }
 
-/**
- * Object to hold footer styles so we don't copy/paste the same thing 400 times
- */
-const footerStyles: React.CSSProperties = {
-	width: "-webkit-fill-available",
-	display: "flex",
-	flexDirection: "row",
-	justifyContent: "flex-start"
-};
-
 const dummyLegalBenefits: SelectOption = {
 	"": "",
-	"000": "Misc"
+	"005": "Misc"
 };
 
 const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): ReactElement => {
 	const { claimsData, handleClaimUpdate } = props;
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
-	const [legalBenefit, setLegalBenefit] = useState<string>("");
-	const [serviceProvidedFor, setServiceProvidedFor] = useState<Array<string>>([]);
+	const [legalBenefit, setLegalBenefit] = useState<number | undefined>();
+	const [serviceProvidedFor, setServiceProvidedFor] = useState<ClaimServiceProvidedFor | undefined>();
 
 	const isNextDisabled = (): boolean => {
 		return workingCopy.claimServices.length === 0;
@@ -41,13 +44,39 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 	const isAddServiceDisabled = (): boolean => {
 		if (isEmpty(legalBenefit)) return true;
-		if (serviceProvidedFor.length === 0) return true;
+		if (isEmpty(serviceProvidedFor)) return true;
 
 		return false;
 	};
 
+	const isCheckboxDisabled = (value: string): boolean => {
+		if (!isEmpty(serviceProvidedFor) && serviceProvidedFor !== value) {
+			return true;
+		}
+
+		return false;
+	};
+
+	const handleAddService = (): void => {
+		if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
+			const workingCopyClone: Claim = cloneDeep(workingCopy);
+			workingCopyClone.claimServices.push({
+				legalBenefit: {
+					legalBenefitId: legalBenefit
+				},
+				claimId: workingCopy.claimId,
+				serviceProvidedFor: serviceProvidedFor,
+				documents: []
+			});
+
+			setWorkingCopy(workingCopyClone);
+			setLegalBenefit(undefined);
+			setServiceProvidedFor(undefined);
+		}
+	};
+
 	const handleSelectChange = (event: TextChangeEvent, propertyName: string): void => {
-		setLegalBenefit(event.target.value);
+		setLegalBenefit(parseInt(event.target.value));
 	};
 
 	const handleNextClick = (): void => {
@@ -55,7 +84,33 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	};
 
 	const handleCheckboxChange = (event: Array<string | number>): void => {
-		setServiceProvidedFor(event.map((values: string | number) => values.toString()));
+		const checkedBoxes: Array<string> = event.map((values: string | number) => values.toString());
+
+		if (checkedBoxes.length === 0) setServiceProvidedFor(undefined);
+		else {
+			checkedBoxes.forEach((checkedBox: string) => {
+				switch (checkedBox.toLowerCase()) {
+					case ClaimServiceProvidedFor.DependentChild.toLowerCase():
+						setServiceProvidedFor(ClaimServiceProvidedFor.DependentChild);
+						break;
+					case ClaimServiceProvidedFor.DomesticPartner.toLowerCase():
+						setServiceProvidedFor(ClaimServiceProvidedFor.DomesticPartner);
+						break;
+					case ClaimServiceProvidedFor.ElderParent.toLowerCase():
+						setServiceProvidedFor(ClaimServiceProvidedFor.ElderParent);
+						break;
+					case ClaimServiceProvidedFor.PrimaryMember.toLowerCase():
+						setServiceProvidedFor(ClaimServiceProvidedFor.PrimaryMember);
+						break;
+					case ClaimServiceProvidedFor.Spouse.toLowerCase():
+						setServiceProvidedFor(ClaimServiceProvidedFor.Spouse);
+						break;
+					default:
+						setServiceProvidedFor(undefined);
+						break;
+				}
+			});
+		}
 	};
 
 	return (
@@ -72,18 +127,23 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 						<DetailRow label="Service Provided For">
 							<CheckboxGroup
 								colorScheme="orange"
+								value={[serviceProvidedFor ?? ""]}
 								onChange={(event: Array<string | number>) => handleCheckboxChange(event)}>
 								<Stack spacing={[1, 5]} direction={["column", "row"]}>
 									{Object.values(ClaimServiceProvidedFor).map((value: ClaimServiceProvidedFor) => {
-										return <Checkbox value={value}>{value}</Checkbox>;
+										return (
+											<Checkbox value={value} disabled={isCheckboxDisabled(value)}>
+												{value}
+											</Checkbox>
+										);
 									})}
 								</Stack>
 							</CheckboxGroup>
 						</DetailRow>
 						<DetailRow label="Legal Benefit">
 							<DetailField
-								value={legalBenefit}
-								displayValue={legalBenefit}
+								value={legalBenefit ?? ""}
+								displayValue={legalBenefit ?? ""}
 								values={dummyLegalBenefits}
 								isEdit={true}
 								type="select"
@@ -91,10 +151,42 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 							/>
 						</DetailRow>
 						<HStack justifyContent="end">
-							<Button colorScheme="orange" disabled={isAddServiceDisabled()}>
+							<Button colorScheme="orange" onClick={() => handleAddService()} disabled={isAddServiceDisabled()}>
 								Add Service
 							</Button>
 						</HStack>
+					</>
+				)}
+			</DataCard>
+			<DataCard
+				editHandler={(isEnabled: boolean) => {}}
+				header="Added Services"
+				isEditMode={false}
+				isFormValid={() => true}
+				onEditConfirm={() => emptyFunc()}
+				isEditable={false}>
+				{(areContentsEditable: boolean) => (
+					<>
+						<TableContainer>
+							<Table variant="simple">
+								<Thead>
+									<Tr>
+										<Th>Legal Benefit</Th>
+										<Th>Provided for</Th>
+									</Tr>
+								</Thead>
+								<Tbody>
+									{workingCopy.claimServices.map((svc: ClaimService) => {
+										return (
+											<Tr>
+												<Td>{svc.legalBenefit.legalBenefitId}</Td>
+												<Td>{svc.serviceProvidedFor}</Td>
+											</Tr>
+										);
+									})}
+								</Tbody>
+							</Table>
+						</TableContainer>
 					</>
 				)}
 			</DataCard>
