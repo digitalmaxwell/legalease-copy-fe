@@ -83,7 +83,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 * @returns boolean
 	 */
 	const isAddServiceDisabled = (): boolean => {
-		if (isEmpty(legalBenefit)) return true;
+		// isEmpty doesn't work on numbers!
+		if (isEmpty(legalBenefit?.toString())) return true;
 		if (isEmpty(serviceProvidedFor)) return true;
 
 		return false;
@@ -233,7 +234,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 							/>
 						</DetailRow>
 						<HStack justifyContent="end">
-							<Button colorScheme="orange" onClick={() => handleAddService()} disabled={isAddServiceDisabled()}>
+							<Button colorScheme="orange" onClick={() => handleAddService()} isDisabled={isAddServiceDisabled()}>
 								Add Service
 							</Button>
 						</HStack>
