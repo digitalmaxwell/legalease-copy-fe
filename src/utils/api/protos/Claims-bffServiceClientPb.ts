@@ -19,6 +19,7 @@ import * as grpcWeb from 'grpc-web';
 
 import * as messages_auth_message_pb from './messages/auth.message_pb';
 import * as messages_claims_message_pb from './messages/claims.message_pb';
+import * as messages_file_message_pb from './messages/file.message_pb';
 
 
 export class ClaimsBFFControllerClient {
@@ -425,6 +426,49 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorDeny);
+  }
+
+  methodDescriptorDownloadDoc = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/DownloadDoc',
+    grpcWeb.MethodType.UNARY,
+    messages_file_message_pb.DownloadFileRequest,
+    messages_file_message_pb.DownloadFileResponse,
+    (request: messages_file_message_pb.DownloadFileRequest) => {
+      return request.serializeBinary();
+    },
+    messages_file_message_pb.DownloadFileResponse.deserializeBinary
+  );
+
+  downloadDoc(
+    request: messages_file_message_pb.DownloadFileRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_file_message_pb.DownloadFileResponse>;
+
+  downloadDoc(
+    request: messages_file_message_pb.DownloadFileRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_file_message_pb.DownloadFileResponse) => void): grpcWeb.ClientReadableStream<messages_file_message_pb.DownloadFileResponse>;
+
+  downloadDoc(
+    request: messages_file_message_pb.DownloadFileRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_file_message_pb.DownloadFileResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/DownloadDoc',
+        request,
+        metadata || {},
+        this.methodDescriptorDownloadDoc,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/DownloadDoc',
+    request,
+    metadata || {},
+    this.methodDescriptorDownloadDoc);
   }
 
 }

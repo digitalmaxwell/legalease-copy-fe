@@ -13,6 +13,7 @@ import {
 import { RefreshToken as MonoRefreshToken } from "../utils/api/protos/messages/auth.message_pb";
 import { EnvKeys } from "../utils/consts";
 import { getCurrentUser, refreshToken } from "../utils/api/auth";
+import { getEnvValue } from "../utils/helpers";
 
 interface IAuth {
 	/**
@@ -45,24 +46,6 @@ interface IAuth {
 	 */
 	handleJwtRefresh: () => Promise<void>;
 }
-
-/**
- * Helper function to pull values from ENV
- * @param key The ENV Key to pull
- * @returns Corresponding value or empty string
- */
-const getEnvValue = (key: EnvKeys): string => {
-	switch (key) {
-		case EnvKeys.JwtCookieKey:
-			return process.env.REACT_APP_JWT_COOKIE_KEY ?? "";
-		case EnvKeys.RefreshCookieKey:
-			return process.env.REACT_APP_REFRESH_COOKIE_KEY ?? "";
-		case EnvKeys.UserCookieKey:
-			return process.env.REACT_APP_USER_COOKIE_KEY ?? "";
-		default:
-			return "";
-	}
-};
 
 /**
  * Claims Hook to handle Authentication.
@@ -172,7 +155,7 @@ export const useAuth = (): IAuth => {
 	const handleUserFetch = async (jwtToken: string): Promise<void> => {
 		console.info("Refreshing User...");
 		try {
-			const response: AuthResponse = await getCurrentUser(jwtToken);
+			const response: AuthResponse = await getCurrentUser();
 			const foundUser: MonoUser | undefined = response.getUser();
 			if (foundUser) {
 				const newUser: User = convertMonoUserToClaimsUser(foundUser);

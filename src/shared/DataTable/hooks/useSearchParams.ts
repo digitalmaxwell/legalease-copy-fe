@@ -20,6 +20,11 @@ interface ISortable {
 	sortDirection: SortDirection;
 }
 
+interface ISearchable {
+	searchField: string;
+	searchString: string;
+}
+
 /**
  * Defines callbacks for dynamic notifications
  */
@@ -31,7 +36,7 @@ interface INotifiable {
  * Defines base shape for Search Parameters
  * Extends: IPaginateable, ISortable
  */
-export interface IParams extends IPaginateable, ISortable {
+export interface IParams extends IPaginateable, ISortable, ISearchable {
 	model: KVP;
 }
 
@@ -69,13 +74,72 @@ export enum StaticKeys {
 }
 
 /**
+ * Helper function to convert the cache key string into the `IParams` interface
+ * This is mainly useful when making BFF calls, as the utility API function can simply
+ * accept an object and map itself instead of devoting that logic to the page itself
+ * @param localCacheKey The cacheKey object of the currently rendered `DataTable`
+ * @returns IParams object with appropriate `StaticKeys` mapped
+ */
+export const getCacheKeyObject = (localCacheKey: string): IParams => {
+	// Split cacheKey into individual parts
+	let cacheKeyParts: Array<string> = localCacheKey.split("&");
+	// Create mapping object
+	let composedKey: IParams = {
+		model: {},
+		page: 0,
+		limit: 0,
+		sortField: "",
+		sortDirection: SortDirection.Asc,
+		searchField: "",
+		searchString: ""
+	};
+	let cacheKeyKvp: KVP = {};
+	// Process key parts
+	cacheKeyParts.forEach((keySegment: string) => {
+		// Split on equal
+		const keySegmentParts: Array<string> = keySegment.split("=");
+		// Assign to KVP
+		cacheKeyKvp[keySegmentParts[0]] = keySegmentParts[1];
+	});
+
+	// For each StaticKey, map onto the IParams object
+	Object.keys(StaticKeys).forEach((masterKey: string) => {
+		switch (masterKey) {
+			case StaticKeys.Limit:
+				composedKey.limit = Number.parseInt(cacheKeyKvp[StaticKeys.Limit].toString());
+				break;
+			case StaticKeys.Page:
+				composedKey.page = Number.parseInt(cacheKeyKvp[StaticKeys.Page].toString());
+				break;
+			case StaticKeys.SearchField:
+				composedKey.searchField = cacheKeyKvp[StaticKeys.SearchField].toString();
+				break;
+			case StaticKeys.SearchString:
+				composedKey.searchString = cacheKeyKvp[StaticKeys.SearchString].toString();
+				break;
+			case StaticKeys.SortDir:
+				composedKey.sortDirection =
+					cacheKeyKvp[StaticKeys.SortDir].toString().toLocaleLowerCase() === "asc"
+						? SortDirection.Asc
+						: SortDirection.Desc;
+				break;
+			case StaticKeys.SortField:
+				composedKey.sortField = cacheKeyKvp[StaticKeys.SortField].toString();
+				break;
+		}
+	});
+
+	return composedKey;
+};
+
+/**
  * Search Parameter Hook used for Data Tables.
  * Search Parameters will take data in the required shape, serialize the values into
  * a cacheKey, and use the cacheKey as a symbol of truth to provide for API Calls and generate
  * notifications to consumers. Also leverages provided validation on the given model if provided.
  * @param props typeof: UseSearchParamsProps
  */
-const useSearchParams = (props: UseSearchParamsProps) => {
+const useClaimsSearchParams = (props: UseSearchParamsProps) => {
 	// Deconstruct properties
 	const { params, existingParams, shouldUpdateUrl, shouldShowDisabled, validate, callback } = props;
 	// Deconstruct parameters
@@ -334,4 +398,4 @@ const useSearchParams = (props: UseSearchParamsProps) => {
 	};
 };
 
-export default useSearchParams;
+export default useClaimsSearchParams;
