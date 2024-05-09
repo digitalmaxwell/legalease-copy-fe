@@ -99,7 +99,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 		if (!isEmpty(cacheKey)) {
 			setIsLoading(true);
 			if (cacheKey !== localCacheKey) setLocalCacheKey(cacheKey);
-			// getClaimsList("test-token", getCacheKeyObject(cacheKey))
+			// getClaimsList(getCacheKeyObject(cacheKey))
 			// 	.then((response: ClaimsListResponse) => {
 			// 		// Do nothing
 			// 		// @TODO: The BFF/Core need to be updated to return PaginatedApiResponse

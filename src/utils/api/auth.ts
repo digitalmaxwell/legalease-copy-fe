@@ -1,4 +1,5 @@
 // Base Client
+import { getJwtCookie } from "../helpers";
 import { getAuthRequest, getBffRequest } from "./base/api";
 import { AuthServiceClient } from "./protos/AuthServiceClientPb";
 
@@ -18,7 +19,11 @@ import {
  * @param token JWT Token string
  * @returns AuthResponse object or void
  */
-export const getCurrentUser = async (token: string): Promise<AuthResponse | never> => {
+export const getCurrentUser = async (): Promise<AuthResponse | never> => {
+	const token = getJwtCookie();
+	if (!token) {
+		throw new Error("unauthenticated");
+	}
 	const request: AuthRequest = new AuthRequest();
 	request.setJwt(token);
 
@@ -36,7 +41,7 @@ export const getCurrentUser = async (token: string): Promise<AuthResponse | neve
  * Handles the AuthService::login endpoint
  * @param username User entered Username string
  * @param password User entered Password string
- * @returns LoginResponse object or void
+ * @returns LoginResponse object
  */
 export const login = async (username: string, password: string): Promise<LoginResponse | never> => {
 	const request: LoginRequest = new LoginRequest();
@@ -53,6 +58,12 @@ export const login = async (username: string, password: string): Promise<LoginRe
 		});
 };
 
+/**
+ * Handles the AuthService::login_ad endpoint
+ * @param username User entered Username string
+ * @param password User entered Password string
+ * @returns LoginResponse object
+ */
 export const login_ad = async (username: string, password: string): Promise<LoginResponse | never> => {
 	const request: LoginRequest = new LoginRequest();
 	request.setUsernameOrEmail(username);

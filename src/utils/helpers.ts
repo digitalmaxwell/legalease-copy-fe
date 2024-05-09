@@ -1,7 +1,7 @@
 import dayjs, { Dayjs } from "dayjs";
-import { ClaimState } from "./consts";
+import { ClaimState, EnvKeys } from "./consts";
 import { Claim as BffClaim } from "./api/protos/messages/claims.message_pb";
-import { Claim } from "./types";
+import { Claim, JwtToken } from "./types";
 import { merge } from "lodash";
 // import utc from "dayjs/plugin/utc";
 
@@ -94,4 +94,49 @@ export const dateToInt64UTC = (date: Date): number => {
 	let utcResult = parseInt((newDate.getTime() / 1000).toString());
 
 	return utcResult;
+};
+
+/**
+ * Helper function to pull values from ENV
+ * @param key The ENV Key to pull
+ * @returns Corresponding value or empty string
+ */
+export const getEnvValue = (key: EnvKeys): string => {
+	switch (key) {
+		case EnvKeys.JwtCookieKey:
+			return process.env.REACT_APP_JWT_COOKIE_KEY ?? "";
+		case EnvKeys.RefreshCookieKey:
+			return process.env.REACT_APP_REFRESH_COOKIE_KEY ?? "";
+		case EnvKeys.UserCookieKey:
+			return process.env.REACT_APP_USER_COOKIE_KEY ?? "";
+		default:
+			return "";
+	}
+};
+
+/**
+ * Helper function to pull the Token from the JwtToken Cookie
+ * Mainly used for API calls
+ * @returns Found token or null if not found
+ */
+export const getJwtCookie = (): string | null => {
+	const name: string = getEnvValue(EnvKeys.JwtCookieKey);
+	const nameLenPlus = name.length + 1;
+	const foundCookie: string | null =
+		document.cookie
+			.split(";")
+			.map((c) => c.trim())
+			.filter((cookie) => {
+				return cookie.substring(0, nameLenPlus) === `${name}=`;
+			})
+			.map((cookie) => {
+				return decodeURIComponent(cookie.substring(nameLenPlus));
+			})[0] || null;
+
+	if (foundCookie) {
+		const jwtCookie: JwtToken = JSON.parse(foundCookie);
+		return jwtCookie.token;
+	}
+
+	return null;
 };

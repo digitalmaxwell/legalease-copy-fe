@@ -74,7 +74,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		setIsLoading(true);
 
 		// Make upsert request to BFF
-		upsertClaim("", updatedClaim)
+		upsertClaim(updatedClaim)
 			.then((response: UpsertClaimResponse) => {
 				// Update local copy with returned value
 				const responseClaim: BffClaim | undefined = response.getClaim();

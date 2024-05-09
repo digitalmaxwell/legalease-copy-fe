@@ -20,6 +20,11 @@ interface ISortable {
 	sortDirection: SortDirection;
 }
 
+interface ISearchable {
+	searchField: string;
+	searchString: string;
+}
+
 /**
  * Defines Searchable properties
  */

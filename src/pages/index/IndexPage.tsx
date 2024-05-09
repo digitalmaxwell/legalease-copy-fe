@@ -8,6 +8,7 @@ interface IndexPageProps {}
 const IndexPage: FunctionComponent<IndexPageProps> = (props: IndexPageProps): ReactElement => {
 	const { getUser, removeCookies } = useAuth();
 	const user = getUser();
+
 	return (
 		<>
 			<LayoutWrapper>
