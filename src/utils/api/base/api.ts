@@ -53,7 +53,7 @@ export const getAuthRequest = (token: string, isLogin: boolean): AuthServiceClie
 	return new AuthServiceClient(grpcBase.getEnvoyUrl, null, clientOptions);
 };
 
-export const getAuthRequestBff = (token: string, isLogin: boolean): ClaimsBFFControllerClient => {
+export const getBffRequest = (token: string, isLogin: boolean): ClaimsBFFControllerClient => {
 	const clientOptions = isLogin
 		? undefined
 		: {

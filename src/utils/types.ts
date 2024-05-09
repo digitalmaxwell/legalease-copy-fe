@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { ClaimServiceBillingType, ClaimServiceProvidedFor, ClaimState } from "./consts";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -69,6 +70,24 @@ export interface PaginatedApiResponse {
 	error?: string;
 }
 
+/**
+ * Used for <DetailField type="chakra-select" />
+ */
+export interface ChakraSelectOption {
+	label: string;
+	value: string;
+	// options?: figure this out later
+}
+
+/**
+ * Used for <DetailField type="select" />
+ */
+export interface SelectOption {
+	// Resolves down to:
+	// [Value]: DisplayLabel
+	[id: string]: string;
+}
+
 export interface User {
 	id: number;
 	username: string;
@@ -96,3 +115,58 @@ export interface ClaimsCookies {
 	jwtToken: JwtToken;
 	refreshToken: RefreshToken;
 }
+
+export interface FileIdentifier {
+	fileName: string;
+	fileId: string;
+}
+
+export interface ClaimDocument {
+	file: FileIdentifier;
+}
+
+export interface Claim {
+	claimId?: number;
+	caseId?: number;
+	attyId?: number;
+	memberId?: number;
+	dateOfInitialConsultation: Date;
+	finalDateOfService: Date;
+	assignedAnalyst: number;
+	claimServices: Array<ClaimService>;
+	billingAdditionalFees: number;
+	billingtotal: number;
+	state: ClaimState;
+	dueInDays: number;
+}
+
+export interface ClaimServiceBillingHourly {
+	attorney: {
+		rate: number;
+		hours: number;
+	};
+	paralegal: {
+		rate: number;
+		hours: number;
+	};
+}
+
+export interface ClaimService {
+	serviceId: number;
+	claimId: number;
+	legalBenefit: LegalBenefit;
+	serviceProvidedFor: ClaimServiceProvidedFor;
+	billing: {
+		type: ClaimServiceBillingType;
+		flat: {
+			rate: number;
+			networkDiscount: number;
+		};
+		hourly: Array<ClaimServiceBillingHourly>;
+	};
+	documents: Array<ClaimDocument>;
+}
+
+// It seems that this won't be directly used but we'll abuse polymorphism on the specific
+// legal benefit to apply the "oneOf" rule
+export interface LegalBenefit {}

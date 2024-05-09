@@ -1,3 +1,10 @@
+import dayjs, { Dayjs } from "dayjs";
+import { ClaimState, EnvKeys } from "./consts";
+import { Claim as BffClaim } from "./api/protos/messages/claims.message_pb";
+import { Claim, JwtToken } from "./types";
+import { merge } from "lodash";
+// import utc from "dayjs/plugin/utc";
+
 /**
  * Helper function to convert a unix timestamp to the local datetime
  * @param timestamp Unix timestamp
@@ -10,4 +17,124 @@ export const convertUnixTimestampToLocalDate = (timestamp: number): Date => {
 	return localDate;
 };
 
+/**
+ * Helper function to return the current Date in UTC
+ * @returns Date object in UTC Timezone
+ */
 export const utcNow = (): Date => new Date(`${new Date().toString()} UTC`);
+
+/**
+ * Helper function to init a new, empty Claims object with default values
+ * @returns Claims object
+ */
+export const initEmptyClaim = (): Claim => {
+	const newClaim: Claim = {
+		caseId: undefined,
+		attyId: undefined,
+		memberId: undefined,
+		dateOfInitialConsultation: new Date(),
+		finalDateOfService: new Date(),
+		assignedAnalyst: 0,
+		claimServices: [],
+		billingAdditionalFees: 0,
+		billingtotal: 0,
+		state: ClaimState.Draft,
+		dueInDays: 0
+	};
+
+	return newClaim;
+};
+
+export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
+	let convertedClaim: Partial<Claim> = {
+		claimId: bffClaim.getId(),
+		attyId: bffClaim.getAttyId(),
+		memberId: bffClaim.getMemberId(),
+		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
+		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation())
+	};
+
+	// For development purposes, please fill this out later
+	return merge(initEmptyClaim(), convertedClaim);
+};
+
+/**
+ * This is a helper function used to adjust DatePicker values in the following scenarios:
+ * * Chakra-UI DatePicker is a wrapper around the native `<input type="date" />` element, this element
+ * 		selects the chosen date in UTC. However, when creating a JS Date object, it converts from UTC to local time.
+ * 		This creates the scenario in which the user selects 4/24 in UTC which can resolve to 4/23 because of UTC offset
+ * @param date string date or Date object
+ * @returns Date object with UTC offset added back to the Date
+ */
+export const adjustDatePickerOffset = (date: string | Date): Date => {
+	let rawDate: Date;
+	// If the input is of type string, create new Date
+	if (typeof date === "string") {
+		rawDate = new Date(date);
+	} else rawDate = date;
+	// Convert to dayjs object for ease of functionality
+	let newDate: Dayjs = dayjs(rawDate);
+	// Add the offset minutes
+	newDate = newDate.add(rawDate.getTimezoneOffset(), "minutes");
+	// Return result
+	return newDate.toDate();
+};
+
+/**
+ * Given a Date in local Timezone, converts it to UTC and then returns an Int64
+ * representation of the Date. Mostly used for BFF Operations
+ * @param date Date in local Timezone
+ * @returns Int64 representation of UTC Date
+ */
+export const dateToInt64UTC = (date: Date): number => {
+	// Retrieve the UTC Date
+	let newDate: Date = adjustDatePickerOffset(date);
+	let utcResult = parseInt((newDate.getTime() / 1000).toString());
+
+	return utcResult;
+};
+
+/**
+ * Helper function to pull values from ENV
+ * @param key The ENV Key to pull
+ * @returns Corresponding value or empty string
+ */
+export const getEnvValue = (key: EnvKeys): string => {
+	switch (key) {
+		case EnvKeys.JwtCookieKey:
+			return process.env.REACT_APP_JWT_COOKIE_KEY ?? "";
+		case EnvKeys.RefreshCookieKey:
+			return process.env.REACT_APP_REFRESH_COOKIE_KEY ?? "";
+		case EnvKeys.UserCookieKey:
+			return process.env.REACT_APP_USER_COOKIE_KEY ?? "";
+		default:
+			return "";
+	}
+};
+
+/**
+ * Helper function to pull the Token from the JwtToken Cookie
+ * Mainly used for API calls
+ * @returns Found token or null if not found
+ */
+export const getJwtCookie = (): string | null => {
+	const name: string = getEnvValue(EnvKeys.JwtCookieKey);
+	const nameLenPlus = name.length + 1;
+	const foundCookie: string | null =
+		document.cookie
+			.split(";")
+			.map((c) => c.trim())
+			.filter((cookie) => {
+				return cookie.substring(0, nameLenPlus) === `${name}=`;
+			})
+			.map((cookie) => {
+				return decodeURIComponent(cookie.substring(nameLenPlus));
+			})[0] || null;
+
+	if (foundCookie) {
+		const jwtCookie: JwtToken = JSON.parse(foundCookie);
+		return jwtCookie.token;
+	}
+
+	return null;
+};
