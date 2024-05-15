@@ -26,6 +26,14 @@ interface ISearchable {
 }
 
 /**
+ * Defines Searchable properties
+ */
+interface ISearchable {
+	searchField: string;
+	searchString: string;
+}
+
+/**
  * Defines callbacks for dynamic notifications
  */
 interface INotifiable {

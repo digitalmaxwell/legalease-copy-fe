@@ -30,7 +30,9 @@ import { Claim as BffClaim, UpsertClaimResponse } from "../../utils/api/protos/m
 
 // Hooks
 import useClaimsToast from "../../hooks/useToast";
+import Services from "./steps/Services";
 
+// @TODO: This needs to expand to accept a Draft claim
 interface NewClaimProps {}
 
 /**
@@ -99,6 +101,12 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	};
 
 	/**
+	 * Handles what to do when the user clicks the Previous button
+	 * @returns void
+	 */
+	const handlePreviousClick = (): void => handleStepClick(activeStep - 1);
+
+	/**
 	 * Delegate function to handle updating the Claim between steps
 	 * @param updatedClaim The current state of the claim
 	 */
@@ -132,7 +140,13 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 						{activeStep === 0 && (
 							<BasicInfo claimsData={cloneDeep(newClaim)} handleClaimUpdate={handleStepClaimUpdate} />
 						)}
-						{activeStep === 1 && <>Hello1!!</>}
+						{activeStep === 1 && (
+							<Services
+								claimsData={cloneDeep(newClaim)}
+								handleStepPrevious={handlePreviousClick}
+								handleClaimUpdate={handleStepClaimUpdate}
+							/>
+						)}
 					</Box>
 				</Box>
 			</LayoutWrapper>

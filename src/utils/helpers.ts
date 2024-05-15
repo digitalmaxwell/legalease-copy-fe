@@ -29,6 +29,8 @@ export const utcNow = (): Date => new Date(`${new Date().toString()} UTC`);
  */
 export const initEmptyClaim = (): Claim => {
 	const newClaim: Claim = {
+		// @DEBUG REMOVE THIS
+		claimId: 5,
 		caseId: undefined,
 		attyId: undefined,
 		memberId: undefined,

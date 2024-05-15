@@ -34,7 +34,7 @@ export interface DataTableColumn {
 	isDate?: boolean;
 	/** Is this column a date with time? */
 	isDateTime?: boolean;
-	/**Expands the row for extra data */
+	/** Expands the row for extra data */
 	isExpandingRow?: boolean;
 	/** Should this column text be truncated and not wrap? */
 	truncate?: boolean;
@@ -152,11 +152,11 @@ export interface ClaimServiceBillingHourly {
 }
 
 export interface ClaimService {
-	serviceId: number;
+	serviceId?: number;
 	claimId: number;
 	legalBenefit: LegalBenefit;
 	serviceProvidedFor: ClaimServiceProvidedFor;
-	billing: {
+	billing?: {
 		type: ClaimServiceBillingType;
 		flat: {
 			rate: number;
@@ -169,4 +169,6 @@ export interface ClaimService {
 
 // It seems that this won't be directly used but we'll abuse polymorphism on the specific
 // legal benefit to apply the "oneOf" rule
-export interface LegalBenefit {}
+export interface LegalBenefit {
+	legalBenefitId: number;
+}
