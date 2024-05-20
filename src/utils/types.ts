@@ -88,6 +88,15 @@ export interface SelectOption {
 	[id: string]: string;
 }
 
+/**
+ * Used for <DetailField type="chakra-select" />
+ */
+export interface GroupSelectOption {
+	label: string;
+	value: string;
+	options: Array<ChakraSelectOption>;
+}
+
 export interface User {
 	id: number;
 	username: string;
