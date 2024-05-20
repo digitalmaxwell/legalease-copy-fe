@@ -1,7 +1,8 @@
-import React, { FunctionComponent, ReactElement, useState } from "react";
+import React, { FunctionComponent, ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import { HStack } from "@chakra-ui/react";
+import { MultiValue } from "chakra-react-select";
 import dayjs from "dayjs";
-import { cloneDeep, isEmpty, set } from "lodash";
+import { cloneDeep, debounce, isEmpty, set } from "lodash";
 
 // Components
 import DataCard from "../../../shared/DataCard/DataCard";
@@ -10,10 +11,15 @@ import DetailField, { TextChangeEvent } from "../../../shared/DetailElement/Deta
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
+// Hooks
+import useClaimsToast from "../../../hooks/useToast";
+
 // Utils
-import { Claim, SelectOption } from "../../../utils/types";
+import { ChakraSelectOption, Claim, GroupSelectOption, SelectOption } from "../../../utils/types";
 import { emptyFunc, footerStyles } from "../../../utils/consts";
 import { adjustDatePickerOffset } from "../../../utils/helpers";
+import { searchMatchedCases } from "../../../utils/api/cases";
+import { Case, CaseSearchResponse } from "../../../utils/api/protos/messages/cases.message_pb";
 
 interface BasicInfoProps {
 	/**
@@ -40,15 +46,6 @@ const dummyAttyData: SelectOption = {
 };
 
 /**
- * !!!DUMMY DATA REMOVE WHEN REAL DATA IS AVAILABLE!!!
- */
-const dummyMemberData: SelectOption = {
-	"": "",
-	"1": "Member 1",
-	"2": "Member 2"
-};
-
-/**
  * NewClaim child component to display the "Basic Information" step of new Claim creation
  * @param props typeof: BasicInfoProps
  * @returns ReactElement
@@ -57,15 +54,33 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	// Props
 	const { claimsData, handleClaimUpdate } = props;
 
+	// Refs
+	const firstRender = useRef(true);
+
 	// State
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
-
 	/**
-	 * Handles functionality when the user clicks the "Next" button
+	 * Serialized search results used for display
 	 */
-	const handleNextClick = (): void => {
-		handleClaimUpdate(workingCopy);
-	};
+	const [caseSelectOptions, setCaseSelectOptions] = useState<Array<GroupSelectOption>>([]);
+	const [caseSearchResults, setCaseSearchResults] = useState<Array<Case>>([]);
+	const [selectedCaseOption, setSelectedCaseOption] = useState<ChakraSelectOption>();
+	const [CaseSearchTerm, setCaseSearchTerm] = useState<string>("");
+	const [isCaseSearchLoading, setIsCaseSearchLoading] = useState<boolean>(false);
+
+	// Hooks
+	const toast = useClaimsToast();
+	const debounceCaseSearchHandler = debounce((term: string) => {
+		if (firstRender.current === false) {
+			// Only trigger search when minimum length is satisfied
+			if (term.length >= 3) handleCaseSearch(term);
+		}
+		if (firstRender.current) firstRender.current = false;
+	}, 1000);
+	// Too much unintended behavior if we remove the dependency array and I'm tired of the
+	// IDE screaming at me
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	const debounceCaseSearch = useCallback((term: string) => debounceCaseSearchHandler(term), []);
 
 	/**
 	 * Determines whether the Next button is disabled
@@ -79,6 +94,51 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			isEmpty(workingCopy.finalDateOfService.toString()) ||
 			isEmpty(workingCopy.dateOfInitialConsultation.toString())
 		);
+	};
+
+	/**
+	 * Helper function to format the displayed text for Case Search Results
+	 * @param selectedCase The specified Case of which to format
+	 * @returns String in the format of "[caseId] - memberFirstName memberLastName"
+	 */
+	const formatCaseDisplay = (selectedCase: Case): string =>
+		`[PASS: ${selectedCase.getCaseid()} / LAMP: ${selectedCase.getLampcaseid()}] ${selectedCase.getClientnamefirst()} ${selectedCase.getClientnamelast()}`;
+
+	/**
+	 * Helper function to process API returned Cases into Selectable options
+	 * @param cases API returned list of Cases
+	 */
+	const processCasesForSelect = (cases: Array<Case>): void => {
+		const selectOptionList: Array<GroupSelectOption> = [];
+
+		// Do not process empty list
+		if (cases.length > 0) {
+			const caseOptions: Array<ChakraSelectOption> = cases.map((rawCase: Case) => {
+				const caseOption: ChakraSelectOption = {
+					// Display Format: [caseId] - firstName lastName
+					label: formatCaseDisplay(rawCase),
+					// CaseID is the source of truth!
+					value: rawCase.getCaseid().toString()
+				};
+
+				return caseOption;
+			});
+
+			selectOptionList.push({
+				label: "Case Details",
+				value: "",
+				options: caseOptions
+			});
+		}
+
+		setCaseSelectOptions(selectOptionList);
+	};
+
+	/**
+	 * Handles functionality when the user clicks the "Next" button
+	 */
+	const handleNextClick = (): void => {
+		handleClaimUpdate(workingCopy);
 	};
 
 	/**
@@ -96,6 +156,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	};
 
 	/**
+	 * @@ DEPRECATED @@
 	 * Handles functionality when a select field is updated in the UI
 	 * @param event typeof: TextChangeEvent
 	 * @param propertyName Which property of the Claim object this pertains to
@@ -108,6 +169,80 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 		// Update state object with new values
 		setWorkingCopy(workingCopyClone);
 	};
+
+	/**
+	 * Handles making the API call to BFF
+	 * @param term Search term with which the User is searching
+	 */
+	const handleCaseSearch = async (term: string): Promise<void> => {
+		setIsCaseSearchLoading(true);
+		await searchMatchedCases(term)
+			.then((response: CaseSearchResponse) => {
+				const caseList: Array<Case> = response.getCasesList();
+				// Process the Select list
+				processCasesForSelect(caseList);
+				// Save the results for later processing
+				setCaseSearchResults(caseList);
+			})
+			.catch((err) => {
+				toast("Error", err.message, "error");
+			})
+			.finally(() => {
+				setIsCaseSearchLoading(false);
+			});
+	};
+
+	/**
+	 * Handles logic when the User selects a value from the searchable Select field
+	 * @param event typeof: MultiValue<ChakraSelectOption>
+	 * @param propertyName Which element is this relevant to?
+	 */
+	const handleMultiChange = (event: MultiValue<ChakraSelectOption>, propertyName: string): void => {
+		const workingCopyClone: Claim = cloneDeep(workingCopy);
+		if (propertyName.toLowerCase() === "caseid") {
+			// Check if the event is null
+			// This happens when an option is removed
+			if (event.length > 0) {
+				// Find the relevant record from the search results
+				// We need to update multiple fields
+				const foundCases: Array<Case> = caseSearchResults.filter((searchResult: Case) => {
+					return searchResult.getCaseid() === parseInt(event[0].value);
+				});
+
+				// If there was a match, there should only be one
+				if (foundCases.length > 0) {
+					// Set MemberID and CaseID
+					workingCopyClone.memberId = foundCases[0].getMemberid();
+					workingCopyClone.caseId = foundCases[0].getCaseid();
+
+					// Save the selected option so we can display it properly
+					const selectedCase: ChakraSelectOption = {
+						label: formatCaseDisplay(foundCases[0]),
+						value: foundCases[0].getCaseid().toString()
+					};
+					setSelectedCaseOption(selectedCase);
+
+					// if no attyid is set, also set that
+					if (!workingCopyClone.attyId) {
+						workingCopyClone.attyId = foundCases[0].getAttyid();
+					}
+				}
+			} else {
+				// Clear data if empty
+				setSelectedCaseOption(undefined);
+				workingCopyClone.memberId = undefined;
+				workingCopyClone.caseId = undefined;
+			}
+		}
+
+		setWorkingCopy(workingCopyClone);
+		setCaseSelectOptions([]);
+	};
+
+	useEffect(() => {
+		debounceCaseSearch(CaseSearchTerm);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [CaseSearchTerm]);
 
 	return (
 		<>
@@ -130,14 +265,19 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 								onTextChange={(selectValue) => handleSelectChange(selectValue, "attyId")}
 							/>
 						</DetailRow>
-						<DetailRow label="Member">
+						<DetailRow label="Member / Case">
 							<DetailField
-								value={workingCopy.memberId ?? ""}
-								displayValue={workingCopy.memberId ?? ""}
-								values={dummyMemberData}
+								type="chakra-select"
+								isDeleteable={true}
 								isEdit={true}
-								type="select"
-								onTextChange={(selectValue) => handleSelectChange(selectValue, "memberId")}
+								selectedOptions={[{ label: selectedCaseOption?.label ?? "", value: selectedCaseOption?.value ?? "" }]}
+								isLoading={isCaseSearchLoading}
+								options={caseSelectOptions}
+								displayValue={workingCopy?.caseId ?? ""}
+								onMultiChange={(event) => handleMultiChange(event, "caseId")}
+								onTextChange={(event) => setCaseSearchTerm(event.target.value)}
+								allowNew={false}
+								isDisabled={false}
 							/>
 						</DetailRow>
 						<HStack alignItems="flex-start">

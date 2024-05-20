@@ -18,6 +18,7 @@
 import * as grpcWeb from 'grpc-web';
 
 import * as messages_auth_message_pb from './messages/auth.message_pb';
+import * as messages_cases_message_pb from './messages/cases.message_pb';
 import * as messages_claims_message_pb from './messages/claims.message_pb';
 import * as messages_file_message_pb from './messages/file.message_pb';
 
@@ -469,6 +470,49 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorDownloadDoc);
+  }
+
+  methodDescriptorSearchMatchedCases = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/SearchMatchedCases',
+    grpcWeb.MethodType.UNARY,
+    messages_cases_message_pb.CaseSearchRequest,
+    messages_cases_message_pb.CaseSearchResponse,
+    (request: messages_cases_message_pb.CaseSearchRequest) => {
+      return request.serializeBinary();
+    },
+    messages_cases_message_pb.CaseSearchResponse.deserializeBinary
+  );
+
+  searchMatchedCases(
+    request: messages_cases_message_pb.CaseSearchRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_cases_message_pb.CaseSearchResponse>;
+
+  searchMatchedCases(
+    request: messages_cases_message_pb.CaseSearchRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_cases_message_pb.CaseSearchResponse) => void): grpcWeb.ClientReadableStream<messages_cases_message_pb.CaseSearchResponse>;
+
+  searchMatchedCases(
+    request: messages_cases_message_pb.CaseSearchRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_cases_message_pb.CaseSearchResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/SearchMatchedCases',
+        request,
+        metadata || {},
+        this.methodDescriptorSearchMatchedCases,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/SearchMatchedCases',
+    request,
+    metadata || {},
+    this.methodDescriptorSearchMatchedCases);
   }
 
 }

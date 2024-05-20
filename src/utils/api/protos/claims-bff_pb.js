@@ -21,3 +21,5 @@ var messages_claims_message_pb = require('./messages/claims.message_pb.js');
 goog.object.extend(proto, messages_claims_message_pb);
 var messages_file_message_pb = require('./messages/file.message_pb.js');
 goog.object.extend(proto, messages_file_message_pb);
+var messages_cases_message_pb = require('./messages/cases.message_pb.js');
+goog.object.extend(proto, messages_cases_message_pb);

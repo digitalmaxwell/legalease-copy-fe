@@ -90,6 +90,7 @@ interface DetailCustomFields {
 		options?: { label: string; value: string }[];
 	}>;
 	selectedOptions?: MultiValue<{ label: string; value: string; icon?: ReactElement }>;
+	isLoading?: boolean;
 	onMultiChange?: (tags: MultiValue<{ label: string; value: string }>) => void;
 }
 
@@ -127,6 +128,7 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 		isGrouped = false,
 		options,
 		selectedOptions,
+		isLoading = false,
 		onTextChange,
 		onNumberChange,
 		onMultiChange,
@@ -395,12 +397,16 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 									isMulti={false}
 									components={{ Option: getSelectOption, SingleValue: getSingleValueOption }}
 									onChange={(option) =>
-										onMultiChange && option
-											? onMultiChange([{ label: option.label, value: option.value }])
+										onMultiChange
+											? onMultiChange(option ? [{ label: option.label, value: option.value }] : [])
 											: emptyFunc()
+									}
+									onInputChange={(event) =>
+										onTextChange ? onTextChange({ target: { value: event } } as TextChangeEvent) : emptyFunc()
 									}
 									isDisabled={isDisabled}
 									isClearable={isDeleteable}
+									isLoading={isLoading}
 									hasStickyGroupHeaders={isGrouped}
 									size="sm"
 									menuPosition="fixed"
