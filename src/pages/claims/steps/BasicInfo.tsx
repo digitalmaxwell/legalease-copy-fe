@@ -20,6 +20,8 @@ import { emptyFunc, footerStyles } from "../../../utils/consts";
 import { adjustDatePickerOffset } from "../../../utils/helpers";
 import { searchMatchedCases } from "../../../utils/api/cases";
 import { Case, CaseSearchResponse } from "../../../utils/api/protos/messages/cases.message_pb";
+import { Provider, ProvidersSearchResponse } from "../../../utils/api/protos/messages/providers.message_pb";
+import { searchProviders } from "../../../utils/api/providers";
 
 interface BasicInfoProps {
 	/**
@@ -37,15 +39,6 @@ interface BasicInfoProps {
 }
 
 /**
- * !!!DUMMY DATA REMOVE WHEN REAL DATA IS AVAILABLE!!!
- */
-const dummyAttyData: SelectOption = {
-	"": "",
-	"1": "Attorney 1",
-	"2": "Attorney 2"
-};
-
-/**
  * NewClaim child component to display the "Basic Information" step of new Claim creation
  * @param props typeof: BasicInfoProps
  * @returns ReactElement
@@ -59,14 +52,18 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 
 	// State
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
-	/**
-	 * Serialized search results used for display
-	 */
+	// Case State
 	const [caseSelectOptions, setCaseSelectOptions] = useState<Array<GroupSelectOption>>([]);
 	const [caseSearchResults, setCaseSearchResults] = useState<Array<Case>>([]);
 	const [selectedCaseOption, setSelectedCaseOption] = useState<ChakraSelectOption>();
-	const [CaseSearchTerm, setCaseSearchTerm] = useState<string>("");
+	const [caseSearchTerm, setCaseSearchTerm] = useState<string>("");
 	const [isCaseSearchLoading, setIsCaseSearchLoading] = useState<boolean>(false);
+	// Provider State
+	const [providerSelectOptions, setproviderSelectOptions] = useState<Array<GroupSelectOption>>([]);
+	const [providerSearchResults, setproviderSearchResults] = useState<Array<Provider>>([]);
+	const [selectedproviderOption, setSelectedproviderOption] = useState<ChakraSelectOption>();
+	const [providerSearchTerm, setproviderSearchTerm] = useState<string>("");
+	const [isproviderSearchLoading, setIsproviderSearchLoading] = useState<boolean>(false);
 
 	// Hooks
 	const toast = useClaimsToast();
@@ -75,12 +72,20 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			// Only trigger search when minimum length is satisfied
 			if (term.length >= 3) handleCaseSearch(term);
 		}
-		if (firstRender.current) firstRender.current = false;
+		// if (firstRender.current) firstRender.current = false;
 	}, 1000);
 	// Too much unintended behavior if we remove the dependency array and I'm tired of the
 	// IDE screaming at me
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const debounceCaseSearch = useCallback((term: string) => debounceCaseSearchHandler(term), []);
+	const debounceProviderSearchHandler = debounce((term: string) => {
+		if (firstRender.current === false) {
+			if (term.length >= 3) handleProviderSearch(term);
+		}
+		if (firstRender.current) firstRender.current = false;
+	}, 1000);
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	const debounceProviderSearch = useCallback((term: string) => debounceProviderSearchHandler(term), []);
 
 	/**
 	 * Determines whether the Next button is disabled
@@ -103,6 +108,14 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 */
 	const formatCaseDisplay = (selectedCase: Case): string =>
 		`[PASS: ${selectedCase.getCaseid()} / LAMP: ${selectedCase.getLampcaseid()}] ${selectedCase.getClientnamefirst()} ${selectedCase.getClientnamelast()}`;
+
+	/**
+	 * Helper function to format the displayed text for Provider Search Results
+	 * @param provider The specified Provider of which to format
+	 * @returns String in the format of "[attyId] - firstName lastName"
+	 */
+	const formatProviderDisplay = (provider: Provider): string =>
+		`[${provider.getAttyid()}] ${provider.getNamefirst()} ${provider.getNamelast()}`;
 
 	/**
 	 * Helper function to process API returned Cases into Selectable options
@@ -135,6 +148,33 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	};
 
 	/**
+	 * Helper function to process API returned Providers into Selectable options
+	 * @param providers API returned list of Providers
+	 */
+	const processProvidersForSelect = (providers: Array<Provider>): void => {
+		const selectOptionList: Array<GroupSelectOption> = [];
+
+		if (providers.length > 0) {
+			const providerOptions: Array<ChakraSelectOption> = providers.map((rawProvider: Provider) => {
+				const providerOption: ChakraSelectOption = {
+					label: formatProviderDisplay(rawProvider),
+					value: rawProvider.getAttyid().toString()
+				};
+
+				return providerOption;
+			});
+
+			selectOptionList.push({
+				label: "Provider Details",
+				value: "",
+				options: providerOptions
+			});
+		}
+
+		setproviderSelectOptions(selectOptionList);
+	};
+
+	/**
 	 * Handles functionality when the user clicks the "Next" button
 	 */
 	const handleNextClick = (): void => {
@@ -156,27 +196,12 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	};
 
 	/**
-	 * @@ DEPRECATED @@
-	 * Handles functionality when a select field is updated in the UI
-	 * @param event typeof: TextChangeEvent
-	 * @param propertyName Which property of the Claim object this pertains to
-	 */
-	const handleSelectChange = (event: TextChangeEvent, propertyName: string): void => {
-		// Clone object
-		let workingCopyClone: Claim = cloneDeep(workingCopy);
-		// Set the property with appropriate value
-		workingCopyClone = set(workingCopyClone, propertyName, Number.parseInt(event.target.value));
-		// Update state object with new values
-		setWorkingCopy(workingCopyClone);
-	};
-
-	/**
 	 * Handles making the API call to BFF
 	 * @param term Search term with which the User is searching
 	 */
 	const handleCaseSearch = async (term: string): Promise<void> => {
 		setIsCaseSearchLoading(true);
-		await searchMatchedCases(term)
+		await searchMatchedCases(term, workingCopy.attyId)
 			.then((response: CaseSearchResponse) => {
 				const caseList: Array<Case> = response.getCasesList();
 				// Process the Select list
@@ -189,6 +214,26 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			})
 			.finally(() => {
 				setIsCaseSearchLoading(false);
+			});
+	};
+
+	/**
+	 * Handles making the API call to the BFF
+	 * @param term Search term with which the User is searching
+	 */
+	const handleProviderSearch = async (term: string): Promise<void> => {
+		setIsproviderSearchLoading(true);
+		await searchProviders(term)
+			.then((response: ProvidersSearchResponse) => {
+				const providerList: Array<Provider> = response.getProvidersList();
+				processProvidersForSelect(providerList);
+				setproviderSearchResults(providerList);
+			})
+			.catch((err) => {
+				toast("Error", err.message, "error");
+			})
+			.finally(() => {
+				setIsproviderSearchLoading(false);
 			});
 	};
 
@@ -233,6 +278,25 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 				workingCopyClone.memberId = undefined;
 				workingCopyClone.caseId = undefined;
 			}
+		} else if (propertyName.toLowerCase() === "attyid") {
+			if (event.length > 0) {
+				const foundProviders: Array<Provider> = providerSearchResults.filter((searchResult: Provider) => {
+					return searchResult.getAttyid() === parseInt(event[0].value);
+				});
+
+				if (foundProviders.length > 0) {
+					workingCopyClone.attyId = foundProviders[0].getAttyid();
+
+					const selectedProvider: ChakraSelectOption = {
+						label: formatProviderDisplay(foundProviders[0]),
+						value: foundProviders[0].getAttyid().toString()
+					};
+					setSelectedproviderOption(selectedProvider);
+				}
+			} else {
+				setSelectedproviderOption(undefined);
+				workingCopyClone.attyId = undefined;
+			}
 		}
 
 		setWorkingCopy(workingCopyClone);
@@ -240,9 +304,14 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	};
 
 	useEffect(() => {
-		debounceCaseSearch(CaseSearchTerm);
+		debounceCaseSearch(caseSearchTerm);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [CaseSearchTerm]);
+	}, [caseSearchTerm]);
+
+	useEffect(() => {
+		debounceProviderSearch(providerSearchTerm);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [providerSearchTerm]);
 
 	return (
 		<>
@@ -257,12 +326,19 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					<>
 						<DetailRow label="Attorney">
 							<DetailField
-								value={workingCopy.attyId ?? ""}
-								displayValue={workingCopy.attyId ?? ""}
-								values={dummyAttyData}
+								type="chakra-select"
+								isDeleteable={true}
 								isEdit={true}
-								type="select"
-								onTextChange={(selectValue) => handleSelectChange(selectValue, "attyId")}
+								selectedOptions={[
+									{ label: selectedproviderOption?.label ?? "", value: selectedproviderOption?.value ?? "" }
+								]}
+								isLoading={isproviderSearchLoading}
+								options={providerSelectOptions}
+								displayValue={workingCopy?.attyId ?? ""}
+								onMultiChange={(event) => handleMultiChange(event, "attyId")}
+								onTextChange={(event) => setproviderSearchTerm(event.target.value)}
+								allowNew={false}
+								isDisabled={false}
 							/>
 						</DetailRow>
 						<DetailRow label="Member / Case">

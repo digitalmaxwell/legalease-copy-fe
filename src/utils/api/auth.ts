@@ -1,5 +1,5 @@
 // Base Client
-import { getJwtCookie } from "../helpers";
+import { getApiToken } from "../helpers";
 import { getAuthRequest, getBffRequest } from "./base/api";
 import { AuthServiceClient } from "./protos/AuthServiceClientPb";
 
@@ -20,10 +20,7 @@ import {
  * @returns AuthResponse object or void
  */
 export const getCurrentUser = async (): Promise<AuthResponse | never> => {
-	const token = getJwtCookie();
-	if (!token) {
-		throw new Error("unauthenticated");
-	}
+	const token: string = getApiToken();
 	const request: AuthRequest = new AuthRequest();
 	request.setJwt(token);
 
