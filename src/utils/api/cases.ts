@@ -1,5 +1,5 @@
 // Base Client
-import { getJwtCookie } from "../helpers";
+import { getApiToken } from "../helpers";
 import { getBffRequest } from "./base/api";
 
 // Protos
@@ -7,10 +7,7 @@ import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { CaseSearchRequest, CaseSearchResponse } from "./protos/messages/cases.message_pb";
 
 export const searchMatchedCases = async (term: string, attyId?: number): Promise<CaseSearchResponse> => {
-	const token = getJwtCookie();
-	if (!token) {
-		throw new Error("unauthenticated");
-	}
+	const token: string = getApiToken();
 
 	const request: CaseSearchRequest = new CaseSearchRequest();
 	request.setTerm(term);

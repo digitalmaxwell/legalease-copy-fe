@@ -140,3 +140,17 @@ export const getJwtCookie = (): string | null => {
 
 	return null;
 };
+
+/**
+ * Helper function to return the JWT Token for various API calls
+ * @returns JWT Token String
+ * @throws "unauthenticated" error if no token is present
+ */
+export const getApiToken = (): string => {
+	const token = getJwtCookie();
+	if (!token) {
+		throw new Error("unauthenticated");
+	}
+
+	return token;
+};

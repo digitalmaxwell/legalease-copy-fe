@@ -4,7 +4,7 @@ import { getBffRequest } from "./base/api";
 import { Claim } from "../types";
 
 // Helpers
-import { dateToInt64UTC, getJwtCookie } from "../helpers";
+import { dateToInt64UTC, getApiToken } from "../helpers";
 
 // Hooks
 import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
@@ -25,10 +25,7 @@ import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
  * @returns UpsertClaimResponse
  */
 export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> => {
-	const token = getJwtCookie();
-	if (!token) {
-		throw new Error("unauthenticated");
-	}
+	const token: string = getApiToken();
 
 	const request: UpsertClaimRequest = new UpsertClaimRequest();
 	const bffClaim: BffClaim = new BffClaim();
@@ -55,10 +52,7 @@ export const getClaimsList = async (
 	cacheKeyObject: IParams,
 	assignedAnalystId?: number
 ): Promise<ClaimsListResponse> => {
-	const token = getJwtCookie();
-	if (!token) {
-		throw new Error("unauthenticated");
-	}
+	const token: string = getApiToken();
 
 	const request: ClaimsListRequest = new ClaimsListRequest();
 	request.setPage(cacheKeyObject.page);

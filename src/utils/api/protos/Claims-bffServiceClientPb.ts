@@ -21,6 +21,7 @@ import * as messages_auth_message_pb from './messages/auth.message_pb';
 import * as messages_cases_message_pb from './messages/cases.message_pb';
 import * as messages_claims_message_pb from './messages/claims.message_pb';
 import * as messages_file_message_pb from './messages/file.message_pb';
+import * as messages_providers_message_pb from './messages/providers.message_pb';
 
 
 export class ClaimsBFFControllerClient {
@@ -513,6 +514,92 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorSearchMatchedCases);
+  }
+
+  methodDescriptorSearchProviders = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/SearchProviders',
+    grpcWeb.MethodType.UNARY,
+    messages_providers_message_pb.ProvidersSearchRequest,
+    messages_providers_message_pb.ProvidersSearchResponse,
+    (request: messages_providers_message_pb.ProvidersSearchRequest) => {
+      return request.serializeBinary();
+    },
+    messages_providers_message_pb.ProvidersSearchResponse.deserializeBinary
+  );
+
+  searchProviders(
+    request: messages_providers_message_pb.ProvidersSearchRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_providers_message_pb.ProvidersSearchResponse>;
+
+  searchProviders(
+    request: messages_providers_message_pb.ProvidersSearchRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_providers_message_pb.ProvidersSearchResponse) => void): grpcWeb.ClientReadableStream<messages_providers_message_pb.ProvidersSearchResponse>;
+
+  searchProviders(
+    request: messages_providers_message_pb.ProvidersSearchRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_providers_message_pb.ProvidersSearchResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/SearchProviders',
+        request,
+        metadata || {},
+        this.methodDescriptorSearchProviders,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/SearchProviders',
+    request,
+    metadata || {},
+    this.methodDescriptorSearchProviders);
+  }
+
+  methodDescriptorGetProvider = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetProvider',
+    grpcWeb.MethodType.UNARY,
+    messages_providers_message_pb.ProvidersGetRequest,
+    messages_providers_message_pb.ProvidersGetResponse,
+    (request: messages_providers_message_pb.ProvidersGetRequest) => {
+      return request.serializeBinary();
+    },
+    messages_providers_message_pb.ProvidersGetResponse.deserializeBinary
+  );
+
+  getProvider(
+    request: messages_providers_message_pb.ProvidersGetRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_providers_message_pb.ProvidersGetResponse>;
+
+  getProvider(
+    request: messages_providers_message_pb.ProvidersGetRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_providers_message_pb.ProvidersGetResponse) => void): grpcWeb.ClientReadableStream<messages_providers_message_pb.ProvidersGetResponse>;
+
+  getProvider(
+    request: messages_providers_message_pb.ProvidersGetRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_providers_message_pb.ProvidersGetResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetProvider',
+        request,
+        metadata || {},
+        this.methodDescriptorGetProvider,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetProvider',
+    request,
+    metadata || {},
+    this.methodDescriptorGetProvider);
   }
 
 }
