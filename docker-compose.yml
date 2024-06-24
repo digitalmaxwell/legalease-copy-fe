@@ -1,0 +1,10 @@
+version: '3.8'
+
+services:
+  claims-fe:
+    container_name: claims-fe
+    image: claims-fe-image
+    build: 
+      context: .
+    ports:
+      - 8080:80
