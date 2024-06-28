@@ -17,5 +17,5 @@ RUN npm run build
 # prod run
 FROM nginx:1.24.0-alpine as production
 
-COPY --from=dependencies home/node/frontend/build /usr/share/nginx/html
+COPY --from=builder /home/node/frontend/build /usr/share/nginx/html
 CMD ["nginx", "-g", "daemon off;"]

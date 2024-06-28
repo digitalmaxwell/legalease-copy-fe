@@ -3,8 +3,10 @@ version: '3.8'
 services:
   claims-fe:
     container_name: claims-fe
-    image: claims-fe-image
     build: 
       context: .
+    image: repo.lglpln.com:5050/internal/claims-fe/claims-fe-image:${TAG}
+    env_file:
+      - .env
     ports:
-      - 8080:80
+      - 80:80

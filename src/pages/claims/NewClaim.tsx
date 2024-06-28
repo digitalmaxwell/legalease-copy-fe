@@ -78,6 +78,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 			.then((response: UpsertClaimResponse) => {
 				// Update local copy with returned value
 				const responseClaim: BffClaim | undefined = response.getClaim();
+				// @TODO: if undefined, throw.
 				if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
 				handleStepClick(activeStep + 1);
 			})
