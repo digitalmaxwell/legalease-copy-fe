@@ -6,7 +6,7 @@ import { ClaimsBFFControllerClient } from "../protos/Claims-bffServiceClientPb";
  * Mainly used so this property isn't publicly accessible
  */
 class grpcBase {
-	private static readonly _envoyUrl: string = "http://localhost:8000";
+	private static readonly _envoyUrl: string = process.env.ENVOY_URL ?? "";
 	private constructor() {}
 
 	public static get getEnvoyUrl() {
