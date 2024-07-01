@@ -57,8 +57,14 @@ publish:
     variables:
       - $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "production"
   before_script:
-    - echo $PAT | docker login $CI_REGISTRY -u$REGISTRY_USER --password-stdin
+    - apk add --no-cache gettext
+    - touch .env.tmpl
+    # grab all env vars from .env.example and create a tmp template file
+    - grep -Ev '#' .env.example | awk NF | for x in `cut -d "=" -f 1`; do echo "$x=\${$x}" >> .env.tmpl; done;
     - touch .env
+    # attach env vars via template file
+    - envsubst < .env.tmpl > .env
+    - echo $PAT | docker login $CI_REGISTRY -u$REGISTRY_USER --password-stdin
   script:
     # CI_COMMIT_SHA tag
     - echo "TAG=$CI_COMMIT_SHA" >> .env
@@ -89,7 +95,7 @@ deploy:
     # attach env vars via template file
     - envsubst < .env.tmpl > .env
     - echo "TAG=$CI_COMMIT_SHA" >> .env
-    - apk add --update openssh-client bash protoc
+    - apk add --update openssh-client bash
     - eval $(ssh-agent -s)
     - bash -c 'ssh-add <(echo "$SSH_PRIVATE_KEY")'
     - mkdir -p ~/.ssh

@@ -38,7 +38,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 
 	request.setClaim(bffClaim);
 
-	const client: ClaimsBFFControllerClient = getBffRequest(token, true);
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.upsertClaim(request, {})
 		.then((response: UpsertClaimResponse) => response)
@@ -63,7 +63,7 @@ export const getClaimsList = async (
 	if (cacheKeyObject.searchString) request.setSearchString(cacheKeyObject.searchString);
 	if (assignedAnalystId) request.setAsignedAnalystId(assignedAnalystId);
 
-	const client: ClaimsBFFControllerClient = getBffRequest(token, true);
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.list(request, {})
 		.then((response: ClaimsListResponse) => response)

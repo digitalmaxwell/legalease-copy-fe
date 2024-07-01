@@ -24,7 +24,7 @@ export const getCurrentUser = async (): Promise<AuthResponse | never> => {
 	const request: AuthRequest = new AuthRequest();
 	request.setJwt(token);
 
-	const client: AuthServiceClient = getAuthRequest(token, true);
+	const client: AuthServiceClient = getAuthRequest(token);
 	return client
 		.me(request, {})
 		.then((response: AuthResponse) => response)
@@ -45,7 +45,7 @@ export const login = async (username: string, password: string): Promise<LoginRe
 	request.setUsernameOrEmail(username);
 	request.setPassword(password);
 
-	const client: ClaimsBFFControllerClient = getBffRequest("", true);
+	const client: ClaimsBFFControllerClient = getBffRequest();
 	return client
 		.login(request, null)
 		.then((response: LoginResponse) => response)
@@ -66,7 +66,7 @@ export const login_ad = async (username: string, password: string): Promise<Logi
 	request.setUsernameOrEmail(username);
 	request.setPassword(password);
 
-	const client: ClaimsBFFControllerClient = getBffRequest("", true);
+	const client: ClaimsBFFControllerClient = getBffRequest();
 	return client
 		.loginAD(request, null)
 		.then((response: LoginResponse) => response)
@@ -87,7 +87,7 @@ export const refreshToken = async (userId: number, token: string): Promise<Refre
 	request.setToken(token);
 	request.setUserId(userId);
 
-	const client: AuthServiceClient = getAuthRequest("", true);
+	const client: AuthServiceClient = getAuthRequest();
 	return client
 		.refreshToken(request, null)
 		.then((response: RefreshTokenResponse) => response)

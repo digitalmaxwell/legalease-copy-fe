@@ -13,7 +13,7 @@ export const searchMatchedCases = async (term: string, attyId?: number): Promise
 	request.setTerm(term);
 	if (attyId) request.setAttyid(attyId);
 
-	const client: ClaimsBFFControllerClient = getBffRequest(token, true);
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.searchMatchedCases(request, {})
 		.then((response: CaseSearchResponse) => response)
