@@ -17,7 +17,7 @@ export const getProvider = async (attyId: number): Promise<ProvidersGetResponse>
 	const request: ProvidersGetRequest = new ProvidersGetRequest();
 	request.setAttyid(attyId);
 
-	const client: ClaimsBFFControllerClient = getBffRequest(token, true);
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.getProvider(request, {})
 		.then((response: ProvidersGetResponse) => response)
@@ -33,7 +33,7 @@ export const searchProviders = async (term: string): Promise<ProvidersSearchResp
 	const request: ProvidersSearchRequest = new ProvidersSearchRequest();
 	request.setTerm(term);
 
-	const client: ClaimsBFFControllerClient = getBffRequest(token, true);
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.searchProviders(request, {})
 		.then((response: ProvidersSearchResponse) => response)

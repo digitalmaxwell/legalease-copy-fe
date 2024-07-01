@@ -6,7 +6,7 @@ import { ClaimsBFFControllerClient } from "../protos/Claims-bffServiceClientPb";
  * Mainly used so this property isn't publicly accessible
  */
 class grpcBase {
-	private static readonly _envoyUrl: string = process.env.ENVOY_URL ?? "";
+	private static readonly _envoyUrl: string = process.env.REACT_APP_ENVOY_URL ?? "";
 	private constructor() {}
 
 	public static get getEnvoyUrl() {
@@ -43,22 +43,22 @@ class AuthInterceptor {
  * @param isLogin Denotes whether this is being used for a Login request, will not set auth headers if so
  * @returns AuthServiceClient object
  */
-export const getAuthRequest = (token: string, isLogin: boolean): AuthServiceClient => {
-	const clientOptions = isLogin
-		? undefined
-		: {
+export const getAuthRequest = (token?: string): AuthServiceClient => {
+	const clientOptions = token
+		? {
 				unaryInterceptors: [new AuthInterceptor(token)],
 				streamInterceptors: [new AuthInterceptor(token)]
-			};
+			}
+		: undefined;
 	return new AuthServiceClient(grpcBase.getEnvoyUrl, null, clientOptions);
 };
 
-export const getBffRequest = (token: string, isLogin: boolean): ClaimsBFFControllerClient => {
-	const clientOptions = isLogin
-		? undefined
-		: {
+export const getBffRequest = (token?: string): ClaimsBFFControllerClient => {
+	const clientOptions = token
+		? {
 				unaryInterceptors: [new AuthInterceptor(token)],
 				streamInterceptors: [new AuthInterceptor(token)]
-			};
+			}
+		: undefined;
 	return new ClaimsBFFControllerClient(grpcBase.getEnvoyUrl, null, clientOptions);
 };
