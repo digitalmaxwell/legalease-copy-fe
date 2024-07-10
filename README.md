@@ -6,6 +6,14 @@ React-based frontend application for interfacing with the Claims systems.
 
 Run the following:
 
+// install nvm
+https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script
+
+// on windows
+```bash
+nvm use `cat .nvmrc`
+```
+
 ```node
 npm install
 npm start
