@@ -1,5 +1,5 @@
 import dayjs, { Dayjs } from "dayjs";
-import { ClaimState, EnvKeys } from "./consts";
+import { ClaimServiceProvidedFor, ClaimState, EnvKeys } from "./consts";
 import { Claim as BffClaim } from "./api/protos/messages/claims.message_pb";
 import { Claim, JwtToken } from "./types";
 import { merge } from "lodash";
@@ -31,13 +31,68 @@ export const initEmptyClaim = (): Claim => {
 	const newClaim: Claim = {
 		// @DEBUG REMOVE THIS
 		claimId: 1,
-		caseId: undefined,
-		attyId: undefined,
-		memberId: undefined,
+		caseId: 2,
+		attyId: 3,
+		memberId: 4,
 		dateOfInitialConsultation: new Date(),
 		finalDateOfService: new Date(),
 		assignedAnalyst: 0,
-		claimServices: [],
+		claimServices: [
+			{
+				claimId: 1,
+				legalBenefit: {
+					legalBenefitId: 987
+				},
+				serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
+				serviceId: 111,
+				documents: [
+					{
+						file: {
+							fileId: "123",
+							fileName: "dummy1.pdf"
+						}
+					}
+				]
+			},
+			{
+				claimId: 1,
+				legalBenefit: {
+					legalBenefitId: 654
+				},
+				serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
+				serviceId: 222,
+				documents: [
+					{
+						file: {
+							fileId: "456",
+							fileName: "dummy1.pdf"
+						}
+					},
+					{
+						file: {
+							fileId: "4564",
+							fileName: "dummy2.pdf"
+						}
+					}
+				]
+			},
+			{
+				claimId: 1,
+				legalBenefit: {
+					legalBenefitId: 321
+				},
+				serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
+				serviceId: 333,
+				documents: [
+					{
+						file: {
+							fileId: "123",
+							fileName: "dummy1.pdf"
+						}
+					}
+				]
+			}
+		],
 		billingAdditionalFees: 0,
 		billingtotal: 0,
 		state: ClaimState.Draft,

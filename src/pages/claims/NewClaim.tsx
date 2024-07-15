@@ -37,6 +37,7 @@ import {
 import useClaimsToast from "../../hooks/useToast";
 import Services from "./steps/Services";
 import AssociateDocs from "./steps/AssociateDocs";
+import Confirmation from "./steps/Confirmation";
 
 // @TODO: This needs to expand to accept a Draft claim
 interface NewClaimProps {}
@@ -166,6 +167,11 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		await handleClaimUpsert(updatedClaim);
 	};
 
+	const handleSubmitClaim = (): void => {
+		// Do something
+		console.log("submitted");
+	};
+
 	return isLoading ? (
 		<LoadingSpinner />
 	) : (
@@ -203,6 +209,13 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 							<AssociateDocs
 								services={cloneDeep(newClaim.claimServices)}
 								handleDocAssociation={handleDocumentAssociation}
+							/>
+						)}
+						{activeStep === 4 && (
+							<Confirmation
+								newClaim={newClaim}
+								handleStepPrevious={handlePreviousClick}
+								handleClaimSubmit={handleSubmitClaim}
 							/>
 						)}
 					</Box>
