@@ -130,3 +130,35 @@ export namespace DownloadFileResponse {
   }
 }
 
+export class RemoveFileRequest extends jspb.Message {
+  getFileId(): string;
+  setFileId(value: string): RemoveFileRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RemoveFileRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: RemoveFileRequest): RemoveFileRequest.AsObject;
+  static serializeBinaryToWriter(message: RemoveFileRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RemoveFileRequest;
+  static deserializeBinaryFromReader(message: RemoveFileRequest, reader: jspb.BinaryReader): RemoveFileRequest;
+}
+
+export namespace RemoveFileRequest {
+  export type AsObject = {
+    fileId: string,
+  }
+}
+
+export class RemoveFileResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RemoveFileResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: RemoveFileResponse): RemoveFileResponse.AsObject;
+  static serializeBinaryToWriter(message: RemoveFileResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RemoveFileResponse;
+  static deserializeBinaryFromReader(message: RemoveFileResponse, reader: jspb.BinaryReader): RemoveFileResponse;
+}
+
+export namespace RemoveFileResponse {
+  export type AsObject = {
+  }
+}
+

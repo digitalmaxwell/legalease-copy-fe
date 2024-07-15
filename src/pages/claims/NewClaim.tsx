@@ -23,14 +23,20 @@ import LoadingSpinner from "../../shared/LoadingSpinner/LoadingSpinner";
 // Utils
 import { Claim } from "../../utils/types";
 import { convertBffClaimToLocalClaim, initEmptyClaim } from "../../utils/helpers";
-import { upsertClaim } from "../../utils/api/claims";
+import { getClaim, postAssociateDocs, upsertClaim } from "../../utils/api/claims";
 
 // Protos
-import { Claim as BffClaim, UpsertClaimResponse } from "../../utils/api/protos/messages/claims.message_pb";
+import {
+	Claim as BffClaim,
+	ClaimsAssociateDocsResponse,
+	ClaimsGetResponse,
+	UpsertClaimResponse
+} from "../../utils/api/protos/messages/claims.message_pb";
 
 // Hooks
 import useClaimsToast from "../../hooks/useToast";
 import Services from "./steps/Services";
+import AssociateDocs from "./steps/AssociateDocs";
 
 // @TODO: This needs to expand to accept a Draft claim
 interface NewClaimProps {}
@@ -65,12 +71,35 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	});
 	const toast = useClaimsToast();
 
+	// const handleFetchClaim = async (): Promise<void> => {
+	// 	setIsLoading(true);
+
+	// 	if (newClaim.claimId) {
+	// 		getClaim(newClaim.claimId)
+	// 			.then((result: ClaimsGetResponse) => {
+	// 				const responseClaim: BffClaim | undefined = result.getClaim();
+	// 				if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
+	// 			})
+	// 			.catch((err) => {
+	// 				console.error("There was a problem fetching the Claim\n", err);
+	// 				toast("Error", "There was a problem processing the Claim", "error");
+	// 			})
+	// 			.finally(() => setIsLoading(false));
+	// 	} else {
+	// 		console.error("Attempting to Fetch Claim with no ID");
+	// 		toast("Error", "There was a problem fetching the Claim", "error");
+	// 		setIsLoading(false);
+	// 	}
+	// };
+
 	/**
 	 * Handles upserting the partial Claim via the BFF
 	 * Ideally should be called between steps
 	 * @param updatedClaim The current state of the claim
 	 */
 	const handleClaimUpsert = async (updatedClaim: Claim): Promise<void> => {
+		setNewClaim(updatedClaim);
+		return;
 		setIsLoading(true);
 
 		// Make upsert request to BFF
@@ -88,6 +117,28 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 				toast("Error", (err as RpcError).message, "error");
 			})
 			.finally(() => setIsLoading(false));
+	};
+
+	const handleDocumentAssociation = async (serviceId: number, bytes: Uint8Array, newFile: File): Promise<void> => {
+		setIsLoading(true);
+
+		if (newClaim.claimId) {
+			postAssociateDocs(newClaim.claimId, serviceId, bytes, newFile)
+				.then(async (result: ClaimsAssociateDocsResponse) => {
+					console.log(result);
+					// await handleFetchClaim();
+				})
+				.catch((err) => {
+					console.log(err);
+				})
+				.finally(() => {
+					setIsLoading(false);
+				});
+		} else {
+			console.error("Attempting to Associate Documents for Claim with no ID");
+			toast("Error", "Claim ID has not been set", "error");
+			setIsLoading(false);
+		}
 	};
 
 	/**
@@ -146,6 +197,12 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 								claimsData={cloneDeep(newClaim)}
 								handleStepPrevious={handlePreviousClick}
 								handleClaimUpdate={handleStepClaimUpdate}
+							/>
+						)}
+						{activeStep === 3 && (
+							<AssociateDocs
+								services={cloneDeep(newClaim.claimServices)}
+								handleDocAssociation={handleDocumentAssociation}
 							/>
 						)}
 					</Box>

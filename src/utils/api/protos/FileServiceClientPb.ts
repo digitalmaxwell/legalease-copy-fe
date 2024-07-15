@@ -125,5 +125,48 @@ export class FileServiceClient {
     this.methodDescriptorDownloadFile);
   }
 
+  methodDescriptorRemoveFile = new grpcWeb.MethodDescriptor(
+    '/file_api.FileService/RemoveFile',
+    grpcWeb.MethodType.UNARY,
+    messages_file_message_pb.RemoveFileRequest,
+    messages_file_message_pb.RemoveFileResponse,
+    (request: messages_file_message_pb.RemoveFileRequest) => {
+      return request.serializeBinary();
+    },
+    messages_file_message_pb.RemoveFileResponse.deserializeBinary
+  );
+
+  removeFile(
+    request: messages_file_message_pb.RemoveFileRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_file_message_pb.RemoveFileResponse>;
+
+  removeFile(
+    request: messages_file_message_pb.RemoveFileRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_file_message_pb.RemoveFileResponse) => void): grpcWeb.ClientReadableStream<messages_file_message_pb.RemoveFileResponse>;
+
+  removeFile(
+    request: messages_file_message_pb.RemoveFileRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_file_message_pb.RemoveFileResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/file_api.FileService/RemoveFile',
+        request,
+        metadata || {},
+        this.methodDescriptorRemoveFile,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/file_api.FileService/RemoveFile',
+    request,
+    metadata || {},
+    this.methodDescriptorRemoveFile);
+  }
+
 }
 
