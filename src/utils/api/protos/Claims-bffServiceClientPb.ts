@@ -215,6 +215,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorAssociateDocs);
   }
 
+  methodDescriptorRemoveAssociatedDocument = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/RemoveAssociatedDocument',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    messages_claims_message_pb.RemoveAssociatedDocumentResponse,
+    (request: messages_claims_message_pb.RemoveAssociatedDocumentRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.RemoveAssociatedDocumentResponse.deserializeBinary
+  );
+
+  removeAssociatedDocument(
+    request: messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.RemoveAssociatedDocumentResponse>;
+
+  removeAssociatedDocument(
+    request: messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.RemoveAssociatedDocumentResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.RemoveAssociatedDocumentResponse>;
+
+  removeAssociatedDocument(
+    request: messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.RemoveAssociatedDocumentResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/RemoveAssociatedDocument',
+        request,
+        metadata || {},
+        this.methodDescriptorRemoveAssociatedDocument,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/RemoveAssociatedDocument',
+    request,
+    metadata || {},
+    this.methodDescriptorRemoveAssociatedDocument);
+  }
+
   methodDescriptorGet = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/Get',
     grpcWeb.MethodType.UNARY,

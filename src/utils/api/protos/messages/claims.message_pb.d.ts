@@ -336,12 +336,12 @@ export namespace Claim {
 
   export enum DueInDaysCase { 
     _DUE_IN_DAYS_NOT_SET = 0,
-    DUE_IN_DAYS = 14,
+    DUE_IN_DAYS = 13,
   }
 
   export enum StateCase { 
     _STATE_NOT_SET = 0,
-    STATE = 15,
+    STATE = 14,
   }
 }
 
@@ -695,6 +695,9 @@ export namespace ClaimsDenyResponse {
 }
 
 export class ClaimsAssociateDocsRequest extends jspb.Message {
+  getClaimsId(): number;
+  setClaimsId(value: number): ClaimsAssociateDocsRequest;
+
   getServiceId(): number;
   setServiceId(value: number): ClaimsAssociateDocsRequest;
 
@@ -713,6 +716,7 @@ export class ClaimsAssociateDocsRequest extends jspb.Message {
 
 export namespace ClaimsAssociateDocsRequest {
   export type AsObject = {
+    claimsId: number,
     serviceId: number,
     file?: messages_file_message_pb.File.AsObject,
   }
@@ -728,6 +732,82 @@ export class ClaimsAssociateDocsResponse extends jspb.Message {
 }
 
 export namespace ClaimsAssociateDocsResponse {
+  export type AsObject = {
+  }
+}
+
+export class CoreClaimsAssociateDocsRequest extends jspb.Message {
+  getServiceId(): number;
+  setServiceId(value: number): CoreClaimsAssociateDocsRequest;
+
+  getFileId(): string;
+  setFileId(value: string): CoreClaimsAssociateDocsRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CoreClaimsAssociateDocsRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: CoreClaimsAssociateDocsRequest): CoreClaimsAssociateDocsRequest.AsObject;
+  static serializeBinaryToWriter(message: CoreClaimsAssociateDocsRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CoreClaimsAssociateDocsRequest;
+  static deserializeBinaryFromReader(message: CoreClaimsAssociateDocsRequest, reader: jspb.BinaryReader): CoreClaimsAssociateDocsRequest;
+}
+
+export namespace CoreClaimsAssociateDocsRequest {
+  export type AsObject = {
+    serviceId: number,
+    fileId: string,
+  }
+}
+
+export class CoreClaimsAssociateDocsResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CoreClaimsAssociateDocsResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: CoreClaimsAssociateDocsResponse): CoreClaimsAssociateDocsResponse.AsObject;
+  static serializeBinaryToWriter(message: CoreClaimsAssociateDocsResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CoreClaimsAssociateDocsResponse;
+  static deserializeBinaryFromReader(message: CoreClaimsAssociateDocsResponse, reader: jspb.BinaryReader): CoreClaimsAssociateDocsResponse;
+}
+
+export namespace CoreClaimsAssociateDocsResponse {
+  export type AsObject = {
+  }
+}
+
+export class RemoveAssociatedDocumentRequest extends jspb.Message {
+  getClaimsId(): number;
+  setClaimsId(value: number): RemoveAssociatedDocumentRequest;
+
+  getServiceId(): number;
+  setServiceId(value: number): RemoveAssociatedDocumentRequest;
+
+  getFileId(): string;
+  setFileId(value: string): RemoveAssociatedDocumentRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RemoveAssociatedDocumentRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: RemoveAssociatedDocumentRequest): RemoveAssociatedDocumentRequest.AsObject;
+  static serializeBinaryToWriter(message: RemoveAssociatedDocumentRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RemoveAssociatedDocumentRequest;
+  static deserializeBinaryFromReader(message: RemoveAssociatedDocumentRequest, reader: jspb.BinaryReader): RemoveAssociatedDocumentRequest;
+}
+
+export namespace RemoveAssociatedDocumentRequest {
+  export type AsObject = {
+    claimsId: number,
+    serviceId: number,
+    fileId: string,
+  }
+}
+
+export class RemoveAssociatedDocumentResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RemoveAssociatedDocumentResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: RemoveAssociatedDocumentResponse): RemoveAssociatedDocumentResponse.AsObject;
+  static serializeBinaryToWriter(message: RemoveAssociatedDocumentResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RemoveAssociatedDocumentResponse;
+  static deserializeBinaryFromReader(message: RemoveAssociatedDocumentResponse, reader: jspb.BinaryReader): RemoveAssociatedDocumentResponse;
+}
+
+export namespace RemoveAssociatedDocumentResponse {
   export type AsObject = {
   }
 }

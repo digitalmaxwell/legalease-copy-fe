@@ -171,29 +171,29 @@ export class ClaimsControllerServiceClient {
   methodDescriptorAssociateDocs = new grpcWeb.MethodDescriptor(
     '/claims_api.ClaimsControllerService/AssociateDocs',
     grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.ClaimsAssociateDocsRequest,
-    messages_claims_message_pb.ClaimsAssociateDocsResponse,
-    (request: messages_claims_message_pb.ClaimsAssociateDocsRequest) => {
+    messages_claims_message_pb.CoreClaimsAssociateDocsRequest,
+    messages_claims_message_pb.CoreClaimsAssociateDocsResponse,
+    (request: messages_claims_message_pb.CoreClaimsAssociateDocsRequest) => {
       return request.serializeBinary();
     },
-    messages_claims_message_pb.ClaimsAssociateDocsResponse.deserializeBinary
+    messages_claims_message_pb.CoreClaimsAssociateDocsResponse.deserializeBinary
   );
 
   associateDocs(
-    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsAssociateDocsResponse>;
+    request: messages_claims_message_pb.CoreClaimsAssociateDocsRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.CoreClaimsAssociateDocsResponse>;
 
   associateDocs(
-    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
+    request: messages_claims_message_pb.CoreClaimsAssociateDocsRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsAssociateDocsResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsAssociateDocsResponse>;
+               response: messages_claims_message_pb.CoreClaimsAssociateDocsResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.CoreClaimsAssociateDocsResponse>;
 
   associateDocs(
-    request: messages_claims_message_pb.ClaimsAssociateDocsRequest,
+    request: messages_claims_message_pb.CoreClaimsAssociateDocsRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsAssociateDocsResponse) => void) {
+               response: messages_claims_message_pb.CoreClaimsAssociateDocsResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -209,6 +209,49 @@ export class ClaimsControllerServiceClient {
     request,
     metadata || {},
     this.methodDescriptorAssociateDocs);
+  }
+
+  methodDescriptorRemoveAssociatedDocument = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/RemoveAssociatedDocument',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    messages_claims_message_pb.RemoveAssociatedDocumentResponse,
+    (request: messages_claims_message_pb.RemoveAssociatedDocumentRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.RemoveAssociatedDocumentResponse.deserializeBinary
+  );
+
+  removeAssociatedDocument(
+    request: messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.RemoveAssociatedDocumentResponse>;
+
+  removeAssociatedDocument(
+    request: messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.RemoveAssociatedDocumentResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.RemoveAssociatedDocumentResponse>;
+
+  removeAssociatedDocument(
+    request: messages_claims_message_pb.RemoveAssociatedDocumentRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.RemoveAssociatedDocumentResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_api.ClaimsControllerService/RemoveAssociatedDocument',
+        request,
+        metadata || {},
+        this.methodDescriptorRemoveAssociatedDocument,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_api.ClaimsControllerService/RemoveAssociatedDocument',
+    request,
+    metadata || {},
+    this.methodDescriptorRemoveAssociatedDocument);
   }
 
   methodDescriptorGet = new grpcWeb.MethodDescriptor(

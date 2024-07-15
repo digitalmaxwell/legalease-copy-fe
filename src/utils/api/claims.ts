@@ -12,12 +12,33 @@ import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
 // Protos
 import {
 	Claim as BffClaim,
+	ClaimsAssociateDocsRequest,
+	ClaimsAssociateDocsResponse,
+	ClaimsGetRequest,
+	ClaimsGetResponse,
 	ClaimsListRequest,
 	ClaimsListResponse,
 	UpsertClaimRequest,
 	UpsertClaimResponse
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
+import { File as CoreFile } from "./protos/messages/file.message_pb";
+
+export const getClaim = async (claimId: number): Promise<ClaimsGetResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsGetRequest = new ClaimsGetRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.get(request, {})
+		.then((response: ClaimsGetResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
 
 /**
  * Handles the ClaimsBFF:upsert_claim endpoint
@@ -67,6 +88,33 @@ export const getClaimsList = async (
 	return client
 		.list(request, {})
 		.then((response: ClaimsListResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postAssociateDocs = async (
+	claimsId: number,
+	serviceId: number,
+	bytes: Uint8Array,
+	file: File
+): Promise<ClaimsAssociateDocsResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsAssociateDocsRequest = new ClaimsAssociateDocsRequest();
+	const uploadFile: CoreFile = new CoreFile();
+	uploadFile.setContent(bytes);
+	uploadFile.setFileName(file.name);
+	uploadFile.setMimeType(file.type);
+	request.setFile(uploadFile);
+	request.setServiceId(serviceId);
+	request.setClaimsId(claimsId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.associateDocs(request, {})
+		.then((response: ClaimsAssociateDocsResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;
