@@ -3,11 +3,10 @@ import { Select, SingleValue } from "chakra-react-select";
 import React, { FunctionComponent, ReactElement } from "react";
 
 // Types
-import { PaginationLinks, PaginationResponse } from "../../../utils/types";
+import { PaginationResponse } from "../../../utils/types";
 
 interface DataTablePaginationProps {
 	meta: PaginationResponse;
-	paginationLinks: Array<PaginationLinks>;
 	currentPage: number;
 	limit: number;
 	setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
@@ -37,7 +36,7 @@ type SingleSelectOption = SingleValue<ChakraReactSelectOption>;
 const DataTablePagination: FunctionComponent<DataTablePaginationProps> = (
 	props: DataTablePaginationProps
 ): ReactElement => {
-	const { meta, paginationLinks, currentPage, limit, setCurrentPage } = props;
+	const { meta, currentPage, limit, setCurrentPage } = props;
 
 	/**
 	 * Helper function to determine maximum page amount given current page size
@@ -64,18 +63,21 @@ const DataTablePagination: FunctionComponent<DataTablePaginationProps> = (
 	 */
 	const getPages = (): Array<ReactElement> => {
 		const pagesList: Array<ReactElement> = [];
-		paginationLinks.forEach((link: PaginationLinks) => {
+		const minNavigablePage: number = currentPage - 5 < 0 ? 1 : currentPage - 5;
+		const maxNavigablePage: number = currentPage + 5 > meta.last_page ? meta.last_page : currentPage + 5;
+
+		for (let i = minNavigablePage; i <= maxNavigablePage; i++) {
 			pagesList.push(
 				<Button
-					key={`page-btn-${link.page}-of-${meta.total}`}
+					key={`page-btn-${i}-of-${meta.total}`}
 					variant="solid"
-					colorScheme={link.isActive ? "orange" : "gray"}
-					backgroundColor={link.isActive ? "" : "white"}
-					onClick={() => handleGoToPage(link.page)}>
-					{link.page}
+					colorScheme={i === currentPage ? "orange" : "gray"}
+					backgroundColor={i === currentPage ? "" : "white"}
+					onClick={() => handleGoToPage(i)}>
+					{i}
 				</Button>
 			);
-		});
+		}
 
 		return pagesList;
 	};

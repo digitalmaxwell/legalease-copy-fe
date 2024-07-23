@@ -50,24 +50,11 @@ export interface PaginationResponse {
 	current_page: number;
 	last_page: number;
 	first_page: number;
-	first_page_url: string;
-	last_page_url: string;
-	next_page_url?: string;
-	previous_page_url?: string;
-}
-
-export interface PaginationLinks {
-	url: string;
-	page: number;
-	isActive: boolean;
 }
 
 export interface PaginatedApiResponse {
-	data: { [key: string]: string | number }[];
+	data: Array<{ [key: string]: string | number }>;
 	meta: PaginationResponse;
-	hasMore: boolean;
-	paginationLinks: PaginationLinks[];
-	error?: string;
 }
 
 /**

@@ -18,9 +18,7 @@ export const emptyFunc = () => undefined;
 
 export const dummyPaginatedApiResponse: PaginatedApiResponse = {
 	data: [],
-	meta: {} as PaginationResponse,
-	hasMore: false,
-	paginationLinks: []
+	meta: {} as PaginationResponse
 };
 
 export enum ClaimState {

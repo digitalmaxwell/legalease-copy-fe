@@ -112,26 +112,26 @@ export const getCacheKeyObject = (localCacheKey: string): IParams => {
 
 	// For each StaticKey, map onto the IParams object
 	Object.keys(StaticKeys).forEach((masterKey: string) => {
-		switch (masterKey) {
-			case StaticKeys.Limit:
+		switch (masterKey.toLowerCase()) {
+			case StaticKeys.Limit.toLowerCase():
 				composedKey.limit = Number.parseInt(cacheKeyKvp[StaticKeys.Limit].toString());
 				break;
-			case StaticKeys.Page:
+			case StaticKeys.Page.toLowerCase():
 				composedKey.page = Number.parseInt(cacheKeyKvp[StaticKeys.Page].toString());
 				break;
-			case StaticKeys.SearchField:
+			case StaticKeys.SearchField.toLowerCase():
 				composedKey.searchField = cacheKeyKvp[StaticKeys.SearchField].toString();
 				break;
-			case StaticKeys.SearchString:
+			case StaticKeys.SearchString.toLowerCase():
 				composedKey.searchString = cacheKeyKvp[StaticKeys.SearchString].toString();
 				break;
-			case StaticKeys.SortDir:
+			case StaticKeys.SortDir.toLowerCase():
 				composedKey.sortDirection =
 					cacheKeyKvp[StaticKeys.SortDir].toString().toLocaleLowerCase() === "asc"
 						? SortDirection.Asc
 						: SortDirection.Desc;
 				break;
-			case StaticKeys.SortField:
+			case StaticKeys.SortField.toLowerCase():
 				composedKey.sortField = cacheKeyKvp[StaticKeys.SortField].toString();
 				break;
 		}
