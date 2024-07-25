@@ -9,6 +9,7 @@ import LoginPage from "./pages/login/LoginPage";
 import FatalErrorPage from "./pages/error/FatalErrorPage";
 import ClaimsPage from "./pages/claims/ClaimsPage";
 import NewClaim from "./pages/claims/NewClaim";
+import ClaimsDetail from "./pages/claims/detail/Detail";
 
 function Router() {
 	return (
@@ -28,6 +29,7 @@ function Router() {
 				<Route path={"/claims"} element={<Navigate to={"/claims/duetoday"} replace={true} />} />
 				<Route path={"/claims/:tab"} element={<ClaimsPage />} />
 				<Route path={"/claim/new"} element={<NewClaim />} />
+				<Route path={"/claim/:id/detail"} element={<ClaimsDetail />} />
 			</Routes>
 		</BrowserRouter>
 	);
