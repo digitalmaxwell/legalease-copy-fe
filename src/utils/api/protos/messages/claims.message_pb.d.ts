@@ -4,54 +4,6 @@ import * as messages_file_message_pb from '../messages/file.message_pb';
 import * as google_type_decimal_pb from '../google/type/decimal_pb';
 
 
-export class LegalBenefit extends jspb.Message {
-  getId(): number;
-  setId(value: number): LegalBenefit;
-
-  getMatterBillingCode(): string;
-  setMatterBillingCode(value: string): LegalBenefit;
-
-  getMatterTitle(): string;
-  setMatterTitle(value: string): LegalBenefit;
-
-  getMatterBenefitDescription(): string;
-  setMatterBenefitDescription(value: string): LegalBenefit;
-
-  getHourlyRate(): google_type_decimal_pb.Decimal | undefined;
-  setHourlyRate(value?: google_type_decimal_pb.Decimal): LegalBenefit;
-  hasHourlyRate(): boolean;
-  clearHourlyRate(): LegalBenefit;
-
-  getTotalHours(): google_type_decimal_pb.Decimal | undefined;
-  setTotalHours(value?: google_type_decimal_pb.Decimal): LegalBenefit;
-  hasTotalHours(): boolean;
-  clearTotalHours(): LegalBenefit;
-
-  getTotalAmount(): google_type_decimal_pb.Decimal | undefined;
-  setTotalAmount(value?: google_type_decimal_pb.Decimal): LegalBenefit;
-  hasTotalAmount(): boolean;
-  clearTotalAmount(): LegalBenefit;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): LegalBenefit.AsObject;
-  static toObject(includeInstance: boolean, msg: LegalBenefit): LegalBenefit.AsObject;
-  static serializeBinaryToWriter(message: LegalBenefit, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): LegalBenefit;
-  static deserializeBinaryFromReader(message: LegalBenefit, reader: jspb.BinaryReader): LegalBenefit;
-}
-
-export namespace LegalBenefit {
-  export type AsObject = {
-    id: number,
-    matterBillingCode: string,
-    matterTitle: string,
-    matterBenefitDescription: string,
-    hourlyRate?: google_type_decimal_pb.Decimal.AsObject,
-    totalHours?: google_type_decimal_pb.Decimal.AsObject,
-    totalAmount?: google_type_decimal_pb.Decimal.AsObject,
-  }
-}
-
 export class BillingFlat extends jspb.Message {
   getStandardRate(): google_type_decimal_pb.Decimal | undefined;
   setStandardRate(value?: google_type_decimal_pb.Decimal): BillingFlat;
@@ -495,11 +447,45 @@ export namespace ClaimsGetResponse {
   }
 }
 
+export class PaginationResponse extends jspb.Message {
+  getTotal(): number;
+  setTotal(value: number): PaginationResponse;
+
+  getLimit(): number;
+  setLimit(value: number): PaginationResponse;
+
+  getCurrentPage(): number;
+  setCurrentPage(value: number): PaginationResponse;
+
+  getFirstPage(): number;
+  setFirstPage(value: number): PaginationResponse;
+
+  getLastPage(): number;
+  setLastPage(value: number): PaginationResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PaginationResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: PaginationResponse): PaginationResponse.AsObject;
+  static serializeBinaryToWriter(message: PaginationResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PaginationResponse;
+  static deserializeBinaryFromReader(message: PaginationResponse, reader: jspb.BinaryReader): PaginationResponse;
+}
+
+export namespace PaginationResponse {
+  export type AsObject = {
+    total: number,
+    limit: number,
+    currentPage: number,
+    firstPage: number,
+    lastPage: number,
+  }
+}
+
 export class ClaimsListRequest extends jspb.Message {
-  getAsignedAnalystId(): number;
-  setAsignedAnalystId(value: number): ClaimsListRequest;
-  hasAsignedAnalystId(): boolean;
-  clearAsignedAnalystId(): ClaimsListRequest;
+  getAssignedAnalystId(): number;
+  setAssignedAnalystId(value: number): ClaimsListRequest;
+  hasAssignedAnalystId(): boolean;
+  clearAssignedAnalystId(): ClaimsListRequest;
 
   getPage(): number;
   setPage(value: number): ClaimsListRequest;
@@ -537,7 +523,7 @@ export class ClaimsListRequest extends jspb.Message {
 
 export namespace ClaimsListRequest {
   export type AsObject = {
-    asignedAnalystId?: number,
+    assignedAnalystId?: number,
     page: number,
     limit: number,
     sortField?: string,
@@ -546,9 +532,9 @@ export namespace ClaimsListRequest {
     searchString?: string,
   }
 
-  export enum AsignedAnalystIdCase { 
-    _ASIGNED_ANALYST_ID_NOT_SET = 0,
-    ASIGNED_ANALYST_ID = 1,
+  export enum AssignedAnalystIdCase { 
+    _ASSIGNED_ANALYST_ID_NOT_SET = 0,
+    ASSIGNED_ANALYST_ID = 1,
   }
 
   export enum SortFieldCase { 
@@ -578,6 +564,11 @@ export class ClaimsListResponse extends jspb.Message {
   clearClaimList(): ClaimsListResponse;
   addClaim(value?: Claim, index?: number): Claim;
 
+  getPaginationResponse(): PaginationResponse | undefined;
+  setPaginationResponse(value?: PaginationResponse): ClaimsListResponse;
+  hasPaginationResponse(): boolean;
+  clearPaginationResponse(): ClaimsListResponse;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsListResponse.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsListResponse): ClaimsListResponse.AsObject;
@@ -589,6 +580,7 @@ export class ClaimsListResponse extends jspb.Message {
 export namespace ClaimsListResponse {
   export type AsObject = {
     claimList: Array<Claim.AsObject>,
+    paginationResponse?: PaginationResponse.AsObject,
   }
 }
 

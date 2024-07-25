@@ -82,7 +82,7 @@ export const getClaimsList = async (
 	if (cacheKeyObject.sortDirection) request.setSortDir(cacheKeyObject.sortDirection);
 	if (cacheKeyObject.searchField) request.setSearchField(cacheKeyObject.searchField);
 	if (cacheKeyObject.searchString) request.setSearchString(cacheKeyObject.searchString);
-	if (assignedAnalystId) request.setAsignedAnalystId(assignedAnalystId);
+	if (assignedAnalystId) request.setAssignedAnalystId(assignedAnalystId);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client

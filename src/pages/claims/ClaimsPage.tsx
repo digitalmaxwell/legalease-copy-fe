@@ -16,12 +16,16 @@ import { getCacheKeyObject } from "../../shared/DataTable/hooks/useSearchParams"
 import useClaimsToast from "../../hooks/useToast";
 
 // Utils
-import { DataTableColumn, PaginatedApiResponse } from "../../utils/types";
+import { DataTableColumn, PaginatedApiResponse, PaginationResponse } from "../../utils/types";
 import { dummyPaginatedApiResponse } from "../../utils/consts";
 import { getClaimsList } from "../../utils/api/claims";
 
 // Protos
-import { ClaimsListResponse } from "../../utils/api/protos/messages/claims.message_pb";
+import {
+	Claim as ApiClaim,
+	ClaimsListResponse,
+	PaginationResponse as ApiPaginationResponse
+} from "../../utils/api/protos/messages/claims.message_pb";
 
 interface ClaimsPageProps {}
 
@@ -53,6 +57,30 @@ const columns: Array<DataTableColumn> = [
 		id: "caseId",
 		filterable: true,
 		minWidth: "20ch",
+		isHidden: false,
+		isSortable: true
+	},
+	{
+		header: "Attorney",
+		id: "attyId",
+		filterable: true,
+		minWidth: "20ch",
+		isHidden: false,
+		isSortable: true
+	},
+	{
+		header: "Member",
+		id: "memberId",
+		filterable: true,
+		minWidth: "20ch",
+		isHidden: false,
+		isSortable: true
+	},
+	{
+		header: "State",
+		id: "state",
+		filterable: true,
+		minWidth: "10ch",
 		isHidden: false,
 		isSortable: true
 	}
@@ -99,74 +127,101 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 		if (!isEmpty(cacheKey)) {
 			setIsLoading(true);
 			if (cacheKey !== localCacheKey) setLocalCacheKey(cacheKey);
-			// getClaimsList(getCacheKeyObject(cacheKey))
-			// 	.then((response: ClaimsListResponse) => {
-			// 		// Do nothing
-			// 		// @TODO: The BFF/Core need to be updated to return PaginatedApiResponse
-			// 		// Doesn't need to be exact 1:1 with LAMP but needs to return pagination
-			// 		// metadata!
-			// 	})
-			// 	.catch((err) => {
-			// 		toast("Error", (err as RpcError).message, "error");
-			// 	});
-			setIsLoading(false);
+			getClaimsList(getCacheKeyObject(cacheKey))
+				.then((response: ClaimsListResponse) => {
+					// Build response data
+					const returnedClaimsData: Array<{ [key: string]: string | number }> = response
+						.getClaimList()
+						.map((claim: ApiClaim) => {
+							const newClaim: { [key: string]: string | number } = {
+								id: claim.getId(),
+								caseId: claim.getCaseId(),
+								attyId: claim.getAttyId(),
+								memberId: claim.getMemberId(),
+								state: claim.getState()
+							};
+
+							return newClaim;
+						});
+					const foundPaginationData: ApiPaginationResponse | undefined = response.getPaginationResponse();
+					if (foundPaginationData) {
+						const returnedPaginationData: PaginationResponse = {
+							current_page: foundPaginationData.getCurrentPage(),
+							first_page: foundPaginationData.getFirstPage(),
+							last_page: foundPaginationData.getLastPage(),
+							perPage: foundPaginationData.getLimit(),
+							total: foundPaginationData.getTotal()
+						};
+
+						setClaimsData({
+							data: returnedClaimsData,
+							meta: returnedPaginationData
+						});
+					} else {
+						toast("Error", "There was a problem deciphering the pagination metadata", "error");
+						console.error("Attempting to parse pagination metadata that does not exist!!");
+					}
+				})
+				.catch((err) => {
+					toast("Error", (err as RpcError).message, "error");
+				})
+				.finally(() => {
+					setIsLoading(false);
+				});
 		}
 	};
 
 	return (
 		<>
-			{isLoading ? (
-				<LoadingSpinner />
-			) : (
-				<LayoutWrapper>
-					<Box data-testid="claims-wrapper">
-						<Tabs
-							colorScheme="orange"
-							variant="enclosed-colored"
-							margin="20px 10px"
-							isLazy={true}
-							index={activeTab}
-							onChange={(index: number) => handleChangedTab(index)}>
-							<Box display="flex" borderColor="transparent" marginBottom="1px" marginLeft="1px">
-								<TabList marginLeft="15px" position="relative">
-									<Tab
-										borderTopWidth="0px"
-										backgroundColor="#d5d5d5"
-										fontWeight="bold"
-										fontSize="19px"
-										_selected={{ bg: "white" }}>
-										Due Today
-									</Tab>
-									<Tab
-										borderTopWidth="0px"
-										backgroundColor="#d5d5d5"
-										fontWeight="bold"
-										fontSize="19px"
-										marginLeft="4px"
-										_selected={{ bg: "white" }}>
-										Due Later
-									</Tab>
-								</TabList>
-							</Box>
-							<TabPanels>
-								<TabPanel pt="0">
-									{activeTab === ClaimsTabs.DueToday && (
-										<>
-											<DueToday
-												claimsData={claimsData}
-												columns={columns}
-												searchParams={searchParams}
-												handleFetchClaims={handleFetchClaimsData}
-											/>
-										</>
-									)}
-								</TabPanel>
-								<TabPanel pt="0">{activeTab === ClaimsTabs.ComingUp && <>Hello Inactive!</>}</TabPanel>
-							</TabPanels>
-						</Tabs>
-					</Box>
-				</LayoutWrapper>
-			)}
+			{isLoading && <LoadingSpinner />}
+			<LayoutWrapper>
+				<Box data-testid="claims-wrapper">
+					<Tabs
+						colorScheme="orange"
+						variant="enclosed-colored"
+						margin="20px 10px"
+						isLazy={true}
+						index={activeTab}
+						onChange={(index: number) => handleChangedTab(index)}>
+						<Box display="flex" borderColor="transparent" marginBottom="1px" marginLeft="1px">
+							<TabList marginLeft="15px" position="relative">
+								<Tab
+									borderTopWidth="0px"
+									backgroundColor="#d5d5d5"
+									fontWeight="bold"
+									fontSize="19px"
+									_selected={{ bg: "white" }}>
+									Due Today
+								</Tab>
+								<Tab
+									borderTopWidth="0px"
+									backgroundColor="#d5d5d5"
+									fontWeight="bold"
+									fontSize="19px"
+									marginLeft="4px"
+									_selected={{ bg: "white" }}>
+									Due Later
+								</Tab>
+							</TabList>
+						</Box>
+						<TabPanels>
+							<TabPanel pt="0">
+								{activeTab === ClaimsTabs.DueToday && (
+									<>
+										<DueToday
+											claimsData={claimsData}
+											columns={columns}
+											searchParams={searchParams}
+											handleFetchClaims={handleFetchClaimsData}
+										/>
+									</>
+								)}
+							</TabPanel>
+							<TabPanel pt="0">{activeTab === ClaimsTabs.ComingUp && <>Hello Inactive!</>}</TabPanel>
+						</TabPanels>
+					</Tabs>
+				</Box>
+			</LayoutWrapper>
 		</>
 	);
 };

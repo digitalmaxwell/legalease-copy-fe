@@ -341,7 +341,6 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 					currentPage={currentPage}
 					limit={currentLimit}
 					meta={data.meta}
-					paginationLinks={data.paginationLinks}
 					setCurrentPage={setCurrentPage}
 				/>
 			</TableContainer>
