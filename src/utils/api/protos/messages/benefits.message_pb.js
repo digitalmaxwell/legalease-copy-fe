@@ -139,7 +139,7 @@ if (goog.DEBUG && !COMPILED) {
  * @constructor
  */
 proto.benefits_messages.GetRecipientOptionsForBenefitResponse = function(opt_data) {
-  jspb.Message.initialize(this, opt_data, 0, -1, proto.benefits_messages.GetRecipientOptionsForBenefitResponse.repeatedFields_, null);
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
 };
 goog.inherits(proto.benefits_messages.GetRecipientOptionsForBenefitResponse, jspb.Message);
 if (goog.DEBUG && !COMPILED) {
@@ -194,7 +194,9 @@ proto.benefits_messages.LegalBenefit.toObject = function(includeInstance, msg) {
     coversEligibleParents: jspb.Message.getBooleanFieldWithDefault(msg, 11, false),
     usesPerYear: jspb.Message.getFieldWithDefault(msg, 12, 0),
     matterSpecialInstructions: jspb.Message.getFieldWithDefault(msg, 13, ""),
-    providerInstructions: jspb.Message.getFieldWithDefault(msg, 14, "")
+    providerInstructions: jspb.Message.getFieldWithDefault(msg, 14, ""),
+    benefitsGroupingId: jspb.Message.getFieldWithDefault(msg, 15, 0),
+    benefitsGroupingTitle: jspb.Message.getFieldWithDefault(msg, 16, "")
   };
 
   if (includeInstance) {
@@ -290,6 +292,14 @@ proto.benefits_messages.LegalBenefit.deserializeBinaryFromReader = function(msg,
     case 14:
       var value = /** @type {string} */ (reader.readString());
       msg.setProviderInstructions(value);
+      break;
+    case 15:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setBenefitsGroupingId(value);
+      break;
+    case 16:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setBenefitsGroupingTitle(value);
       break;
     default:
       reader.skipField();
@@ -419,6 +429,20 @@ proto.benefits_messages.LegalBenefit.serializeBinaryToWriter = function(message,
   if (f != null) {
     writer.writeString(
       14,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 15));
+  if (f != null) {
+    writer.writeInt32(
+      15,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 16));
+  if (f != null) {
+    writer.writeString(
+      16,
       f
     );
   }
@@ -786,6 +810,78 @@ proto.benefits_messages.LegalBenefit.prototype.clearProviderInstructions = funct
  */
 proto.benefits_messages.LegalBenefit.prototype.hasProviderInstructions = function() {
   return jspb.Message.getField(this, 14) != null;
+};
+
+
+/**
+ * optional int32 benefits_grouping_id = 15;
+ * @return {number}
+ */
+proto.benefits_messages.LegalBenefit.prototype.getBenefitsGroupingId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 15, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.setBenefitsGroupingId = function(value) {
+  return jspb.Message.setField(this, 15, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.clearBenefitsGroupingId = function() {
+  return jspb.Message.setField(this, 15, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.benefits_messages.LegalBenefit.prototype.hasBenefitsGroupingId = function() {
+  return jspb.Message.getField(this, 15) != null;
+};
+
+
+/**
+ * optional string benefits_grouping_title = 16;
+ * @return {string}
+ */
+proto.benefits_messages.LegalBenefit.prototype.getBenefitsGroupingTitle = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 16, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.setBenefitsGroupingTitle = function(value) {
+  return jspb.Message.setField(this, 16, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.clearBenefitsGroupingTitle = function() {
+  return jspb.Message.setField(this, 16, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.benefits_messages.LegalBenefit.prototype.hasBenefitsGroupingTitle = function() {
+  return jspb.Message.getField(this, 16) != null;
 };
 
 
@@ -1490,13 +1586,6 @@ proto.benefits_messages.GetRecipientOptionsForBenefitRequest.prototype.setMatter
 
 
 
-/**
- * List of repeated fields within this message type.
- * @private {!Array<number>}
- * @const
- */
-proto.benefits_messages.GetRecipientOptionsForBenefitResponse.repeatedFields_ = [1];
-
 
 
 if (jspb.Message.GENERATE_TO_OBJECT) {
@@ -1528,8 +1617,7 @@ proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.toObject
  */
 proto.benefits_messages.GetRecipientOptionsForBenefitResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    optionsList: jspb.Message.toObjectList(msg.getOptionsList(),
-    proto.benefits_messages.RecipientOptions.toObject, includeInstance)
+    options: (f = msg.getOptions()) && proto.benefits_messages.RecipientOptions.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -1569,7 +1657,7 @@ proto.benefits_messages.GetRecipientOptionsForBenefitResponse.deserializeBinaryF
     case 1:
       var value = new proto.benefits_messages.RecipientOptions;
       reader.readMessage(value,proto.benefits_messages.RecipientOptions.deserializeBinaryFromReader);
-      msg.addOptions(value);
+      msg.setOptions(value);
       break;
     default:
       reader.skipField();
@@ -1600,9 +1688,9 @@ proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.serializ
  */
 proto.benefits_messages.GetRecipientOptionsForBenefitResponse.serializeBinaryToWriter = function(message, writer) {
   var f = undefined;
-  f = message.getOptionsList();
-  if (f.length > 0) {
-    writer.writeRepeatedMessage(
+  f = message.getOptions();
+  if (f != null) {
+    writer.writeMessage(
       1,
       f,
       proto.benefits_messages.RecipientOptions.serializeBinaryToWriter
@@ -1612,40 +1700,39 @@ proto.benefits_messages.GetRecipientOptionsForBenefitResponse.serializeBinaryToW
 
 
 /**
- * repeated RecipientOptions options = 1;
- * @return {!Array<!proto.benefits_messages.RecipientOptions>}
+ * optional RecipientOptions options = 1;
+ * @return {?proto.benefits_messages.RecipientOptions}
  */
-proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.getOptionsList = function() {
-  return /** @type{!Array<!proto.benefits_messages.RecipientOptions>} */ (
-    jspb.Message.getRepeatedWrapperField(this, proto.benefits_messages.RecipientOptions, 1));
+proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.getOptions = function() {
+  return /** @type{?proto.benefits_messages.RecipientOptions} */ (
+    jspb.Message.getWrapperField(this, proto.benefits_messages.RecipientOptions, 1));
 };
 
 
 /**
- * @param {!Array<!proto.benefits_messages.RecipientOptions>} value
+ * @param {?proto.benefits_messages.RecipientOptions|undefined} value
  * @return {!proto.benefits_messages.GetRecipientOptionsForBenefitResponse} returns this
 */
-proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.setOptionsList = function(value) {
-  return jspb.Message.setRepeatedWrapperField(this, 1, value);
+proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.setOptions = function(value) {
+  return jspb.Message.setWrapperField(this, 1, value);
 };
 
 
 /**
- * @param {!proto.benefits_messages.RecipientOptions=} opt_value
- * @param {number=} opt_index
- * @return {!proto.benefits_messages.RecipientOptions}
- */
-proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.addOptions = function(opt_value, opt_index) {
-  return jspb.Message.addToRepeatedWrapperField(this, 1, opt_value, proto.benefits_messages.RecipientOptions, opt_index);
-};
-
-
-/**
- * Clears the list making it empty but non-null.
+ * Clears the message field making it undefined.
  * @return {!proto.benefits_messages.GetRecipientOptionsForBenefitResponse} returns this
  */
-proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.clearOptionsList = function() {
-  return this.setOptionsList([]);
+proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.clearOptions = function() {
+  return this.setOptions(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.benefits_messages.GetRecipientOptionsForBenefitResponse.prototype.hasOptions = function() {
+  return jspb.Message.getField(this, 1) != null;
 };
 
 

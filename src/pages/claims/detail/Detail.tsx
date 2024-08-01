@@ -2,26 +2,46 @@ import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 import LayoutWrapper from "../../../shared/layout";
-import { Box, HStack } from "@chakra-ui/react";
+import { Box, Button, HStack, Menu, MenuButton, MenuItem, MenuList, Textarea } from "@chakra-ui/react";
 import DataCard from "../../../shared/DataCard/DataCard";
-import { emptyFunc } from "../../../utils/consts";
+import { ClaimState, emptyFunc } from "../../../utils/consts";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField from "../../../shared/DetailElement/DetailField";
 import { Claim, ClaimDocument, ClaimService } from "../../../utils/types";
 import useClaimsToast from "../../../hooks/useToast";
-import { getClaim } from "../../../utils/api/claims";
-import { ClaimsGetResponse } from "../../../utils/api/protos/messages/claims.message_pb";
+import { getClaim, postApproveClaim, postCancelClaim, postUncancelClaim } from "../../../utils/api/claims";
+import {
+	ClaimsApproveResponse,
+	ClaimsCancelResponse,
+	ClaimsGetResponse,
+	UncancelClaimResponse
+} from "../../../utils/api/protos/messages/claims.message_pb";
 import { Claim as BffClaim } from "../../../utils/api/protos/messages/claims.message_pb";
 import { convertBffClaimToLocalClaim } from "../../../utils/helpers";
+import { ChevronDownIcon } from "@chakra-ui/icons";
+import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
+import CustomModal from "../../../shared/Modals/CustomModal";
 
 interface ClaimsDetailProps {}
 
 const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailProps): ReactElement => {
-	const {} = props;
+	// const {} = props;
 	const { id } = useParams();
 	const toast = useClaimsToast();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [foundClaim, setFoundClaim] = useState<Claim | undefined>();
+	const [isApproveClaimModalOpen, setIsApproveClaimModalOpen] = useState<boolean>(false);
+	const [cancelReason, setCancelReason] = useState<string>("");
+	const [isCancelClaimModalOpen, setIsCancelClaimModalOpen] = useState<boolean>(false);
+	const [isUncancelClaimModalOpen, setIsUncancelClaimModalOpen] = useState<boolean>(false);
+
+	const resetModals = (): void => {
+		setIsApproveClaimModalOpen(false);
+		setIsCancelClaimModalOpen(false);
+		setIsUncancelClaimModalOpen(false);
+		setCancelReason("");
+		setIsLoading(false);
+	};
 
 	const handleGetClaim = async (claimId: number): Promise<void> => {
 		setIsLoading(true);
@@ -38,8 +58,91 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 			.finally(() => setIsLoading(false));
 	};
 
+	const handleApproveClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (foundClaim && foundClaim.claimId) {
+				postApproveClaim(foundClaim.claimId)
+					.then((result: ClaimsApproveResponse) => {
+						if (foundClaim && foundClaim.claimId) {
+							toast("Success", "Successfully Approved Claim", "success");
+							handleGetClaim(foundClaim.claimId);
+						} else console.error("Somehow successfully Approved a Claim that no longer exists");
+					})
+					.catch((err) => {
+						console.error("There was a problem Approving the Claim\n", err);
+						toast("Error", "There was a problem approving the Claim", "error");
+					})
+					.finally(() => resetModals());
+			} else {
+				console.error("Attempting to Approve a Claim that doesn't exist!");
+				toast("Error", "Unable to Approve Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			resetModals();
+		}
+	};
+
+	const handleCancelClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (foundClaim && foundClaim.claimId) {
+				postCancelClaim(foundClaim.claimId, cancelReason)
+					.then((result: ClaimsCancelResponse) => {
+						if (foundClaim && foundClaim.claimId) {
+							toast("Success", "Successfully Cancelled Claim", "success");
+							handleGetClaim(foundClaim.claimId);
+						} else console.error("Somehow successfully Cancelled a Claim that no longer exists");
+					})
+					.catch((err) => {
+						console.error("There was a problem Cancelling the Claim\n", err);
+						toast("Error", "There was a problem Cancelling the Claim", "error");
+					})
+					.finally(() => resetModals());
+			} else {
+				console.error("Attempting to Cancel a Claim that doesn't exist!");
+				toast("Error", "Unable to Cancel Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			resetModals();
+		}
+	};
+
+	const handleUncancelClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (foundClaim && foundClaim.claimId) {
+				postUncancelClaim(foundClaim.claimId)
+					.then((result: UncancelClaimResponse) => {
+						if (foundClaim && foundClaim.claimId) {
+							toast("Success", "Successfully Uncancelled Claim", "success");
+							handleGetClaim(foundClaim.claimId);
+						} else console.error("Somehow successfully Uncanceled a Claim that no longer exists");
+					})
+					.catch((err) => {
+						console.error("There was a problem Uncanceling the Claim\n", err);
+						toast("Error", "There was a problem Uncanceling the Claim", "error");
+					})
+					.finally(() => resetModals());
+			} else {
+				console.error("Attempting to Uncancel a Claim that doesn't exist!");
+				toast("Error", "Unable to Uncancel Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			resetModals();
+		}
+	};
+
 	const getBasicInformation = (): ReactElement => {
 		if (foundClaim) {
+			const cancelReasonDisplay: string =
+				foundClaim.state === ClaimState.Cancelled ? ` - ${foundClaim.cancelReason ?? ""}` : "";
 			return (
 				<>
 					<DetailRow label="Attorney">
@@ -57,6 +160,13 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 					</DetailRow>
 					<DetailRow label="Final Date of Service">
 						<DetailField type="string" isEdit={false} displayValue={foundClaim.finalDateOfService.toString()} />
+					</DetailRow>
+					<DetailRow label="State">
+						<DetailField
+							type="string"
+							isEdit={false}
+							displayValue={`${foundClaim.state.toString()}${cancelReasonDisplay}`}
+						/>
 					</DetailRow>
 				</>
 			);
@@ -96,6 +206,80 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 		return <>Soon&trade;</>;
 	};
 
+	const getMenuList = (): ReactElement => {
+		if (foundClaim) {
+			if (foundClaim.state !== ClaimState.Approved && foundClaim.state !== ClaimState.Cancelled) {
+				return (
+					<>
+						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)}>Approve</MenuItem>
+						<MenuItem onClick={() => setIsCancelClaimModalOpen(true)}>Cancel</MenuItem>
+					</>
+				);
+			} else if (foundClaim.state === ClaimState.Approved) {
+				return <Box paddingLeft="8px">No Actions available...</Box>;
+			} else if (foundClaim.state === ClaimState.Cancelled) {
+				return (
+					<>
+						<MenuItem onClick={() => setIsUncancelClaimModalOpen(true)}>Un-Cancel</MenuItem>
+					</>
+				);
+			} else return <></>;
+		} else return <></>;
+	};
+
+	const getApproveClaimModal = (): ReactElement => {
+		return (
+			<>
+				<ConfirmationModal
+					isOpen={isApproveClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to Approve this Claim?"
+					continueText="Confirm"
+					onContinue={() => handleApproveClaim()}
+					onCancel={() => setIsApproveClaimModalOpen(false)}
+				/>
+			</>
+		);
+	};
+
+	const getCancelClaimModal = (): ReactElement => {
+		const modalContents = (
+			<Textarea
+				placeholder="Cancellation Reason..."
+				value={cancelReason}
+				onChange={(event) => setCancelReason(event.target.value)}
+			/>
+		);
+
+		return (
+			<>
+				<CustomModal
+					isOpen={isCancelClaimModalOpen}
+					size="3xl"
+					content={modalContents}
+					continueText="Submit"
+					onContinue={() => handleCancelClaim()}
+					onCancel={() => setIsCancelClaimModalOpen(false)}
+				/>
+			</>
+		);
+	};
+
+	const getUncancelClaimModal = (): ReactElement => {
+		return (
+			<>
+				<ConfirmationModal
+					isOpen={isUncancelClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to Uncancel this Claim?"
+					continueText="Confirm"
+					onContinue={() => handleUncancelClaim()}
+					onCancel={() => setIsUncancelClaimModalOpen(false)}
+				/>
+			</>
+		);
+	};
+
 	useEffect(() => {
 		if (id && !foundClaim) {
 			try {
@@ -106,13 +290,32 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 				toast("Error", "The given ID could not be parsed as a number", "error");
 			}
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	return (
 		<>
 			{isLoading && <LoadingSpinner />}
+			{isApproveClaimModalOpen && getApproveClaimModal()}
+			{isCancelClaimModalOpen && getCancelClaimModal()}
+			{isUncancelClaimModalOpen && getUncancelClaimModal()}
 			<LayoutWrapper>
 				<Box data-testid="claims-detail-wrapper" padding="10px">
+					<Box data-testid="claims-detail-header-wrapper" display="flex" margin="5px">
+						<Box width="30%">Claim #&nbsp;{foundClaim?.claimId}</Box>
+						<Box width="40%" display="flex" justifyContent="center">
+							Claim Details
+						</Box>
+						<Box width="30%" display="flex" justifyContent="right">
+							<Menu>
+								<MenuButton as={Button} rightIcon={<ChevronDownIcon />}>
+									Actions
+								</MenuButton>
+								<MenuList>{getMenuList()}</MenuList>
+							</Menu>
+						</Box>
+					</Box>
+					<hr />
 					<Box data-testid="claims-detail-content-wrapper" margin="5px">
 						<HStack width="100%" alignItems="baseline">
 							<Box width="48%" paddingRight="5px">

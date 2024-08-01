@@ -50,7 +50,7 @@ const columns: Array<DataTableColumn> = [
 		isSelectable: true,
 		linkable: true,
 		isSortable: true,
-		valueMap: (claimId: number) => <LinkableTableCell To={`/claim/${claimId}`} Contents={claimId} />
+		valueMap: (claimId: number) => <LinkableTableCell To={`/claim/${claimId}/detail`} Contents={claimId} />
 	},
 	{
 		header: "Case ID",

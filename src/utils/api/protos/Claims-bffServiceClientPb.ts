@@ -473,6 +473,92 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorDeny);
   }
 
+  methodDescriptorCancel = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/Cancel',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.ClaimsCancelRequest,
+    messages_claims_message_pb.ClaimsCancelResponse,
+    (request: messages_claims_message_pb.ClaimsCancelRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.ClaimsCancelResponse.deserializeBinary
+  );
+
+  cancel(
+    request: messages_claims_message_pb.ClaimsCancelRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsCancelResponse>;
+
+  cancel(
+    request: messages_claims_message_pb.ClaimsCancelRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsCancelResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsCancelResponse>;
+
+  cancel(
+    request: messages_claims_message_pb.ClaimsCancelRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsCancelResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/Cancel',
+        request,
+        metadata || {},
+        this.methodDescriptorCancel,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/Cancel',
+    request,
+    metadata || {},
+    this.methodDescriptorCancel);
+  }
+
+  methodDescriptorUncancel = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/Uncancel',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.UncancelClaimRequest,
+    messages_claims_message_pb.UncancelClaimResponse,
+    (request: messages_claims_message_pb.UncancelClaimRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.UncancelClaimResponse.deserializeBinary
+  );
+
+  uncancel(
+    request: messages_claims_message_pb.UncancelClaimRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UncancelClaimResponse>;
+
+  uncancel(
+    request: messages_claims_message_pb.UncancelClaimRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UncancelClaimResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UncancelClaimResponse>;
+
+  uncancel(
+    request: messages_claims_message_pb.UncancelClaimRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UncancelClaimResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/Uncancel',
+        request,
+        metadata || {},
+        this.methodDescriptorUncancel,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/Uncancel',
+    request,
+    metadata || {},
+    this.methodDescriptorUncancel);
+  }
+
   methodDescriptorDownloadDoc = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/DownloadDoc',
     grpcWeb.MethodType.UNARY,

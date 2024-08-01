@@ -105,16 +105,20 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 					}}
 					display={column.isHidden ? "none" : "table-cell"}
 					backgroundColor={getRowBackground()}>
-					<Button
-						as={Link}
-						variant="ghost"
-						size="sm"
-						style={{ color: "#c05621", background: "transparent" }}
-						_hover={{ textDecoration: "underline" }}
-						to={`${window.location.pathname}/${row[column.id]}`}
-						state={{ from: window.location.pathname + window.location.search }}>
-						{row[column.id]}
-					</Button>
+					{column.valueMap && typeof column.valueMap === "function" ? (
+						column.valueMap(row[column.id])
+					) : (
+						<Button
+							as={Link}
+							variant="ghost"
+							size="sm"
+							style={{ color: "#c05621", background: "transparent" }}
+							_hover={{ textDecoration: "underline" }}
+							to={`${window.location.pathname}/${row[column.id]}`}
+							state={{ from: window.location.pathname + window.location.search }}>
+							{row[column.id]}
+						</Button>
+					)}
 				</Td>
 			);
 		} else return getGenericTableCell(column);

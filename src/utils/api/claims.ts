@@ -12,12 +12,20 @@ import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
 // Protos
 import {
 	Claim as BffClaim,
+	ClaimsApproveRequest,
+	ClaimsApproveResponse,
 	ClaimsAssociateDocsRequest,
 	ClaimsAssociateDocsResponse,
+	ClaimsCancelRequest,
+	ClaimsCancelResponse,
+	ClaimsDenyRequest,
+	ClaimsDenyResponse,
 	ClaimsGetRequest,
 	ClaimsGetResponse,
 	ClaimsListRequest,
 	ClaimsListResponse,
+	UncancelClaimRequest,
+	UncancelClaimResponse,
 	UpsertClaimRequest,
 	UpsertClaimResponse
 } from "./protos/messages/claims.message_pb";
@@ -115,6 +123,71 @@ export const postAssociateDocs = async (
 	return client
 		.associateDocs(request, {})
 		.then((response: ClaimsAssociateDocsResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postApproveClaim = async (claimsId: number): Promise<ClaimsApproveResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsApproveRequest = new ClaimsApproveRequest();
+	request.setId(claimsId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.approve(request, {})
+		.then((response: ClaimsApproveResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postDenyClaim = async (claimsId: number): Promise<ClaimsDenyResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsDenyRequest = new ClaimsDenyRequest();
+	request.setId(claimsId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.deny(request, {})
+		.then((response: ClaimsDenyResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postCancelClaim = async (claimsId: number, reason: string): Promise<ClaimsCancelResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsCancelRequest = new ClaimsCancelRequest();
+	request.setId(claimsId);
+	request.setReason(reason);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.cancel(request, {})
+		.then((response: ClaimsDenyResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postUncancelClaim = async (claimsId: number): Promise<UncancelClaimResponse> => {
+	const token: string = getApiToken();
+
+	const request: UncancelClaimRequest = new UncancelClaimRequest();
+	request.setClaimsId(claimsId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.uncancel(request, {})
+		.then((response: UncancelClaimResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;
