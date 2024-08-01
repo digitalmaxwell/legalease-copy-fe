@@ -235,6 +235,11 @@ export class Claim extends jspb.Message {
   hasCancelReason(): boolean;
   clearCancelReason(): Claim;
 
+  getDenyReason(): string;
+  setDenyReason(value: string): Claim;
+  hasDenyReason(): boolean;
+  clearDenyReason(): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -260,6 +265,7 @@ export namespace Claim {
     dueInDays?: number,
     state?: string,
     cancelReason?: string,
+    denyReason?: string,
   }
 
   export enum IdCase { 
@@ -305,6 +311,11 @@ export namespace Claim {
   export enum CancelReasonCase { 
     _CANCEL_REASON_NOT_SET = 0,
     CANCEL_REASON = 15,
+  }
+
+  export enum DenyReasonCase { 
+    _DENY_REASON_NOT_SET = 0,
+    DENY_REASON = 16,
   }
 }
 
@@ -669,6 +680,9 @@ export class ClaimsDenyRequest extends jspb.Message {
   getId(): number;
   setId(value: number): ClaimsDenyRequest;
 
+  getDenyReason(): string;
+  setDenyReason(value: string): ClaimsDenyRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsDenyRequest.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsDenyRequest): ClaimsDenyRequest.AsObject;
@@ -680,6 +694,7 @@ export class ClaimsDenyRequest extends jspb.Message {
 export namespace ClaimsDenyRequest {
   export type AsObject = {
     id: number,
+    denyReason: string,
   }
 }
 

@@ -138,7 +138,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
 		state: getClaimStateFromString(bffClaim.getState()),
-		cancelReason: bffClaim.getCancelReason()
+		cancelReason: bffClaim.getCancelReason(),
+		denyReason: bffClaim.getDenyReason()
 	};
 
 	// For development purposes, please fill this out later

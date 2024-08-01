@@ -18,9 +18,11 @@
 import * as grpcWeb from 'grpc-web';
 
 import * as messages_auth_message_pb from './messages/auth.message_pb';
+import * as messages_benefits_message_pb from './messages/benefits.message_pb';
 import * as messages_cases_message_pb from './messages/cases.message_pb';
 import * as messages_claims_message_pb from './messages/claims.message_pb';
 import * as messages_file_message_pb from './messages/file.message_pb';
+import * as messages_members_message_pb from './messages/members.message_pb';
 import * as messages_providers_message_pb from './messages/providers.message_pb';
 
 
@@ -559,6 +561,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorUncancel);
   }
 
+  methodDescriptorgetPolicyIdByMemberId = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/getPolicyIdByMemberId',
+    grpcWeb.MethodType.UNARY,
+    messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    messages_members_message_pb.GetPolicyIdByMemberIdResponse,
+    (request: messages_members_message_pb.GetPolicyIdByMemberIdRequest) => {
+      return request.serializeBinary();
+    },
+    messages_members_message_pb.GetPolicyIdByMemberIdResponse.deserializeBinary
+  );
+
+  getPolicyIdByMemberId(
+    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.GetPolicyIdByMemberIdResponse>;
+
+  getPolicyIdByMemberId(
+    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_members_message_pb.GetPolicyIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.GetPolicyIdByMemberIdResponse>;
+
+  getPolicyIdByMemberId(
+    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_members_message_pb.GetPolicyIdByMemberIdResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/getPolicyIdByMemberId',
+        request,
+        metadata || {},
+        this.methodDescriptorgetPolicyIdByMemberId,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/getPolicyIdByMemberId',
+    request,
+    metadata || {},
+    this.methodDescriptorgetPolicyIdByMemberId);
+  }
+
   methodDescriptorDownloadDoc = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/DownloadDoc',
     grpcWeb.MethodType.UNARY,
@@ -729,6 +774,92 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorGetProvider);
+  }
+
+  methodDescriptorListLegalBenefits = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/ListLegalBenefits',
+    grpcWeb.MethodType.UNARY,
+    messages_benefits_message_pb.ListLegalBenefitsRequest,
+    messages_benefits_message_pb.ListLegalBenefitsResponse,
+    (request: messages_benefits_message_pb.ListLegalBenefitsRequest) => {
+      return request.serializeBinary();
+    },
+    messages_benefits_message_pb.ListLegalBenefitsResponse.deserializeBinary
+  );
+
+  listLegalBenefits(
+    request: messages_benefits_message_pb.ListLegalBenefitsRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_benefits_message_pb.ListLegalBenefitsResponse>;
+
+  listLegalBenefits(
+    request: messages_benefits_message_pb.ListLegalBenefitsRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_benefits_message_pb.ListLegalBenefitsResponse) => void): grpcWeb.ClientReadableStream<messages_benefits_message_pb.ListLegalBenefitsResponse>;
+
+  listLegalBenefits(
+    request: messages_benefits_message_pb.ListLegalBenefitsRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_benefits_message_pb.ListLegalBenefitsResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/ListLegalBenefits',
+        request,
+        metadata || {},
+        this.methodDescriptorListLegalBenefits,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/ListLegalBenefits',
+    request,
+    metadata || {},
+    this.methodDescriptorListLegalBenefits);
+  }
+
+  methodDescriptorGetRecipientOptionsForBenefit = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetRecipientOptionsForBenefit',
+    grpcWeb.MethodType.UNARY,
+    messages_benefits_message_pb.GetRecipientOptionsForBenefitRequest,
+    messages_benefits_message_pb.GetRecipientOptionsForBenefitResponse,
+    (request: messages_benefits_message_pb.GetRecipientOptionsForBenefitRequest) => {
+      return request.serializeBinary();
+    },
+    messages_benefits_message_pb.GetRecipientOptionsForBenefitResponse.deserializeBinary
+  );
+
+  getRecipientOptionsForBenefit(
+    request: messages_benefits_message_pb.GetRecipientOptionsForBenefitRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_benefits_message_pb.GetRecipientOptionsForBenefitResponse>;
+
+  getRecipientOptionsForBenefit(
+    request: messages_benefits_message_pb.GetRecipientOptionsForBenefitRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_benefits_message_pb.GetRecipientOptionsForBenefitResponse) => void): grpcWeb.ClientReadableStream<messages_benefits_message_pb.GetRecipientOptionsForBenefitResponse>;
+
+  getRecipientOptionsForBenefit(
+    request: messages_benefits_message_pb.GetRecipientOptionsForBenefitRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_benefits_message_pb.GetRecipientOptionsForBenefitResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetRecipientOptionsForBenefit',
+        request,
+        metadata || {},
+        this.methodDescriptorGetRecipientOptionsForBenefit,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetRecipientOptionsForBenefit',
+    request,
+    metadata || {},
+    this.methodDescriptorGetRecipientOptionsForBenefit);
   }
 
 }

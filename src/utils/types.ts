@@ -134,6 +134,7 @@ export interface Claim {
 	billingtotal: number;
 	state: ClaimState;
 	cancelReason?: string;
+	denyReason?: string;
 	dueInDays: number;
 }
 

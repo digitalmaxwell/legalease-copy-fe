@@ -9,10 +9,17 @@ import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField from "../../../shared/DetailElement/DetailField";
 import { Claim, ClaimDocument, ClaimService } from "../../../utils/types";
 import useClaimsToast from "../../../hooks/useToast";
-import { getClaim, postApproveClaim, postCancelClaim, postUncancelClaim } from "../../../utils/api/claims";
+import {
+	getClaim,
+	postApproveClaim,
+	postCancelClaim,
+	postDenyClaim,
+	postUncancelClaim
+} from "../../../utils/api/claims";
 import {
 	ClaimsApproveResponse,
 	ClaimsCancelResponse,
+	ClaimsDenyResponse,
 	ClaimsGetResponse,
 	UncancelClaimResponse
 } from "../../../utils/api/protos/messages/claims.message_pb";
@@ -32,14 +39,18 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 	const [foundClaim, setFoundClaim] = useState<Claim | undefined>();
 	const [isApproveClaimModalOpen, setIsApproveClaimModalOpen] = useState<boolean>(false);
 	const [cancelReason, setCancelReason] = useState<string>("");
+	const [denyReason, setDenyReason] = useState<string>("");
 	const [isCancelClaimModalOpen, setIsCancelClaimModalOpen] = useState<boolean>(false);
 	const [isUncancelClaimModalOpen, setIsUncancelClaimModalOpen] = useState<boolean>(false);
+	const [isDenyClaimModalOpen, setIsDenyClaimModalOpen] = useState<boolean>(false);
 
 	const resetModals = (): void => {
 		setIsApproveClaimModalOpen(false);
 		setIsCancelClaimModalOpen(false);
 		setIsUncancelClaimModalOpen(false);
+		setIsDenyClaimModalOpen(false);
 		setCancelReason("");
+		setDenyReason("");
 		setIsLoading(false);
 	};
 
@@ -139,10 +150,41 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 		}
 	};
 
+	const handleDenyClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (foundClaim && foundClaim.claimId) {
+				postDenyClaim(foundClaim.claimId, denyReason)
+					.then((result: ClaimsDenyResponse) => {
+						if (foundClaim && foundClaim.claimId) {
+							toast("Success", "Successfully Denied Claim", "success");
+							handleGetClaim(foundClaim.claimId);
+						} else console.error("Somehow successfully Denied a Claim that no longer exists");
+					})
+					.catch((err) => {
+						console.error("There was a problem Denying the Claim\n", err);
+						toast("Error", "There was a problem Denying the Claim", "error");
+					})
+					.finally(() => resetModals());
+			} else {
+				console.error("Attempting to Deny a Claim that doesn't exist!");
+				toast("Error", "Unable to Deny Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			resetModals();
+		}
+	};
+
 	const getBasicInformation = (): ReactElement => {
 		if (foundClaim) {
-			const cancelReasonDisplay: string =
-				foundClaim.state === ClaimState.Cancelled ? ` - ${foundClaim.cancelReason ?? ""}` : "";
+			const reasonDisplay: string =
+				foundClaim.state === ClaimState.Cancelled
+					? ` - ${foundClaim.cancelReason ?? ""}`
+					: foundClaim.state === ClaimState.Denied
+						? ` - ${foundClaim.denyReason ?? ""}`
+						: "";
 			return (
 				<>
 					<DetailRow label="Attorney">
@@ -162,11 +204,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 						<DetailField type="string" isEdit={false} displayValue={foundClaim.finalDateOfService.toString()} />
 					</DetailRow>
 					<DetailRow label="State">
-						<DetailField
-							type="string"
-							isEdit={false}
-							displayValue={`${foundClaim.state.toString()}${cancelReasonDisplay}`}
-						/>
+						<DetailField type="string" isEdit={false} displayValue={`${foundClaim.state.toString()}${reasonDisplay}`} />
 					</DetailRow>
 				</>
 			);
@@ -208,14 +246,19 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 
 	const getMenuList = (): ReactElement => {
 		if (foundClaim) {
-			if (foundClaim.state !== ClaimState.Approved && foundClaim.state !== ClaimState.Cancelled) {
+			if (
+				foundClaim.state !== ClaimState.Approved &&
+				foundClaim.state !== ClaimState.Cancelled &&
+				foundClaim.state !== ClaimState.Denied
+			) {
 				return (
 					<>
 						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)}>Approve</MenuItem>
+						<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>Deny</MenuItem>
 						<MenuItem onClick={() => setIsCancelClaimModalOpen(true)}>Cancel</MenuItem>
 					</>
 				);
-			} else if (foundClaim.state === ClaimState.Approved) {
+			} else if (foundClaim.state === ClaimState.Approved || foundClaim.state === ClaimState.Denied) {
 				return <Box paddingLeft="8px">No Actions available...</Box>;
 			} else if (foundClaim.state === ClaimState.Cancelled) {
 				return (
@@ -280,6 +323,29 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 		);
 	};
 
+	const getDenyClaimModal = (): ReactElement => {
+		const modalContents = (
+			<Textarea
+				placeholder="Deny Reason..."
+				value={denyReason}
+				onChange={(event) => setDenyReason(event.target.value)}
+			/>
+		);
+
+		return (
+			<>
+				<CustomModal
+					isOpen={isDenyClaimModalOpen}
+					size="3xl"
+					content={modalContents}
+					continueText="Submit"
+					onContinue={() => handleDenyClaim()}
+					onCancel={() => setIsDenyClaimModalOpen(false)}
+				/>
+			</>
+		);
+	};
+
 	useEffect(() => {
 		if (id && !foundClaim) {
 			try {
@@ -299,6 +365,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 			{isApproveClaimModalOpen && getApproveClaimModal()}
 			{isCancelClaimModalOpen && getCancelClaimModal()}
 			{isUncancelClaimModalOpen && getUncancelClaimModal()}
+			{isDenyClaimModalOpen && getDenyClaimModal()}
 			<LayoutWrapper>
 				<Box data-testid="claims-detail-wrapper" padding="10px">
 					<Box data-testid="claims-detail-header-wrapper" display="flex" margin="5px">

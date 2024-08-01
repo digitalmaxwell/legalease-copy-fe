@@ -17,7 +17,7 @@
 
 import * as grpcWeb from 'grpc-web';
 
-import * as members_pb from './members_pb';
+import * as messages_members_message_pb from './messages/members.message_pb';
 
 
 export class MembersServiceClient {
@@ -42,29 +42,29 @@ export class MembersServiceClient {
   methodDescriptorgetListByPreference = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/getListByPreference',
     grpcWeb.MethodType.UNARY,
-    members_pb.ListByPreferenceRequest,
-    members_pb.ListByPreferenceResponse,
-    (request: members_pb.ListByPreferenceRequest) => {
+    messages_members_message_pb.ListByPreferenceRequest,
+    messages_members_message_pb.ListByPreferenceResponse,
+    (request: messages_members_message_pb.ListByPreferenceRequest) => {
       return request.serializeBinary();
     },
-    members_pb.ListByPreferenceResponse.deserializeBinary
+    messages_members_message_pb.ListByPreferenceResponse.deserializeBinary
   );
 
   getListByPreference(
-    request: members_pb.ListByPreferenceRequest,
-    metadata: grpcWeb.Metadata | null): Promise<members_pb.ListByPreferenceResponse>;
+    request: messages_members_message_pb.ListByPreferenceRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.ListByPreferenceResponse>;
 
   getListByPreference(
-    request: members_pb.ListByPreferenceRequest,
+    request: messages_members_message_pb.ListByPreferenceRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: members_pb.ListByPreferenceResponse) => void): grpcWeb.ClientReadableStream<members_pb.ListByPreferenceResponse>;
+               response: messages_members_message_pb.ListByPreferenceResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.ListByPreferenceResponse>;
 
   getListByPreference(
-    request: members_pb.ListByPreferenceRequest,
+    request: messages_members_message_pb.ListByPreferenceRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: members_pb.ListByPreferenceResponse) => void) {
+               response: messages_members_message_pb.ListByPreferenceResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -85,29 +85,29 @@ export class MembersServiceClient {
   methodDescriptorgeneratePreferenceTokenForMember = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/generatePreferenceTokenForMember',
     grpcWeb.MethodType.UNARY,
-    members_pb.GeneratePreferenceTokenRequest,
-    members_pb.GeneratePreferenceTokenResponse,
-    (request: members_pb.GeneratePreferenceTokenRequest) => {
+    messages_members_message_pb.GeneratePreferenceTokenRequest,
+    messages_members_message_pb.GeneratePreferenceTokenResponse,
+    (request: messages_members_message_pb.GeneratePreferenceTokenRequest) => {
       return request.serializeBinary();
     },
-    members_pb.GeneratePreferenceTokenResponse.deserializeBinary
+    messages_members_message_pb.GeneratePreferenceTokenResponse.deserializeBinary
   );
 
   generatePreferenceTokenForMember(
-    request: members_pb.GeneratePreferenceTokenRequest,
-    metadata: grpcWeb.Metadata | null): Promise<members_pb.GeneratePreferenceTokenResponse>;
+    request: messages_members_message_pb.GeneratePreferenceTokenRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.GeneratePreferenceTokenResponse>;
 
   generatePreferenceTokenForMember(
-    request: members_pb.GeneratePreferenceTokenRequest,
+    request: messages_members_message_pb.GeneratePreferenceTokenRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: members_pb.GeneratePreferenceTokenResponse) => void): grpcWeb.ClientReadableStream<members_pb.GeneratePreferenceTokenResponse>;
+               response: messages_members_message_pb.GeneratePreferenceTokenResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.GeneratePreferenceTokenResponse>;
 
   generatePreferenceTokenForMember(
-    request: members_pb.GeneratePreferenceTokenRequest,
+    request: messages_members_message_pb.GeneratePreferenceTokenRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: members_pb.GeneratePreferenceTokenResponse) => void) {
+               response: messages_members_message_pb.GeneratePreferenceTokenResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -128,29 +128,29 @@ export class MembersServiceClient {
   methodDescriptorsetPreference = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/setPreference',
     grpcWeb.MethodType.UNARY,
-    members_pb.PreferenceRequest,
-    members_pb.PreferenceResponse,
-    (request: members_pb.PreferenceRequest) => {
+    messages_members_message_pb.PreferenceRequest,
+    messages_members_message_pb.PreferenceResponse,
+    (request: messages_members_message_pb.PreferenceRequest) => {
       return request.serializeBinary();
     },
-    members_pb.PreferenceResponse.deserializeBinary
+    messages_members_message_pb.PreferenceResponse.deserializeBinary
   );
 
   setPreference(
-    request: members_pb.PreferenceRequest,
-    metadata: grpcWeb.Metadata | null): Promise<members_pb.PreferenceResponse>;
+    request: messages_members_message_pb.PreferenceRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.PreferenceResponse>;
 
   setPreference(
-    request: members_pb.PreferenceRequest,
+    request: messages_members_message_pb.PreferenceRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: members_pb.PreferenceResponse) => void): grpcWeb.ClientReadableStream<members_pb.PreferenceResponse>;
+               response: messages_members_message_pb.PreferenceResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.PreferenceResponse>;
 
   setPreference(
-    request: members_pb.PreferenceRequest,
+    request: messages_members_message_pb.PreferenceRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: members_pb.PreferenceResponse) => void) {
+               response: messages_members_message_pb.PreferenceResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -171,29 +171,29 @@ export class MembersServiceClient {
   methodDescriptorsetPreferenceByToken = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/setPreferenceByToken',
     grpcWeb.MethodType.UNARY,
-    members_pb.PreferenceByTokenRequest,
-    members_pb.PreferenceByTokenResponse,
-    (request: members_pb.PreferenceByTokenRequest) => {
+    messages_members_message_pb.PreferenceByTokenRequest,
+    messages_members_message_pb.PreferenceByTokenResponse,
+    (request: messages_members_message_pb.PreferenceByTokenRequest) => {
       return request.serializeBinary();
     },
-    members_pb.PreferenceByTokenResponse.deserializeBinary
+    messages_members_message_pb.PreferenceByTokenResponse.deserializeBinary
   );
 
   setPreferenceByToken(
-    request: members_pb.PreferenceByTokenRequest,
-    metadata: grpcWeb.Metadata | null): Promise<members_pb.PreferenceByTokenResponse>;
+    request: messages_members_message_pb.PreferenceByTokenRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.PreferenceByTokenResponse>;
 
   setPreferenceByToken(
-    request: members_pb.PreferenceByTokenRequest,
+    request: messages_members_message_pb.PreferenceByTokenRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: members_pb.PreferenceByTokenResponse) => void): grpcWeb.ClientReadableStream<members_pb.PreferenceByTokenResponse>;
+               response: messages_members_message_pb.PreferenceByTokenResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.PreferenceByTokenResponse>;
 
   setPreferenceByToken(
-    request: members_pb.PreferenceByTokenRequest,
+    request: messages_members_message_pb.PreferenceByTokenRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: members_pb.PreferenceByTokenResponse) => void) {
+               response: messages_members_message_pb.PreferenceByTokenResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -214,29 +214,29 @@ export class MembersServiceClient {
   methodDescriptorregeneratePreferenceTokenForExpiredToken = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/regeneratePreferenceTokenForExpiredToken',
     grpcWeb.MethodType.UNARY,
-    members_pb.RegeneratePreferenceTokenRequest,
-    members_pb.RegeneratePreferenceTokenResponse,
-    (request: members_pb.RegeneratePreferenceTokenRequest) => {
+    messages_members_message_pb.RegeneratePreferenceTokenRequest,
+    messages_members_message_pb.RegeneratePreferenceTokenResponse,
+    (request: messages_members_message_pb.RegeneratePreferenceTokenRequest) => {
       return request.serializeBinary();
     },
-    members_pb.RegeneratePreferenceTokenResponse.deserializeBinary
+    messages_members_message_pb.RegeneratePreferenceTokenResponse.deserializeBinary
   );
 
   regeneratePreferenceTokenForExpiredToken(
-    request: members_pb.RegeneratePreferenceTokenRequest,
-    metadata: grpcWeb.Metadata | null): Promise<members_pb.RegeneratePreferenceTokenResponse>;
+    request: messages_members_message_pb.RegeneratePreferenceTokenRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.RegeneratePreferenceTokenResponse>;
 
   regeneratePreferenceTokenForExpiredToken(
-    request: members_pb.RegeneratePreferenceTokenRequest,
+    request: messages_members_message_pb.RegeneratePreferenceTokenRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: members_pb.RegeneratePreferenceTokenResponse) => void): grpcWeb.ClientReadableStream<members_pb.RegeneratePreferenceTokenResponse>;
+               response: messages_members_message_pb.RegeneratePreferenceTokenResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.RegeneratePreferenceTokenResponse>;
 
   regeneratePreferenceTokenForExpiredToken(
-    request: members_pb.RegeneratePreferenceTokenRequest,
+    request: messages_members_message_pb.RegeneratePreferenceTokenRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: members_pb.RegeneratePreferenceTokenResponse) => void) {
+               response: messages_members_message_pb.RegeneratePreferenceTokenResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -257,29 +257,29 @@ export class MembersServiceClient {
   methodDescriptorgetAssignedPlanIdByMemberId = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/getAssignedPlanIdByMemberId',
     grpcWeb.MethodType.UNARY,
-    members_pb.GetAssignedPlanIdByMemberIdRequest,
-    members_pb.GetAssignedPlanIdByMemberIdResponse,
-    (request: members_pb.GetAssignedPlanIdByMemberIdRequest) => {
+    messages_members_message_pb.GetAssignedPlanIdByMemberIdRequest,
+    messages_members_message_pb.GetAssignedPlanIdByMemberIdResponse,
+    (request: messages_members_message_pb.GetAssignedPlanIdByMemberIdRequest) => {
       return request.serializeBinary();
     },
-    members_pb.GetAssignedPlanIdByMemberIdResponse.deserializeBinary
+    messages_members_message_pb.GetAssignedPlanIdByMemberIdResponse.deserializeBinary
   );
 
   getAssignedPlanIdByMemberId(
-    request: members_pb.GetAssignedPlanIdByMemberIdRequest,
-    metadata: grpcWeb.Metadata | null): Promise<members_pb.GetAssignedPlanIdByMemberIdResponse>;
+    request: messages_members_message_pb.GetAssignedPlanIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.GetAssignedPlanIdByMemberIdResponse>;
 
   getAssignedPlanIdByMemberId(
-    request: members_pb.GetAssignedPlanIdByMemberIdRequest,
+    request: messages_members_message_pb.GetAssignedPlanIdByMemberIdRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: members_pb.GetAssignedPlanIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<members_pb.GetAssignedPlanIdByMemberIdResponse>;
+               response: messages_members_message_pb.GetAssignedPlanIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.GetAssignedPlanIdByMemberIdResponse>;
 
   getAssignedPlanIdByMemberId(
-    request: members_pb.GetAssignedPlanIdByMemberIdRequest,
+    request: messages_members_message_pb.GetAssignedPlanIdByMemberIdRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: members_pb.GetAssignedPlanIdByMemberIdResponse) => void) {
+               response: messages_members_message_pb.GetAssignedPlanIdByMemberIdResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -300,29 +300,29 @@ export class MembersServiceClient {
   methodDescriptorverifyAssignedPlanIdByMemberId = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/verifyAssignedPlanIdByMemberId',
     grpcWeb.MethodType.UNARY,
-    members_pb.VerifyAssignedPlanIdByMemberIdRequest,
-    members_pb.VerifyAssignedPlanIdByMemberIdResponse,
-    (request: members_pb.VerifyAssignedPlanIdByMemberIdRequest) => {
+    messages_members_message_pb.VerifyAssignedPlanIdByMemberIdRequest,
+    messages_members_message_pb.VerifyAssignedPlanIdByMemberIdResponse,
+    (request: messages_members_message_pb.VerifyAssignedPlanIdByMemberIdRequest) => {
       return request.serializeBinary();
     },
-    members_pb.VerifyAssignedPlanIdByMemberIdResponse.deserializeBinary
+    messages_members_message_pb.VerifyAssignedPlanIdByMemberIdResponse.deserializeBinary
   );
 
   verifyAssignedPlanIdByMemberId(
-    request: members_pb.VerifyAssignedPlanIdByMemberIdRequest,
-    metadata: grpcWeb.Metadata | null): Promise<members_pb.VerifyAssignedPlanIdByMemberIdResponse>;
+    request: messages_members_message_pb.VerifyAssignedPlanIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.VerifyAssignedPlanIdByMemberIdResponse>;
 
   verifyAssignedPlanIdByMemberId(
-    request: members_pb.VerifyAssignedPlanIdByMemberIdRequest,
+    request: messages_members_message_pb.VerifyAssignedPlanIdByMemberIdRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: members_pb.VerifyAssignedPlanIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<members_pb.VerifyAssignedPlanIdByMemberIdResponse>;
+               response: messages_members_message_pb.VerifyAssignedPlanIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.VerifyAssignedPlanIdByMemberIdResponse>;
 
   verifyAssignedPlanIdByMemberId(
-    request: members_pb.VerifyAssignedPlanIdByMemberIdRequest,
+    request: messages_members_message_pb.VerifyAssignedPlanIdByMemberIdRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: members_pb.VerifyAssignedPlanIdByMemberIdResponse) => void) {
+               response: messages_members_message_pb.VerifyAssignedPlanIdByMemberIdResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
@@ -338,6 +338,49 @@ export class MembersServiceClient {
     request,
     metadata || {},
     this.methodDescriptorverifyAssignedPlanIdByMemberId);
+  }
+
+  methodDescriptorgetPolicyIdByMemberId = new grpcWeb.MethodDescriptor(
+    '/members_api.MembersService/getPolicyIdByMemberId',
+    grpcWeb.MethodType.UNARY,
+    messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    messages_members_message_pb.GetPolicyIdByMemberIdResponse,
+    (request: messages_members_message_pb.GetPolicyIdByMemberIdRequest) => {
+      return request.serializeBinary();
+    },
+    messages_members_message_pb.GetPolicyIdByMemberIdResponse.deserializeBinary
+  );
+
+  getPolicyIdByMemberId(
+    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.GetPolicyIdByMemberIdResponse>;
+
+  getPolicyIdByMemberId(
+    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_members_message_pb.GetPolicyIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.GetPolicyIdByMemberIdResponse>;
+
+  getPolicyIdByMemberId(
+    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_members_message_pb.GetPolicyIdByMemberIdResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/members_api.MembersService/getPolicyIdByMemberId',
+        request,
+        metadata || {},
+        this.methodDescriptorgetPolicyIdByMemberId,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/members_api.MembersService/getPolicyIdByMemberId',
+    request,
+    metadata || {},
+    this.methodDescriptorgetPolicyIdByMemberId);
   }
 
 }

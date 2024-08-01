@@ -145,11 +145,12 @@ export const postApproveClaim = async (claimsId: number): Promise<ClaimsApproveR
 		});
 };
 
-export const postDenyClaim = async (claimsId: number): Promise<ClaimsDenyResponse> => {
+export const postDenyClaim = async (claimsId: number, denyReason: string): Promise<ClaimsDenyResponse> => {
 	const token: string = getApiToken();
 
 	const request: ClaimsDenyRequest = new ClaimsDenyRequest();
 	request.setId(claimsId);
+	request.setDenyReason(denyReason);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client

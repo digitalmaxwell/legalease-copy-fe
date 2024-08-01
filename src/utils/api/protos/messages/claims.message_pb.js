@@ -2017,7 +2017,8 @@ proto.claims_messages.Claim.toObject = function(includeInstance, msg) {
     marketValueTotal: (f = msg.getMarketValueTotal()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
     dueInDays: jspb.Message.getFieldWithDefault(msg, 13, 0),
     state: jspb.Message.getFieldWithDefault(msg, 14, ""),
-    cancelReason: jspb.Message.getFieldWithDefault(msg, 15, "")
+    cancelReason: jspb.Message.getFieldWithDefault(msg, 15, ""),
+    denyReason: jspb.Message.getFieldWithDefault(msg, 16, "")
   };
 
   if (includeInstance) {
@@ -2118,6 +2119,10 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
     case 15:
       var value = /** @type {string} */ (reader.readString());
       msg.setCancelReason(value);
+      break;
+    case 16:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setDenyReason(value);
       break;
     default:
       reader.skipField();
@@ -2255,6 +2260,13 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
   if (f != null) {
     writer.writeString(
       15,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 16));
+  if (f != null) {
+    writer.writeString(
+      16,
       f
     );
   }
@@ -2714,6 +2726,42 @@ proto.claims_messages.Claim.prototype.clearCancelReason = function() {
  */
 proto.claims_messages.Claim.prototype.hasCancelReason = function() {
   return jspb.Message.getField(this, 15) != null;
+};
+
+
+/**
+ * optional string deny_reason = 16;
+ * @return {string}
+ */
+proto.claims_messages.Claim.prototype.getDenyReason = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 16, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.setDenyReason = function(value) {
+  return jspb.Message.setField(this, 16, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.clearDenyReason = function() {
+  return jspb.Message.setField(this, 16, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Claim.prototype.hasDenyReason = function() {
+  return jspb.Message.getField(this, 16) != null;
 };
 
 
@@ -5247,7 +5295,8 @@ proto.claims_messages.ClaimsDenyRequest.prototype.toObject = function(opt_includ
  */
 proto.claims_messages.ClaimsDenyRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    denyReason: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -5288,6 +5337,10 @@ proto.claims_messages.ClaimsDenyRequest.deserializeBinaryFromReader = function(m
       var value = /** @type {number} */ (reader.readInt32());
       msg.setId(value);
       break;
+    case 2:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setDenyReason(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -5324,6 +5377,13 @@ proto.claims_messages.ClaimsDenyRequest.serializeBinaryToWriter = function(messa
       f
     );
   }
+  f = message.getDenyReason();
+  if (f.length > 0) {
+    writer.writeString(
+      2,
+      f
+    );
+  }
 };
 
 
@@ -5342,6 +5402,24 @@ proto.claims_messages.ClaimsDenyRequest.prototype.getId = function() {
  */
 proto.claims_messages.ClaimsDenyRequest.prototype.setId = function(value) {
   return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+/**
+ * optional string deny_reason = 2;
+ * @return {string}
+ */
+proto.claims_messages.ClaimsDenyRequest.prototype.getDenyReason = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 2, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ClaimsDenyRequest} returns this
+ */
+proto.claims_messages.ClaimsDenyRequest.prototype.setDenyReason = function(value) {
+  return jspb.Message.setProto3StringField(this, 2, value);
 };
 
 
