@@ -230,6 +230,11 @@ export class Claim extends jspb.Message {
   hasState(): boolean;
   clearState(): Claim;
 
+  getCancelReason(): string;
+  setCancelReason(value: string): Claim;
+  hasCancelReason(): boolean;
+  clearCancelReason(): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -254,6 +259,7 @@ export namespace Claim {
     marketValueTotal?: google_type_decimal_pb.Decimal.AsObject,
     dueInDays?: number,
     state?: string,
+    cancelReason?: string,
   }
 
   export enum IdCase { 
@@ -294,6 +300,11 @@ export namespace Claim {
   export enum StateCase { 
     _STATE_NOT_SET = 0,
     STATE = 14,
+  }
+
+  export enum CancelReasonCase { 
+    _CANCEL_REASON_NOT_SET = 0,
+    CANCEL_REASON = 15,
   }
 }
 
@@ -800,6 +811,74 @@ export class RemoveAssociatedDocumentResponse extends jspb.Message {
 }
 
 export namespace RemoveAssociatedDocumentResponse {
+  export type AsObject = {
+  }
+}
+
+export class ClaimsCancelRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsCancelRequest;
+
+  getReason(): string;
+  setReason(value: string): ClaimsCancelRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsCancelRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsCancelRequest): ClaimsCancelRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsCancelRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsCancelRequest;
+  static deserializeBinaryFromReader(message: ClaimsCancelRequest, reader: jspb.BinaryReader): ClaimsCancelRequest;
+}
+
+export namespace ClaimsCancelRequest {
+  export type AsObject = {
+    id: number,
+    reason: string,
+  }
+}
+
+export class ClaimsCancelResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsCancelResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsCancelResponse): ClaimsCancelResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsCancelResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsCancelResponse;
+  static deserializeBinaryFromReader(message: ClaimsCancelResponse, reader: jspb.BinaryReader): ClaimsCancelResponse;
+}
+
+export namespace ClaimsCancelResponse {
+  export type AsObject = {
+  }
+}
+
+export class UncancelClaimRequest extends jspb.Message {
+  getClaimsId(): number;
+  setClaimsId(value: number): UncancelClaimRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UncancelClaimRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UncancelClaimRequest): UncancelClaimRequest.AsObject;
+  static serializeBinaryToWriter(message: UncancelClaimRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UncancelClaimRequest;
+  static deserializeBinaryFromReader(message: UncancelClaimRequest, reader: jspb.BinaryReader): UncancelClaimRequest;
+}
+
+export namespace UncancelClaimRequest {
+  export type AsObject = {
+    claimsId: number,
+  }
+}
+
+export class UncancelClaimResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UncancelClaimResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: UncancelClaimResponse): UncancelClaimResponse.AsObject;
+  static serializeBinaryToWriter(message: UncancelClaimResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UncancelClaimResponse;
+  static deserializeBinaryFromReader(message: UncancelClaimResponse, reader: jspb.BinaryReader): UncancelClaimResponse;
+}
+
+export namespace UncancelClaimResponse {
   export type AsObject = {
   }
 }

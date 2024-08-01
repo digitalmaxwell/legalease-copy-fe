@@ -58,6 +58,16 @@ export class LegalBenefit extends jspb.Message {
   hasProviderInstructions(): boolean;
   clearProviderInstructions(): LegalBenefit;
 
+  getBenefitsGroupingId(): number;
+  setBenefitsGroupingId(value: number): LegalBenefit;
+  hasBenefitsGroupingId(): boolean;
+  clearBenefitsGroupingId(): LegalBenefit;
+
+  getBenefitsGroupingTitle(): string;
+  setBenefitsGroupingTitle(value: string): LegalBenefit;
+  hasBenefitsGroupingTitle(): boolean;
+  clearBenefitsGroupingTitle(): LegalBenefit;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): LegalBenefit.AsObject;
   static toObject(includeInstance: boolean, msg: LegalBenefit): LegalBenefit.AsObject;
@@ -82,6 +92,8 @@ export namespace LegalBenefit {
     usesPerYear?: number,
     matterSpecialInstructions: string,
     providerInstructions?: string,
+    benefitsGroupingId?: number,
+    benefitsGroupingTitle?: string,
   }
 
   export enum RaterMaxRateCase { 
@@ -97,6 +109,16 @@ export namespace LegalBenefit {
   export enum ProviderInstructionsCase { 
     _PROVIDER_INSTRUCTIONS_NOT_SET = 0,
     PROVIDER_INSTRUCTIONS = 14,
+  }
+
+  export enum BenefitsGroupingIdCase { 
+    _BENEFITS_GROUPING_ID_NOT_SET = 0,
+    BENEFITS_GROUPING_ID = 15,
+  }
+
+  export enum BenefitsGroupingTitleCase { 
+    _BENEFITS_GROUPING_TITLE_NOT_SET = 0,
+    BENEFITS_GROUPING_TITLE = 16,
   }
 }
 
@@ -195,10 +217,10 @@ export namespace GetRecipientOptionsForBenefitRequest {
 }
 
 export class GetRecipientOptionsForBenefitResponse extends jspb.Message {
-  getOptionsList(): Array<RecipientOptions>;
-  setOptionsList(value: Array<RecipientOptions>): GetRecipientOptionsForBenefitResponse;
-  clearOptionsList(): GetRecipientOptionsForBenefitResponse;
-  addOptions(value?: RecipientOptions, index?: number): RecipientOptions;
+  getOptions(): RecipientOptions | undefined;
+  setOptions(value?: RecipientOptions): GetRecipientOptionsForBenefitResponse;
+  hasOptions(): boolean;
+  clearOptions(): GetRecipientOptionsForBenefitResponse;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): GetRecipientOptionsForBenefitResponse.AsObject;
@@ -210,7 +232,7 @@ export class GetRecipientOptionsForBenefitResponse extends jspb.Message {
 
 export namespace GetRecipientOptionsForBenefitResponse {
   export type AsObject = {
-    optionsList: Array<RecipientOptions.AsObject>,
+    options?: RecipientOptions.AsObject,
   }
 }
 
