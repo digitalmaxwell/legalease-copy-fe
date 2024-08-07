@@ -69,7 +69,8 @@ export const initEmptyClaim = (): Claim => {
 			{
 				claimId: 1,
 				legalBenefit: {
-					legalBenefitId: 987
+					benefitTitle: "Bins Flat",
+					matterBillingCode: "522M"
 				},
 				serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
 				serviceId: 111,
@@ -85,7 +86,8 @@ export const initEmptyClaim = (): Claim => {
 			{
 				claimId: 1,
 				legalBenefit: {
-					legalBenefitId: 654
+					benefitTitle: "Dustin Terrace",
+					matterBillingCode: "474M"
 				},
 				serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
 				serviceId: 222,
@@ -107,7 +109,8 @@ export const initEmptyClaim = (): Claim => {
 			{
 				claimId: 1,
 				legalBenefit: {
-					legalBenefitId: 321
+					benefitTitle: "Gislason Lodge",
+					matterBillingCode: "796M"
 				},
 				serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
 				serviceId: 333,

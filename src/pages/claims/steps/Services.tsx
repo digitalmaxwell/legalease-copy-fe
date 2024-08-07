@@ -1,4 +1,4 @@
-import { FunctionComponent, ReactElement, useState } from "react";
+import { FunctionComponent, ReactElement, useState, useEffect } from "react";
 import { cloneDeep, isEmpty } from "lodash";
 import {
 	Button,
@@ -16,17 +16,28 @@ import {
 	Tr
 } from "@chakra-ui/react";
 import { MdDelete } from "react-icons/md";
-
+import { MultiValue } from "chakra-react-select";
 // Components
 import DataCard from "../../../shared/DataCard/DataCard";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
-import DetailField, { TextChangeEvent } from "../../../shared/DetailElement/DetailField";
-import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
+import DetailField from "../../../shared/DetailElement/DetailField";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
+import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 
 // Utils
-import { ClaimServiceProvidedFor, emptyFunc, footerStyles } from "../../../utils/consts";
-import { Claim, ClaimService, SelectOption } from "../../../utils/types";
+import { getPolicyIdByMemberId } from "../../../utils/api/members";
+import { getRecipientOptionsForBenefit, listLegalBenefits } from "../../../utils/api/benefits";
+import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
+import {
+	Claim,
+	ClaimService,
+	GroupSelectOption,
+	LegalBenefit as ShortLegalBenefit,
+	RecipientOptions
+} from "../../../utils/types";
+
+// misc
+import { LegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
 
 interface ServicesProps {
 	/**
@@ -49,11 +60,6 @@ interface ServicesProps {
 	handleStepPrevious: () => void;
 }
 
-const dummyLegalBenefits: SelectOption = {
-	"": "",
-	"005": "Misc"
-};
-
 /**
  * Handles the logic and workflow of the 2nd step of Claims Creation
  * @param props typeof: ServicesProps
@@ -64,9 +70,19 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const { claimsData, handleClaimUpdate, handleStepPrevious } = props;
 
 	// State
+	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const [masterLegalBenefitsList, setMasterLegalBenefitsList] = useState<LegalBenefit[]>();
+	const [matterBillingCodeGroupingIndex, setMatterBillingCodeGroupingIndex] = useState<
+		{ [key: string]: number } | undefined
+	>();
+	const [legalBenefitsList, setLegalBenefitsList] = useState<GroupSelectOption[]>();
+	const [legalBenefit, setLegalBenefit] = useState<ShortLegalBenefit | undefined>();
+	const [lgPolicyId, setLgPolicyId] = useState<number>();
+	const [selectedGroupId, setSelectedGroupId] = useState<number>();
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
-	const [legalBenefit, setLegalBenefit] = useState<number | undefined>();
 	const [serviceProvidedFor, setServiceProvidedFor] = useState<ClaimServiceProvidedFor | undefined>();
+	const [recipientOptionsIndex, setRecipientOptionsIndex] = useState<{ [key: string]: RecipientOptions }>();
+	const [currentRecipientOptions, setCurrentRecipientOptions] = useState<RecipientOptions>();
 
 	/**
 	 * Determines whether the "Next" button is disabled
@@ -74,34 +90,53 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 * @returns boolean
 	 */
 	const isNextDisabled = (): boolean => {
-		return workingCopy.claimServices.length === 0;
+		if (workingCopy.claimServices.length === 0 && (isEmpty(legalBenefit?.benefitTitle) || isEmpty(serviceProvidedFor)))
+			return true;
+
+		return false;
 	};
 
 	/**
 	 * Determines whether the "Add Service" button is disabled
-	 * Condition is both fields are required
+	 * Condition is both fields are required and benefit belongs to a group
 	 * @returns boolean
 	 */
 	const isAddServiceDisabled = (): boolean => {
-		// isEmpty doesn't work on numbers!
-		if (isEmpty(legalBenefit?.toString())) return true;
-		if (isEmpty(serviceProvidedFor)) return true;
+		if (isEmpty(legalBenefit?.benefitTitle) || isEmpty(serviceProvidedFor)) return true;
+
+		// disable if the currently selected benefit is not grouped
+		if (
+			legalBenefit &&
+			matterBillingCodeGroupingIndex &&
+			!matterBillingCodeGroupingIndex[legalBenefit?.matterBillingCode]
+		) {
+			return true;
+		}
 
 		return false;
 	};
 
 	/**
 	 * Determines whether the "Service Provided For" checkboxes are disabled or not
-	 * Condition is one option has already been chosen. Can be unchecked.
+	 * Condition is one option has already been chosen. Can be unchecked. And recipientOptions
 	 * @param value String representation of ClaimsServiceProvidedFor enum
 	 * @returns boolean
 	 */
 	const isCheckboxDisabled = (value: string): boolean => {
-		if (!isEmpty(serviceProvidedFor) && serviceProvidedFor !== value) {
-			return true;
-		}
+		// if legal benefit isn't selected, disable all options
+		if (isEmpty(legalBenefit?.benefitTitle)) return true;
 
-		return false;
+		// don't disable the currently selected option
+		if (!isEmpty(serviceProvidedFor) && serviceProvidedFor === value) return false;
+
+		let options = { ...currentRecipientOptions };
+		workingCopy.claimServices.forEach((svc) => {
+			if (svc.legalBenefit.matterBillingCode === legalBenefit?.matterBillingCode) {
+				options[svc.serviceProvidedFor] = false;
+			}
+		});
+
+		return !options[value as ClaimServiceProvidedFor] ?? false;
 	};
 
 	/**
@@ -112,26 +147,28 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
 			const workingCopyClone: Claim = cloneDeep(workingCopy);
 			workingCopyClone.claimServices.push({
-				legalBenefit: {
-					legalBenefitId: legalBenefit
-				},
+				legalBenefit,
 				claimId: workingCopy.claimId,
-				serviceProvidedFor: serviceProvidedFor,
+				serviceProvidedFor,
 				documents: []
 			});
 
 			setWorkingCopy(workingCopyClone);
-			setLegalBenefit(undefined);
+			setCurrentRecipientOptions(undefined);
 			setServiceProvidedFor(undefined);
+			setLegalBenefit(undefined);
 		}
 	};
 
 	/**
 	 * Handles the logic when the Select element is changed
-	 * @param event typeof: TextChangeEvent
+	 * @param data typeof: MultiValue
 	 */
-	const handleSelectChange = (event: TextChangeEvent): void => {
-		setLegalBenefit(parseInt(event.target.value));
+	const handleSelectChange = (data: MultiValue<{ label: string; value: string }>): void => {
+		setServiceProvidedFor(undefined);
+		const benefitTitle = data[0].label;
+		const matterBillingCode = data[0].value;
+		setLegalBenefit({ benefitTitle, matterBillingCode });
 	};
 
 	/**
@@ -196,8 +233,160 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		setWorkingCopy(workingCopyClone);
 	};
 
+	/**
+	 * Fetches lg_policy_id for a member_id
+	 */
+	useEffect(() => {
+		const loadPolicy = async () => {
+			if (workingCopy?.memberId) {
+				const result = await getPolicyIdByMemberId(workingCopy.memberId);
+				setLgPolicyId(result.getLgPolicyId());
+			}
+		};
+
+		setIsLoading(true);
+		loadPolicy();
+		setIsLoading(false);
+	}, [setLgPolicyId, workingCopy?.memberId]);
+
+	/**
+	 * Fetches the master benefitsList for a lg_policy_id
+	 */
+	useEffect(() => {
+		const loadBenefits = async () => {
+			if (lgPolicyId) {
+				const result = await listLegalBenefits(lgPolicyId);
+				const masterList = result.getBenefitsList();
+				setMasterLegalBenefitsList(masterList);
+			}
+		};
+
+		setIsLoading(true);
+		loadBenefits();
+		setIsLoading(false);
+	}, [lgPolicyId]);
+
+	/**
+	 * 	Creates a grouped renderable list of legal benefits
+	 */
+	useEffect(() => {
+		if (!masterLegalBenefitsList) {
+			setLegalBenefitsList([]);
+			return;
+		}
+
+		const draftList: GroupSelectOption[] = [
+			{
+				label: "--------------",
+				value: "non-grouped",
+				options: []
+			}
+		];
+
+		let draftIndex: { [key: string]: number } | undefined = { noop: 0 };
+
+		for (let i = 0; i < masterLegalBenefitsList?.length; i++) {
+			const item: LegalBenefit = masterLegalBenefitsList[i];
+			const benefitsGroupingId = item.getBenefitsGroupingId();
+			const benefitsGroupingTitle = item.getBenefitsGroupingTitle();
+			const matterTitle = item.getMatterTitle();
+			const matterBillingCode = item.getMatterBillingCode();
+
+			// if there's a selected group, skip if item isn't in group
+			if (selectedGroupId && benefitsGroupingId != selectedGroupId) {
+				continue;
+			}
+
+			// Scan existing services, skip identified dupes
+			let options =
+				recipientOptionsIndex && matterBillingCode in recipientOptionsIndex
+					? { ...recipientOptionsIndex[matterBillingCode] }
+					: {
+							[ClaimServiceProvidedFor.PrimaryMember]: true,
+							[ClaimServiceProvidedFor.Spouse]: true,
+							[ClaimServiceProvidedFor.DomesticPartner]: true,
+							[ClaimServiceProvidedFor.DependentChild]: true,
+							[ClaimServiceProvidedFor.ElderParent]: true
+						};
+
+			workingCopy.claimServices.forEach((svc) => {
+				if (svc.legalBenefit.matterBillingCode === matterBillingCode) {
+					options[svc.serviceProvidedFor] = false;
+				}
+			});
+
+			if (!Object.entries(options).find(([_, value]) => value === true)) continue;
+
+			if (benefitsGroupingId) {
+				const listIdx = draftList.findIndex((listItem) => listItem.value === String(benefitsGroupingId));
+
+				// found group indice
+				if (listIdx > -1) {
+					draftList[listIdx].options.push({ label: matterTitle, value: matterBillingCode });
+				} else {
+					// didn't find group indice, need to create it
+					const draftListCount = draftList.push({
+						label: benefitsGroupingTitle,
+						value: String(benefitsGroupingId),
+						options: []
+					});
+					draftList[draftListCount - 1].options.push({ label: matterTitle, value: matterBillingCode });
+				}
+
+				// index the benefit
+				draftIndex[matterBillingCode] = benefitsGroupingId;
+			} else {
+				draftList[0].options.push({ label: matterTitle, value: matterBillingCode });
+			}
+		}
+		setLegalBenefitsList(draftList);
+		setMatterBillingCodeGroupingIndex(draftIndex);
+	}, [masterLegalBenefitsList, selectedGroupId, workingCopy]);
+
+	/**
+	 * Set selected group id, if service sample belongs to a group
+	 */
+	useEffect(() => {
+		if (workingCopy.claimServices.length > 0) {
+			const legalBenefitSample = workingCopy.claimServices[0].legalBenefit;
+
+			if (matterBillingCodeGroupingIndex && matterBillingCodeGroupingIndex[legalBenefitSample.matterBillingCode]) {
+				setSelectedGroupId(matterBillingCodeGroupingIndex[legalBenefitSample.matterBillingCode]);
+			}
+		} else {
+			setSelectedGroupId(undefined);
+		}
+	}, [matterBillingCodeGroupingIndex, workingCopy]);
+
+	/**
+	 * Upon selecting a legalBenefit, fetch currentRecipientOptions
+	 */
+	useEffect(() => {
+		const loadRecipientOptions = async () => {
+			if (lgPolicyId && legalBenefit) {
+				const result = await getRecipientOptionsForBenefit(lgPolicyId, legalBenefit.matterBillingCode);
+				const recipientOptions = result.getOptions();
+				const options = {
+					[ClaimServiceProvidedFor.PrimaryMember]: recipientOptions?.getPrimarymember(),
+					[ClaimServiceProvidedFor.Spouse]: recipientOptions?.getSpouse(),
+					[ClaimServiceProvidedFor.DomesticPartner]: recipientOptions?.getDomesticpartner(),
+					[ClaimServiceProvidedFor.DependentChild]: recipientOptions?.getDependantchild(),
+					[ClaimServiceProvidedFor.ElderParent]: recipientOptions?.getElderparent()
+				};
+
+				setCurrentRecipientOptions(options);
+				setRecipientOptionsIndex({ ...recipientOptionsIndex, [legalBenefit.matterBillingCode]: options });
+			}
+		};
+
+		setIsLoading(true);
+		loadRecipientOptions();
+		setIsLoading(false);
+	}, [lgPolicyId, legalBenefit]);
+
 	return (
 		<>
+			{isLoading && <LoadingSpinner />}
 			<DataCard
 				editHandler={(isEnabled: boolean) => {}}
 				header="Services"
@@ -207,31 +396,41 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 				isEditable={false}>
 				{(areContentsEditable: boolean) => (
 					<>
+						<DetailRow label="Legal Benefit">
+							<DetailField
+								displayValue={legalBenefit?.benefitTitle ?? ""}
+								selectedOptions={[
+									{ label: legalBenefit?.benefitTitle ?? "", value: legalBenefit?.matterBillingCode ?? "" }
+								]}
+								options={legalBenefitsList}
+								isEdit={true}
+								type="chakra-select"
+								onMultiChange={(values) => handleSelectChange(values)}
+							/>
+						</DetailRow>
 						<DetailRow label="Service Provided For">
 							<CheckboxGroup
 								colorScheme="orange"
 								value={[serviceProvidedFor ?? ""]}
 								onChange={(event: Array<string | number>) => handleCheckboxChange(event)}>
 								<Stack spacing={[1, 5]} direction={["column", "row"]}>
-									{Object.values(ClaimServiceProvidedFor).map((value: ClaimServiceProvidedFor) => {
-										return (
-											<Checkbox value={value} disabled={isCheckboxDisabled(value)}>
-												{value}
-											</Checkbox>
-										);
-									})}
+									{currentRecipientOptions
+										? Object.keys(currentRecipientOptions).map((value) => {
+												return (
+													<Checkbox value={value} disabled={isCheckboxDisabled(value)}>
+														{value}
+													</Checkbox>
+												);
+											})
+										: Object.values(ClaimServiceProvidedFor).map((value) => {
+												return (
+													<Checkbox value={value} disabled={true}>
+														{value}
+													</Checkbox>
+												);
+											})}
 								</Stack>
 							</CheckboxGroup>
-						</DetailRow>
-						<DetailRow label="Legal Benefit">
-							<DetailField
-								value={legalBenefit ?? ""}
-								displayValue={legalBenefit ?? ""}
-								values={dummyLegalBenefits}
-								isEdit={true}
-								type="select"
-								onTextChange={(selectValue) => handleSelectChange(selectValue)}
-							/>
 						</DetailRow>
 						<HStack justifyContent="end">
 							<Button colorScheme="orange" onClick={() => handleAddService()} isDisabled={isAddServiceDisabled()}>
@@ -264,7 +463,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 										{workingCopy.claimServices.map((svc: ClaimService, index: number) => {
 											return (
 												<Tr>
-													<Td>{svc.legalBenefit.legalBenefitId}</Td>
+													<Td>{svc.legalBenefit.benefitTitle}</Td>
 													<Td>{svc.serviceProvidedFor}</Td>
 													<Td>
 														<IconButton
@@ -283,16 +482,14 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 					)}
 				</DataCard>
 			)}
-			<StickyFooter normalStyles={footerStyles} stickyStyles={footerStyles}>
-				<StepperFooter
-					hasPreviousStep={true}
-					hasNextStep={true}
-					isNextDisabled={isNextDisabled()}
-					isSubmit={false}
-					onNext={() => handleNextClick()}
-					onPrevious={() => handlePreviousClick()}
-				/>
-			</StickyFooter>
+			<StepperFooter
+				hasPreviousStep={true}
+				hasNextStep={true}
+				isNextDisabled={isNextDisabled()}
+				isSubmit={false}
+				onNext={() => handleNextClick()}
+				onPrevious={() => handlePreviousClick()}
+			/>
 		</>
 	);
 };

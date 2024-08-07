@@ -168,5 +168,10 @@ export interface ClaimService {
 // It seems that this won't be directly used but we'll abuse polymorphism on the specific
 // legal benefit to apply the "oneOf" rule
 export interface LegalBenefit {
-	legalBenefitId: number;
+	benefitTitle: string;
+	matterBillingCode: string;
 }
+
+export type RecipientOptions = {
+	[key in ClaimServiceProvidedFor]?: boolean;
+};

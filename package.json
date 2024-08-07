@@ -37,7 +37,8 @@
     "eject": "react-scripts eject",
     "lint": "eslint src --ext .jsx,.ts,.tsx",
     "format": "prettier --check \"**/*.+(ts|tsx|js|jsx|json|yml|yaml|css|md)\"",
-    "format:fix": "prettier --write \"**/*.+(ts|tsx|js|jsx|json|yml|yaml|css|md)\"",
+    "format:fix": "prettier --write \"**/*.+(ts|tsx|css)\"",
+    "format:fixall": "prettier --write \"**/*.+(ts|tsx|js|jsx|json|yml|yaml|css|md)\"",
     "prepare": "husky"
   },
   "eslintConfig": {

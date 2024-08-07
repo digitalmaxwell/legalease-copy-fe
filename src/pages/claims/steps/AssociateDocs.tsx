@@ -17,7 +17,8 @@ const dummySvcList: Array<ClaimService> = [
 	{
 		claimId: 1,
 		legalBenefit: {
-			legalBenefitId: 987
+			benefitTitle: "Some Cool Benefit",
+			matterBillingCode: "987M"
 		},
 		serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
 		serviceId: 111,
@@ -33,7 +34,8 @@ const dummySvcList: Array<ClaimService> = [
 	{
 		claimId: 1,
 		legalBenefit: {
-			legalBenefitId: 654
+			benefitTitle: "Some other Cool Benefit",
+			matterBillingCode: "107M"
 		},
 		serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
 		serviceId: 222,
@@ -55,7 +57,8 @@ const dummySvcList: Array<ClaimService> = [
 	{
 		claimId: 1,
 		legalBenefit: {
-			legalBenefitId: 321
+			benefitTitle: "Benefitzz",
+			matterBillingCode: "190M"
 		},
 		serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
 		serviceId: 333,
@@ -141,7 +144,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						<HStack width="100%">
 							<Box maxWidth="100%" width="100%">
 								<Radio value={svc.serviceId?.toString()}>
-									{svc.legalBenefit.legalBenefitId} - {svc.serviceProvidedFor}
+									{svc.legalBenefit.benefitTitle} - {svc.serviceProvidedFor}
 								</Radio>
 							</Box>
 						</HStack>
