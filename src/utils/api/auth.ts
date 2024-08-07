@@ -11,7 +11,9 @@ import {
 	LoginRequest,
 	LoginResponse,
 	RefreshTokenRequest,
-	RefreshTokenResponse
+	RefreshTokenResponse,
+	RevokeTokenRequest,
+	RevokeTokenResponse
 } from "./protos/messages/auth.message_pb";
 
 /**
@@ -91,6 +93,23 @@ export const refreshToken = async (userId: number, token: string): Promise<Refre
 	return client
 		.refreshToken(request, null)
 		.then((response: RefreshTokenResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const logout = async (userId: number, refreshToken: string): Promise<RevokeTokenResponse> => {
+	const token: string = getApiToken();
+
+	const request: RevokeTokenRequest = new RevokeTokenRequest();
+	request.setToken(refreshToken);
+	request.setUserId(userId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.revokeToken(request, {})
+		.then((response: RevokeTokenResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

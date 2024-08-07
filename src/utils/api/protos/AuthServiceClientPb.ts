@@ -254,6 +254,49 @@ export class AuthServiceClient {
     this.methodDescriptorResendConfirmationCode);
   }
 
+  methodDescriptorRevokeToken = new grpcWeb.MethodDescriptor(
+    '/auth_api.AuthService/RevokeToken',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.RevokeTokenRequest,
+    messages_auth_message_pb.RevokeTokenResponse,
+    (request: messages_auth_message_pb.RevokeTokenRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.RevokeTokenResponse.deserializeBinary
+  );
+
+  revokeToken(
+    request: messages_auth_message_pb.RevokeTokenRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.RevokeTokenResponse>;
+
+  revokeToken(
+    request: messages_auth_message_pb.RevokeTokenRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RevokeTokenResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.RevokeTokenResponse>;
+
+  revokeToken(
+    request: messages_auth_message_pb.RevokeTokenRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RevokeTokenResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/auth_api.AuthService/RevokeToken',
+        request,
+        metadata || {},
+        this.methodDescriptorRevokeToken,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/auth_api.AuthService/RevokeToken',
+    request,
+    metadata || {},
+    this.methodDescriptorRevokeToken);
+  }
+
   methodDescriptorCreateUser = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/CreateUser',
     grpcWeb.MethodType.UNARY,

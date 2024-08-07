@@ -131,6 +131,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorLoginAD);
   }
 
+  methodDescriptorRevokeToken = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/RevokeToken',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.RevokeTokenRequest,
+    messages_auth_message_pb.RevokeTokenResponse,
+    (request: messages_auth_message_pb.RevokeTokenRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.RevokeTokenResponse.deserializeBinary
+  );
+
+  revokeToken(
+    request: messages_auth_message_pb.RevokeTokenRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.RevokeTokenResponse>;
+
+  revokeToken(
+    request: messages_auth_message_pb.RevokeTokenRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RevokeTokenResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.RevokeTokenResponse>;
+
+  revokeToken(
+    request: messages_auth_message_pb.RevokeTokenRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RevokeTokenResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/RevokeToken',
+        request,
+        metadata || {},
+        this.methodDescriptorRevokeToken,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/RevokeToken',
+    request,
+    metadata || {},
+    this.methodDescriptorRevokeToken);
+  }
+
   methodDescriptorUpsertClaim = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/UpsertClaim',
     grpcWeb.MethodType.UNARY,

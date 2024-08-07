@@ -195,6 +195,42 @@ export namespace RefreshTokenResponse {
   }
 }
 
+export class RevokeTokenRequest extends jspb.Message {
+  getUserId(): number;
+  setUserId(value: number): RevokeTokenRequest;
+
+  getToken(): string;
+  setToken(value: string): RevokeTokenRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RevokeTokenRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: RevokeTokenRequest): RevokeTokenRequest.AsObject;
+  static serializeBinaryToWriter(message: RevokeTokenRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RevokeTokenRequest;
+  static deserializeBinaryFromReader(message: RevokeTokenRequest, reader: jspb.BinaryReader): RevokeTokenRequest;
+}
+
+export namespace RevokeTokenRequest {
+  export type AsObject = {
+    userId: number,
+    token: string,
+  }
+}
+
+export class RevokeTokenResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RevokeTokenResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: RevokeTokenResponse): RevokeTokenResponse.AsObject;
+  static serializeBinaryToWriter(message: RevokeTokenResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RevokeTokenResponse;
+  static deserializeBinaryFromReader(message: RevokeTokenResponse, reader: jspb.BinaryReader): RevokeTokenResponse;
+}
+
+export namespace RevokeTokenResponse {
+  export type AsObject = {
+  }
+}
+
 export class ConfirmationRequest extends jspb.Message {
   getUserId(): number;
   setUserId(value: number): ConfirmationRequest;
