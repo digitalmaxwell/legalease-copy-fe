@@ -293,7 +293,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			const matterBillingCode = item.getMatterBillingCode();
 
 			// if there's a selected group, skip if item isn't in group
-			if (selectedGroupId && benefitsGroupingId != selectedGroupId) {
+			if (selectedGroupId && benefitsGroupingId !== selectedGroupId) {
 				continue;
 			}
 
@@ -396,7 +396,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 				isEditable={false}>
 				{(areContentsEditable: boolean) => (
 					<>
-						<DetailRow label="Legal Benefit">
+						<DetailRow label="Legal Benefit" key="1">
 							<DetailField
 								displayValue={legalBenefit?.benefitTitle ?? ""}
 								selectedOptions={[
@@ -408,7 +408,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 								onMultiChange={(values) => handleSelectChange(values)}
 							/>
 						</DetailRow>
-						<DetailRow label="Service Provided For">
+						<DetailRow label="Service Provided For" key="2">
 							<CheckboxGroup
 								colorScheme="orange"
 								value={[serviceProvidedFor ?? ""]}

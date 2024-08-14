@@ -228,7 +228,9 @@ export const useAuth = (): IAuth => {
 					await handleUserFetch(response.getJwt());
 				}
 			} catch (err) {
-				console.error((err as RpcError).message);
+				if (err instanceof RpcError) {
+					console.error((err as RpcError).message);
+				}
 				removeCookies();
 				throw err;
 			}

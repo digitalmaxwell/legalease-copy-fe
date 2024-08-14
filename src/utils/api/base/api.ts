@@ -1,5 +1,17 @@
+import Cookies from "universal-cookie";
+import { jwtDecode } from "jwt-decode";
+import { RpcError } from "grpc-web";
+
 import { AuthServiceClient } from "../protos/AuthServiceClientPb";
 import { ClaimsBFFControllerClient } from "../protos/Claims-bffServiceClientPb";
+
+import { ClaimsCookies, JwtToken, RefreshToken, User } from "../../types";
+import { EnvKeys } from "../../consts";
+import { getEnvValue } from "../../helpers";
+import { refreshToken } from "../../api/auth";
+
+import { User as MonoUser, RefreshTokenResponse } from "../../api/protos/messages/auth.message_pb";
+import { RefreshToken as MonoRefreshToken } from "../../api/protos/messages/auth.message_pb";
 
 /**
  * Internal, static class to hold the Envoy URL
@@ -22,18 +34,62 @@ class grpcBase {
  */
 class AuthInterceptor {
 	token: string;
+	cookies: Cookies;
 
 	/**
 	 * @param token JWT Token string
 	 */
 	constructor(token: string) {
 		this.token = token;
+		this.cookies = new Cookies(null, { path: "/claim" });
 	}
 
 	intercept(request: any, invoker: any) {
 		const metadata = request.getMetadata();
 		metadata.authorization = this.token;
-		return invoker(request);
+		return invoker(request)
+			.then((response: any) => response)
+			.catch(async (e: RpcError) => {
+				if (e.code === 16) {
+					// get current cookie data
+					const foundUser: User = this.cookies.get(getEnvValue(EnvKeys.UserCookieKey));
+					const foundRefreshToken: RefreshToken = this.cookies.get(getEnvValue(EnvKeys.RefreshCookieKey));
+
+					try {
+						if (!foundUser || !foundRefreshToken) {
+							throw new Error("User or Refresh Token not found.");
+						}
+
+						// refresh token for user
+						const response: RefreshTokenResponse = await refreshToken(foundUser.id, foundRefreshToken.token);
+						const returnedRefreshToken: MonoRefreshToken | undefined = response.getRefreshToken();
+						if (!returnedRefreshToken) {
+							throw new Error("Didn't get new refresh token back");
+						}
+
+						const newRefreshToken: RefreshToken = {
+							expires: returnedRefreshToken.getExpires(),
+							issuedAt: returnedRefreshToken.getIssuedAt(),
+							token: returnedRefreshToken.getToken()
+						};
+
+						const newToken = response.getJwt();
+
+						// save new tokens in cookies
+						const decodedJwtToken: JwtToken = jwtDecode(newToken, { header: false });
+						decodedJwtToken.token = newToken;
+						this.cookies.set(getEnvValue(EnvKeys.JwtCookieKey), decodedJwtToken);
+						this.cookies.set(getEnvValue(EnvKeys.RefreshCookieKey), newRefreshToken);
+
+						// retry the failed request
+						metadata.authorization = newToken;
+						return invoker(request);
+					} catch (err) {
+						console.log(err);
+						throw err;
+					}
+				}
+			});
 	}
 }
 
