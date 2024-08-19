@@ -1,7 +1,7 @@
 import { getBffRequest } from "./base/api";
 
 // Types
-import { Claim } from "../types";
+import { Claim, ClaimService } from "../types";
 
 // Helpers
 import { dateToInt64UTC, getApiToken } from "../helpers";
@@ -24,13 +24,16 @@ import {
 	ClaimsGetResponse,
 	ClaimsListRequest,
 	ClaimsListResponse,
+	ClaimsService as BffClaimService,
 	UncancelClaimRequest,
 	UncancelClaimResponse,
 	UpsertClaimRequest,
-	UpsertClaimResponse
+	UpsertClaimResponse,
+	MemberType
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
+import { ClaimServiceProvidedFor } from "../consts";
 
 export const getClaim = async (claimId: number): Promise<ClaimsGetResponse> => {
 	const token: string = getApiToken();
@@ -65,6 +68,34 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
 	bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
 
+	const servicesList: Array<BffClaimService> = [];
+	claim.claimServices.forEach((svc: ClaimService) => {
+		const bffService: BffClaimService = new BffClaimService();
+		if (claim.claimId) bffService.setClaimId(claim.claimId);
+		else throw new Error("Claim ID is required for Services");
+		bffService.setLegalBenefitId(svc.legalBenefit);
+
+		switch (svc.serviceProvidedFor) {
+			case ClaimServiceProvidedFor.DependentChild:
+				bffService.setServiceProvidedFor(MemberType.DEPENDANT_CHILD);
+				break;
+			case ClaimServiceProvidedFor.DomesticPartner:
+				bffService.setServiceProvidedFor(MemberType.DOMESTIC_PARTNER);
+				break;
+			case ClaimServiceProvidedFor.ElderParent:
+				bffService.setServiceProvidedFor(MemberType.ELDER_PARENT);
+				break;
+			case ClaimServiceProvidedFor.PrimaryMember:
+				bffService.setServiceProvidedFor(MemberType.PRIMARY);
+				break;
+			case ClaimServiceProvidedFor.Spouse:
+				bffService.setServiceProvidedFor(MemberType.SPOUSE);
+				break;
+		}
+
+		servicesList.push(bffService);
+	});
+	bffClaim.setServicesList(servicesList);
 	request.setClaim(bffClaim);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);

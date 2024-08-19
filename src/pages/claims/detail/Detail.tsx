@@ -219,7 +219,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 				<>
 					{foundClaim.claimServices.map((svc: ClaimService) => (
 						<>
-							<DetailRow label={`Legal Benefit: ${svc.legalBenefit.benefitTitle}`}>
+							<DetailRow label={`Legal Benefit: ${svc.legalBenefit}`}>
 								<DetailField type="string" isEdit={false} displayValue={svc.serviceProvidedFor} />
 							</DetailRow>
 							<Box marginLeft="5%">

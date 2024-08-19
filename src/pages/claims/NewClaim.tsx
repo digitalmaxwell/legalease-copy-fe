@@ -99,8 +99,6 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	 * @param updatedClaim The current state of the claim
 	 */
 	const handleClaimUpsert = async (updatedClaim: Claim): Promise<void> => {
-		setNewClaim(updatedClaim);
-		return;
 		setIsLoading(true);
 
 		// Make upsert request to BFF

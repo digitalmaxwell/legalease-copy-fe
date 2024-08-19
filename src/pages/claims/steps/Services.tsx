@@ -131,7 +131,10 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 		let options = { ...currentRecipientOptions };
 		workingCopy.claimServices.forEach((svc) => {
-			if (svc.legalBenefit.matterBillingCode === legalBenefit?.matterBillingCode) {
+			const benefit = masterLegalBenefitsList?.filter(
+				(masterBenefit: LegalBenefit) => masterBenefit.getId() === svc.legalBenefit
+			)[0];
+			if (benefit && benefit.getMatterBillingCode() === legalBenefit?.matterBillingCode) {
 				options[svc.serviceProvidedFor] = false;
 			}
 		});
@@ -147,7 +150,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
 			const workingCopyClone: Claim = cloneDeep(workingCopy);
 			workingCopyClone.claimServices.push({
-				legalBenefit,
+				legalBenefit: legalBenefit.id,
 				claimId: workingCopy.claimId,
 				serviceProvidedFor,
 				documents: []
@@ -168,7 +171,16 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		setServiceProvidedFor(undefined);
 		const benefitTitle = data[0].label;
 		const matterBillingCode = data[0].value;
-		setLegalBenefit({ benefitTitle, matterBillingCode });
+
+		const foundBenefit = masterLegalBenefitsList?.filter(
+			(masterBenefit: LegalBenefit) => masterBenefit.getMatterBillingCode() === matterBillingCode
+		)[0];
+		if (foundBenefit)
+			setLegalBenefit({
+				benefitTitle: foundBenefit.getMatterTitle(),
+				id: foundBenefit.getId(),
+				matterBillingCode: foundBenefit.getMatterBillingCode()
+			});
 	};
 
 	/**
@@ -310,7 +322,10 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 						};
 
 			workingCopy.claimServices.forEach((svc) => {
-				if (svc.legalBenefit.matterBillingCode === matterBillingCode) {
+				const svcBenefit: LegalBenefit = masterLegalBenefitsList.filter(
+					(masterBenefit: LegalBenefit) => masterBenefit.getId() === svc.legalBenefit
+				)[0];
+				if (svcBenefit && svcBenefit.getMatterBillingCode() === matterBillingCode) {
 					options[svc.serviceProvidedFor] = false;
 				}
 			});
@@ -349,9 +364,16 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	useEffect(() => {
 		if (workingCopy.claimServices.length > 0) {
 			const legalBenefitSample = workingCopy.claimServices[0].legalBenefit;
+			const foundBenefit = masterLegalBenefitsList?.filter(
+				(masterBenefit: LegalBenefit) => masterBenefit.getId() === legalBenefitSample
+			)[0];
 
-			if (matterBillingCodeGroupingIndex && matterBillingCodeGroupingIndex[legalBenefitSample.matterBillingCode]) {
-				setSelectedGroupId(matterBillingCodeGroupingIndex[legalBenefitSample.matterBillingCode]);
+			if (
+				matterBillingCodeGroupingIndex &&
+				foundBenefit &&
+				matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()]
+			) {
+				setSelectedGroupId(matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()]);
 			}
 		} else {
 			setSelectedGroupId(undefined);
@@ -461,9 +483,12 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 									</Thead>
 									<Tbody>
 										{workingCopy.claimServices.map((svc: ClaimService, index: number) => {
+											const foundBenefit = masterLegalBenefitsList?.filter(
+												(masterBenefit: LegalBenefit) => masterBenefit.getId() === svc.legalBenefit
+											)[0];
 											return (
 												<Tr>
-													<Td>{svc.legalBenefit.benefitTitle}</Td>
+													<Td>{foundBenefit?.getMatterTitle()}</Td>
 													<Td>{svc.serviceProvidedFor}</Td>
 													<Td>
 														<IconButton

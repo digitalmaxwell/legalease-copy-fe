@@ -1,7 +1,11 @@
 import dayjs, { Dayjs } from "dayjs";
 import { ClaimServiceProvidedFor, ClaimState, EnvKeys } from "./consts";
-import { Claim as BffClaim } from "./api/protos/messages/claims.message_pb";
-import { Claim, JwtToken } from "./types";
+import {
+	Claim as BffClaim,
+	ClaimsService as BffClaimService,
+	MemberType
+} from "./api/protos/messages/claims.message_pb";
+import { Claim, ClaimService, JwtToken } from "./types";
 import { merge } from "lodash";
 // import utc from "dayjs/plugin/utc";
 
@@ -68,10 +72,11 @@ export const initEmptyClaim = (): Claim => {
 		claimServices: [
 			{
 				claimId: 1,
-				legalBenefit: {
-					benefitTitle: "Bins Flat",
-					matterBillingCode: "522M"
-				},
+				legalBenefit: 1,
+				// legalBenefit: {
+				// 	benefitTitle: "Bins Flat",
+				// 	matterBillingCode: "522M"
+				// },
 				serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
 				serviceId: 111,
 				documents: [
@@ -85,10 +90,11 @@ export const initEmptyClaim = (): Claim => {
 			},
 			{
 				claimId: 1,
-				legalBenefit: {
-					benefitTitle: "Dustin Terrace",
-					matterBillingCode: "474M"
-				},
+				legalBenefit: 1,
+				// legalBenefit: {
+				// 	benefitTitle: "Dustin Terrace",
+				// 	matterBillingCode: "474M"
+				// },
 				serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
 				serviceId: 222,
 				documents: [
@@ -108,10 +114,11 @@ export const initEmptyClaim = (): Claim => {
 			},
 			{
 				claimId: 1,
-				legalBenefit: {
-					benefitTitle: "Gislason Lodge",
-					matterBillingCode: "796M"
-				},
+				legalBenefit: 1,
+				// legalBenefit: {
+				// 	benefitTitle: "Gislason Lodge",
+				// 	matterBillingCode: "796M"
+				// },
 				serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
 				serviceId: 333,
 				documents: [
@@ -133,7 +140,31 @@ export const initEmptyClaim = (): Claim => {
 	return newClaim;
 };
 
+const getServiceProvidedFor = (memberType: MemberType): ClaimServiceProvidedFor => {
+	switch (memberType) {
+		case MemberType.PRIMARY:
+			return ClaimServiceProvidedFor.PrimaryMember;
+		case MemberType.SPOUSE:
+			return ClaimServiceProvidedFor.Spouse;
+		case MemberType.DOMESTIC_PARTNER:
+			return ClaimServiceProvidedFor.DomesticPartner;
+		case MemberType.DEPENDANT_CHILD:
+			return ClaimServiceProvidedFor.DependentChild;
+		case MemberType.ELDER_PARENT:
+			return ClaimServiceProvidedFor.ElderParent;
+	}
+};
+
 export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
+	let bffServices: Array<BffClaimService> = bffClaim.getServicesList();
+	bffServices.map((bffSvc: BffClaimService) => {
+		let newSvc: Partial<ClaimService> = {
+			claimId: bffSvc.getClaimId(),
+			legalBenefit: bffSvc.getLegalBenefitId(),
+			serviceProvidedFor: getServiceProvidedFor(bffSvc.getServiceProvidedFor()),
+			serviceId: bffSvc.getId()
+		};
+	});
 	let convertedClaim: Partial<Claim> = {
 		claimId: bffClaim.getId(),
 		attyId: bffClaim.getAttyId(),

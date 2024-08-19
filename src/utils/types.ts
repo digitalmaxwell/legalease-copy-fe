@@ -152,7 +152,7 @@ export interface ClaimServiceBillingHourly {
 export interface ClaimService {
 	serviceId?: number;
 	claimId: number;
-	legalBenefit: LegalBenefit;
+	legalBenefit: number;
 	serviceProvidedFor: ClaimServiceProvidedFor;
 	billing?: {
 		type: ClaimServiceBillingType;
@@ -168,6 +168,7 @@ export interface ClaimService {
 // It seems that this won't be directly used but we'll abuse polymorphism on the specific
 // legal benefit to apply the "oneOf" rule
 export interface LegalBenefit {
+	id: number;
 	benefitTitle: string;
 	matterBillingCode: string;
 }

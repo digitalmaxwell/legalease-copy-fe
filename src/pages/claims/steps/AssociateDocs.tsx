@@ -6,6 +6,7 @@ import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
 import DataCard from "../../../shared/DataCard/DataCard";
 import { MdDelete } from "react-icons/md";
 import useClaimsToast from "../../../hooks/useToast";
+import { initEmptyClaim } from "../../../utils/helpers";
 
 interface AssociateDocsProps {
 	services: Array<ClaimService>;
@@ -13,69 +14,9 @@ interface AssociateDocsProps {
 	handleDocAssociation: (serviceId: number, bytes: Uint8Array, newFile: File) => void;
 }
 
-const dummySvcList: Array<ClaimService> = [
-	{
-		claimId: 1,
-		legalBenefit: {
-			benefitTitle: "Some Cool Benefit",
-			matterBillingCode: "987M"
-		},
-		serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
-		serviceId: 111,
-		documents: [
-			{
-				file: {
-					fileId: "123",
-					fileName: "dummy1.pdf"
-				}
-			}
-		]
-	},
-	{
-		claimId: 1,
-		legalBenefit: {
-			benefitTitle: "Some other Cool Benefit",
-			matterBillingCode: "107M"
-		},
-		serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
-		serviceId: 222,
-		documents: [
-			{
-				file: {
-					fileId: "456",
-					fileName: "dummy1.pdf"
-				}
-			},
-			{
-				file: {
-					fileId: "4564",
-					fileName: "dummy2.pdf"
-				}
-			}
-		]
-	},
-	{
-		claimId: 1,
-		legalBenefit: {
-			benefitTitle: "Benefitzz",
-			matterBillingCode: "190M"
-		},
-		serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
-		serviceId: 333,
-		documents: [
-			{
-				file: {
-					fileId: "123",
-					fileName: "dummy1.pdf"
-				}
-			}
-		]
-	}
-];
-
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
 	const { services, handleDocAssociation } = props;
-	const [workingCopy, setWorkingCopy] = useState<Array<ClaimService>>(dummySvcList);
+	const [workingCopy, setWorkingCopy] = useState<Array<ClaimService>>(initEmptyClaim().claimServices);
 	const [currentSvc, setCurrentSvc] = useState<number>(workingCopy[0].serviceId || 0);
 	const toast = useClaimsToast();
 	const onDrop = useCallback((acceptedFiles: Array<File>) => {
@@ -144,7 +85,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						<HStack width="100%">
 							<Box maxWidth="100%" width="100%">
 								<Radio value={svc.serviceId?.toString()}>
-									{svc.legalBenefit.benefitTitle} - {svc.serviceProvidedFor}
+									{svc.legalBenefit} - {svc.serviceProvidedFor}
 								</Radio>
 							</Box>
 						</HStack>
