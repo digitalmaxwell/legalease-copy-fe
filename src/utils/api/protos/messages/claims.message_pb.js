@@ -13,13 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global =
-    (typeof globalThis !== 'undefined' && globalThis) ||
-    (typeof window !== 'undefined' && window) ||
-    (typeof global !== 'undefined' && global) ||
-    (typeof self !== 'undefined' && self) ||
-    (function () { return this; }).call(null) ||
-    Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var messages_file_message_pb = require('../messages/file.message_pb.js');
 goog.object.extend(proto, messages_file_message_pb);
@@ -2022,7 +2016,7 @@ proto.claims_messages.Claim.toObject = function(includeInstance, msg) {
     claimAndNonCoveredItemsTotal: (f = msg.getClaimAndNonCoveredItemsTotal()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
     marketValueTotal: (f = msg.getMarketValueTotal()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
     dueInDays: jspb.Message.getFieldWithDefault(msg, 13, 0),
-    state: jspb.Message.getFieldWithDefault(msg, 14, ""),
+    status: jspb.Message.getFieldWithDefault(msg, 14, ""),
     cancelReason: jspb.Message.getFieldWithDefault(msg, 15, ""),
     denyReason: jspb.Message.getFieldWithDefault(msg, 16, "")
   };
@@ -2120,7 +2114,7 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
       break;
     case 14:
       var value = /** @type {string} */ (reader.readString());
-      msg.setState(value);
+      msg.setStatus(value);
       break;
     case 15:
       var value = /** @type {string} */ (reader.readString());
@@ -2664,10 +2658,10 @@ proto.claims_messages.Claim.prototype.hasDueInDays = function() {
 
 
 /**
- * optional string state = 14;
+ * optional string status = 14;
  * @return {string}
  */
-proto.claims_messages.Claim.prototype.getState = function() {
+proto.claims_messages.Claim.prototype.getStatus = function() {
   return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 14, ""));
 };
 
@@ -2676,7 +2670,7 @@ proto.claims_messages.Claim.prototype.getState = function() {
  * @param {string} value
  * @return {!proto.claims_messages.Claim} returns this
  */
-proto.claims_messages.Claim.prototype.setState = function(value) {
+proto.claims_messages.Claim.prototype.setStatus = function(value) {
   return jspb.Message.setField(this, 14, value);
 };
 
@@ -2685,7 +2679,7 @@ proto.claims_messages.Claim.prototype.setState = function(value) {
  * Clears the field making it undefined.
  * @return {!proto.claims_messages.Claim} returns this
  */
-proto.claims_messages.Claim.prototype.clearState = function() {
+proto.claims_messages.Claim.prototype.clearStatus = function() {
   return jspb.Message.setField(this, 14, undefined);
 };
 
@@ -2694,7 +2688,7 @@ proto.claims_messages.Claim.prototype.clearState = function() {
  * Returns whether this field is set.
  * @return {boolean}
  */
-proto.claims_messages.Claim.prototype.hasState = function() {
+proto.claims_messages.Claim.prototype.hasStatus = function() {
   return jspb.Message.getField(this, 14) != null;
 };
 

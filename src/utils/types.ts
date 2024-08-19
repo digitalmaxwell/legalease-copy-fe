@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { ClaimServiceBillingType, ClaimServiceProvidedFor, ClaimState } from "./consts";
+import { ClaimServiceBillingType, ClaimServiceProvidedFor, ClaimStatus } from "./consts";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -132,7 +132,7 @@ export interface Claim {
 	claimServices: Array<ClaimService>;
 	billingAdditionalFees: number;
 	billingtotal: number;
-	state: ClaimState;
+	status: ClaimStatus;
 	cancelReason?: string;
 	denyReason?: string;
 	dueInDays: number;

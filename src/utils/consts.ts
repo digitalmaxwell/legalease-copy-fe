@@ -21,7 +21,7 @@ export const dummyPaginatedApiResponse: PaginatedApiResponse = {
 	meta: {} as PaginationResponse
 };
 
-export enum ClaimState {
+export enum ClaimStatus {
 	Draft = "Draft",
 	Substantiated = "Substantiated",
 	Submitted = "Submitted",

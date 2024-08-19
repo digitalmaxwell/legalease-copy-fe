@@ -77,8 +77,8 @@ const columns: Array<DataTableColumn> = [
 		isSortable: true
 	},
 	{
-		header: "State",
-		id: "state",
+		header: "Status",
+		id: "status",
 		filterable: true,
 		minWidth: "10ch",
 		isHidden: false,
@@ -138,7 +138,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 								caseId: claim.getCaseId(),
 								attyId: claim.getAttyId(),
 								memberId: claim.getMemberId(),
-								state: claim.getState()
+								status: claim.getStatus()
 							};
 
 							return newClaim;

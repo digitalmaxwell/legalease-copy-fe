@@ -4,7 +4,7 @@ import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 import LayoutWrapper from "../../../shared/layout";
 import { Box, Button, HStack, Menu, MenuButton, MenuItem, MenuList, Textarea } from "@chakra-ui/react";
 import DataCard from "../../../shared/DataCard/DataCard";
-import { ClaimState, emptyFunc } from "../../../utils/consts";
+import { ClaimStatus, emptyFunc } from "../../../utils/consts";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField from "../../../shared/DetailElement/DetailField";
 import { Claim, ClaimDocument, ClaimService } from "../../../utils/types";
@@ -180,9 +180,9 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 	const getBasicInformation = (): ReactElement => {
 		if (foundClaim) {
 			const reasonDisplay: string =
-				foundClaim.state === ClaimState.Cancelled
+				foundClaim.status === ClaimStatus.Cancelled
 					? ` - ${foundClaim.cancelReason ?? ""}`
-					: foundClaim.state === ClaimState.Denied
+					: foundClaim.status === ClaimStatus.Denied
 						? ` - ${foundClaim.denyReason ?? ""}`
 						: "";
 			return (
@@ -203,8 +203,12 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 					<DetailRow label="Final Date of Service">
 						<DetailField type="string" isEdit={false} displayValue={foundClaim.finalDateOfService.toString()} />
 					</DetailRow>
-					<DetailRow label="State">
-						<DetailField type="string" isEdit={false} displayValue={`${foundClaim.state.toString()}${reasonDisplay}`} />
+					<DetailRow label="Status">
+						<DetailField
+							type="string"
+							isEdit={false}
+							displayValue={`${foundClaim.status.toString()}${reasonDisplay}`}
+						/>
 					</DetailRow>
 				</>
 			);
@@ -247,9 +251,9 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 	const getMenuList = (): ReactElement => {
 		if (foundClaim) {
 			if (
-				foundClaim.state !== ClaimState.Approved &&
-				foundClaim.state !== ClaimState.Cancelled &&
-				foundClaim.state !== ClaimState.Denied
+				foundClaim.status !== ClaimStatus.Approved &&
+				foundClaim.status !== ClaimStatus.Cancelled &&
+				foundClaim.status !== ClaimStatus.Denied
 			) {
 				return (
 					<>
@@ -258,9 +262,9 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 						<MenuItem onClick={() => setIsCancelClaimModalOpen(true)}>Cancel</MenuItem>
 					</>
 				);
-			} else if (foundClaim.state === ClaimState.Approved || foundClaim.state === ClaimState.Denied) {
+			} else if (foundClaim.status === ClaimStatus.Approved || foundClaim.status === ClaimStatus.Denied) {
 				return <Box paddingLeft="8px">No Actions available...</Box>;
-			} else if (foundClaim.state === ClaimState.Cancelled) {
+			} else if (foundClaim.status === ClaimStatus.Cancelled) {
 				return (
 					<>
 						<MenuItem onClick={() => setIsUncancelClaimModalOpen(true)}>Un-Cancel</MenuItem>

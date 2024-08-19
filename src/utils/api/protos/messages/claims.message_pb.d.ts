@@ -225,10 +225,10 @@ export class Claim extends jspb.Message {
   hasDueInDays(): boolean;
   clearDueInDays(): Claim;
 
-  getState(): string;
-  setState(value: string): Claim;
-  hasState(): boolean;
-  clearState(): Claim;
+  getStatus(): string;
+  setStatus(value: string): Claim;
+  hasStatus(): boolean;
+  clearStatus(): Claim;
 
   getCancelReason(): string;
   setCancelReason(value: string): Claim;
@@ -263,7 +263,7 @@ export namespace Claim {
     claimAndNonCoveredItemsTotal?: google_type_decimal_pb.Decimal.AsObject,
     marketValueTotal?: google_type_decimal_pb.Decimal.AsObject,
     dueInDays?: number,
-    state?: string,
+    status?: string,
     cancelReason?: string,
     denyReason?: string,
   }
@@ -303,9 +303,9 @@ export namespace Claim {
     DUE_IN_DAYS = 13,
   }
 
-  export enum StateCase { 
-    _STATE_NOT_SET = 0,
-    STATE = 14,
+  export enum StatusCase { 
+    _STATUS_NOT_SET = 0,
+    STATUS = 14,
   }
 
   export enum CancelReasonCase { 
