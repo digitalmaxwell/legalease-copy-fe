@@ -1,14 +1,11 @@
 import { FunctionComponent, ReactElement, useState } from "react";
 import {
 	Box,
-	Step,
-	StepDescription,
 	StepIcon,
 	StepIndicator,
 	StepNumber,
 	StepSeparator,
 	StepStatus,
-	StepTitle,
 	Stepper,
 	useSteps
 } from "@chakra-ui/react";
@@ -38,6 +35,8 @@ import useClaimsToast from "../../hooks/useToast";
 import Services from "./steps/Services";
 import AssociateDocs from "./steps/AssociateDocs";
 import Confirmation from "./steps/Confirmation";
+
+import { SpecialStep, StepInfoWrapper, StepInfoTitle, StepInfoDescription } from "./NewClaim.styles";
 
 // @TODO: This needs to expand to accept a Draft claim
 interface NewClaimProps {}
@@ -170,25 +169,28 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		console.log("submitted");
 	};
 
-	return isLoading ? (
-		<LoadingSpinner />
-	) : (
+	return (
 		<>
+			{isLoading && <LoadingSpinner />}
 			<LayoutWrapper>
 				<Box data-testid="new-claim-wrapper" padding="10px">
 					<Box data-testid="new-claim-stepper-wrapper" borderBottom="black 1px solid">
-						<Stepper index={activeStep} colorScheme="orange" margin="3px">
+						<Stepper index={activeStep} colorScheme="orange" margin="3px" flexWrap="wrap">
 							{steps.map((step, index) => (
-								<Step key={index} onClick={() => handleStepClick(index)} aria-label={step.label}>
+								<SpecialStep
+									key={index}
+									onClick={() => handleStepClick(index)}
+									aria-label={step.label}
+									className="step">
 									<StepIndicator>
 										<StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
 									</StepIndicator>
-									<Box flexShrink={0}>
-										<StepTitle>{step.label}</StepTitle>
-										<StepDescription>{step.description}</StepDescription>
-									</Box>
+									<StepInfoWrapper>
+										<StepInfoTitle>{step.label}</StepInfoTitle>
+										<StepInfoDescription>{step.description}</StepInfoDescription>
+									</StepInfoWrapper>
 									<StepSeparator />
-								</Step>
+								</SpecialStep>
 							))}
 						</Stepper>
 					</Box>
