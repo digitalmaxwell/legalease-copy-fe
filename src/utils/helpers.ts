@@ -61,81 +61,91 @@ export const getClaimStatusFromString = (stringStatus: string): ClaimStatus => {
  */
 export const initEmptyClaim = (): Claim => {
 	const newClaim: Claim = {
-		// @DEBUG REMOVE THIS
-		claimId: 1,
-		caseId: 2,
-		attyId: 3,
-		memberId: 4,
 		dateOfInitialConsultation: new Date(),
 		finalDateOfService: new Date(),
 		assignedAnalyst: 0,
-		claimServices: [
-			{
-				claimId: 1,
-				legalBenefit: 1,
-				// legalBenefit: {
-				// 	benefitTitle: "Bins Flat",
-				// 	matterBillingCode: "522M"
-				// },
-				serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
-				serviceId: 111,
-				documents: [
-					{
-						file: {
-							fileId: "123",
-							fileName: "dummy1.pdf"
-						}
-					}
-				]
-			},
-			{
-				claimId: 1,
-				legalBenefit: 1,
-				// legalBenefit: {
-				// 	benefitTitle: "Dustin Terrace",
-				// 	matterBillingCode: "474M"
-				// },
-				serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
-				serviceId: 222,
-				documents: [
-					{
-						file: {
-							fileId: "456",
-							fileName: "dummy1.pdf"
-						}
-					},
-					{
-						file: {
-							fileId: "4564",
-							fileName: "dummy2.pdf"
-						}
-					}
-				]
-			},
-			{
-				claimId: 1,
-				legalBenefit: 1,
-				// legalBenefit: {
-				// 	benefitTitle: "Gislason Lodge",
-				// 	matterBillingCode: "796M"
-				// },
-				serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
-				serviceId: 333,
-				documents: [
-					{
-						file: {
-							fileId: "123",
-							fileName: "dummy1.pdf"
-						}
-					}
-				]
-			}
-		],
+		claimServices: [],
 		billingAdditionalFees: 0,
 		billingtotal: 0,
 		status: ClaimStatus.Draft,
 		dueInDays: 0
 	};
+	// const newClaim: Claim = {
+	// 	// @DEBUG REMOVE THIS
+	// 	claimId: 1,
+	// 	caseId: 2,
+	// 	attyId: 3,
+	// 	memberId: 4,
+	// 	dateOfInitialConsultation: new Date(),
+	// 	finalDateOfService: new Date(),
+	// 	assignedAnalyst: 0,
+	// 	claimServices: [
+	// 		{
+	// 			claimId: 1,
+	// 			legalBenefit: 1,
+	// 			// legalBenefit: {
+	// 			// 	benefitTitle: "Bins Flat",
+	// 			// 	matterBillingCode: "522M"
+	// 			// },
+	// 			serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
+	// 			serviceId: 111,
+	// 			documents: [
+	// 				{
+	// 					file: {
+	// 						fileId: "123",
+	// 						fileName: "dummy1.pdf"
+	// 					}
+	// 				}
+	// 			]
+	// 		},
+	// 		{
+	// 			claimId: 1,
+	// 			legalBenefit: 1,
+	// 			// legalBenefit: {
+	// 			// 	benefitTitle: "Dustin Terrace",
+	// 			// 	matterBillingCode: "474M"
+	// 			// },
+	// 			serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
+	// 			serviceId: 222,
+	// 			documents: [
+	// 				{
+	// 					file: {
+	// 						fileId: "456",
+	// 						fileName: "dummy1.pdf"
+	// 					}
+	// 				},
+	// 				{
+	// 					file: {
+	// 						fileId: "4564",
+	// 						fileName: "dummy2.pdf"
+	// 					}
+	// 				}
+	// 			]
+	// 		},
+	// 		{
+	// 			claimId: 1,
+	// 			legalBenefit: 1,
+	// 			// legalBenefit: {
+	// 			// 	benefitTitle: "Gislason Lodge",
+	// 			// 	matterBillingCode: "796M"
+	// 			// },
+	// 			serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
+	// 			serviceId: 333,
+	// 			documents: [
+	// 				{
+	// 					file: {
+	// 						fileId: "123",
+	// 						fileName: "dummy1.pdf"
+	// 					}
+	// 				}
+	// 			]
+	// 		}
+	// 	],
+	// 	billingAdditionalFees: 0,
+	// 	billingtotal: 0,
+	// 	status: ClaimStatus.Draft,
+	// 	dueInDays: 0
+	// };
 
 	return newClaim;
 };
