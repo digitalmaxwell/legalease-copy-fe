@@ -431,41 +431,79 @@ export namespace DeleteServiceResponse {
   }
 }
 
-export class ClaimsGetRequest extends jspb.Message {
+export class ClaimsGetClaimRequest extends jspb.Message {
   getId(): number;
-  setId(value: number): ClaimsGetRequest;
+  setId(value: number): ClaimsGetClaimRequest;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): ClaimsGetRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: ClaimsGetRequest): ClaimsGetRequest.AsObject;
-  static serializeBinaryToWriter(message: ClaimsGetRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): ClaimsGetRequest;
-  static deserializeBinaryFromReader(message: ClaimsGetRequest, reader: jspb.BinaryReader): ClaimsGetRequest;
+  toObject(includeInstance?: boolean): ClaimsGetClaimRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsGetClaimRequest): ClaimsGetClaimRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsGetClaimRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsGetClaimRequest;
+  static deserializeBinaryFromReader(message: ClaimsGetClaimRequest, reader: jspb.BinaryReader): ClaimsGetClaimRequest;
 }
 
-export namespace ClaimsGetRequest {
+export namespace ClaimsGetClaimRequest {
   export type AsObject = {
     id: number,
   }
 }
 
-export class ClaimsGetResponse extends jspb.Message {
+export class ClaimsGetClaimResponse extends jspb.Message {
   getClaim(): Claim | undefined;
-  setClaim(value?: Claim): ClaimsGetResponse;
+  setClaim(value?: Claim): ClaimsGetClaimResponse;
   hasClaim(): boolean;
-  clearClaim(): ClaimsGetResponse;
+  clearClaim(): ClaimsGetClaimResponse;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): ClaimsGetResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: ClaimsGetResponse): ClaimsGetResponse.AsObject;
-  static serializeBinaryToWriter(message: ClaimsGetResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): ClaimsGetResponse;
-  static deserializeBinaryFromReader(message: ClaimsGetResponse, reader: jspb.BinaryReader): ClaimsGetResponse;
+  toObject(includeInstance?: boolean): ClaimsGetClaimResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsGetClaimResponse): ClaimsGetClaimResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsGetClaimResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsGetClaimResponse;
+  static deserializeBinaryFromReader(message: ClaimsGetClaimResponse, reader: jspb.BinaryReader): ClaimsGetClaimResponse;
 }
 
-export namespace ClaimsGetResponse {
+export namespace ClaimsGetClaimResponse {
   export type AsObject = {
     claim?: Claim.AsObject,
+  }
+}
+
+export class ClaimsGetServicesRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsGetServicesRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsGetServicesRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsGetServicesRequest): ClaimsGetServicesRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsGetServicesRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsGetServicesRequest;
+  static deserializeBinaryFromReader(message: ClaimsGetServicesRequest, reader: jspb.BinaryReader): ClaimsGetServicesRequest;
+}
+
+export namespace ClaimsGetServicesRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsGetServicesResponse extends jspb.Message {
+  getServicesList(): Array<ClaimsService>;
+  setServicesList(value: Array<ClaimsService>): ClaimsGetServicesResponse;
+  clearServicesList(): ClaimsGetServicesResponse;
+  addServices(value?: ClaimsService, index?: number): ClaimsService;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsGetServicesResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsGetServicesResponse): ClaimsGetServicesResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsGetServicesResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsGetServicesResponse;
+  static deserializeBinaryFromReader(message: ClaimsGetServicesResponse, reader: jspb.BinaryReader): ClaimsGetServicesResponse;
+}
+
+export namespace ClaimsGetServicesResponse {
+  export type AsObject = {
+    servicesList: Array<ClaimsService.AsObject>,
   }
 }
 

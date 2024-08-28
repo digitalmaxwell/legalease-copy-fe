@@ -26,7 +26,7 @@ import { getClaim, postAssociateDocs, upsertClaim } from "../../utils/api/claims
 import {
 	Claim as BffClaim,
 	ClaimsAssociateDocsResponse,
-	ClaimsGetResponse,
+	ClaimsGetClaimResponse,
 	UpsertClaimResponse
 } from "../../utils/api/protos/messages/claims.message_pb";
 

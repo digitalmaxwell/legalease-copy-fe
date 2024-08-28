@@ -254,47 +254,90 @@ export class ClaimsControllerServiceClient {
     this.methodDescriptorRemoveAssociatedDocument);
   }
 
-  methodDescriptorGet = new grpcWeb.MethodDescriptor(
-    '/claims_api.ClaimsControllerService/Get',
+  methodDescriptorGetClaim = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/GetClaim',
     grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.ClaimsGetRequest,
-    messages_claims_message_pb.ClaimsGetResponse,
-    (request: messages_claims_message_pb.ClaimsGetRequest) => {
+    messages_claims_message_pb.ClaimsGetClaimRequest,
+    messages_claims_message_pb.ClaimsGetClaimResponse,
+    (request: messages_claims_message_pb.ClaimsGetClaimRequest) => {
       return request.serializeBinary();
     },
-    messages_claims_message_pb.ClaimsGetResponse.deserializeBinary
+    messages_claims_message_pb.ClaimsGetClaimResponse.deserializeBinary
   );
 
-  get(
-    request: messages_claims_message_pb.ClaimsGetRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsGetResponse>;
+  getClaim(
+    request: messages_claims_message_pb.ClaimsGetClaimRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsGetClaimResponse>;
 
-  get(
-    request: messages_claims_message_pb.ClaimsGetRequest,
+  getClaim(
+    request: messages_claims_message_pb.ClaimsGetClaimRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsGetResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsGetResponse>;
+               response: messages_claims_message_pb.ClaimsGetClaimResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsGetClaimResponse>;
 
-  get(
-    request: messages_claims_message_pb.ClaimsGetRequest,
+  getClaim(
+    request: messages_claims_message_pb.ClaimsGetClaimRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsGetResponse) => void) {
+               response: messages_claims_message_pb.ClaimsGetClaimResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/claims_api.ClaimsControllerService/Get',
+          '/claims_api.ClaimsControllerService/GetClaim',
         request,
         metadata || {},
-        this.methodDescriptorGet,
+        this.methodDescriptorGetClaim,
         callback);
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/claims_api.ClaimsControllerService/Get',
+      '/claims_api.ClaimsControllerService/GetClaim',
     request,
     metadata || {},
-    this.methodDescriptorGet);
+    this.methodDescriptorGetClaim);
+  }
+
+  methodDescriptorGetServices = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/GetServices',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.ClaimsGetServicesRequest,
+    messages_claims_message_pb.ClaimsGetServicesResponse,
+    (request: messages_claims_message_pb.ClaimsGetServicesRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.ClaimsGetServicesResponse.deserializeBinary
+  );
+
+  getServices(
+    request: messages_claims_message_pb.ClaimsGetServicesRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsGetServicesResponse>;
+
+  getServices(
+    request: messages_claims_message_pb.ClaimsGetServicesRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsGetServicesResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsGetServicesResponse>;
+
+  getServices(
+    request: messages_claims_message_pb.ClaimsGetServicesRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsGetServicesResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_api.ClaimsControllerService/GetServices',
+        request,
+        metadata || {},
+        this.methodDescriptorGetServices,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_api.ClaimsControllerService/GetServices',
+    request,
+    metadata || {},
+    this.methodDescriptorGetServices);
   }
 
   methodDescriptorList = new grpcWeb.MethodDescriptor(

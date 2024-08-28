@@ -107,7 +107,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 * @returns String in the format of "[caseId] - memberFirstName memberLastName"
 	 */
 	const formatCaseDisplay = (selectedCase: Case): string =>
-		`[PASS: ${selectedCase.getCaseid()} / LAMP: ${selectedCase.getLampcaseid()}] ${selectedCase.getClientnamefirst()} ${selectedCase.getClientnamelast()}`;
+		`${selectedCase.getClientnamefirst()} ${selectedCase.getClientnamelast()} [PASS: ${selectedCase.getCaseid()} / LAMP: ${selectedCase.getLampcaseid()}]`;
 
 	/**
 	 * Helper function to format the displayed text for Provider Search Results

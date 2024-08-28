@@ -20,8 +20,8 @@ import {
 	ClaimsCancelResponse,
 	ClaimsDenyRequest,
 	ClaimsDenyResponse,
-	ClaimsGetRequest,
-	ClaimsGetResponse,
+	ClaimsGetClaimRequest,
+	ClaimsGetClaimResponse,
 	ClaimsListRequest,
 	ClaimsListResponse,
 	ClaimsService as BffClaimService,
@@ -35,16 +35,16 @@ import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 import { ClaimServiceProvidedFor } from "../consts";
 
-export const getClaim = async (claimId: number): Promise<ClaimsGetResponse> => {
+export const getClaim = async (claimId: number): Promise<ClaimsGetClaimResponse> => {
 	const token: string = getApiToken();
 
-	const request: ClaimsGetRequest = new ClaimsGetRequest();
+	const request: ClaimsGetClaimRequest = new ClaimsGetClaimRequest();
 	request.setId(claimId);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.get(request, {})
-		.then((response: ClaimsGetResponse) => response)
+		.then((response: ClaimsGetClaimResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;
@@ -65,6 +65,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	if (claim.claimId) bffClaim.setId(claim.claimId);
 	if (claim.attyId) bffClaim.setAttyId(claim.attyId);
 	if (claim.memberId) bffClaim.setMemberId(claim.memberId);
+	if (claim.caseId) bffClaim.setCaseId(claim.caseId);
 	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
 	bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
 

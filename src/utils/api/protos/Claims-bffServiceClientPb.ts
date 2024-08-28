@@ -306,29 +306,29 @@ export class ClaimsBFFControllerClient {
   methodDescriptorGet = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/Get',
     grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.ClaimsGetRequest,
-    messages_claims_message_pb.ClaimsGetResponse,
-    (request: messages_claims_message_pb.ClaimsGetRequest) => {
+    messages_claims_message_pb.ClaimsGetClaimRequest,
+    messages_claims_message_pb.ClaimsGetClaimResponse,
+    (request: messages_claims_message_pb.ClaimsGetClaimRequest) => {
       return request.serializeBinary();
     },
-    messages_claims_message_pb.ClaimsGetResponse.deserializeBinary
+    messages_claims_message_pb.ClaimsGetClaimResponse.deserializeBinary
   );
 
   get(
-    request: messages_claims_message_pb.ClaimsGetRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsGetResponse>;
+    request: messages_claims_message_pb.ClaimsGetClaimRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsGetClaimResponse>;
 
   get(
-    request: messages_claims_message_pb.ClaimsGetRequest,
+    request: messages_claims_message_pb.ClaimsGetClaimRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsGetResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsGetResponse>;
+               response: messages_claims_message_pb.ClaimsGetClaimResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsGetClaimResponse>;
 
   get(
-    request: messages_claims_message_pb.ClaimsGetRequest,
+    request: messages_claims_message_pb.ClaimsGetClaimRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ClaimsGetResponse) => void) {
+               response: messages_claims_message_pb.ClaimsGetClaimResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +

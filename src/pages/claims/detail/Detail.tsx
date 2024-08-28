@@ -20,7 +20,7 @@ import {
 	ClaimsApproveResponse,
 	ClaimsCancelResponse,
 	ClaimsDenyResponse,
-	ClaimsGetResponse,
+	ClaimsGetClaimResponse,
 	UncancelClaimResponse
 } from "../../../utils/api/protos/messages/claims.message_pb";
 import { Claim as BffClaim } from "../../../utils/api/protos/messages/claims.message_pb";
@@ -58,7 +58,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 		setIsLoading(true);
 
 		getClaim(claimId)
-			.then((result: ClaimsGetResponse) => {
+			.then((result: ClaimsGetClaimResponse) => {
 				const responseClaim: BffClaim | undefined = result.getClaim();
 				if (responseClaim) setFoundClaim(convertBffClaimToLocalClaim(responseClaim));
 			})

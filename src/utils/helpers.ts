@@ -167,14 +167,18 @@ const getServiceProvidedFor = (memberType: MemberType): ClaimServiceProvidedFor 
 
 export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 	let bffServices: Array<BffClaimService> = bffClaim.getServicesList();
-	bffServices.map((bffSvc: BffClaimService) => {
-		let newSvc: Partial<ClaimService> = {
+	let claimServices: Array<ClaimService> = bffServices.map((bffSvc: BffClaimService) => {
+		let newSvc: ClaimService = {
 			claimId: bffSvc.getClaimId(),
 			legalBenefit: bffSvc.getLegalBenefitId(),
 			serviceProvidedFor: getServiceProvidedFor(bffSvc.getServiceProvidedFor()),
-			serviceId: bffSvc.getId()
+			serviceId: bffSvc.getId(),
+			documents: []
 		};
+
+		return newSvc;
 	});
+
 	let convertedClaim: Partial<Claim> = {
 		claimId: bffClaim.getId(),
 		attyId: bffClaim.getAttyId(),
@@ -183,7 +187,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
 		status: getClaimStatusFromString(bffClaim.getStatus()),
 		cancelReason: bffClaim.getCancelReason(),
-		denyReason: bffClaim.getDenyReason()
+		denyReason: bffClaim.getDenyReason(),
+		claimServices: claimServices
 	};
 
 	// For development purposes, please fill this out later
