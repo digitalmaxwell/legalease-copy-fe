@@ -306,6 +306,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 					content={modalContents}
 					continueText="Submit"
 					onContinue={() => handleCancelClaim()}
+					continueDisabled={cancelReason.trim().length === 0}
 					onCancel={() => setIsCancelClaimModalOpen(false)}
 				/>
 			</>
@@ -344,6 +345,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 					content={modalContents}
 					continueText="Submit"
 					onContinue={() => handleDenyClaim()}
+					continueDisabled={denyReason.trim().length === 0}
 					onCancel={() => setIsDenyClaimModalOpen(false)}
 				/>
 			</>
