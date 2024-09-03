@@ -34,14 +34,12 @@ class grpcBase {
  */
 class AuthInterceptor {
 	token: string;
-	cookies: Cookies;
 
 	/**
 	 * @param token JWT Token string
 	 */
 	constructor(token: string) {
 		this.token = token;
-		this.cookies = new Cookies(null, { path: "/claim" });
 	}
 
 	intercept(request: any, invoker: any) {
@@ -51,9 +49,10 @@ class AuthInterceptor {
 			.then((response: any) => response)
 			.catch(async (e: RpcError) => {
 				if (e.code === 16) {
+					const cookies = new Cookies(null);
 					// get current cookie data
-					const foundUser: User = this.cookies.get(getEnvValue(EnvKeys.UserCookieKey));
-					const foundRefreshToken: RefreshToken = this.cookies.get(getEnvValue(EnvKeys.RefreshCookieKey));
+					const foundUser: User = cookies.get(getEnvValue(EnvKeys.UserCookieKey));
+					const foundRefreshToken: RefreshToken = cookies.get(getEnvValue(EnvKeys.RefreshCookieKey));
 
 					try {
 						if (!foundUser || !foundRefreshToken) {
@@ -78,8 +77,8 @@ class AuthInterceptor {
 						// save new tokens in cookies
 						const decodedJwtToken: JwtToken = jwtDecode(newToken, { header: false });
 						decodedJwtToken.token = newToken;
-						this.cookies.set(getEnvValue(EnvKeys.JwtCookieKey), decodedJwtToken);
-						this.cookies.set(getEnvValue(EnvKeys.RefreshCookieKey), newRefreshToken);
+						cookies.set(getEnvValue(EnvKeys.JwtCookieKey), decodedJwtToken);
+						cookies.set(getEnvValue(EnvKeys.RefreshCookieKey), newRefreshToken);
 
 						// retry the failed request
 						metadata.authorization = newToken;

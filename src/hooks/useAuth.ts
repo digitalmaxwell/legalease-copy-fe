@@ -1,4 +1,4 @@
-import { useCookies } from "react-cookie";
+import Cookies from "universal-cookie";
 import { jwtDecode } from "jwt-decode";
 import { RpcError } from "grpc-web";
 
@@ -57,15 +57,13 @@ export const useAuth = (): IAuth => {
 		.map((k: string | EnvKeys) => getEnvValue(k as EnvKeys))
 		.filter((k: string) => k.length !== 0);
 
-	// Hooks
-	const [cookies, setCookie, removeCookie] = useCookies(cookieKeys);
-
 	/**
 	 * Utility function to return the JWT Token Cookie
 	 * @returns JwtToken object
 	 */
 	const getJwtTokenCookie = (): JwtToken => {
-		const foundJwtCookie: JwtToken = cookies[getEnvValue(EnvKeys.JwtCookieKey)];
+		const cookies = new Cookies(null);
+		const foundJwtCookie: JwtToken = cookies.get(getEnvValue(EnvKeys.JwtCookieKey));
 		return foundJwtCookie;
 	};
 
@@ -75,17 +73,19 @@ export const useAuth = (): IAuth => {
 	 * @param value JWT Token string
 	 */
 	const setJwtTokenCookie = (value: string): void => {
+		const cookies = new Cookies(null);
 		// Decode the token so we can get some useful information from it
 		const decodedJwtToken: JwtToken = jwtDecode(value, { header: false });
 		decodedJwtToken.token = value;
-		setCookie(getEnvValue(EnvKeys.JwtCookieKey), decodedJwtToken);
+		cookies.set(getEnvValue(EnvKeys.JwtCookieKey), decodedJwtToken);
 	};
 
 	/**
 	 * Utility function to remove the JWT Token Cookie
 	 */
 	const unsetJwtTokenCookie = (): void => {
-		removeCookie(getEnvValue(EnvKeys.JwtCookieKey));
+		const cookies = new Cookies(null);
+		cookies.remove(getEnvValue(EnvKeys.JwtCookieKey));
 	};
 
 	/**
@@ -93,7 +93,8 @@ export const useAuth = (): IAuth => {
 	 * @returns RefreshToken object
 	 */
 	const getRefreshTokenCookie = (): RefreshToken => {
-		const foundRefreshCookie: RefreshToken = cookies[getEnvValue(EnvKeys.RefreshCookieKey)];
+		const cookies = new Cookies(null);
+		const foundRefreshCookie: RefreshToken = cookies.get(getEnvValue(EnvKeys.RefreshCookieKey));
 		return foundRefreshCookie;
 	};
 
@@ -102,14 +103,16 @@ export const useAuth = (): IAuth => {
 	 * @param value RefreshToken object
 	 */
 	const setRefreshTokenCookie = (value: RefreshToken): void => {
-		setCookie(getEnvValue(EnvKeys.RefreshCookieKey), value);
+		const cookies = new Cookies(null);
+		cookies.set(getEnvValue(EnvKeys.RefreshCookieKey), value);
 	};
 
 	/**
 	 * Utility function to remove the Refresh Token Cookie
 	 */
 	const unsetRefreshTokenCookie = (): void => {
-		removeCookie(getEnvValue(EnvKeys.RefreshCookieKey));
+		const cookies = new Cookies(null);
+		cookies.remove(getEnvValue(EnvKeys.RefreshCookieKey));
 	};
 
 	/**
@@ -117,7 +120,8 @@ export const useAuth = (): IAuth => {
 	 * @returns User object
 	 */
 	const getUserCookie = (): User => {
-		const foundUser: User = cookies[getEnvValue(EnvKeys.UserCookieKey)];
+		const cookies = new Cookies(null);
+		const foundUser: User = cookies.get(getEnvValue(EnvKeys.UserCookieKey));
 		return foundUser;
 	};
 
@@ -126,14 +130,16 @@ export const useAuth = (): IAuth => {
 	 * @param value User object
 	 */
 	const setUserCookie = (value: User): void => {
-		setCookie(getEnvValue(EnvKeys.UserCookieKey), value);
+		const cookies = new Cookies(null);
+		cookies.set(getEnvValue(EnvKeys.UserCookieKey), value);
 	};
 
 	/**
 	 * Utility function to remove the User Cookie
 	 */
 	const unsetUserCookie = (): void => {
-		removeCookie(getEnvValue(EnvKeys.UserCookieKey));
+		const cookies = new Cookies(null);
+		cookies.remove(getEnvValue(EnvKeys.UserCookieKey));
 	};
 
 	/**
@@ -283,7 +289,8 @@ export const useAuth = (): IAuth => {
 	 * Utility function to remove all Cookies
 	 */
 	const removeCookies = (): void => {
-		cookieKeys.forEach((key: string) => removeCookie(key));
+		const cookies = new Cookies(null);
+		cookieKeys.forEach((key: string) => cookies.remove(key));
 	};
 
 	return {
