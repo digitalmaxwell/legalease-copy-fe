@@ -196,24 +196,24 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 					if (billingItem.hourly?.attorney?.hours)
 						hoursTotal = currency(hoursTotal).add(billingItem.hourly?.attorney?.hours);
 					if (billingItem.hourly?.attorney?.discountedRate && billingItem.hourly?.attorney?.hours)
-						networkCostTotal = currency(networkCostTotal)
-							.add(billingItem.hourly?.attorney?.discountedRate)
-							.multiply(billingItem.hourly?.attorney?.hours);
+						networkCostTotal = currency(networkCostTotal).add(
+							currency(billingItem.hourly?.attorney?.discountedRate).multiply(billingItem.hourly?.attorney?.hours)
+						);
 					if (billingItem.hourly?.attorney?.standardRate && billingItem.hourly?.attorney?.hours)
-						standardCostTotal = currency(standardCostTotal)
-							.add(billingItem.hourly?.attorney?.standardRate)
-							.multiply(billingItem.hourly?.attorney?.hours);
+						standardCostTotal = currency(standardCostTotal).add(
+							currency(billingItem.hourly?.attorney?.standardRate).multiply(billingItem.hourly?.attorney?.hours)
+						);
 				} else if (billingItem.hourly?.paralegal) {
 					if (billingItem.hourly?.paralegal?.hours)
 						hoursTotal = currency(hoursTotal).add(billingItem.hourly?.paralegal?.hours);
 					if (billingItem.hourly?.paralegal?.discountedRate && billingItem.hourly?.paralegal?.hours)
-						networkCostTotal = currency(networkCostTotal)
-							.add(billingItem.hourly?.paralegal?.discountedRate)
-							.multiply(billingItem.hourly?.paralegal?.hours);
+						networkCostTotal = currency(networkCostTotal).add(
+							currency(billingItem.hourly?.paralegal?.discountedRate).multiply(billingItem.hourly?.paralegal?.hours)
+						);
 					if (billingItem.hourly?.paralegal?.standardRate && billingItem.hourly?.paralegal?.hours)
-						standardCostTotal = currency(standardCostTotal)
-							.add(billingItem.hourly?.paralegal?.standardRate)
-							.multiply(billingItem.hourly?.paralegal?.hours);
+						standardCostTotal = currency(standardCostTotal).add(
+							currency(billingItem.hourly?.paralegal?.standardRate).multiply(billingItem.hourly?.paralegal?.hours)
+						);
 				}
 			});
 		});
@@ -263,18 +263,14 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 										</DetailRow>
 										<DetailRow label="Network Rate" labelWidth="auto" key={`${svcIdx}-${billingIdx}`}>
 											<DetailField
-												displayValue={
-													billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate
-												}
+												displayValue={`$${billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate}`}
 												isEdit={false}
 												type="decimal"
 											/>
 										</DetailRow>
 										<DetailRow label="Standard Rate" labelWidth="auto" key={`${svcIdx}-${billingIdx}`}>
 											<DetailField
-												displayValue={
-													billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate
-												}
+												displayValue={`$${billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate}`}
 												isEdit={false}
 												type="decimal"
 											/>
