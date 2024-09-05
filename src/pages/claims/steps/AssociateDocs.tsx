@@ -85,7 +85,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						<HStack width="100%">
 							<Box maxWidth="100%" width="100%">
 								<Radio value={svc.serviceId?.toString()}>
-									{svc.legalBenefit} - {svc.serviceProvidedFor}
+									{svc.legalBenefitId} - {svc.serviceProvidedFor}
 								</Radio>
 							</Box>
 						</HStack>

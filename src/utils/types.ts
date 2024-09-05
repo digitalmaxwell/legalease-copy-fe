@@ -138,31 +138,29 @@ export interface Claim {
 	dueInDays: number;
 }
 
+export interface ClaimServiceBillingRate {
+	discountedRate: string;
+	standardRate: string;
+	hours?: string;
+}
+
 export interface ClaimServiceBillingHourly {
-	attorney: {
-		rate: number;
-		hours: number;
-	};
-	paralegal: {
-		rate: number;
-		hours: number;
-	};
+	attorney?: ClaimServiceBillingRate;
+	paralegal?: ClaimServiceBillingRate;
+}
+
+export interface ClaimServiceBilling {
+	flat?: ClaimServiceBillingRate;
+	hourly?: ClaimServiceBillingHourly;
 }
 
 export interface ClaimService {
 	serviceId?: number;
 	claimId: number;
-	legalBenefit: number;
+	legalBenefitId: number;
 	serviceProvidedFor: ClaimServiceProvidedFor;
-	billing?: {
-		type: ClaimServiceBillingType;
-		flat: {
-			rate: number;
-			networkDiscount: number;
-		};
-		hourly: Array<ClaimServiceBillingHourly>;
-	};
 	documents: Array<ClaimDocument>;
+	billing?: Array<ClaimServiceBilling>;
 }
 
 // It seems that this won't be directly used but we'll abuse polymorphism on the specific

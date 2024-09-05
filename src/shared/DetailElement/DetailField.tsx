@@ -36,6 +36,8 @@ import { FaTrash } from "react-icons/fa";
 import { ReactTags, Tag, TagSuggestion } from "react-tag-autocomplete";
 import { emptyFunc } from "../../utils/consts";
 
+const acceptedDecimalInput = new RegExp(/^[Ee0-9+\-.]$/);
+
 // Constants
 
 export type TextChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
@@ -50,6 +52,7 @@ interface DetailCustomFields {
 	type:
 		| "string"
 		| "number"
+		| "decimal"
 		| "datetime"
 		| "date"
 		| "select"
@@ -69,6 +72,7 @@ interface DetailCustomFields {
 	// Define custom change event handlers
 	onTextChange?: (event: TextChangeEvent) => void;
 	onNumberChange?: (value: number) => void;
+	onDecimalChange?: (value: string) => void;
 	onDelete?: () => void;
 
 	// ReactTagsProps optional
@@ -131,6 +135,7 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 		isLoading = false,
 		onTextChange,
 		onNumberChange,
+		onDecimalChange,
 		onMultiChange,
 		onDelete,
 		onMultiAdd,
@@ -305,7 +310,34 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 							{...props}
 							onChange={(value, valueNumber) =>
 								typeof onNumberChange === "function" && onNumberChange(valueNumber || 0)
-							}>
+							}
+							isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
+							<NumberInputField />
+							<NumberInputStepper>
+								<NumberIncrementStepper borderColor={isError() ? "red" : "gray.400"} />
+								<NumberDecrementStepper borderColor={isError() ? "red" : "gray.400"} />
+							</NumberInputStepper>
+						</NumberInput>
+						{unit && (
+							<Text as="span" fontSize="sm" ml="3" lineHeight="32px" color={props.isDisabled ? "gray.400" : "revert"}>
+								{unit}
+							</Text>
+						)}
+					</Flex>
+				);
+
+			case "decimal":
+				return (
+					<Flex maxW="150px">
+						<NumberInput
+							borderColor={isError() ? "red" : "gray.400"}
+							_hover={{ borderColor: isError() ? "red" : "gray.300" }}
+							size="sm"
+							min={0}
+							borderRadius="3px"
+							{...props}
+							onChange={(value) => typeof onDecimalChange === "function" && onDecimalChange(value || "0")}
+							isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
 							<NumberInputField />
 							<NumberInputStepper>
 								<NumberIncrementStepper borderColor={isError() ? "red" : "gray.400"} />
@@ -329,7 +361,7 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 
 			case "select":
 				return (
-					<Box>
+					<Box marginTop="8px">
 						<Tooltip label={error} isDisabled={!showErrorText} textAlign="center">
 							<Select
 								size="sm"

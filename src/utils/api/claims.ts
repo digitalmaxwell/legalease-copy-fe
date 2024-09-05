@@ -74,7 +74,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 		const bffService: BffClaimService = new BffClaimService();
 		if (claim.claimId) bffService.setClaimId(claim.claimId);
 		else throw new Error("Claim ID is required for Services");
-		bffService.setLegalBenefitId(svc.legalBenefit);
+		bffService.setLegalBenefitId(svc.legalBenefitId);
 
 		switch (svc.serviceProvidedFor) {
 			case ClaimServiceProvidedFor.DependentChild:

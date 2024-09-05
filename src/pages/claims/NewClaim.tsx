@@ -14,8 +14,14 @@ import { RpcError } from "grpc-web";
 
 // Components
 import LayoutWrapper from "../../shared/layout";
-import BasicInfo from "./steps/BasicInfo";
 import LoadingSpinner from "../../shared/LoadingSpinner/LoadingSpinner";
+
+// Sub Components
+import BasicInfo from "./steps/BasicInfo";
+import Services from "./steps/Services";
+import Billing from "./steps/Billing";
+import AssociateDocs from "./steps/AssociateDocs";
+import Confirmation from "./steps/Confirmation";
 
 // Utils
 import { Claim } from "../../utils/types";
@@ -32,9 +38,6 @@ import {
 
 // Hooks
 import useClaimsToast from "../../hooks/useToast";
-import Services from "./steps/Services";
-import AssociateDocs from "./steps/AssociateDocs";
-import Confirmation from "./steps/Confirmation";
 
 import { SpecialStep, StepInfoWrapper, StepInfoTitle, StepInfoDescription } from "./NewClaim.styles";
 
@@ -200,6 +203,13 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 						)}
 						{activeStep === 1 && (
 							<Services
+								claimsData={cloneDeep(newClaim)}
+								handleStepPrevious={handlePreviousClick}
+								handleClaimUpdate={handleStepClaimUpdate}
+							/>
+						)}
+						{activeStep === 2 && (
+							<Billing
 								claimsData={cloneDeep(newClaim)}
 								handleStepPrevious={handlePreviousClick}
 								handleClaimUpdate={handleStepClaimUpdate}

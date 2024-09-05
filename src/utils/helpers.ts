@@ -3,9 +3,11 @@ import { ClaimServiceProvidedFor, ClaimStatus, EnvKeys } from "./consts";
 import {
 	Claim as BffClaim,
 	ClaimsService as BffClaimService,
+	Billing,
+	BillingProviderType,
 	MemberType
 } from "./api/protos/messages/claims.message_pb";
-import { Claim, ClaimService, JwtToken } from "./types";
+import { Claim, ClaimService, ClaimServiceBilling, JwtToken } from "./types";
 import { merge } from "lodash";
 // import utc from "dayjs/plugin/utc";
 
@@ -82,13 +84,14 @@ export const initEmptyClaim = (): Claim => {
 	// 	claimServices: [
 	// 		{
 	// 			claimId: 1,
-	// 			legalBenefit: 1,
+	// 			legalBenefitId: 1,
 	// 			// legalBenefit: {
 	// 			// 	benefitTitle: "Bins Flat",
 	// 			// 	matterBillingCode: "522M"
 	// 			// },
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
 	// 			serviceId: 111,
+	// 			billing: [],
 	// 			documents: [
 	// 				{
 	// 					file: {
@@ -100,13 +103,14 @@ export const initEmptyClaim = (): Claim => {
 	// 		},
 	// 		{
 	// 			claimId: 1,
-	// 			legalBenefit: 1,
+	// 			legalBenefitId: 2,
 	// 			// legalBenefit: {
 	// 			// 	benefitTitle: "Dustin Terrace",
 	// 			// 	matterBillingCode: "474M"
 	// 			// },
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
 	// 			serviceId: 222,
+	// 			billing: [],
 	// 			documents: [
 	// 				{
 	// 					file: {
@@ -124,13 +128,14 @@ export const initEmptyClaim = (): Claim => {
 	// 		},
 	// 		{
 	// 			claimId: 1,
-	// 			legalBenefit: 1,
+	// 			legalBenefitId: 3,
 	// 			// legalBenefit: {
 	// 			// 	benefitTitle: "Gislason Lodge",
 	// 			// 	matterBillingCode: "796M"
 	// 			// },
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
 	// 			serviceId: 333,
+	// 		 	billing: [],
 	// 			documents: [
 	// 				{
 	// 					file: {
@@ -170,10 +175,57 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 	let claimServices: Array<ClaimService> = bffServices.map((bffSvc: BffClaimService) => {
 		let newSvc: ClaimService = {
 			claimId: bffSvc.getClaimId(),
-			legalBenefit: bffSvc.getLegalBenefitId(),
+			legalBenefitId: bffSvc.getLegalBenefitId(),
 			serviceProvidedFor: getServiceProvidedFor(bffSvc.getServiceProvidedFor()),
 			serviceId: bffSvc.getId(),
-			documents: []
+			documents: [], // @TODO -- load associated docs data
+			billing: bffSvc.getBillingList().map((b: Billing) => {
+				let newBilling: ClaimServiceBilling = {};
+				switch (b.getBillingCase()) {
+					case Billing.BillingCase.FLAT: {
+						const flat = b.getFlat();
+						newBilling = {
+							flat: {
+								discountedRate: flat?.getDiscountedRate()?.getValue() ?? "",
+								standardRate: flat?.getStandardRate()?.getValue() ?? ""
+							}
+						};
+						break;
+					}
+					case Billing.BillingCase.HOURLY: {
+						const hourly = b.getHourly();
+						switch (hourly?.getProvidertype()) {
+							case BillingProviderType.ATTORNEY: {
+								newBilling = {
+									hourly: {
+										attorney: {
+											standardRate: hourly.getStandardRate()?.getValue() ?? "",
+											discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
+											hours: hourly.getHours()?.getValue()
+										}
+									}
+								};
+
+								break;
+							}
+							case BillingProviderType.PARALEGAL: {
+								newBilling = {
+									hourly: {
+										paralegal: {
+											standardRate: hourly.getStandardRate()?.getValue() ?? "",
+											discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
+											hours: hourly.getHours()?.getValue()
+										}
+									}
+								};
+								break;
+							}
+						}
+						break;
+					}
+				}
+				return newBilling;
+			})
 		};
 
 		return newSvc;
@@ -181,6 +233,7 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 
 	let convertedClaim: Partial<Claim> = {
 		claimId: bffClaim.getId(),
+		caseId: bffClaim.getCaseId(),
 		attyId: bffClaim.getAttyId(),
 		memberId: bffClaim.getMemberId(),
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),

@@ -73,7 +73,7 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 							<>
 								{newClaim.claimServices.map((svc: ClaimService) => (
 									<>
-										<DetailRow label={`Legal Benefit: ${svc.legalBenefit}`}>
+										<DetailRow label={`Legal Benefit: ${svc.legalBenefitId}`}>
 											<DetailField type="string" isEdit={false} displayValue={svc.serviceProvidedFor} />
 										</DetailRow>
 										<Box marginLeft="5%">

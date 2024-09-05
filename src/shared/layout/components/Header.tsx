@@ -50,15 +50,22 @@ const Header: FunctionComponent<HeaderProps> = (props: HeaderProps): ReactElemen
 	};
 	return (
 		<Box my={"0"} borderColor="orange.400" borderBottomWidth="7px">
-			<Grid gridTemplateColumns={"auto 1fr"} marginY={3} marginX={5} alignItems="center" minHeight="49px">
-				<GridItem>
-					<Image src={logo} width="200px" />
-				</GridItem>
-				<GridItem display={"flex"} justifyContent={"center"} alignItems={"center"} margin={"auto"} width={"100%"}>
-					<Heading fontSize={"3xl"} textAlign={"center"} marginX={"auto"}>
-						Claims Portal
-					</Heading>
-					<HStack>
+			<Grid marginY={3} marginX={5} alignItems="center" minHeight="49px">
+				<GridItem
+					display={"flex"}
+					justifyContent={"space-between"}
+					alignItems={"center"}
+					margin={"auto"}
+					width={"100%"}>
+					<HStack width="200px">
+						<Image src={logo} width="200px" />
+					</HStack>
+					<HStack width="200px">
+						<Heading fontSize={"3xl"} textAlign={"center"} marginX={"auto"}>
+							Claims Portal
+						</Heading>
+					</HStack>
+					<HStack width="200px">
 						<Menu>
 							<MenuButton
 								as={IconButton}

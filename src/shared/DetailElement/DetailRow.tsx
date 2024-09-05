@@ -5,6 +5,7 @@ import { isEmpty } from "lodash";
 
 interface DetailRowProps {
 	label: string;
+	labelWidth?: number | string;
 	hidden?: boolean;
 	children: JSX.Element | JSX.Element[];
 	tooltip?: string;
@@ -14,14 +15,14 @@ interface DetailRowProps {
  * Detail row that has a label and value
  */
 const DetailRow: FunctionComponent<DetailRowProps> = (props: DetailRowProps): ReactElement => {
-	const { label, hidden, children, tooltip = "" } = props;
+	const { label, labelWidth, hidden, children, tooltip = "" } = props;
 
 	return hidden ? (
 		<></>
 	) : (
-		<HStack minH={8} alignItems="flex-start">
+		<HStack minH={8} alignItems="center">
 			<Tooltip hasArrow hidden={isEmpty(tooltip)} label={tooltip}>
-				<Text width={200} fontWeight={"500"}>
+				<Text width={labelWidth ?? 200} fontWeight={"500"}>
 					<Flex align={"center"}>
 						{label}&nbsp;{" "}
 						{!isEmpty(tooltip) && (
