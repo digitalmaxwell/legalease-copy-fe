@@ -43,7 +43,9 @@ const acceptedDecimalInput = new RegExp(/^[Ee0-9+\-.]$/);
 export type TextChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
 
 /**
- * @TODO: This is gross, someone fix this :/
+ * @TODO: Do not add to or update this file. If you're here for debugging/development purposes,
+ * make a new component instead and slowly deprecate this entire file.
+ * See: `/DetailElement/Elements` for examples.
  */
 interface DetailCustomFields {
 	isEdit: boolean;
@@ -352,12 +354,12 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 					</Flex>
 				);
 
-			case "datetime":
-				// TODO: test and fix issues
-				return <Input {...props} type="datetime-local" onChange={onTextChange} />;
+			// case "datetime":
+			// 	// TODO: test and fix issues
+			// 	return <Input {...props} type="datetime-local" onChange={onTextChange} />;
 
-			case "date":
-				return <Input {...props} type="date" onChange={onTextChange} />;
+			// case "date":
+			// 	return <Input {...props} type="date" onChange={onTextChange} max={new Date().toISOString().split("T")[0]} />;
 
 			case "select":
 				return (

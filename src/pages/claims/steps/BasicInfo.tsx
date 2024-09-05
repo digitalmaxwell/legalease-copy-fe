@@ -1,21 +1,21 @@
-import React, { FunctionComponent, ReactElement, useCallback, useEffect, useRef, useState } from "react";
+import { FunctionComponent, ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import { HStack } from "@chakra-ui/react";
 import { MultiValue } from "chakra-react-select";
-import dayjs from "dayjs";
 import { cloneDeep, debounce, isEmpty, set } from "lodash";
 
 // Components
 import DataCard from "../../../shared/DataCard/DataCard";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
-import DetailField, { TextChangeEvent } from "../../../shared/DetailElement/DetailField";
+import DetailField from "../../../shared/DetailElement/DetailField";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
+import DatePicker from "../../../shared/DetailElement/Elements/DatePicker";
 
 // Hooks
 import useClaimsToast from "../../../hooks/useToast";
 
 // Utils
-import { ChakraSelectOption, Claim, GroupSelectOption, SelectOption } from "../../../utils/types";
+import { ChakraSelectOption, Claim, GroupSelectOption } from "../../../utils/types";
 import { emptyFunc, footerStyles } from "../../../utils/consts";
 import { adjustDatePickerOffset } from "../../../utils/helpers";
 import { searchMatchedCases } from "../../../utils/api/cases";
@@ -38,6 +38,11 @@ interface BasicInfoProps {
 	handleClaimUpdate: (updatedClaim: Claim) => void;
 }
 
+enum DatePickerIdentifier {
+	DateOfInitialConsultation = "dateOfInitialConsultation",
+	FinalDateOfService = "finalDateOfService"
+}
+
 /**
  * NewClaim child component to display the "Basic Information" step of new Claim creation
  * @param props typeof: BasicInfoProps
@@ -52,6 +57,12 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 
 	// State
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
+	const [dateOfInitialConsultation, setDateOfInitialConsultation] = useState<string>(
+		claimsData.dateOfInitialConsultation.toISOString().split("T")[0]
+	);
+	const [finalDateOfService, setFinalDateOfService] = useState<string>(
+		claimsData.finalDateOfService.toISOString().split("T")[0]
+	);
 	// Case State
 	const [caseSelectOptions, setCaseSelectOptions] = useState<Array<GroupSelectOption>>([]);
 	const [caseSearchResults, setCaseSearchResults] = useState<Array<Case>>([]);
@@ -181,18 +192,28 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 		handleClaimUpdate(workingCopy);
 	};
 
-	/**
-	 * Handles functionality when a date field is updated in the UI
-	 * @param event typeof: TextChangeEvent
-	 * @param propertyName Which property of the Claim object this pertains to
-	 */
-	const handleDateChange = (event: TextChangeEvent, propertyName: string): void => {
-		// Clone the object since it's immutable
-		let workingCopyClone: Claim = cloneDeep(workingCopy);
-		// Set the property with appropriate value
-		workingCopyClone = set(workingCopyClone, propertyName, adjustDatePickerOffset(event.target.value));
-		// Update state object with new values
-		setWorkingCopy(workingCopyClone);
+	const handleDateBlur = (propName: DatePickerIdentifier): void => {
+		try {
+			let newDate: Date = new Date();
+
+			if (propName === DatePickerIdentifier.DateOfInitialConsultation) {
+				newDate = new Date(dateOfInitialConsultation);
+			} else if (propName === DatePickerIdentifier.FinalDateOfService) {
+				newDate = new Date(finalDateOfService);
+			} else {
+				console.log(`Attempting to parse date for unknown property: ${propName}`);
+			}
+
+			let workingCopyClone: Claim = cloneDeep(workingCopy);
+			workingCopyClone = set(workingCopyClone, propName, adjustDatePickerOffset(newDate));
+			setWorkingCopy(workingCopyClone);
+		} catch (err) {
+			console.error(err);
+			toast("Error", "date parsing failed", "error");
+
+			setDateOfInitialConsultation(workingCopy.dateOfInitialConsultation.toISOString().split("T")[0]);
+			setFinalDateOfService(workingCopy.finalDateOfService.toISOString().split("T")[0]);
+		}
 	};
 
 	/**
@@ -358,21 +379,19 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 						</DetailRow>
 						<HStack alignItems="flex-start">
 							<DetailRow label="Date of Initial Consultation">
-								<DetailField
-									displayValue={workingCopy.dateOfInitialConsultation.toLocaleDateString()}
-									value={dayjs(workingCopy.dateOfInitialConsultation).format("YYYY-MM-DD")}
-									isEdit={true}
-									type="date"
-									onTextChange={(event) => handleDateChange(event, "dateOfInitialConsultation")}
+								<DatePicker
+									value={dateOfInitialConsultation}
+									max={new Date().toISOString().split("T")[0]}
+									onDateChange={(newDate) => setDateOfInitialConsultation(newDate)}
+									onDateBlur={() => handleDateBlur(DatePickerIdentifier.DateOfInitialConsultation)}
 								/>
 							</DetailRow>
 							<DetailRow label="Final Date of Service">
-								<DetailField
-									displayValue={workingCopy.finalDateOfService.toLocaleDateString()}
-									value={dayjs(workingCopy.finalDateOfService).format("YYYY-MM-DD")}
-									isEdit={true}
-									type="date"
-									onTextChange={(event) => handleDateChange(event, "finalDateOfService")}
+								<DatePicker
+									value={finalDateOfService}
+									max={new Date().toISOString().split("T")[0]}
+									onDateChange={(newDate) => setFinalDateOfService(newDate)}
+									onDateBlur={() => handleDateBlur(DatePickerIdentifier.FinalDateOfService)}
 								/>
 							</DetailRow>
 						</HStack>
