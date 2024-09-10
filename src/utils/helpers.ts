@@ -262,12 +262,13 @@ export const adjustDatePickerOffset = (date: string | Date): Date => {
 	if (typeof date === "string") {
 		rawDate = new Date(date);
 	} else rawDate = date;
-	// Convert to dayjs object for ease of functionality
-	let newDate: Dayjs = dayjs(rawDate);
-	// Add the offset minutes
-	newDate = newDate.add(rawDate.getTimezoneOffset(), "minutes");
-	// Return result
-	return newDate.toDate();
+
+	// Simply reset the time portion to 00:00:00
+	rawDate.setHours(0);
+	rawDate.setMinutes(0);
+	rawDate.setSeconds(0);
+
+	return rawDate;
 };
 
 /**
