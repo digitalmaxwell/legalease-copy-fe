@@ -125,8 +125,8 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 
 		if (newClaim.claimId) {
 			postAssociateDocs(newClaim.claimId, serviceId, bytes, newFile)
-				.then(async (result: ClaimsAssociateDocsResponse) => {
-					console.log(result);
+				.then(async (response: ClaimsAssociateDocsResponse) => {
+					console.log(response);
 					// await handleFetchClaim();
 				})
 				.catch((err) => {

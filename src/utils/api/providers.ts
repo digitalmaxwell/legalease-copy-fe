@@ -1,4 +1,5 @@
 // Base Client
+import { RpcError } from "grpc-web";
 import { getApiToken } from "../helpers";
 import { getBffRequest } from "./base/api";
 
@@ -21,7 +22,7 @@ export const getProvider = async (attyId: number): Promise<ProvidersGetResponse>
 	return client
 		.getProvider(request, {})
 		.then((response: ProvidersGetResponse) => response)
-		.catch((err) => {
+		.catch((err: RpcError) => {
 			console.error(err);
 			throw err;
 		});

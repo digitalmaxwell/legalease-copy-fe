@@ -20,8 +20,13 @@ import { emptyFunc, footerStyles } from "../../../utils/consts";
 import { adjustDatePickerOffset } from "../../../utils/helpers";
 import { searchMatchedCases } from "../../../utils/api/cases";
 import { Case, CaseSearchResponse } from "../../../utils/api/protos/messages/cases.message_pb";
-import { Provider, ProvidersSearchResponse } from "../../../utils/api/protos/messages/providers.message_pb";
-import { searchProviders } from "../../../utils/api/providers";
+import {
+	Provider,
+	ProvidersGetResponse,
+	ProvidersSearchResponse
+} from "../../../utils/api/protos/messages/providers.message_pb";
+import { getProvider, searchProviders } from "../../../utils/api/providers";
+import { RpcError, StatusCode } from "grpc-web";
 
 interface BasicInfoProps {
 	/**
@@ -258,12 +263,39 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			});
 	};
 
+	const handleFetchProvider = async (providerId: number): Promise<Provider | undefined> => {
+		setIsproviderSearchLoading(true);
+
+		return getProvider(providerId)
+			.then((response: ProvidersGetResponse) => {
+				console.log(response);
+				const foundProvider: Provider | undefined = response.getProvider();
+
+				return foundProvider;
+			})
+			.catch((err: RpcError) => {
+				console.error(err);
+				if (err.code === StatusCode.NOT_FOUND) {
+					toast(
+						"Error",
+						"The selected Attorney was not found. Please have Network Management add the Attorney to LAMP™",
+						"error"
+					);
+				} else toast("Error", (err as RpcError).message, "error");
+
+				return undefined;
+			})
+			.finally(() => {
+				setIsproviderSearchLoading(false);
+			});
+	};
+
 	/**
 	 * Handles logic when the User selects a value from the searchable Select field
 	 * @param event typeof: MultiValue<ChakraSelectOption>
 	 * @param propertyName Which element is this relevant to?
 	 */
-	const handleMultiChange = (event: MultiValue<ChakraSelectOption>, propertyName: string): void => {
+	const handleMultiChange = async (event: MultiValue<ChakraSelectOption>, propertyName: string): Promise<void> => {
 		const workingCopyClone: Claim = cloneDeep(workingCopy);
 		if (propertyName.toLowerCase() === "caseid") {
 			// Check if the event is null
@@ -291,6 +323,17 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					// if no attyid is set, also set that
 					if (!workingCopyClone.attyId) {
 						workingCopyClone.attyId = foundCases[0].getAttyid();
+
+						const foundAttorney: Provider | undefined = await handleFetchProvider(workingCopyClone.attyId);
+						if (foundAttorney) {
+							processProvidersForSelect([foundAttorney]);
+							setproviderSearchResults([foundAttorney]);
+							const selectedProvider: ChakraSelectOption = {
+								label: formatProviderDisplay(foundAttorney),
+								value: foundAttorney.getAttyid().toString()
+							};
+							setSelectedproviderOption(selectedProvider);
+						}
 					}
 				}
 			} else {

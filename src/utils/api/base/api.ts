@@ -87,6 +87,8 @@ class AuthInterceptor {
 						console.log(err);
 						throw err;
 					}
+				} else {
+					throw e as RpcError;
 				}
 			});
 	}
