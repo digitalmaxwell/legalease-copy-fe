@@ -1,17 +1,32 @@
-import { FunctionComponent, ReactElement, useCallback, useEffect, useState } from "react";
+import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingRate } from "../../../utils/types";
-import { Button, HStack, Divider } from "@chakra-ui/react";
+import {
+	Button,
+	HStack,
+	Divider,
+	Tooltip,
+	Table,
+	TableContainer,
+	Tbody,
+	Td,
+	Th,
+	Thead,
+	Tr,
+	Accordion,
+	AccordionButton,
+	AccordionIcon,
+	AccordionItem,
+	AccordionPanel,
+	Box
+} from "@chakra-ui/react";
 import { cloneDeep } from "lodash";
 
-import DataCard from "../../../shared/DataCard/DataCard";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField from "../../../shared/DetailElement/DetailField";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
-import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
-
 import currency from "currency.js";
-import { MdDelete, MdAdd } from "react-icons/md";
+import { MdDelete, MdAdd, MdInfoOutline } from "react-icons/md";
 import { BillingProviderType } from "../../../utils/api/protos/messages/claims.message_pb";
 
 interface BillingProps {
@@ -60,11 +75,10 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const [networkHourlyRate, setNetworkHourlyRate] = useState<Array<string>>([]);
 	const [standardHourlyRate, setStandardHourlyRate] = useState<Array<string>>([]);
 
-	const parseMoney = (val: string) => val.replace(/^\$/, "");
 	const formatMoney = (val: string) => (val.length ? `$` + val : "");
 	const parseProviderType = (val: BillingProviderType) => {
-		if (val === BillingProviderType.ATTORNEY) return "Attorney";
-		return "Paralegal";
+		if (val === BillingProviderType.PARALEGAL) return "Paralegal";
+		return "Attorney";
 	};
 
 	/**
@@ -82,16 +96,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	 */
 	const handleNextClick = (): void => {
 		const workingCopyClone: Claim = cloneDeep(workingCopy);
-		// if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
-		// 	workingCopyClone.claimServices.push({
-		// 		legalBenefitId: legalBenefit.id,
-		// 		claimId: workingCopy.claimId,
-		// 		serviceProvidedFor,
-		// 		documents: []
-		// 	});
-
-		// 	setWorkingCopy(workingCopyClone);
-		// }
 		handleClaimUpdate(workingCopyClone);
 	};
 
@@ -109,31 +113,38 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 				hours: hours[svcIdx]
 			};
 			let newBillingItem: ClaimServiceBilling = {};
-			if (attorneyOrParalegal[svcIdx] === BillingProviderType.ATTORNEY) {
-				newBillingItem.hourly = {
-					attorney: rates
-				};
-			} else {
+			if (attorneyOrParalegal[svcIdx] === BillingProviderType.PARALEGAL) {
 				newBillingItem.hourly = {
 					paralegal: rates
 				};
-			}
-			if (workingCopyClone.claimServices[0].billing) {
-				workingCopyClone.claimServices[0].billing?.push(newBillingItem);
 			} else {
-				workingCopyClone.claimServices[0].billing = [newBillingItem];
+				newBillingItem.hourly = {
+					attorney: rates
+				};
+			}
+			if (workingCopyClone.claimServices[svcIdx].billing) {
+				workingCopyClone.claimServices[svcIdx].billing?.push(newBillingItem);
+			} else {
+				workingCopyClone.claimServices[svcIdx].billing = [newBillingItem];
 			}
 			setWorkingCopy(workingCopyClone);
 
-			// blank form
-			const nextNetworkHourlyRate = [...networkHourlyRate.slice(0, svcIdx), "", ...networkHourlyRate.slice(svcIdx)];
+			// reset form
+			const nextNetworkHourlyRate = cloneDeep(networkHourlyRate);
+			nextNetworkHourlyRate[svcIdx] = "";
 			setNetworkHourlyRate(nextNetworkHourlyRate);
 
-			const nextStandardHourlyRate = [...standardHourlyRate.slice(0, svcIdx), "", ...standardHourlyRate.slice(svcIdx)];
+			const nextStandardHourlyRate = cloneDeep(standardHourlyRate);
+			nextStandardHourlyRate[svcIdx] = "";
 			setStandardHourlyRate(nextStandardHourlyRate);
 
-			const nextHours = [...hours.slice(0, svcIdx), "", ...hours.slice(svcIdx)];
+			const nextHours = cloneDeep(hours);
+			nextHours[svcIdx] = "";
 			setHours(nextHours);
+
+			const nextBillingProviderType = cloneDeep(attorneyOrParalegal);
+			nextBillingProviderType[svcIdx] = BillingProviderType.ATTORNEY;
+			setAttorneyOrParalegal(nextBillingProviderType);
 		}
 	};
 
@@ -147,34 +158,26 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 
 	const onBillingProviderTypeChange = (value: string, svcIdx: number) => {
 		const provider = value === "attorney" ? BillingProviderType.ATTORNEY : BillingProviderType.PARALEGAL;
-		const nextAttorneyOrParalegal = [
-			...attorneyOrParalegal.slice(0, svcIdx),
-			provider,
-			...attorneyOrParalegal.slice(svcIdx)
-		];
+		const nextAttorneyOrParalegal = cloneDeep(attorneyOrParalegal);
+		nextAttorneyOrParalegal[svcIdx] = provider;
 		setAttorneyOrParalegal(nextAttorneyOrParalegal);
 	};
 
 	const onHoursChange = (value: string, svcIdx: number) => {
-		const nextHours = [...hours.slice(0, svcIdx), value, ...hours.slice(svcIdx)];
+		const nextHours = cloneDeep(hours);
+		nextHours[svcIdx] = value;
 		setHours(nextHours);
 	};
 
 	const onNetworkHourlyChange = (value: string, svcIdx: number) => {
-		const nextNetworkHourlyRate = [
-			...networkHourlyRate.slice(0, svcIdx),
-			parseMoney(value),
-			...networkHourlyRate.slice(svcIdx)
-		];
-		setNetworkHourlyRate(nextNetworkHourlyRate);
+		const nextNetworkinHourlyRate = cloneDeep(networkHourlyRate);
+		nextNetworkinHourlyRate[svcIdx] = value;
+		setNetworkHourlyRate(nextNetworkinHourlyRate);
 	};
 
 	const onStandardHourlyChange = (value: string, svcIdx: number) => {
-		const nextStandardHourlyRate = [
-			...standardHourlyRate.slice(0, svcIdx),
-			parseMoney(value),
-			...standardHourlyRate.slice(svcIdx)
-		];
+		const nextStandardHourlyRate = cloneDeep(standardHourlyRate);
+		nextStandardHourlyRate[svcIdx] = value;
 		setStandardHourlyRate(nextStandardHourlyRate);
 	};
 
@@ -230,152 +233,192 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		}
 	}, [totalNetworkCost, totalStandardCost, otherNonCoveredFees, otherNonCoveredServicesHours]);
 
-	// @TODO: for each service render a <DataCard> where title is the service's info. Test out using an accordion, so it's collapsible.
-
 	return (
 		<>
-			<DataCard
-				editHandler={(isEnabled: boolean) => {}}
-				header="Hourly Billing"
-				isEditMode={true}
-				isFormValid={() => true}
-				onEditConfirm={() => emptyFunc()}
-				isEditable={false}>
-				{(areContentsEditable: boolean) => (
-					<>
-						{workingCopy.claimServices.map((svc: ClaimService, svcIdx: number) => (
-							<>
-								{svc.billing?.map((billingItem, billingIdx) => (
-									<HStack spacing={12} justifyContent={"space-between"}>
-										<DetailField
-											displayValue={parseProviderType(
-												billingItem.hourly?.attorney ? BillingProviderType.ATTORNEY : BillingProviderType.PARALEGAL
-											)}
-											isEdit={false}
-											type="string"
-										/>
-										<DetailRow label="Hours" labelWidth="auto" key={`${svcIdx}-${billingIdx}`}>
-											<DetailField
-												displayValue={billingItem.hourly?.attorney?.hours || billingItem.hourly?.paralegal?.hours}
-												isEdit={false}
-												type="decimal"
-											/>
-										</DetailRow>
-										<DetailRow label="Network Rate" labelWidth="auto" key={`${svcIdx}-${billingIdx}`}>
-											<DetailField
-												displayValue={`$${billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate}`}
-												isEdit={false}
-												type="decimal"
-											/>
-										</DetailRow>
-										<DetailRow label="Standard Rate" labelWidth="auto" key={`${svcIdx}-${billingIdx}`}>
-											<DetailField
-												displayValue={`$${billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate}`}
-												isEdit={false}
-												type="decimal"
-											/>
-										</DetailRow>
-										<Button onClick={() => onDeleteHourlyRow(svcIdx, billingIdx)} leftIcon={<MdDelete />}>
-											Remove
-										</Button>
-									</HStack>
-								))}
-								<HStack spacing={12} justifyContent={"space-between"}>
-									<DetailField
-										type="select"
-										isDeleteable={true}
-										isEdit={true}
-										displayValue={parseProviderType(attorneyOrParalegal[svcIdx])}
-										onTextChange={(event) => onBillingProviderTypeChange(event.target.value, svcIdx)}
-										values={{ attorney: "Attorney", paralegal: "Paralegal" }}
-										allowNew={false}
-										isDisabled={false}
-									/>
-									<DetailRow label="Hours" labelWidth="auto" key={`a1-${svcIdx}`}>
-										<DetailField
-											displayValue="Hours"
-											isEdit={true}
-											type="decimal"
-											value={hours[svcIdx] ?? ""}
-											onDecimalChange={(v) => onHoursChange(v, svcIdx)}
-										/>
-									</DetailRow>
-									<DetailRow label="Network Rate" labelWidth="auto" key={`a2-${svcIdx}`}>
-										<DetailField
-											displayValue="Network Hourly Rate"
-											isEdit={true}
-											type="decimal"
-											value={formatMoney(networkHourlyRate[svcIdx] ?? "")}
-											onDecimalChange={(v) => onNetworkHourlyChange(v, svcIdx)}
-											precision={2}
-										/>
-									</DetailRow>
-									<DetailRow label="Standard Rate" labelWidth="auto" key={`a3-${svcIdx}`}>
-										<DetailField
-											displayValue="Standard Hourly Rate"
-											isEdit={true}
-											type="decimal"
-											value={formatMoney(standardHourlyRate[svcIdx] ?? "")}
-											onDecimalChange={(v) => onStandardHourlyChange(v, svcIdx)}
-											precision={2}
-										/>
-									</DetailRow>
-									<Button
-										onClick={() => onAddHourlyRow(svcIdx)}
-										leftIcon={<MdAdd />}
-										isDisabled={onDisabledAddHourlyRow(svcIdx)}>
-										Add
-									</Button>
-								</HStack>
-							</>
-						))}
-						<Divider margin={4} />
-						<HStack spacing={12} marginTop={4} justifyContent={"space-between"}>
-							<DetailRow label="Total Hours" key="1">
-								<DetailField displayValue={totalHours} isEdit={false} type="decimal" />
-							</DetailRow>
-							<DetailRow label="Total Network Cost" key="2">
-								<DetailField displayValue={totalNetworkCost} isEdit={false} type="decimal" />
-							</DetailRow>
-							<DetailRow label="Total Standard Cost" key="3">
-								<DetailField displayValue={totalStandardCost} isEdit={false} type="decimal" />
-							</DetailRow>
-						</HStack>
-						<Divider margin={4} />
-						<HStack spacing={12} marginTop={4}>
-							<DetailRow label="Other Non-Covered Charges" key="1">
-								<DetailField
-									displayValue="Costs"
-									isEdit={true}
-									type="decimal"
-									value={formatMoney(otherNonCoveredFees ?? "")}
-									onDecimalChange={onOtherNonCoveredFees}
-									precision={2}
-								/>
-							</DetailRow>
-							<DetailRow label="Non-covered services/hours shown on invoice" key="1">
-								<DetailField
-									displayValue="Non-covered services/hours shown on invoice"
-									isEdit={true}
-									type="decimal"
-									value={formatMoney(otherNonCoveredServicesHours ?? "")}
-									onDecimalChange={onOtherNonCoveredServicesHours}
-									precision={2}
-								/>
-							</DetailRow>
-						</HStack>
-						<Divider margin={4} />
-						<HStack spacing={12} marginTop={4}>
-							<DetailRow label="Claim + Non-covered items" key="1">
-								<DetailField displayValue={claimPlusNonCoveredItems} isEdit={false} type="decimal" />
-							</DetailRow>
-							<DetailRow label="Market Value" key="2">
-								<DetailField displayValue={marketValue} isEdit={false} type="decimal" />
-							</DetailRow>
-						</HStack>
-					</>
-				)}
-			</DataCard>
+			<Accordion defaultIndex={[0]}>
+				{workingCopy.claimServices.map((svc: ClaimService, svcIdx: number) => (
+					<AccordionItem>
+						<h2>
+							<AccordionButton backgroundColor="#929292">
+								<Box as="span" fontSize="16px" fontWeight="500" mx="5" flex="1" textAlign="left">
+									{`Service ${svcIdx + 1}`}
+								</Box>
+								{workingCopy.claimServices.length > 1 && <AccordionIcon />}
+							</AccordionButton>
+						</h2>
+						<AccordionPanel pb={4}>
+							<TableContainer>
+								<Table variant="simple">
+									<Thead>
+										<Tr>
+											<Th minWidth="20%">Provider Type</Th>
+											<Th minWidth="20%">Hours</Th>
+											<Th minWidth="20%">Network Rate</Th>
+											<Th minWidth="20%">
+												Standard Rate{" "}
+												<Tooltip
+													label="Standard hourly rate that would be charged to a client with no Legal Plan."
+													placement="bottom">
+													<span>
+														<MdInfoOutline
+															style={{ display: "inline-block", fontSize: "16px", verticalAlign: "bottom" }}
+														/>
+													</span>
+												</Tooltip>
+											</Th>
+											<Th minWidth="20%">Action</Th>
+										</Tr>
+									</Thead>
+									<Tbody>
+										{svc.billing?.map((billingItem, billingIdx) => (
+											<>
+												<Td>
+													<DetailField
+														displayValue={parseProviderType(
+															billingItem.hourly?.attorney
+																? BillingProviderType.ATTORNEY
+																: BillingProviderType.PARALEGAL
+														)}
+														isEdit={false}
+														type="string"
+													/>
+												</Td>
+												<Td>
+													<DetailField
+														displayValue={billingItem.hourly?.attorney?.hours || billingItem.hourly?.paralegal?.hours}
+														isEdit={false}
+														type="decimal"
+													/>
+												</Td>
+												<Td>
+													<DetailField
+														displayValue={`$${billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate}`}
+														isEdit={false}
+														type="decimal"
+													/>
+												</Td>
+												<Td>
+													<DetailField
+														displayValue={`$${billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate}`}
+														isEdit={false}
+														type="decimal"
+													/>
+												</Td>
+												<Td>
+													<Button onClick={() => onDeleteHourlyRow(svcIdx, billingIdx)} leftIcon={<MdDelete />}>
+														Remove
+													</Button>
+												</Td>
+											</>
+										))}
+										<Tr>
+											<Td>
+												<DetailField
+													type="select"
+													isDeleteable={true}
+													isEdit={true}
+													displayValue={parseProviderType(attorneyOrParalegal[svcIdx])}
+													onTextChange={(event) => onBillingProviderTypeChange(event.target.value, svcIdx)}
+													values={{ attorney: "Attorney", paralegal: "Paralegal" }}
+													allowNew={false}
+													isDisabled={false}
+												/>
+											</Td>
+											<Td>
+												<DetailField
+													displayValue="Hours"
+													isEdit={true}
+													type="decimal"
+													value={hours[svcIdx] ?? ""}
+													onDecimalChange={(v) => onHoursChange(v, svcIdx)}
+													precision={2}
+												/>
+											</Td>
+											<Td>
+												<DetailField
+													displayValue="Network Hourly Rate"
+													isEdit={true}
+													type="decimal"
+													value={formatMoney(networkHourlyRate[svcIdx] ?? "")}
+													onDecimalChange={(v) => onNetworkHourlyChange(v, svcIdx)}
+													precision={2}
+												/>
+											</Td>
+											<Td>
+												<DetailField
+													displayValue="Standard Hourly Rate"
+													isEdit={true}
+													type="decimal"
+													value={formatMoney(standardHourlyRate[svcIdx] ?? "")}
+													onDecimalChange={(v) => onStandardHourlyChange(v, svcIdx)}
+													precision={2}
+												/>
+											</Td>
+											<Td>
+												<Button
+													onClick={() => onAddHourlyRow(svcIdx)}
+													leftIcon={<MdAdd />}
+													isDisabled={onDisabledAddHourlyRow(svcIdx)}>
+													Add
+												</Button>
+											</Td>
+										</Tr>
+									</Tbody>
+								</Table>
+							</TableContainer>
+						</AccordionPanel>
+					</AccordionItem>
+				))}
+			</Accordion>
+			<HStack spacing={12} paddingTop={8} paddingBottom={8} justifyContent={"space-around"}>
+				<DetailRow label="Total Hours" key="1">
+					<DetailField displayValue={totalHours} isEdit={false} type="decimal" />
+				</DetailRow>
+				<DetailRow label="Total Network Cost" key="2">
+					<DetailField displayValue={totalNetworkCost} isEdit={false} type="decimal" />
+				</DetailRow>
+				<DetailRow
+					label="Total Standard Cost"
+					tooltip="Total attorney and paralegal charges for non-Legal Plan members at standard hourly rates."
+					key="3">
+					<DetailField displayValue={totalStandardCost} isEdit={false} type="decimal" />
+				</DetailRow>
+			</HStack>
+			<Divider />
+			<HStack spacing={12} marginTop={4} marginLeft={12}>
+				<DetailRow label="Other Non-Covered Charges" key="1">
+					<DetailField
+						displayValue="Costs"
+						isEdit={true}
+						type="decimal"
+						value={formatMoney(otherNonCoveredFees ?? "")}
+						onDecimalChange={onOtherNonCoveredFees}
+						precision={2}
+					/>
+				</DetailRow>
+				<DetailRow label="Non-covered services/hours shown on invoice" key="1">
+					<DetailField
+						displayValue="Non-covered services/hours shown on invoice"
+						isEdit={true}
+						type="decimal"
+						value={formatMoney(otherNonCoveredServicesHours ?? "")}
+						onDecimalChange={onOtherNonCoveredServicesHours}
+						precision={2}
+					/>
+				</DetailRow>
+			</HStack>
+			<Divider />
+			<HStack spacing={12} marginTop={4} marginLeft={12} paddingBottom={8}>
+				<DetailRow label="Claim + Non-covered items" key="1">
+					<DetailField displayValue={claimPlusNonCoveredItems} isEdit={false} type="decimal" />
+				</DetailRow>
+				<DetailRow
+					label="Market Value"
+					tooltip="Shows the total value of the services if the client did not have a Legal Plan."
+					key="2">
+					<DetailField displayValue={marketValue} isEdit={false} type="decimal" />
+				</DetailRow>
+			</HStack>
 			<StepperFooter
 				hasPreviousStep={true}
 				hasNextStep={true}
