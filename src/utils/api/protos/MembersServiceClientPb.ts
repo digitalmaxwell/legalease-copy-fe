@@ -343,29 +343,29 @@ export class MembersServiceClient {
   methodDescriptorgetPolicyIdByMemberId = new grpcWeb.MethodDescriptor(
     '/members_api.MembersService/getPolicyIdByMemberId',
     grpcWeb.MethodType.UNARY,
-    messages_members_message_pb.GetPolicyIdByMemberIdRequest,
-    messages_members_message_pb.GetPolicyIdByMemberIdResponse,
-    (request: messages_members_message_pb.GetPolicyIdByMemberIdRequest) => {
+    messages_members_message_pb.GetCorePolicyIdByMemberIdRequest,
+    messages_members_message_pb.GetCorePolicyIdByMemberIdResponse,
+    (request: messages_members_message_pb.GetCorePolicyIdByMemberIdRequest) => {
       return request.serializeBinary();
     },
-    messages_members_message_pb.GetPolicyIdByMemberIdResponse.deserializeBinary
+    messages_members_message_pb.GetCorePolicyIdByMemberIdResponse.deserializeBinary
   );
 
   getPolicyIdByMemberId(
-    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.GetPolicyIdByMemberIdResponse>;
+    request: messages_members_message_pb.GetCorePolicyIdByMemberIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_members_message_pb.GetCorePolicyIdByMemberIdResponse>;
 
   getPolicyIdByMemberId(
-    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    request: messages_members_message_pb.GetCorePolicyIdByMemberIdRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_members_message_pb.GetPolicyIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.GetPolicyIdByMemberIdResponse>;
+               response: messages_members_message_pb.GetCorePolicyIdByMemberIdResponse) => void): grpcWeb.ClientReadableStream<messages_members_message_pb.GetCorePolicyIdByMemberIdResponse>;
 
   getPolicyIdByMemberId(
-    request: messages_members_message_pb.GetPolicyIdByMemberIdRequest,
+    request: messages_members_message_pb.GetCorePolicyIdByMemberIdRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_members_message_pb.GetPolicyIdByMemberIdResponse) => void) {
+               response: messages_members_message_pb.GetCorePolicyIdByMemberIdResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +

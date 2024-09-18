@@ -18,9 +18,8 @@ import { merge } from "lodash";
  */
 export const convertUnixTimestampToLocalDate = (timestamp: number): Date => {
 	const utcDate: Date = new Date(timestamp * 1000);
-	const localDate: Date = new Date(`${utcDate.toString()} UTC`);
 
-	return localDate;
+	return utcDate;
 };
 
 /**
@@ -263,12 +262,25 @@ export const adjustDatePickerOffset = (date: string | Date): Date => {
 		rawDate = new Date(date);
 	} else rawDate = date;
 
-	// Simply reset the time portion to 00:00:00
-	rawDate.setHours(0);
-	rawDate.setMinutes(0);
-	rawDate.setSeconds(0);
+	// Convert the Date to UTC
+	// Do a .toISOString and parse out the year, month, and day
+	// Set the time portion to 0's
+	// YYYY-MM-dd
+	const utcDateString: string = rawDate.toISOString().split("T")[0];
+	const utcDateStringParts: Array<string> = utcDateString.split("-");
+	let newDate: Date = new Date();
+	newDate.setFullYear(
+		parseInt(utcDateStringParts[0]),
+		parseInt(utcDateStringParts[1]) - 1,
+		parseInt(utcDateStringParts[2])
+	);
 
-	return rawDate;
+	// Simply reset the time portion to 00:00:00
+	newDate.setHours(0);
+	newDate.setMinutes(0);
+	newDate.setSeconds(0);
+
+	return newDate;
 };
 
 /**

@@ -92,6 +92,32 @@ export namespace Preference {
   }
 }
 
+export class MemberLgPolicyId extends jspb.Message {
+  getLgPolicyId(): number;
+  setLgPolicyId(value: number): MemberLgPolicyId;
+
+  getAssignedPlanId(): number;
+  setAssignedPlanId(value: number): MemberLgPolicyId;
+
+  getEffectiveDate(): number;
+  setEffectiveDate(value: number): MemberLgPolicyId;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): MemberLgPolicyId.AsObject;
+  static toObject(includeInstance: boolean, msg: MemberLgPolicyId): MemberLgPolicyId.AsObject;
+  static serializeBinaryToWriter(message: MemberLgPolicyId, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): MemberLgPolicyId;
+  static deserializeBinaryFromReader(message: MemberLgPolicyId, reader: jspb.BinaryReader): MemberLgPolicyId;
+}
+
+export namespace MemberLgPolicyId {
+  export type AsObject = {
+    lgPolicyId: number,
+    assignedPlanId: number,
+    effectiveDate: number,
+  }
+}
+
 export class PreferenceRequest extends jspb.Message {
   getJwt(): string;
   setJwt(value: string): PreferenceRequest;
@@ -299,6 +325,12 @@ export class GetPolicyIdByMemberIdRequest extends jspb.Message {
   getMemberId(): number;
   setMemberId(value: number): GetPolicyIdByMemberIdRequest;
 
+  getDateOfInitialConsultation(): number;
+  setDateOfInitialConsultation(value: number): GetPolicyIdByMemberIdRequest;
+
+  getFinalDateOfService(): number;
+  setFinalDateOfService(value: number): GetPolicyIdByMemberIdRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): GetPolicyIdByMemberIdRequest.AsObject;
   static toObject(includeInstance: boolean, msg: GetPolicyIdByMemberIdRequest): GetPolicyIdByMemberIdRequest.AsObject;
@@ -310,6 +342,8 @@ export class GetPolicyIdByMemberIdRequest extends jspb.Message {
 export namespace GetPolicyIdByMemberIdRequest {
   export type AsObject = {
     memberId: number,
+    dateOfInitialConsultation: number,
+    finalDateOfService: number,
   }
 }
 
@@ -332,6 +366,44 @@ export namespace GetPolicyIdByMemberIdResponse {
   export type AsObject = {
     lgPolicyId: number,
     assignedPlanId: number,
+  }
+}
+
+export class GetCorePolicyIdByMemberIdRequest extends jspb.Message {
+  getMemberId(): number;
+  setMemberId(value: number): GetCorePolicyIdByMemberIdRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCorePolicyIdByMemberIdRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCorePolicyIdByMemberIdRequest): GetCorePolicyIdByMemberIdRequest.AsObject;
+  static serializeBinaryToWriter(message: GetCorePolicyIdByMemberIdRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCorePolicyIdByMemberIdRequest;
+  static deserializeBinaryFromReader(message: GetCorePolicyIdByMemberIdRequest, reader: jspb.BinaryReader): GetCorePolicyIdByMemberIdRequest;
+}
+
+export namespace GetCorePolicyIdByMemberIdRequest {
+  export type AsObject = {
+    memberId: number,
+  }
+}
+
+export class GetCorePolicyIdByMemberIdResponse extends jspb.Message {
+  getMemberLgPolicyIdsList(): Array<MemberLgPolicyId>;
+  setMemberLgPolicyIdsList(value: Array<MemberLgPolicyId>): GetCorePolicyIdByMemberIdResponse;
+  clearMemberLgPolicyIdsList(): GetCorePolicyIdByMemberIdResponse;
+  addMemberLgPolicyIds(value?: MemberLgPolicyId, index?: number): MemberLgPolicyId;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCorePolicyIdByMemberIdResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCorePolicyIdByMemberIdResponse): GetCorePolicyIdByMemberIdResponse.AsObject;
+  static serializeBinaryToWriter(message: GetCorePolicyIdByMemberIdResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCorePolicyIdByMemberIdResponse;
+  static deserializeBinaryFromReader(message: GetCorePolicyIdByMemberIdResponse, reader: jspb.BinaryReader): GetCorePolicyIdByMemberIdResponse;
+}
+
+export namespace GetCorePolicyIdByMemberIdResponse {
+  export type AsObject = {
+    memberLgPolicyIdsList: Array<MemberLgPolicyId.AsObject>,
   }
 }
 

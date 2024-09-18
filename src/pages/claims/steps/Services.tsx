@@ -38,6 +38,8 @@ import {
 
 // misc
 import { LegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
+import { RpcError } from "grpc-web";
+import useClaimsToast from "../../../hooks/useToast";
 
 interface ServicesProps {
 	/**
@@ -83,6 +85,9 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const [serviceProvidedFor, setServiceProvidedFor] = useState<ClaimServiceProvidedFor | undefined>();
 	const [recipientOptionsIndex, setRecipientOptionsIndex] = useState<{ [key: string]: RecipientOptions }>();
 	const [currentRecipientOptions, setCurrentRecipientOptions] = useState<RecipientOptions>();
+
+	// Hooks
+	const toast = useClaimsToast();
 
 	/**
 	 * Determines whether the "Next" button is disabled
@@ -262,8 +267,17 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	useEffect(() => {
 		const loadPolicy = async () => {
 			if (workingCopy?.memberId) {
-				const result = await getPolicyIdByMemberId(workingCopy.memberId);
-				setLgPolicyId(result.getLgPolicyId());
+				try {
+					const result = await getPolicyIdByMemberId(
+						workingCopy.memberId,
+						workingCopy.dateOfInitialConsultation,
+						workingCopy.finalDateOfService
+					);
+					setLgPolicyId(result.getLgPolicyId());
+				} catch (err) {
+					const rpcErr: RpcError = err as RpcError;
+					toast("Error", rpcErr.message, "error");
+				}
 			}
 		};
 
