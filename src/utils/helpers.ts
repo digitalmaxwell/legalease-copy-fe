@@ -180,14 +180,16 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 			documents: [], // @TODO -- load associated docs data
 			billing: bffSvc.getBillingList().map((b: Billing) => {
 				let newBilling: ClaimServiceBilling = {};
+				newBilling.claimId = bffSvc.getClaimId();
+				newBilling.serviceId = bffSvc.getId();
+				newBilling.id = b.getId();
+
 				switch (b.getBillingCase()) {
 					case Billing.BillingCase.FLAT: {
 						const flat = b.getFlat();
-						newBilling = {
-							flat: {
-								discountedRate: flat?.getDiscountedRate()?.getValue() ?? "",
-								standardRate: flat?.getStandardRate()?.getValue() ?? ""
-							}
+						newBilling.flat = {
+							discountedRate: flat?.getDiscountedRate()?.getValue() ?? "",
+							standardRate: flat?.getStandardRate()?.getValue() ?? ""
 						};
 						break;
 					}
@@ -195,26 +197,22 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 						const hourly = b.getHourly();
 						switch (hourly?.getProvidertype()) {
 							case BillingProviderType.ATTORNEY: {
-								newBilling = {
-									hourly: {
-										attorney: {
-											standardRate: hourly.getStandardRate()?.getValue() ?? "",
-											discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
-											hours: hourly.getHours()?.getValue()
-										}
+								newBilling.hourly = {
+									attorney: {
+										standardRate: hourly.getStandardRate()?.getValue() ?? "",
+										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
+										hours: hourly.getHours()?.getValue()
 									}
 								};
 
 								break;
 							}
 							case BillingProviderType.PARALEGAL: {
-								newBilling = {
-									hourly: {
-										paralegal: {
-											standardRate: hourly.getStandardRate()?.getValue() ?? "",
-											discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
-											hours: hourly.getHours()?.getValue()
-										}
+								newBilling.hourly = {
+									paralegal: {
+										standardRate: hourly.getStandardRate()?.getValue() ?? "",
+										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
+										hours: hourly.getHours()?.getValue()
 									}
 								};
 								break;

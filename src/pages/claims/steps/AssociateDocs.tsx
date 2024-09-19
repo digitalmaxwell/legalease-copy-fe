@@ -16,7 +16,7 @@ interface AssociateDocsProps {
 
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
 	const { services, handleDocAssociation } = props;
-	const [workingCopy, setWorkingCopy] = useState<Array<ClaimService>>(initEmptyClaim().claimServices);
+	const [workingCopy, setWorkingCopy] = useState<Array<ClaimService>>(services);
 	const [currentSvc, setCurrentSvc] = useState<number>(workingCopy[0].serviceId || 0);
 	const toast = useClaimsToast();
 	const onDrop = useCallback((acceptedFiles: Array<File>) => {

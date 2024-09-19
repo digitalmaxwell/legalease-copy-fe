@@ -150,6 +150,9 @@ export interface ClaimServiceBillingHourly {
 }
 
 export interface ClaimServiceBilling {
+	id?: number;
+	claimId?: number;
+	serviceId?: number;
 	flat?: ClaimServiceBillingRate;
 	hourly?: ClaimServiceBillingHourly;
 }

@@ -1,7 +1,7 @@
 import { getBffRequest } from "./base/api";
 
 // Types
-import { Claim, ClaimService } from "../types";
+import { Claim, ClaimService, ClaimServiceBilling } from "../types";
 
 // Helpers
 import { dateToInt64UTC, getApiToken } from "../helpers";
@@ -29,10 +29,15 @@ import {
 	UncancelClaimResponse,
 	UpsertClaimRequest,
 	UpsertClaimResponse,
-	MemberType
+	MemberType,
+	Billing,
+	BillingFlat,
+	BillingHourly,
+	BillingProviderType
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
+import { Decimal } from "./protos/google/type/decimal_pb";
 import { ClaimServiceProvidedFor } from "../consts";
 
 export const getClaim = async (claimId: number): Promise<ClaimsGetClaimResponse> => {
@@ -72,6 +77,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	const servicesList: Array<BffClaimService> = [];
 	claim.claimServices.forEach((svc: ClaimService) => {
 		const bffService: BffClaimService = new BffClaimService();
+		if (svc.serviceId) bffService.setId(svc.serviceId);
 		if (claim.claimId) bffService.setClaimId(claim.claimId);
 		else throw new Error("Claim ID is required for Services");
 		bffService.setLegalBenefitId(svc.legalBenefitId);
@@ -92,6 +98,70 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 			case ClaimServiceProvidedFor.Spouse:
 				bffService.setServiceProvidedFor(MemberType.SPOUSE);
 				break;
+		}
+
+		if (svc.billing) {
+			const billingList: Billing[] = [];
+			svc.billing.forEach((billing: ClaimServiceBilling) => {
+				const b = new Billing();
+				if (claim.claimId) b.setClaimId(claim.claimId);
+				else throw new Error("Claim ID is required for Services");
+
+				if (svc.serviceId) b.setServiceId(svc.serviceId);
+
+				if (billing.id) b.setId(billing.id);
+
+				if (billing.flat) {
+					const billingItem = new BillingFlat();
+
+					const discountedRate = new Decimal();
+					discountedRate.setValue(billing.flat.discountedRate);
+					billingItem.setDiscountedRate(discountedRate);
+
+					const standardRate = new Decimal();
+					standardRate.setValue(billing.flat.standardRate);
+					billingItem.setDiscountedRate(standardRate);
+
+					b.setFlat(billingItem);
+				} else if (billing.hourly) {
+					const billingItem = new BillingHourly();
+
+					if (billing.hourly.attorney) {
+						billingItem.setProvidertype(BillingProviderType.ATTORNEY);
+
+						const discountedRate = new Decimal();
+						discountedRate.setValue(billing.hourly.attorney.discountedRate);
+						billingItem.setDiscountedRate(discountedRate);
+
+						const standardRate = new Decimal();
+						standardRate.setValue(billing.hourly.attorney.standardRate);
+						billingItem.setDiscountedRate(standardRate);
+
+						const hours = new Decimal();
+						hours.setValue(billing.hourly.attorney.hours!);
+						billingItem.setHours(hours);
+					} else if (billing.hourly.paralegal) {
+						billingItem.setProvidertype(BillingProviderType.PARALEGAL);
+
+						const discountedRate = new Decimal();
+						discountedRate.setValue(billing.hourly.paralegal.discountedRate);
+						billingItem.setDiscountedRate(discountedRate);
+
+						const standardRate = new Decimal();
+						standardRate.setValue(billing.hourly.paralegal.standardRate);
+						billingItem.setDiscountedRate(standardRate);
+
+						const hours = new Decimal();
+						hours.setValue(billing.hourly.paralegal.hours!);
+						billingItem.setHours(hours);
+					}
+
+					b.setHourly(billingItem);
+				}
+				billingList.push(b);
+			});
+
+			bffService.setBillingList(billingList);
 		}
 
 		servicesList.push(bffService);
