@@ -130,8 +130,10 @@ export interface Claim {
 	finalDateOfService: Date;
 	assignedAnalyst: number;
 	claimServices: Array<ClaimService>;
-	billingAdditionalFees: number;
-	billingtotal: number;
+	otherNonCoveredFees?: string;
+	otherNonCoveredHours?: string;
+	billingAdditionalFees?: number;
+	billingtotal?: number;
 	status: ClaimStatus;
 	cancelReason?: string;
 	denyReason?: string;

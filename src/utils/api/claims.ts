@@ -71,6 +71,16 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	if (claim.attyId) bffClaim.setAttyId(claim.attyId);
 	if (claim.memberId) bffClaim.setMemberId(claim.memberId);
 	if (claim.caseId) bffClaim.setCaseId(claim.caseId);
+	if (claim.otherNonCoveredFees) {
+		const val = new Decimal();
+		val.setValue(claim.otherNonCoveredFees);
+		bffClaim.setBillingNonCoveredFees(val);
+	}
+	if (claim.otherNonCoveredHours) {
+		const val = new Decimal();
+		val.setValue(claim.otherNonCoveredHours);
+		bffClaim.setBillingNonCoveredServicesHours(val);
+	}
 	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
 	bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
 
@@ -120,7 +130,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 
 					const standardRate = new Decimal();
 					standardRate.setValue(billing.flat.standardRate);
-					billingItem.setDiscountedRate(standardRate);
+					billingItem.setStandardRate(standardRate);
 
 					b.setFlat(billingItem);
 				} else if (billing.hourly) {
@@ -135,7 +145,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 
 						const standardRate = new Decimal();
 						standardRate.setValue(billing.hourly.attorney.standardRate);
-						billingItem.setDiscountedRate(standardRate);
+						billingItem.setStandardRate(standardRate);
 
 						const hours = new Decimal();
 						hours.setValue(billing.hourly.attorney.hours!);
@@ -149,7 +159,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 
 						const standardRate = new Decimal();
 						standardRate.setValue(billing.hourly.paralegal.standardRate);
-						billingItem.setDiscountedRate(standardRate);
+						billingItem.setStandardRate(standardRate);
 
 						const hours = new Decimal();
 						hours.setValue(billing.hourly.paralegal.hours!);

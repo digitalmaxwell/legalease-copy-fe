@@ -55,10 +55,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
 
-	// useEffect to call RPC that loads billing type info for services (lg_policy_id + matter_billing_code)
-
-	// hourly billing implementation
-
 	const [totalHours, setTotalHours] = useState<string>("");
 	const [totalNetworkCost, setTotalNetworkCost] = useState<string>("");
 	const [totalStandardCost, setTotalStandardCost] = useState<string>("");
@@ -75,7 +71,13 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const [networkHourlyRate, setNetworkHourlyRate] = useState<Array<string>>([]);
 	const [standardHourlyRate, setStandardHourlyRate] = useState<Array<string>>([]);
 
-	const formatMoney = (val: string) => (val.length ? `$` + val : "");
+	const formatDecimal = (val: string) => {
+		return val !== "0" && val.length ? val : "";
+	};
+
+	const formatMoney = (val: string) => {
+		return val !== "0" && val.length ? `$` + val : "";
+	};
 	const parseProviderType = (val: BillingProviderType) => {
 		if (val === BillingProviderType.PARALEGAL) return "Paralegal";
 		return "Attorney";
@@ -182,10 +184,16 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	};
 
 	const onOtherNonCoveredFees = (value: string) => {
+		const workingCopyClone: Claim = cloneDeep(workingCopy);
+		workingCopyClone.otherNonCoveredFees = value;
+		setWorkingCopy(workingCopyClone);
 		setOtherNonCoveredFees(value);
 	};
 
 	const onOtherNonCoveredServicesHours = (value: string) => {
+		const workingCopyClone: Claim = cloneDeep(workingCopy);
+		workingCopyClone.otherNonCoveredHours = value;
+		setWorkingCopy(workingCopyClone);
 		setOtherNonCoveredServicesHours(value);
 	};
 
@@ -226,11 +234,21 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	}, [workingCopy]);
 
 	useEffect(() => {
-		if (totalNetworkCost && totalStandardCost && otherNonCoveredFees && otherNonCoveredServicesHours) {
-			const nonCoveredCosts = currency(otherNonCoveredFees).add(otherNonCoveredServicesHours);
-			setClaimPlusNonCoveredItems(currency(totalNetworkCost).add(nonCoveredCosts).format());
-			setMarketValue(currency(totalStandardCost).add(nonCoveredCosts).format());
+		let claimPlusNonCoveredItemsTotal = currency(totalNetworkCost ?? 0);
+		let marketValueTotal = currency(totalStandardCost ?? 0);
+
+		let nonCoveredCosts = currency(0);
+		if (otherNonCoveredFees) {
+			nonCoveredCosts = currency(nonCoveredCosts).add(otherNonCoveredFees);
 		}
+		if (otherNonCoveredServicesHours) {
+			nonCoveredCosts = currency(nonCoveredCosts).add(otherNonCoveredServicesHours);
+		}
+
+		claimPlusNonCoveredItemsTotal = currency(claimPlusNonCoveredItemsTotal).add(nonCoveredCosts);
+		marketValueTotal = currency(marketValueTotal).add(nonCoveredCosts);
+		setClaimPlusNonCoveredItems(claimPlusNonCoveredItemsTotal.format());
+		setMarketValue(marketValueTotal.format());
 	}, [totalNetworkCost, totalStandardCost, otherNonCoveredFees, otherNonCoveredServicesHours]);
 
 	return (
@@ -271,7 +289,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 									</Thead>
 									<Tbody>
 										{svc.billing?.map((billingItem, billingIdx) => (
-											<>
+											<Tr>
 												<Td>
 													<DetailField
 														displayValue={parseProviderType(
@@ -309,7 +327,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 														Remove
 													</Button>
 												</Td>
-											</>
+											</Tr>
 										))}
 										<Tr>
 											<Td>
@@ -329,7 +347,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													displayValue="Hours"
 													isEdit={true}
 													type="decimal"
-													value={hours[svcIdx] ?? ""}
+													value={formatDecimal(hours[svcIdx] ?? "")}
 													onDecimalChange={(v) => onHoursChange(v, svcIdx)}
 													precision={2}
 												/>
@@ -396,7 +414,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 						precision={2}
 					/>
 				</DetailRow>
-				<DetailRow label="Non-covered services/hours shown on invoice" key="1">
+				<DetailRow label="Non-covered services/hours shown on invoice" key="2">
 					<DetailField
 						displayValue="Non-covered services/hours shown on invoice"
 						isEdit={true}

@@ -134,7 +134,7 @@ export const initEmptyClaim = (): Claim => {
 	// 			// },
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
 	// 			serviceId: 333,
-	// 		 	billing: [],
+	// 			billing: [],
 	// 			documents: [
 	// 				{
 	// 					file: {
