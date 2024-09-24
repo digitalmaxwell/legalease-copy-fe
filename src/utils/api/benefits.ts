@@ -7,8 +7,8 @@ import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import {
 	ListLegalBenefitsRequest,
 	ListLegalBenefitsResponse,
-	GetRecipientOptionsForBenefitRequest,
-	GetRecipientOptionsForBenefitResponse
+	GetLegalBenefitByIdRequest,
+	GetLegalBenefitByIdResponse
 } from "./protos/messages/benefits.message_pb";
 
 export const listLegalBenefits = async (lgPolicyId: number): Promise<ListLegalBenefitsResponse> => {
@@ -26,19 +26,15 @@ export const listLegalBenefits = async (lgPolicyId: number): Promise<ListLegalBe
 	}
 };
 
-export const getRecipientOptionsForBenefit = async (
-	lgPolicyId: number,
-	matterBillingCode: string
-): Promise<GetRecipientOptionsForBenefitResponse> => {
+export const getLegalBenefitById = async (legalBenefitId: number): Promise<GetLegalBenefitByIdResponse> => {
 	const token: string = getApiToken();
 
-	const request: GetRecipientOptionsForBenefitRequest = new GetRecipientOptionsForBenefitRequest();
-	request.setLgpolicyid(lgPolicyId);
-	request.setMatterbillingcode(matterBillingCode);
+	const request: GetLegalBenefitByIdRequest = new GetLegalBenefitByIdRequest();
+	request.setId(legalBenefitId);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	try {
-		return await client.getRecipientOptionsForBenefit(request, {});
+		return await client.getLegalBenefitById(request, {});
 	} catch (err) {
 		console.error(err);
 		throw err;

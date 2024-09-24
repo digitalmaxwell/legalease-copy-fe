@@ -68,6 +68,26 @@ export class LegalBenefit extends jspb.Message {
   hasBenefitsGroupingTitle(): boolean;
   clearBenefitsGroupingTitle(): LegalBenefit;
 
+  getPrimarymember(): boolean;
+  setPrimarymember(value: boolean): LegalBenefit;
+
+  getSpouse(): boolean;
+  setSpouse(value: boolean): LegalBenefit;
+
+  getDomesticpartner(): boolean;
+  setDomesticpartner(value: boolean): LegalBenefit;
+
+  getDependantchild(): boolean;
+  setDependantchild(value: boolean): LegalBenefit;
+
+  getElderparent(): boolean;
+  setElderparent(value: boolean): LegalBenefit;
+
+  getUsesPerYearDefinition(): UsesPerYearDefinition;
+  setUsesPerYearDefinition(value: UsesPerYearDefinition): LegalBenefit;
+  hasUsesPerYearDefinition(): boolean;
+  clearUsesPerYearDefinition(): LegalBenefit;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): LegalBenefit.AsObject;
   static toObject(includeInstance: boolean, msg: LegalBenefit): LegalBenefit.AsObject;
@@ -94,6 +114,12 @@ export namespace LegalBenefit {
     providerInstructions?: string,
     benefitsGroupingId?: number,
     benefitsGroupingTitle?: string,
+    primarymember: boolean,
+    spouse: boolean,
+    domesticpartner: boolean,
+    dependantchild: boolean,
+    elderparent: boolean,
+    usesPerYearDefinition?: UsesPerYearDefinition,
   }
 
   export enum RaterMaxRateCase { 
@@ -120,39 +146,48 @@ export namespace LegalBenefit {
     _BENEFITS_GROUPING_TITLE_NOT_SET = 0,
     BENEFITS_GROUPING_TITLE = 16,
   }
+
+  export enum UsesPerYearDefinitionCase { 
+    _USES_PER_YEAR_DEFINITION_NOT_SET = 0,
+    USES_PER_YEAR_DEFINITION = 22,
+  }
 }
 
-export class RecipientOptions extends jspb.Message {
-  getPrimarymember(): boolean;
-  setPrimarymember(value: boolean): RecipientOptions;
-
-  getSpouse(): boolean;
-  setSpouse(value: boolean): RecipientOptions;
-
-  getDomesticpartner(): boolean;
-  setDomesticpartner(value: boolean): RecipientOptions;
-
-  getDependantchild(): boolean;
-  setDependantchild(value: boolean): RecipientOptions;
-
-  getElderparent(): boolean;
-  setElderparent(value: boolean): RecipientOptions;
+export class GetLegalBenefitByIdRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): GetLegalBenefitByIdRequest;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): RecipientOptions.AsObject;
-  static toObject(includeInstance: boolean, msg: RecipientOptions): RecipientOptions.AsObject;
-  static serializeBinaryToWriter(message: RecipientOptions, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): RecipientOptions;
-  static deserializeBinaryFromReader(message: RecipientOptions, reader: jspb.BinaryReader): RecipientOptions;
+  toObject(includeInstance?: boolean): GetLegalBenefitByIdRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetLegalBenefitByIdRequest): GetLegalBenefitByIdRequest.AsObject;
+  static serializeBinaryToWriter(message: GetLegalBenefitByIdRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetLegalBenefitByIdRequest;
+  static deserializeBinaryFromReader(message: GetLegalBenefitByIdRequest, reader: jspb.BinaryReader): GetLegalBenefitByIdRequest;
 }
 
-export namespace RecipientOptions {
+export namespace GetLegalBenefitByIdRequest {
   export type AsObject = {
-    primarymember: boolean,
-    spouse: boolean,
-    domesticpartner: boolean,
-    dependantchild: boolean,
-    elderparent: boolean,
+    id: number,
+  }
+}
+
+export class GetLegalBenefitByIdResponse extends jspb.Message {
+  getBenefit(): LegalBenefit | undefined;
+  setBenefit(value?: LegalBenefit): GetLegalBenefitByIdResponse;
+  hasBenefit(): boolean;
+  clearBenefit(): GetLegalBenefitByIdResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetLegalBenefitByIdResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetLegalBenefitByIdResponse): GetLegalBenefitByIdResponse.AsObject;
+  static serializeBinaryToWriter(message: GetLegalBenefitByIdResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetLegalBenefitByIdResponse;
+  static deserializeBinaryFromReader(message: GetLegalBenefitByIdResponse, reader: jspb.BinaryReader): GetLegalBenefitByIdResponse;
+}
+
+export namespace GetLegalBenefitByIdResponse {
+  export type AsObject = {
+    benefit?: LegalBenefit.AsObject,
   }
 }
 
@@ -194,45 +229,7 @@ export namespace ListLegalBenefitsResponse {
   }
 }
 
-export class GetRecipientOptionsForBenefitRequest extends jspb.Message {
-  getLgpolicyid(): number;
-  setLgpolicyid(value: number): GetRecipientOptionsForBenefitRequest;
-
-  getMatterbillingcode(): string;
-  setMatterbillingcode(value: string): GetRecipientOptionsForBenefitRequest;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): GetRecipientOptionsForBenefitRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: GetRecipientOptionsForBenefitRequest): GetRecipientOptionsForBenefitRequest.AsObject;
-  static serializeBinaryToWriter(message: GetRecipientOptionsForBenefitRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): GetRecipientOptionsForBenefitRequest;
-  static deserializeBinaryFromReader(message: GetRecipientOptionsForBenefitRequest, reader: jspb.BinaryReader): GetRecipientOptionsForBenefitRequest;
+export enum UsesPerYearDefinition { 
+  TOTAL = 0,
+  PER_COVERED_PERSON = 1,
 }
-
-export namespace GetRecipientOptionsForBenefitRequest {
-  export type AsObject = {
-    lgpolicyid: number,
-    matterbillingcode: string,
-  }
-}
-
-export class GetRecipientOptionsForBenefitResponse extends jspb.Message {
-  getOptions(): RecipientOptions | undefined;
-  setOptions(value?: RecipientOptions): GetRecipientOptionsForBenefitResponse;
-  hasOptions(): boolean;
-  clearOptions(): GetRecipientOptionsForBenefitResponse;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): GetRecipientOptionsForBenefitResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: GetRecipientOptionsForBenefitResponse): GetRecipientOptionsForBenefitResponse.AsObject;
-  static serializeBinaryToWriter(message: GetRecipientOptionsForBenefitResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): GetRecipientOptionsForBenefitResponse;
-  static deserializeBinaryFromReader(message: GetRecipientOptionsForBenefitResponse, reader: jspb.BinaryReader): GetRecipientOptionsForBenefitResponse;
-}
-
-export namespace GetRecipientOptionsForBenefitResponse {
-  export type AsObject = {
-    options?: RecipientOptions.AsObject,
-  }
-}
-

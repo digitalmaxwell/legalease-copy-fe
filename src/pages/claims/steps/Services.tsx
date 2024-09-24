@@ -26,7 +26,7 @@ import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 
 // Utils
 import { getPolicyIdByMemberId } from "../../../utils/api/members";
-import { getRecipientOptionsForBenefit, listLegalBenefits } from "../../../utils/api/benefits";
+import { listLegalBenefits } from "../../../utils/api/benefits";
 import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
 import {
 	Claim,
@@ -411,24 +411,31 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	useEffect(() => {
 		const loadRecipientOptions = async () => {
 			if (lgPolicyId && legalBenefit) {
-				const result = await getRecipientOptionsForBenefit(lgPolicyId, legalBenefit.matterBillingCode);
-				const recipientOptions = result.getOptions();
+				setIsLoading(true);
+
+				const benefit = masterLegalBenefitsList?.filter(
+					(masterBenefit: LegalBenefit) => masterBenefit.getId() === legalBenefit.id
+				)[0];
+
+				if (!benefit) {
+					return new Error("somehow selected a legalBenefit that's not in the masterList. Panic!");
+				}
+
 				const options = {
-					[ClaimServiceProvidedFor.PrimaryMember]: recipientOptions?.getPrimarymember(),
-					[ClaimServiceProvidedFor.Spouse]: recipientOptions?.getSpouse(),
-					[ClaimServiceProvidedFor.DomesticPartner]: recipientOptions?.getDomesticpartner(),
-					[ClaimServiceProvidedFor.DependentChild]: recipientOptions?.getDependantchild(),
-					[ClaimServiceProvidedFor.ElderParent]: recipientOptions?.getElderparent()
+					[ClaimServiceProvidedFor.PrimaryMember]: benefit.getPrimarymember(),
+					[ClaimServiceProvidedFor.Spouse]: benefit?.getSpouse(),
+					[ClaimServiceProvidedFor.DomesticPartner]: benefit?.getDomesticpartner(),
+					[ClaimServiceProvidedFor.DependentChild]: benefit?.getDependantchild(),
+					[ClaimServiceProvidedFor.ElderParent]: benefit?.getCoversEligibleParents()
 				};
 
 				setCurrentRecipientOptions(options);
 				setRecipientOptionsIndex({ ...recipientOptionsIndex, [legalBenefit.matterBillingCode]: options });
+				setIsLoading(false);
 			}
 		};
 
-		setIsLoading(true);
 		loadRecipientOptions();
-		setIsLoading(false);
 	}, [lgPolicyId, legalBenefit]);
 
 	return (
