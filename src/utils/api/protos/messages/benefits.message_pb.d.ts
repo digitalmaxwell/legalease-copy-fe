@@ -88,6 +88,16 @@ export class LegalBenefit extends jspb.Message {
   hasUsesPerYearDefinition(): boolean;
   clearUsesPerYearDefinition(): LegalBenefit;
 
+  getBillingtype(): BillingTypeEnum;
+  setBillingtype(value: BillingTypeEnum): LegalBenefit;
+  hasBillingtype(): boolean;
+  clearBillingtype(): LegalBenefit;
+
+  getLgpolicyid(): number;
+  setLgpolicyid(value: number): LegalBenefit;
+  hasLgpolicyid(): boolean;
+  clearLgpolicyid(): LegalBenefit;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): LegalBenefit.AsObject;
   static toObject(includeInstance: boolean, msg: LegalBenefit): LegalBenefit.AsObject;
@@ -120,6 +130,8 @@ export namespace LegalBenefit {
     dependantchild: boolean,
     elderparent: boolean,
     usesPerYearDefinition?: UsesPerYearDefinition,
+    billingtype?: BillingTypeEnum,
+    lgpolicyid?: number,
   }
 
   export enum RaterMaxRateCase { 
@@ -150,6 +162,16 @@ export namespace LegalBenefit {
   export enum UsesPerYearDefinitionCase { 
     _USES_PER_YEAR_DEFINITION_NOT_SET = 0,
     USES_PER_YEAR_DEFINITION = 22,
+  }
+
+  export enum BillingtypeCase { 
+    _BILLINGTYPE_NOT_SET = 0,
+    BILLINGTYPE = 23,
+  }
+
+  export enum LgpolicyidCase { 
+    _LGPOLICYID_NOT_SET = 0,
+    LGPOLICYID = 24,
   }
 }
 
@@ -232,4 +254,11 @@ export namespace ListLegalBenefitsResponse {
 export enum UsesPerYearDefinition { 
   TOTAL = 0,
   PER_COVERED_PERSON = 1,
+}
+export enum BillingTypeEnum { 
+  ESTATE_PLANNING = 0,
+  FIXED_HIGH_VALUE = 1,
+  FIXED_LOW_VALUE = 2,
+  HOURLY = 3,
+  HOURLY_OR_FIXED = 4,
 }

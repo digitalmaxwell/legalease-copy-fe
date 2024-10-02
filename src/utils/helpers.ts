@@ -1,5 +1,5 @@
 import dayjs, { Dayjs } from "dayjs";
-import { ClaimServiceProvidedFor, ClaimStatus, EnvKeys } from "./consts";
+import { BillingType, ClaimServiceProvidedFor, ClaimStatus, EnvKeys, UsesPerYearDefinition } from "./consts";
 import {
 	Claim as BffClaim,
 	ClaimsService as BffClaimService,
@@ -7,8 +7,13 @@ import {
 	BillingProviderType,
 	MemberType
 } from "./api/protos/messages/claims.message_pb";
-import { Claim, ClaimService, ClaimServiceBilling, JwtToken } from "./types";
+import { Claim, ClaimService, ClaimServiceBilling, JwtToken, LegalBenefit } from "./types";
 import { merge } from "lodash";
+import {
+	LegalBenefit as BffLegalBenefit,
+	BillingTypeEnum,
+	UsesPerYearDefinition as BffUsesPerYearDefinition
+} from "./api/protos/messages/benefits.message_pb";
 // import utc from "dayjs/plugin/utc";
 
 /**
@@ -243,6 +248,69 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 
 	// For development purposes, please fill this out later
 	return merge(initEmptyClaim(), convertedClaim);
+};
+
+export const convertBffLegalBenefitToLocalLegalBenefit = (bffBenefit: BffLegalBenefit): LegalBenefit => {
+	let usesPerYearDef = undefined;
+	switch (bffBenefit.getUsesPerYearDefinition()) {
+		case BffUsesPerYearDefinition.TOTAL: {
+			usesPerYearDef = UsesPerYearDefinition.Total;
+			break;
+		}
+		case BffUsesPerYearDefinition.PER_COVERED_PERSON: {
+			usesPerYearDef = UsesPerYearDefinition.PerCoveredPerson;
+			break;
+		}
+	}
+
+	let billingType = undefined;
+	switch (bffBenefit.getBillingtype()) {
+		case BillingTypeEnum.ESTATE_PLANNING: {
+			billingType = BillingType.EstatePlanning;
+			break;
+		}
+		case BillingTypeEnum.FIXED_HIGH_VALUE: {
+			billingType = BillingType.FixedHighValue;
+			break;
+		}
+		case BillingTypeEnum.FIXED_LOW_VALUE: {
+			billingType = BillingType.FixedLowValue;
+			break;
+		}
+		case BillingTypeEnum.HOURLY: {
+			billingType = BillingType.Hourly;
+			break;
+		}
+		case BillingTypeEnum.HOURLY_OR_FIXED: {
+			billingType = BillingType.HourlyOrFixed;
+			break;
+		}
+	}
+
+	return {
+		benefitTitle: bffBenefit.getMatterTitle(),
+		id: bffBenefit.getId(),
+		matterBillingCode: bffBenefit.getMatterBillingCode(),
+		matterBenefitDescription: bffBenefit.getMatterBenefitDescription(),
+		hourlyRateCap: bffBenefit.getHourlyRate()?.getValue(),
+		totalHoursCap: bffBenefit.getTotalHours()?.getValue(),
+		totalAmountCap: bffBenefit.getTotalAmount()?.getValue(),
+		raterMaxRateCap: bffBenefit.getRaterMaxRate()?.getValue(),
+		matterLimitations: bffBenefit.getMatterLimitations(),
+		paidInFull: bffBenefit.getPaidInFull(),
+		usesPerYear: bffBenefit.getUsesPerYear(),
+		usesPerYearDefinition: usesPerYearDef,
+		matterSpecialInstructions: bffBenefit.getMatterSpecialInstructions(),
+		providerInstructions: bffBenefit.getProviderInstructions(),
+		benefitGroupingId: bffBenefit.getBenefitsGroupingId(),
+		benefitGroupingTitle: bffBenefit.getBenefitsGroupingTitle(),
+		coversPrimaryMember: bffBenefit.getPrimarymember(),
+		coversSpouse: bffBenefit.getSpouse(),
+		coversDomesticPartner: bffBenefit.getDomesticpartner(),
+		coversElderParent: bffBenefit.getElderparent(),
+		billingType,
+		lgPolicyId: bffBenefit.getLgpolicyid()
+	};
 };
 
 /**

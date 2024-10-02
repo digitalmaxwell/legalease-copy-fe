@@ -1,5 +1,5 @@
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
-import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingRate } from "../../../utils/types";
+import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingRate, LegalBenefit } from "../../../utils/types";
 import {
 	Button,
 	HStack,
@@ -36,6 +36,11 @@ interface BillingProps {
 	claimsData: Claim;
 
 	/**
+	 * Copy of Beneifts data
+	 */
+	benefitsData: LegalBenefit[];
+
+	/**
 	 * Delegate to handle logic when User clicks the "Next" button or when
 	 * Claims data need to be persisted
 	 * @param updatedClaim Working copy of Claims data
@@ -51,7 +56,7 @@ interface BillingProps {
 }
 
 const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactElement => {
-	const { claimsData, handleClaimUpdate, handleStepPrevious } = props;
+	const { claimsData, benefitsData, handleClaimUpdate, handleStepPrevious } = props;
 
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
 
@@ -78,9 +83,14 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const formatMoney = (val: string) => {
 		return val !== "0" && val.length ? `$` + val : "";
 	};
+
 	const parseProviderType = (val: BillingProviderType) => {
 		if (val === BillingProviderType.PARALEGAL) return "Paralegal";
 		return "Attorney";
+	};
+
+	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
+		return benefitsData.find((benefitItem: LegalBenefit) => benefitItem.id === id);
 	};
 
 	/**
@@ -225,6 +235,11 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 						standardCostTotal = currency(standardCostTotal).add(
 							currency(billingItem.hourly?.paralegal?.standardRate).multiply(billingItem.hourly?.paralegal?.hours)
 						);
+				} else if (billingItem.flat) {
+					if (billingItem.flat.discountedRate)
+						networkCostTotal = currency(networkCostTotal).add(currency(billingItem.flat.discountedRate));
+					if (billingItem.flat.standardRate)
+						standardCostTotal = currency(standardCostTotal).add(currency(billingItem.flat.standardRate));
 				}
 			});
 		});
@@ -254,139 +269,142 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	return (
 		<>
 			<Accordion defaultIndex={[0]}>
-				{workingCopy.claimServices.map((svc: ClaimService, svcIdx: number) => (
-					<AccordionItem>
-						<h2>
-							<AccordionButton backgroundColor="#929292">
-								<Box as="span" fontSize="16px" fontWeight="500" mx="5" flex="1" textAlign="left">
-									{`Service ${svcIdx + 1}`}
-								</Box>
-								{workingCopy.claimServices.length > 1 && <AccordionIcon />}
-							</AccordionButton>
-						</h2>
-						<AccordionPanel pb={4}>
-							<TableContainer>
-								<Table variant="simple">
-									<Thead>
-										<Tr>
-											<Th minWidth="20%">Provider Type</Th>
-											<Th minWidth="20%">Hours</Th>
-											<Th minWidth="20%">Network Rate</Th>
-											<Th minWidth="20%">
-												Standard Rate{" "}
-												<Tooltip
-													label="Standard hourly rate that would be charged to a client with no Legal Plan."
-													placement="bottom">
-													<span>
-														<MdInfoOutline
-															style={{ display: "inline-block", fontSize: "16px", verticalAlign: "bottom" }}
+				{workingCopy.claimServices.map((svc: ClaimService, svcIdx: number) => {
+					const currentBenefit = getLegalBenefit(svc.legalBenefitId);
+					return (
+						<AccordionItem>
+							<h2>
+								<AccordionButton backgroundColor="#929292">
+									<Box as="span" fontSize="16px" fontWeight="500" mx="5" flex="1" textAlign="left">
+										{currentBenefit?.benefitTitle ?? `Service ${svcIdx + 1}`}
+									</Box>
+									{workingCopy.claimServices.length > 1 && <AccordionIcon />}
+								</AccordionButton>
+							</h2>
+							<AccordionPanel pb={4}>
+								<TableContainer>
+									<Table variant="simple">
+										<Thead>
+											<Tr>
+												<Th minWidth="20%">Provider Type</Th>
+												<Th minWidth="20%">Hours</Th>
+												<Th minWidth="20%">Network Rate</Th>
+												<Th minWidth="20%">
+													Standard Rate{" "}
+													<Tooltip
+														label="Standard hourly rate that would be charged to a client with no Legal Plan."
+														placement="bottom">
+														<span>
+															<MdInfoOutline
+																style={{ display: "inline-block", fontSize: "16px", verticalAlign: "bottom" }}
+															/>
+														</span>
+													</Tooltip>
+												</Th>
+												<Th minWidth="20%">Action</Th>
+											</Tr>
+										</Thead>
+										<Tbody>
+											{svc.billing?.map((billingItem, billingIdx) => (
+												<Tr>
+													<Td>
+														<DetailField
+															displayValue={parseProviderType(
+																billingItem.hourly?.attorney
+																	? BillingProviderType.ATTORNEY
+																	: BillingProviderType.PARALEGAL
+															)}
+															isEdit={false}
+															type="string"
 														/>
-													</span>
-												</Tooltip>
-											</Th>
-											<Th minWidth="20%">Action</Th>
-										</Tr>
-									</Thead>
-									<Tbody>
-										{svc.billing?.map((billingItem, billingIdx) => (
+													</Td>
+													<Td>
+														<DetailField
+															displayValue={billingItem.hourly?.attorney?.hours || billingItem.hourly?.paralegal?.hours}
+															isEdit={false}
+															type="decimal"
+														/>
+													</Td>
+													<Td>
+														<DetailField
+															displayValue={`$${billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate}`}
+															isEdit={false}
+															type="decimal"
+														/>
+													</Td>
+													<Td>
+														<DetailField
+															displayValue={`$${billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate}`}
+															isEdit={false}
+															type="decimal"
+														/>
+													</Td>
+													<Td>
+														<Button onClick={() => onDeleteHourlyRow(svcIdx, billingIdx)} leftIcon={<MdDelete />}>
+															Remove
+														</Button>
+													</Td>
+												</Tr>
+											))}
 											<Tr>
 												<Td>
 													<DetailField
-														displayValue={parseProviderType(
-															billingItem.hourly?.attorney
-																? BillingProviderType.ATTORNEY
-																: BillingProviderType.PARALEGAL
-														)}
-														isEdit={false}
-														type="string"
+														type="select"
+														isDeleteable={true}
+														isEdit={true}
+														displayValue={parseProviderType(attorneyOrParalegal[svcIdx])}
+														onTextChange={(event) => onBillingProviderTypeChange(event.target.value, svcIdx)}
+														values={{ attorney: "Attorney", paralegal: "Paralegal" }}
+														allowNew={false}
+														isDisabled={false}
 													/>
 												</Td>
 												<Td>
 													<DetailField
-														displayValue={billingItem.hourly?.attorney?.hours || billingItem.hourly?.paralegal?.hours}
-														isEdit={false}
+														displayValue="Hours"
+														isEdit={true}
 														type="decimal"
+														value={formatDecimal(hours[svcIdx] ?? "")}
+														onDecimalChange={(v) => onHoursChange(v, svcIdx)}
+														precision={2}
 													/>
 												</Td>
 												<Td>
 													<DetailField
-														displayValue={`$${billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate}`}
-														isEdit={false}
+														displayValue="Network Hourly Rate"
+														isEdit={true}
 														type="decimal"
+														value={formatMoney(networkHourlyRate[svcIdx] ?? "")}
+														onDecimalChange={(v) => onNetworkHourlyChange(v, svcIdx)}
+														precision={2}
 													/>
 												</Td>
 												<Td>
 													<DetailField
-														displayValue={`$${billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate}`}
-														isEdit={false}
+														displayValue="Standard Hourly Rate"
+														isEdit={true}
 														type="decimal"
+														value={formatMoney(standardHourlyRate[svcIdx] ?? "")}
+														onDecimalChange={(v) => onStandardHourlyChange(v, svcIdx)}
+														precision={2}
 													/>
 												</Td>
 												<Td>
-													<Button onClick={() => onDeleteHourlyRow(svcIdx, billingIdx)} leftIcon={<MdDelete />}>
-														Remove
+													<Button
+														onClick={() => onAddHourlyRow(svcIdx)}
+														leftIcon={<MdAdd />}
+														isDisabled={onDisabledAddHourlyRow(svcIdx)}>
+														Add
 													</Button>
 												</Td>
 											</Tr>
-										))}
-										<Tr>
-											<Td>
-												<DetailField
-													type="select"
-													isDeleteable={true}
-													isEdit={true}
-													displayValue={parseProviderType(attorneyOrParalegal[svcIdx])}
-													onTextChange={(event) => onBillingProviderTypeChange(event.target.value, svcIdx)}
-													values={{ attorney: "Attorney", paralegal: "Paralegal" }}
-													allowNew={false}
-													isDisabled={false}
-												/>
-											</Td>
-											<Td>
-												<DetailField
-													displayValue="Hours"
-													isEdit={true}
-													type="decimal"
-													value={formatDecimal(hours[svcIdx] ?? "")}
-													onDecimalChange={(v) => onHoursChange(v, svcIdx)}
-													precision={2}
-												/>
-											</Td>
-											<Td>
-												<DetailField
-													displayValue="Network Hourly Rate"
-													isEdit={true}
-													type="decimal"
-													value={formatMoney(networkHourlyRate[svcIdx] ?? "")}
-													onDecimalChange={(v) => onNetworkHourlyChange(v, svcIdx)}
-													precision={2}
-												/>
-											</Td>
-											<Td>
-												<DetailField
-													displayValue="Standard Hourly Rate"
-													isEdit={true}
-													type="decimal"
-													value={formatMoney(standardHourlyRate[svcIdx] ?? "")}
-													onDecimalChange={(v) => onStandardHourlyChange(v, svcIdx)}
-													precision={2}
-												/>
-											</Td>
-											<Td>
-												<Button
-													onClick={() => onAddHourlyRow(svcIdx)}
-													leftIcon={<MdAdd />}
-													isDisabled={onDisabledAddHourlyRow(svcIdx)}>
-													Add
-												</Button>
-											</Td>
-										</Tr>
-									</Tbody>
-								</Table>
-							</TableContainer>
-						</AccordionPanel>
-					</AccordionItem>
-				))}
+										</Tbody>
+									</Table>
+								</TableContainer>
+							</AccordionPanel>
+						</AccordionItem>
+					);
+				})}
 			</Accordion>
 			<HStack spacing={12} paddingTop={8} paddingBottom={8} justifyContent={"space-around"}>
 				<DetailRow label="Total Hours" key="1">

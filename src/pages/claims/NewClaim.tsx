@@ -1,4 +1,4 @@
-import { FunctionComponent, ReactElement, useState } from "react";
+import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import {
 	Box,
 	StepIcon,
@@ -24,9 +24,14 @@ import AssociateDocs from "./steps/AssociateDocs";
 import Confirmation from "./steps/Confirmation";
 
 // Utils
-import { Claim } from "../../utils/types";
-import { convertBffClaimToLocalClaim, initEmptyClaim } from "../../utils/helpers";
+import { Claim, LegalBenefit } from "../../utils/types";
+import {
+	convertBffClaimToLocalClaim,
+	convertBffLegalBenefitToLocalLegalBenefit,
+	initEmptyClaim
+} from "../../utils/helpers";
 import { getClaim, postAssociateDocs, upsertClaim } from "../../utils/api/claims";
+import { getLegalBenefitById } from "../../utils/api/benefits";
 
 // Protos
 import {
@@ -35,6 +40,10 @@ import {
 	ClaimsGetClaimResponse,
 	UpsertClaimResponse
 } from "../../utils/api/protos/messages/claims.message_pb";
+import {
+	LegalBenefit as BffLegalBenefit,
+	GetLegalBenefitByIdResponse
+} from "../../utils/api/protos/messages/benefits.message_pb";
 
 // Hooks
 import useClaimsToast from "../../hooks/useToast";
@@ -66,6 +75,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	// State
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [newClaim, setNewClaim] = useState<Claim>(initEmptyClaim());
+	const [benefits, setBenefits] = useState<LegalBenefit[]>([]);
 
 	// Hooks
 	const { activeStep, setActiveStep } = useSteps({
@@ -73,6 +83,37 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		count: steps.length
 	});
 	const toast = useClaimsToast();
+
+	// when `newClaim` changes, if we have services; load legalBenefits.
+	useEffect(() => {
+		if (newClaim.claimId && newClaim.claimServices.length > 0) {
+			const workingBenefits = cloneDeep(benefits);
+			newClaim.claimServices.forEach((svc) => {
+				// check if we have benefit, if not -- load
+				const svcBenefit: LegalBenefit | undefined = workingBenefits.find(
+					(benefitItem: LegalBenefit) => benefitItem.id === svc.legalBenefitId
+				);
+				if (!svcBenefit) {
+					setIsLoading(true);
+					getLegalBenefitById(svc.legalBenefitId)
+						.then((result: GetLegalBenefitByIdResponse) => {
+							const benefit: BffLegalBenefit | undefined = result.getBenefit();
+							if (benefit) {
+								workingBenefits.push(convertBffLegalBenefitToLocalLegalBenefit(benefit));
+							}
+						})
+						.catch((err) => {
+							console.error(`There was a problem fetching the LegalBenefit: ${svc.legalBenefitId}\n`, err);
+							toast("Error", "There was a problem loading benefit data.", "error");
+						})
+						.finally(() => {
+							setIsLoading(false);
+						});
+				}
+			});
+			setBenefits(workingBenefits);
+		}
+	}, [newClaim]);
 
 	// const handleFetchClaim = async (): Promise<void> => {
 	// 	setIsLoading(true);
@@ -211,6 +252,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 						{activeStep === 2 && (
 							<Billing
 								claimsData={cloneDeep(newClaim)}
+								benefitsData={cloneDeep(benefits)}
 								handleStepPrevious={handlePreviousClick}
 								handleClaimUpdate={handleStepClaimUpdate}
 							/>

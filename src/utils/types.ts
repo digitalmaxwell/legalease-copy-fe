@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { ClaimServiceBillingType, ClaimServiceProvidedFor, ClaimStatus } from "./consts";
+import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition } from "./consts";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -174,6 +174,31 @@ export interface LegalBenefit {
 	id: number;
 	benefitTitle: string;
 	matterBillingCode: string;
+	matterBenefitDescription: string;
+	// caps
+	hourlyRateCap?: string;
+	totalHoursCap?: string;
+	totalAmountCap?: string;
+	raterMaxRateCap?: string;
+
+	matterLimitations: string;
+	paidInFull: boolean;
+	usesPerYear?: number;
+	usesPerYearDefinition?: UsesPerYearDefinition;
+	matterSpecialInstructions: string;
+	providerInstructions?: string;
+	// grouping
+	benefitGroupingId?: number;
+	benefitGroupingTitle?: string;
+	// coverage
+	coversPrimaryMember?: boolean;
+	coversSpouse?: boolean;
+	coversDomesticPartner?: boolean;
+	coversDependantChild?: boolean;
+	coversElderParent?: boolean;
+
+	billingType?: BillingType;
+	lgPolicyId?: number;
 }
 
 export type RecipientOptions = {

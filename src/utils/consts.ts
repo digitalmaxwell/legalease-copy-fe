@@ -42,9 +42,17 @@ export enum ClaimServiceProvidedFor {
 	ElderParent = "Elder Parent"
 }
 
-export enum ClaimServiceBillingType {
-	Flat,
-	Hourly
+export enum BillingType {
+	EstatePlanning = "EstatePlanning",
+	FixedHighValue = "FixedHighValue",
+	FixedLowValue = "FixedLowValue",
+	Hourly = "Hourly",
+	HourlyOrFixed = "HourlyOrFixed"
+}
+
+export enum UsesPerYearDefinition {
+	Total = "Total",
+	PerCoveredPerson = "PerCoveredPerson"
 }
 
 /**

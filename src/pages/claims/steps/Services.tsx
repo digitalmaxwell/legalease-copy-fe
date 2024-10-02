@@ -28,16 +28,11 @@ import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 import { getPolicyIdByMemberId } from "../../../utils/api/members";
 import { listLegalBenefits } from "../../../utils/api/benefits";
 import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
-import {
-	Claim,
-	ClaimService,
-	GroupSelectOption,
-	LegalBenefit as ShortLegalBenefit,
-	RecipientOptions
-} from "../../../utils/types";
+import { convertBffLegalBenefitToLocalLegalBenefit } from "../../../utils/helpers";
+import { Claim, ClaimService, GroupSelectOption, LegalBenefit, RecipientOptions } from "../../../utils/types";
 
 // misc
-import { LegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
+import { LegalBenefit as BffLegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
 import { RpcError } from "grpc-web";
 import useClaimsToast from "../../../hooks/useToast";
 
@@ -73,12 +68,12 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 	// State
 	const [isLoading, setIsLoading] = useState<boolean>(false);
-	const [masterLegalBenefitsList, setMasterLegalBenefitsList] = useState<LegalBenefit[]>();
+	const [masterLegalBenefitsList, setMasterLegalBenefitsList] = useState<BffLegalBenefit[]>();
 	const [matterBillingCodeGroupingIndex, setMatterBillingCodeGroupingIndex] = useState<
 		{ [key: string]: number } | undefined
 	>();
 	const [legalBenefitsList, setLegalBenefitsList] = useState<GroupSelectOption[]>();
-	const [legalBenefit, setLegalBenefit] = useState<ShortLegalBenefit | undefined>();
+	const [legalBenefit, setLegalBenefit] = useState<LegalBenefit | undefined>();
 	const [lgPolicyId, setLgPolicyId] = useState<number>();
 	const [selectedGroupId, setSelectedGroupId] = useState<number>();
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
@@ -137,7 +132,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		let options = { ...currentRecipientOptions };
 		workingCopy.claimServices.forEach((svc) => {
 			const benefit = masterLegalBenefitsList?.filter(
-				(masterBenefit: LegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
+				(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
 			)[0];
 			if (benefit && benefit.getMatterBillingCode() === legalBenefit?.matterBillingCode) {
 				options[svc.serviceProvidedFor] = false;
@@ -174,18 +169,12 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 */
 	const handleSelectChange = (data: MultiValue<{ label: string; value: string }>): void => {
 		setServiceProvidedFor(undefined);
-		const benefitTitle = data[0].label;
 		const matterBillingCode = data[0].value;
 
 		const foundBenefit = masterLegalBenefitsList?.filter(
-			(masterBenefit: LegalBenefit) => masterBenefit.getMatterBillingCode() === matterBillingCode
+			(masterBenefit: BffLegalBenefit) => masterBenefit.getMatterBillingCode() === matterBillingCode
 		)[0];
-		if (foundBenefit)
-			setLegalBenefit({
-				benefitTitle: foundBenefit.getMatterTitle(),
-				id: foundBenefit.getId(),
-				matterBillingCode: foundBenefit.getMatterBillingCode()
-			});
+		if (foundBenefit) setLegalBenefit(convertBffLegalBenefitToLocalLegalBenefit(foundBenefit));
 	};
 
 	/**
@@ -323,7 +312,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		let draftIndex: { [key: string]: number } | undefined = { noop: 0 };
 
 		for (let i = 0; i < masterLegalBenefitsList?.length; i++) {
-			const item: LegalBenefit = masterLegalBenefitsList[i];
+			const item: BffLegalBenefit = masterLegalBenefitsList[i];
 			const benefitsGroupingId = item.getBenefitsGroupingId();
 			const benefitsGroupingTitle = item.getBenefitsGroupingTitle();
 			const matterTitle = item.getMatterTitle();
@@ -347,8 +336,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 						};
 
 			workingCopy.claimServices.forEach((svc) => {
-				const svcBenefit: LegalBenefit = masterLegalBenefitsList.filter(
-					(masterBenefit: LegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
+				const svcBenefit: BffLegalBenefit = masterLegalBenefitsList.filter(
+					(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
 				)[0];
 				if (svcBenefit && svcBenefit.getMatterBillingCode() === matterBillingCode) {
 					options[svc.serviceProvidedFor] = false;
@@ -390,7 +379,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		if (workingCopy.claimServices.length > 0) {
 			const legalBenefitSample = workingCopy.claimServices[0].legalBenefitId;
 			const foundBenefit = masterLegalBenefitsList?.filter(
-				(masterBenefit: LegalBenefit) => masterBenefit.getId() === legalBenefitSample
+				(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === legalBenefitSample
 			)[0];
 
 			if (
@@ -414,7 +403,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 				setIsLoading(true);
 
 				const benefit = masterLegalBenefitsList?.filter(
-					(masterBenefit: LegalBenefit) => masterBenefit.getId() === legalBenefit.id
+					(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === legalBenefit.id
 				)[0];
 
 				if (!benefit) {
@@ -518,7 +507,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 									<Tbody>
 										{workingCopy.claimServices.map((svc: ClaimService, index: number) => {
 											const foundBenefit = masterLegalBenefitsList?.filter(
-												(masterBenefit: LegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
+												(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
 											)[0];
 											return (
 												<Tr>

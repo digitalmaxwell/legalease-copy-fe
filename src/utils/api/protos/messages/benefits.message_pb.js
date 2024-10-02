@@ -23,6 +23,7 @@ var global =
 
 var google_type_decimal_pb = require('../google/type/decimal_pb.js');
 goog.object.extend(proto, google_type_decimal_pb);
+goog.exportSymbol('proto.benefits_messages.BillingTypeEnum', null, global);
 goog.exportSymbol('proto.benefits_messages.GetLegalBenefitByIdRequest', null, global);
 goog.exportSymbol('proto.benefits_messages.GetLegalBenefitByIdResponse', null, global);
 goog.exportSymbol('proto.benefits_messages.LegalBenefit', null, global);
@@ -187,7 +188,9 @@ proto.benefits_messages.LegalBenefit.toObject = function(includeInstance, msg) {
     domesticpartner: jspb.Message.getBooleanFieldWithDefault(msg, 19, false),
     dependantchild: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
     elderparent: jspb.Message.getBooleanFieldWithDefault(msg, 21, false),
-    usesPerYearDefinition: jspb.Message.getFieldWithDefault(msg, 22, 0)
+    usesPerYearDefinition: jspb.Message.getFieldWithDefault(msg, 22, 0),
+    billingtype: jspb.Message.getFieldWithDefault(msg, 23, 0),
+    lgpolicyid: jspb.Message.getFieldWithDefault(msg, 24, 0)
   };
 
   if (includeInstance) {
@@ -315,6 +318,14 @@ proto.benefits_messages.LegalBenefit.deserializeBinaryFromReader = function(msg,
     case 22:
       var value = /** @type {!proto.benefits_messages.UsesPerYearDefinition} */ (reader.readEnum());
       msg.setUsesPerYearDefinition(value);
+      break;
+    case 23:
+      var value = /** @type {!proto.benefits_messages.BillingTypeEnum} */ (reader.readEnum());
+      msg.setBillingtype(value);
+      break;
+    case 24:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setLgpolicyid(value);
       break;
     default:
       reader.skipField();
@@ -500,6 +511,20 @@ proto.benefits_messages.LegalBenefit.serializeBinaryToWriter = function(message,
   if (f != null) {
     writer.writeEnum(
       22,
+      f
+    );
+  }
+  f = /** @type {!proto.benefits_messages.BillingTypeEnum} */ (jspb.Message.getField(message, 23));
+  if (f != null) {
+    writer.writeEnum(
+      23,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 24));
+  if (f != null) {
+    writer.writeInt32(
+      24,
       f
     );
   }
@@ -1065,6 +1090,78 @@ proto.benefits_messages.LegalBenefit.prototype.clearUsesPerYearDefinition = func
  */
 proto.benefits_messages.LegalBenefit.prototype.hasUsesPerYearDefinition = function() {
   return jspb.Message.getField(this, 22) != null;
+};
+
+
+/**
+ * optional BillingTypeEnum billingType = 23;
+ * @return {!proto.benefits_messages.BillingTypeEnum}
+ */
+proto.benefits_messages.LegalBenefit.prototype.getBillingtype = function() {
+  return /** @type {!proto.benefits_messages.BillingTypeEnum} */ (jspb.Message.getFieldWithDefault(this, 23, 0));
+};
+
+
+/**
+ * @param {!proto.benefits_messages.BillingTypeEnum} value
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.setBillingtype = function(value) {
+  return jspb.Message.setField(this, 23, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.clearBillingtype = function() {
+  return jspb.Message.setField(this, 23, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.benefits_messages.LegalBenefit.prototype.hasBillingtype = function() {
+  return jspb.Message.getField(this, 23) != null;
+};
+
+
+/**
+ * optional int32 lgPolicyId = 24;
+ * @return {number}
+ */
+proto.benefits_messages.LegalBenefit.prototype.getLgpolicyid = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 24, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.setLgpolicyid = function(value) {
+  return jspb.Message.setField(this, 24, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.clearLgpolicyid = function() {
+  return jspb.Message.setField(this, 24, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.benefits_messages.LegalBenefit.prototype.hasLgpolicyid = function() {
+  return jspb.Message.getField(this, 24) != null;
 };
 
 
@@ -1645,6 +1742,17 @@ proto.benefits_messages.ListLegalBenefitsResponse.prototype.clearBenefitsList = 
 proto.benefits_messages.UsesPerYearDefinition = {
   TOTAL: 0,
   PER_COVERED_PERSON: 1
+};
+
+/**
+ * @enum {number}
+ */
+proto.benefits_messages.BillingTypeEnum = {
+  ESTATE_PLANNING: 0,
+  FIXED_HIGH_VALUE: 1,
+  FIXED_LOW_VALUE: 2,
+  HOURLY: 3,
+  HOURLY_OR_FIXED: 4
 };
 
 goog.object.extend(exports, proto.benefits_messages);
