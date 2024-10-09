@@ -62,7 +62,7 @@ export const useAuth = (): IAuth => {
 	 * @returns JwtToken object
 	 */
 	const getJwtTokenCookie = (): JwtToken => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		const foundJwtCookie: JwtToken = cookies.get(getEnvValue(EnvKeys.JwtCookieKey));
 		return foundJwtCookie;
 	};
@@ -73,7 +73,7 @@ export const useAuth = (): IAuth => {
 	 * @param value JWT Token string
 	 */
 	const setJwtTokenCookie = (value: string): void => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		// Decode the token so we can get some useful information from it
 		const decodedJwtToken: JwtToken = jwtDecode(value, { header: false });
 		decodedJwtToken.token = value;
@@ -84,7 +84,7 @@ export const useAuth = (): IAuth => {
 	 * Utility function to remove the JWT Token Cookie
 	 */
 	const unsetJwtTokenCookie = (): void => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		cookies.remove(getEnvValue(EnvKeys.JwtCookieKey));
 	};
 
@@ -93,7 +93,7 @@ export const useAuth = (): IAuth => {
 	 * @returns RefreshToken object
 	 */
 	const getRefreshTokenCookie = (): RefreshToken => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		const foundRefreshCookie: RefreshToken = cookies.get(getEnvValue(EnvKeys.RefreshCookieKey));
 		return foundRefreshCookie;
 	};
@@ -103,7 +103,7 @@ export const useAuth = (): IAuth => {
 	 * @param value RefreshToken object
 	 */
 	const setRefreshTokenCookie = (value: RefreshToken): void => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		cookies.set(getEnvValue(EnvKeys.RefreshCookieKey), value);
 	};
 
@@ -111,7 +111,7 @@ export const useAuth = (): IAuth => {
 	 * Utility function to remove the Refresh Token Cookie
 	 */
 	const unsetRefreshTokenCookie = (): void => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		cookies.remove(getEnvValue(EnvKeys.RefreshCookieKey));
 	};
 
@@ -120,7 +120,7 @@ export const useAuth = (): IAuth => {
 	 * @returns User object
 	 */
 	const getUserCookie = (): User => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		const foundUser: User = cookies.get(getEnvValue(EnvKeys.UserCookieKey));
 		return foundUser;
 	};
@@ -130,7 +130,7 @@ export const useAuth = (): IAuth => {
 	 * @param value User object
 	 */
 	const setUserCookie = (value: User): void => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		cookies.set(getEnvValue(EnvKeys.UserCookieKey), value);
 	};
 
@@ -138,7 +138,7 @@ export const useAuth = (): IAuth => {
 	 * Utility function to remove the User Cookie
 	 */
 	const unsetUserCookie = (): void => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		cookies.remove(getEnvValue(EnvKeys.UserCookieKey));
 	};
 
@@ -289,7 +289,7 @@ export const useAuth = (): IAuth => {
 	 * Utility function to remove all Cookies
 	 */
 	const removeCookies = (): void => {
-		const cookies = new Cookies(null);
+		const cookies = new Cookies(null, { path: "/" });
 		cookieKeys.forEach((key: string) => cookies.remove(key));
 	};
 

@@ -126,7 +126,7 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 					<Button
 						type="submit"
 						data-testid="submit-login"
-						variant="mainOrange"
+						colorScheme="orange"
 						mt={5}
 						isLoading={isLoading}
 						onClick={() => handleLogin()}>

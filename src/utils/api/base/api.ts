@@ -49,10 +49,14 @@ class AuthInterceptor {
 			.then((response: any) => response)
 			.catch(async (e: RpcError) => {
 				if (e.code === 16) {
-					const cookies = new Cookies(null);
+					const cookies = new Cookies(null, { path: "/" });
 					// get current cookie data
 					const foundUser: User = cookies.get(getEnvValue(EnvKeys.UserCookieKey));
 					const foundRefreshToken: RefreshToken = cookies.get(getEnvValue(EnvKeys.RefreshCookieKey));
+
+					const cookieKeys: Array<string> = Object.values(EnvKeys)
+						.map((k: string | EnvKeys) => getEnvValue(k as EnvKeys))
+						.filter((k: string) => k.length !== 0);
 
 					try {
 						if (!foundUser || !foundRefreshToken) {
@@ -85,6 +89,14 @@ class AuthInterceptor {
 						return invoker(request);
 					} catch (err) {
 						console.log(err);
+
+						// remove cookies
+						cookieKeys.forEach((k) => {
+							cookies.remove(k);
+						});
+
+						// refirect to login page
+						window.location.replace("/login");
 						throw err;
 					}
 				} else {
