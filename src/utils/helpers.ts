@@ -89,10 +89,6 @@ export const initEmptyClaim = (): Claim => {
 	// 		{
 	// 			claimId: 1,
 	// 			legalBenefitId: 1,
-	// 			// legalBenefit: {
-	// 			// 	benefitTitle: "Bins Flat",
-	// 			// 	matterBillingCode: "522M"
-	// 			// },
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
 	// 			serviceId: 111,
 	// 			billing: [],
@@ -108,10 +104,6 @@ export const initEmptyClaim = (): Claim => {
 	// 		{
 	// 			claimId: 1,
 	// 			legalBenefitId: 2,
-	// 			// legalBenefit: {
-	// 			// 	benefitTitle: "Dustin Terrace",
-	// 			// 	matterBillingCode: "474M"
-	// 			// },
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
 	// 			serviceId: 222,
 	// 			billing: [],
@@ -133,10 +125,6 @@ export const initEmptyClaim = (): Claim => {
 	// 		{
 	// 			claimId: 1,
 	// 			legalBenefitId: 3,
-	// 			// legalBenefit: {
-	// 			// 	benefitTitle: "Gislason Lodge",
-	// 			// 	matterBillingCode: "796M"
-	// 			// },
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
 	// 			serviceId: 333,
 	// 			billing: [],

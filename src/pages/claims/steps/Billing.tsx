@@ -28,6 +28,7 @@ import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 import currency from "currency.js";
 import { MdDelete, MdAdd, MdInfoOutline } from "react-icons/md";
 import { BillingProviderType } from "../../../utils/api/protos/messages/claims.message_pb";
+import { BillingType } from "../../../utils/consts";
 
 interface BillingProps {
 	/**
@@ -73,8 +74,8 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		BillingProviderType.ATTORNEY
 	]);
 	const [hours, setHours] = useState<Array<string>>([]);
-	const [networkHourlyRate, setNetworkHourlyRate] = useState<Array<string>>([]);
-	const [standardHourlyRate, setStandardHourlyRate] = useState<Array<string>>([]);
+	const [networkRate, setNetworkRate] = useState<Array<string>>([]);
+	const [standardRate, setStandardRate] = useState<Array<string>>([]);
 
 	const formatDecimal = (val: string) => {
 		return val !== "0" && val.length ? val : "";
@@ -111,28 +112,38 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		handleClaimUpdate(workingCopyClone);
 	};
 
-	const onDisabledAddHourlyRow = (svcIdx: number) => {
-		if (networkHourlyRate[svcIdx] && standardHourlyRate[svcIdx] && hours[svcIdx]) return false;
+	const onDisabledAddRow = (svcIdx: number) => {
+		const legalBenefit = getLegalBenefit(workingCopy.claimServices[svcIdx].legalBenefitId);
+		if (legalBenefit?.billingType === BillingType.Hourly) {
+			if (networkRate[svcIdx] && standardRate[svcIdx] && hours[svcIdx]) return false;
+		} else {
+			if (networkRate[svcIdx] && standardRate[svcIdx]) return false;
+		}
 		return true;
 	};
 
-	const onAddHourlyRow = (svcIdx: number) => {
+	const onAddRow = (svcIdx: number) => {
 		if (workingCopy.claimId && workingCopy.claimServices.length) {
 			const workingCopyClone: Claim = cloneDeep(workingCopy);
+			const legalBenefit = getLegalBenefit(workingCopyClone.claimServices[svcIdx].legalBenefitId);
 			let rates: ClaimServiceBillingRate = {
-				discountedRate: networkHourlyRate[svcIdx],
-				standardRate: standardHourlyRate[svcIdx],
-				hours: hours[svcIdx]
+				discountedRate: networkRate[svcIdx],
+				standardRate: standardRate[svcIdx]
 			};
 			let newBillingItem: ClaimServiceBilling = {};
-			if (attorneyOrParalegal[svcIdx] === BillingProviderType.PARALEGAL) {
-				newBillingItem.hourly = {
-					paralegal: rates
-				};
+			if (legalBenefit?.billingType === BillingType.Hourly) {
+				rates.hours = hours[svcIdx];
+				if (attorneyOrParalegal[svcIdx] === BillingProviderType.PARALEGAL) {
+					newBillingItem.hourly = {
+						paralegal: rates
+					};
+				} else {
+					newBillingItem.hourly = {
+						attorney: rates
+					};
+				}
 			} else {
-				newBillingItem.hourly = {
-					attorney: rates
-				};
+				newBillingItem.flat = rates;
 			}
 			if (workingCopyClone.claimServices[svcIdx].billing) {
 				workingCopyClone.claimServices[svcIdx].billing?.push(newBillingItem);
@@ -142,13 +153,13 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			setWorkingCopy(workingCopyClone);
 
 			// reset form
-			const nextNetworkHourlyRate = cloneDeep(networkHourlyRate);
-			nextNetworkHourlyRate[svcIdx] = "";
-			setNetworkHourlyRate(nextNetworkHourlyRate);
+			const nextNetworkRate = cloneDeep(networkRate);
+			nextNetworkRate[svcIdx] = "";
+			setNetworkRate(nextNetworkRate);
 
-			const nextStandardHourlyRate = cloneDeep(standardHourlyRate);
-			nextStandardHourlyRate[svcIdx] = "";
-			setStandardHourlyRate(nextStandardHourlyRate);
+			const nextStandardRate = cloneDeep(standardRate);
+			nextStandardRate[svcIdx] = "";
+			setStandardRate(nextStandardRate);
 
 			const nextHours = cloneDeep(hours);
 			nextHours[svcIdx] = "";
@@ -160,7 +171,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		}
 	};
 
-	const onDeleteHourlyRow = (svcIdx: number, billingIdx: number) => {
+	const onDeleteRow = (svcIdx: number, billingIdx: number) => {
 		if (workingCopy.claimId && workingCopy.claimServices.length) {
 			const workingCopyClone: Claim = cloneDeep(workingCopy);
 			workingCopyClone.claimServices[svcIdx].billing?.splice(billingIdx, 1);
@@ -181,16 +192,16 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		setHours(nextHours);
 	};
 
-	const onNetworkHourlyChange = (value: string, svcIdx: number) => {
-		const nextNetworkinHourlyRate = cloneDeep(networkHourlyRate);
-		nextNetworkinHourlyRate[svcIdx] = value;
-		setNetworkHourlyRate(nextNetworkinHourlyRate);
+	const onNetworkChange = (value: string, svcIdx: number) => {
+		const nextNetworkRate = cloneDeep(networkRate);
+		nextNetworkRate[svcIdx] = value;
+		setNetworkRate(nextNetworkRate);
 	};
 
-	const onStandardHourlyChange = (value: string, svcIdx: number) => {
-		const nextStandardHourlyRate = cloneDeep(standardHourlyRate);
-		nextStandardHourlyRate[svcIdx] = value;
-		setStandardHourlyRate(nextStandardHourlyRate);
+	const onStandardChange = (value: string, svcIdx: number) => {
+		const nextStandardRate = cloneDeep(standardRate);
+		nextStandardRate[svcIdx] = value;
+		setStandardRate(nextStandardRate);
 	};
 
 	const onOtherNonCoveredFees = (value: string) => {
@@ -266,11 +277,17 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		setMarketValue(marketValueTotal.format());
 	}, [totalNetworkCost, totalStandardCost, otherNonCoveredFees, otherNonCoveredServicesHours]);
 
+	const isHourlyOnly = workingCopy.claimServices.every((svc) => {
+		const currentBenefit = getLegalBenefit(svc.legalBenefitId);
+		return currentBenefit?.billingType === BillingType.Hourly;
+	});
+
 	return (
 		<>
 			<Accordion defaultIndex={[0]}>
 				{workingCopy.claimServices.map((svc: ClaimService, svcIdx: number) => {
 					const currentBenefit = getLegalBenefit(svc.legalBenefitId);
+					const isHourly = currentBenefit?.billingType === BillingType.Hourly;
 					return (
 						<AccordionItem>
 							<h2>
@@ -283,13 +300,17 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 							</h2>
 							<AccordionPanel pb={4}>
 								<TableContainer>
-									<Table variant="simple">
+									<Table size="sm">
 										<Thead>
 											<Tr>
-												<Th minWidth="20%">Provider Type</Th>
-												<Th minWidth="20%">Hours</Th>
-												<Th minWidth="20%">Network Rate</Th>
-												<Th minWidth="20%">
+												{isHourly && (
+													<>
+														<Th>Provider Type</Th>
+														<Th>Hours</Th>
+													</>
+												)}
+												<Th>Network Rate</Th>
+												<Th>
 													Standard Rate{" "}
 													<Tooltip
 														label="Standard hourly rate that would be charged to a client with no Legal Plan."
@@ -301,81 +322,91 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 														</span>
 													</Tooltip>
 												</Th>
-												<Th minWidth="20%">Action</Th>
+												<Th>Action</Th>
 											</Tr>
 										</Thead>
 										<Tbody>
 											{svc.billing?.map((billingItem, billingIdx) => (
 												<Tr>
+													{isHourly && (
+														<>
+															<Td>
+																<DetailField
+																	displayValue={parseProviderType(
+																		billingItem.hourly?.attorney
+																			? BillingProviderType.ATTORNEY
+																			: BillingProviderType.PARALEGAL
+																	)}
+																	isEdit={false}
+																	type="string"
+																/>
+															</Td>
+															<Td>
+																<DetailField
+																	displayValue={
+																		billingItem.hourly?.attorney?.hours || billingItem.hourly?.paralegal?.hours
+																	}
+																	isEdit={false}
+																	type="decimal"
+																/>
+															</Td>
+														</>
+													)}
 													<Td>
 														<DetailField
-															displayValue={parseProviderType(
-																billingItem.hourly?.attorney
-																	? BillingProviderType.ATTORNEY
-																	: BillingProviderType.PARALEGAL
-															)}
-															isEdit={false}
-															type="string"
-														/>
-													</Td>
-													<Td>
-														<DetailField
-															displayValue={billingItem.hourly?.attorney?.hours || billingItem.hourly?.paralegal?.hours}
+															displayValue={`$${isHourly ? billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate : billingItem.flat?.discountedRate}`}
 															isEdit={false}
 															type="decimal"
 														/>
 													</Td>
 													<Td>
 														<DetailField
-															displayValue={`$${billingItem.hourly?.attorney?.discountedRate || billingItem.hourly?.paralegal?.discountedRate}`}
+															displayValue={`$${isHourly ? billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate : billingItem.flat?.standardRate}`}
 															isEdit={false}
 															type="decimal"
 														/>
 													</Td>
 													<Td>
-														<DetailField
-															displayValue={`$${billingItem.hourly?.attorney?.standardRate || billingItem.hourly?.paralegal?.standardRate}`}
-															isEdit={false}
-															type="decimal"
-														/>
-													</Td>
-													<Td>
-														<Button onClick={() => onDeleteHourlyRow(svcIdx, billingIdx)} leftIcon={<MdDelete />}>
+														<Button onClick={() => onDeleteRow(svcIdx, billingIdx)} leftIcon={<MdDelete />}>
 															Remove
 														</Button>
 													</Td>
 												</Tr>
 											))}
 											<Tr>
-												<Td>
-													<DetailField
-														type="select"
-														isDeleteable={true}
-														isEdit={true}
-														displayValue={parseProviderType(attorneyOrParalegal[svcIdx])}
-														onTextChange={(event) => onBillingProviderTypeChange(event.target.value, svcIdx)}
-														values={{ attorney: "Attorney", paralegal: "Paralegal" }}
-														allowNew={false}
-														isDisabled={false}
-													/>
-												</Td>
-												<Td>
-													<DetailField
-														displayValue="Hours"
-														isEdit={true}
-														type="decimal"
-														value={formatDecimal(hours[svcIdx] ?? "")}
-														onDecimalChange={(v) => onHoursChange(v, svcIdx)}
-														precision={2}
-													/>
-												</Td>
+												{isHourly && (
+													<>
+														<Td>
+															<DetailField
+																type="select"
+																isDeleteable={true}
+																isEdit={true}
+																displayValue={parseProviderType(attorneyOrParalegal[svcIdx])}
+																onTextChange={(event) => onBillingProviderTypeChange(event.target.value, svcIdx)}
+																values={{ attorney: "Attorney", paralegal: "Paralegal" }}
+																allowNew={false}
+																isDisabled={false}
+															/>
+														</Td>
+														<Td>
+															<DetailField
+																displayValue="Hours"
+																isEdit={true}
+																type="decimal"
+																value={formatDecimal(hours[svcIdx] ?? "")}
+																onDecimalChange={(v) => onHoursChange(v, svcIdx)}
+																precision={2}
+															/>
+														</Td>
+													</>
+												)}
 												<Td>
 													<DetailField
 														displayValue="Network Hourly Rate"
 														isEdit={true}
 														type="decimal"
-														value={formatMoney(networkHourlyRate[svcIdx] ?? "")}
-														onDecimalChange={(v) => onNetworkHourlyChange(v, svcIdx)}
+														value={formatMoney(networkRate[svcIdx] ?? "")}
+														onDecimalChange={(v) => onNetworkChange(v, svcIdx)}
 														precision={2}
 													/>
 												</Td>
@@ -384,16 +415,16 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 														displayValue="Standard Hourly Rate"
 														isEdit={true}
 														type="decimal"
-														value={formatMoney(standardHourlyRate[svcIdx] ?? "")}
-														onDecimalChange={(v) => onStandardHourlyChange(v, svcIdx)}
+														value={formatMoney(standardRate[svcIdx] ?? "")}
+														onDecimalChange={(v) => onStandardChange(v, svcIdx)}
 														precision={2}
 													/>
 												</Td>
 												<Td>
 													<Button
-														onClick={() => onAddHourlyRow(svcIdx)}
+														onClick={() => onAddRow(svcIdx)}
 														leftIcon={<MdAdd />}
-														isDisabled={onDisabledAddHourlyRow(svcIdx)}>
+														isDisabled={onDisabledAddRow(svcIdx)}>
 														Add
 													</Button>
 												</Td>
@@ -407,9 +438,11 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 				})}
 			</Accordion>
 			<HStack spacing={12} paddingTop={8} paddingBottom={8} justifyContent={"space-around"}>
-				<DetailRow label="Total Hours" key="1">
-					<DetailField displayValue={totalHours} isEdit={false} type="decimal" />
-				</DetailRow>
+				{isHourlyOnly && (
+					<DetailRow label="Total Hours" key="1">
+						<DetailField displayValue={totalHours} isEdit={false} type="decimal" />
+					</DetailRow>
+				)}
 				<DetailRow label="Total Network Cost" key="2">
 					<DetailField displayValue={totalNetworkCost} isEdit={false} type="decimal" />
 				</DetailRow>
