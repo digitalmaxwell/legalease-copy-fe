@@ -33,7 +33,13 @@ import {
 	Billing,
 	BillingFlat,
 	BillingHourly,
-	BillingProviderType
+	BillingProviderType,
+	DeleteServiceResponse,
+	DeleteServiceRequest,
+	DeleteBillingResponse,
+	DeleteBillingRequest,
+	DeleteBillingsResponse,
+	DeleteBillingsRequest
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
@@ -301,6 +307,40 @@ export const postUncancelClaim = async (claimsId: number): Promise<UncancelClaim
 	return client
 		.uncancel(request, {})
 		.then((response: UncancelClaimResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const deleteService = async (claim_id: number, service_id: number): Promise<DeleteServiceResponse> => {
+	const token: string = getApiToken();
+
+	const request: DeleteServiceRequest = new DeleteServiceRequest();
+	request.setClaimId(claim_id);
+	request.setClaimServiceId(service_id);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.deleteService(request, {})
+		.then((response: DeleteServiceResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const deleteBillings = async (claim_id: number, billing_ids: Array<number>): Promise<DeleteBillingsResponse> => {
+	const token: string = getApiToken();
+
+	const request: DeleteBillingsRequest = new DeleteBillingsRequest();
+	request.setClaimId(claim_id);
+	request.setBillingIdsList(billing_ids);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.deleteBillings(request, {})
+		.then((response: DeleteBillingsResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

@@ -7,7 +7,7 @@ import DataCard from "../../../shared/DataCard/DataCard";
 import { ClaimStatus, emptyFunc } from "../../../utils/consts";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField from "../../../shared/DetailElement/DetailField";
-import { Claim, ClaimDocument, ClaimService } from "../../../utils/types";
+import { Claim, ClaimDocument, ClaimService, ClaimServiceBilling } from "../../../utils/types";
 import useClaimsToast from "../../../hooks/useToast";
 import {
 	getClaim,
@@ -245,7 +245,57 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 	};
 
 	const getBilling = (): ReactElement => {
-		return <>Soon&trade;</>;
+		if (foundClaim && foundClaim.claimServices.length > 0) {
+			return (
+				<>
+					{foundClaim.claimServices.map((svc: ClaimService) => (
+						<DetailRow label={`Service: ${svc.serviceId} - ${svc.serviceProvidedFor}`}>
+							<ul>
+								{svc.billing &&
+									svc.billing.map((billing: ClaimServiceBilling) => {
+										return (
+											<>
+												<li>${billing.id}</li>
+												<li>${billing.claimId}</li>
+												<li>${billing.serviceId}</li>
+												{billing.flat && (
+													<DetailRow label={"Flat Billing"}>
+														<ul>
+															<li>${billing.flat.standardRate}</li>
+															<li>${billing.flat.discountedRate}</li>
+															<li>${billing.flat.hours}</li>
+														</ul>
+													</DetailRow>
+												)}
+												{billing.hourly && (
+													<DetailRow label={"Hourly Billing"}>
+														<ul>
+															{billing.hourly.attorney && (
+																<>
+																	<li>${billing.hourly.attorney.standardRate}</li>
+																	<li>${billing.hourly.attorney.discountedRate}</li>
+																	<li>${billing.hourly.attorney.hours}</li>
+																</>
+															)}
+															{billing.hourly.paralegal && (
+																<>
+																	<li>${billing.hourly.paralegal.standardRate}</li>
+																	<li>${billing.hourly.paralegal.discountedRate}</li>
+																	<li>${billing.hourly.paralegal.hours}</li>
+																</>
+															)}
+														</ul>
+													</DetailRow>
+												)}
+											</>
+										);
+									})}
+							</ul>
+						</DetailRow>
+					))}
+				</>
+			);
+		} else return <>There is no Billing Data to display...</>;
 	};
 
 	const getMenuList = (): ReactElement => {

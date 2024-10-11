@@ -419,6 +419,9 @@ export namespace UpsertServiceResponse {
 }
 
 export class DeleteServiceRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): DeleteServiceRequest;
+
   getClaimServiceId(): number;
   setClaimServiceId(value: number): DeleteServiceRequest;
 
@@ -432,6 +435,7 @@ export class DeleteServiceRequest extends jspb.Message {
 
 export namespace DeleteServiceRequest {
   export type AsObject = {
+    claimId: number,
     claimServiceId: number,
   }
 }
@@ -491,8 +495,11 @@ export namespace UpsertBillingResponse {
 }
 
 export class DeleteBillingRequest extends jspb.Message {
-  getId(): number;
-  setId(value: number): DeleteBillingRequest;
+  getClaimId(): number;
+  setClaimId(value: number): DeleteBillingRequest;
+
+  getBillingId(): number;
+  setBillingId(value: number): DeleteBillingRequest;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): DeleteBillingRequest.AsObject;
@@ -504,7 +511,8 @@ export class DeleteBillingRequest extends jspb.Message {
 
 export namespace DeleteBillingRequest {
   export type AsObject = {
-    id: number,
+    claimId: number,
+    billingId: number,
   }
 }
 
@@ -518,6 +526,44 @@ export class DeleteBillingResponse extends jspb.Message {
 }
 
 export namespace DeleteBillingResponse {
+  export type AsObject = {
+  }
+}
+
+export class DeleteBillingsRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): DeleteBillingsRequest;
+
+  getBillingIdsList(): Array<number>;
+  setBillingIdsList(value: Array<number>): DeleteBillingsRequest;
+  clearBillingIdsList(): DeleteBillingsRequest;
+  addBillingIds(value: number, index?: number): DeleteBillingsRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DeleteBillingsRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: DeleteBillingsRequest): DeleteBillingsRequest.AsObject;
+  static serializeBinaryToWriter(message: DeleteBillingsRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DeleteBillingsRequest;
+  static deserializeBinaryFromReader(message: DeleteBillingsRequest, reader: jspb.BinaryReader): DeleteBillingsRequest;
+}
+
+export namespace DeleteBillingsRequest {
+  export type AsObject = {
+    claimId: number,
+    billingIdsList: Array<number>,
+  }
+}
+
+export class DeleteBillingsResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DeleteBillingsResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: DeleteBillingsResponse): DeleteBillingsResponse.AsObject;
+  static serializeBinaryToWriter(message: DeleteBillingsResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DeleteBillingsResponse;
+  static deserializeBinaryFromReader(message: DeleteBillingsResponse, reader: jspb.BinaryReader): DeleteBillingsResponse;
+}
+
+export namespace DeleteBillingsResponse {
   export type AsObject = {
   }
 }
