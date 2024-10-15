@@ -39,6 +39,49 @@ export class CasesServiceClient {
     this.options_ = options;
   }
 
+  methodDescriptorGet = new grpcWeb.MethodDescriptor(
+    '/cases_api.CasesService/Get',
+    grpcWeb.MethodType.UNARY,
+    messages_cases_message_pb.GetCaseRequest,
+    messages_cases_message_pb.GetCaseResponse,
+    (request: messages_cases_message_pb.GetCaseRequest) => {
+      return request.serializeBinary();
+    },
+    messages_cases_message_pb.GetCaseResponse.deserializeBinary
+  );
+
+  get(
+    request: messages_cases_message_pb.GetCaseRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_cases_message_pb.GetCaseResponse>;
+
+  get(
+    request: messages_cases_message_pb.GetCaseRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_cases_message_pb.GetCaseResponse) => void): grpcWeb.ClientReadableStream<messages_cases_message_pb.GetCaseResponse>;
+
+  get(
+    request: messages_cases_message_pb.GetCaseRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_cases_message_pb.GetCaseResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/cases_api.CasesService/Get',
+        request,
+        metadata || {},
+        this.methodDescriptorGet,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/cases_api.CasesService/Get',
+    request,
+    metadata || {},
+    this.methodDescriptorGet);
+  }
+
   methodDescriptorSearch = new grpcWeb.MethodDescriptor(
     '/cases_api.CasesService/Search',
     grpcWeb.MethodType.UNARY,

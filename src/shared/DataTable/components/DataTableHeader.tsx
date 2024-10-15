@@ -130,6 +130,9 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 						onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleBulkSelect(event.target.checked)}
 					/>
 				</Td>
+				<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
+					<></>
+				</Td>
 				{columns.map((column) => (
 					<Td
 						key={column.id}

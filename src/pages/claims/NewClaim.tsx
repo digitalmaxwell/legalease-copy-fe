@@ -1,4 +1,4 @@
-import { FunctionComponent, ReactElement, useEffect, useState } from "react";
+import { FunctionComponent, ReactElement, useEffect, useRef, useState } from "react";
 import {
 	Box,
 	StepIcon,
@@ -49,6 +49,7 @@ import {
 import useClaimsToast from "../../hooks/useToast";
 
 import { SpecialStep, StepInfoWrapper, StepInfoTitle, StepInfoDescription } from "./NewClaim.styles";
+import { useParams } from "react-router-dom";
 
 // @TODO: This needs to expand to accept a Draft claim
 interface NewClaimProps {}
@@ -78,11 +79,13 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	const [benefits, setBenefits] = useState<LegalBenefit[]>([]);
 
 	// Hooks
+	const { id } = useParams();
 	const { activeStep, setActiveStep } = useSteps({
 		index: 0,
 		count: steps.length
 	});
 	const toast = useClaimsToast();
+	const isFirstPass = useRef(true);
 
 	// when `newClaim` changes, if we have services; load legalBenefits.
 	useEffect(() => {
@@ -115,26 +118,21 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		}
 	}, [newClaim]);
 
-	// const handleFetchClaim = async (): Promise<void> => {
-	// 	setIsLoading(true);
+	const handleFetchClaim = async (claimId: number): Promise<void> => {
+		setIsLoading(true);
 
-	// 	if (newClaim.claimId) {
-	// 		getClaim(newClaim.claimId)
-	// 			.then((result: ClaimsGetResponse) => {
-	// 				const responseClaim: BffClaim | undefined = result.getClaim();
-	// 				if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
-	// 			})
-	// 			.catch((err) => {
-	// 				console.error("There was a problem fetching the Claim\n", err);
-	// 				toast("Error", "There was a problem processing the Claim", "error");
-	// 			})
-	// 			.finally(() => setIsLoading(false));
-	// 	} else {
-	// 		console.error("Attempting to Fetch Claim with no ID");
-	// 		toast("Error", "There was a problem fetching the Claim", "error");
-	// 		setIsLoading(false);
-	// 	}
-	// };
+		getClaim(claimId)
+			.then((result: ClaimsGetClaimResponse) => {
+				const responseClaim: BffClaim | undefined = result.getClaim();
+				if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
+				setActiveStep(0);
+			})
+			.catch((err) => {
+				console.error("There was a problem fetching the Claim\n", err);
+				toast("Error", "There was a problem processing the Claim", "error");
+			})
+			.finally(() => setIsLoading(false));
+	};
 
 	/**
 	 * Handles upserting the partial Claim via the BFF
@@ -167,7 +165,6 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		if (newClaim.claimId) {
 			postAssociateDocs(newClaim.claimId, serviceId, bytes, newFile)
 				.then(async (response: ClaimsAssociateDocsResponse) => {
-					console.log(response);
 					// await handleFetchClaim();
 				})
 				.catch((err) => {
@@ -212,6 +209,16 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 		// Do something
 		console.log("submitted");
 	};
+
+	useEffect(() => {
+		if (id && !newClaim.claimId?.toString()) {
+			if (isFirstPass.current) {
+				isFirstPass.current = false;
+				setActiveStep(-1);
+				handleFetchClaim(parseInt(id));
+			}
+		}
+	}, []);
 
 	return (
 		<>

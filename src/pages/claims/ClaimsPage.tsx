@@ -16,7 +16,7 @@ import { getCacheKeyObject } from "../../shared/DataTable/hooks/useSearchParams"
 import useClaimsToast from "../../hooks/useToast";
 
 // Utils
-import { DataTableColumn, PaginatedApiResponse, PaginationResponse } from "../../utils/types";
+import { DataTableColumn, KVP, PaginatedApiResponse, PaginationResponse } from "../../utils/types";
 import { dummyPaginatedApiResponse } from "../../utils/consts";
 import { getClaimsList } from "../../utils/api/claims";
 
@@ -50,7 +50,8 @@ const columns: Array<DataTableColumn> = [
 		isSelectable: true,
 		linkable: true,
 		isSortable: true,
-		valueMap: (claimId: number) => <LinkableTableCell To={`/claim/${claimId}/detail`} Contents={claimId} />
+		allData: true,
+		valueMap: (claim: KVP) => <LinkableTableCell To={`/claim/${claim["id"]}/detail`} Contents={claim["id"]} />
 	},
 	{
 		header: "Case ID",

@@ -128,3 +128,41 @@ export namespace CaseSearchResponse {
   }
 }
 
+export class GetCaseRequest extends jspb.Message {
+  getCaseId(): number;
+  setCaseId(value: number): GetCaseRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCaseRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCaseRequest): GetCaseRequest.AsObject;
+  static serializeBinaryToWriter(message: GetCaseRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCaseRequest;
+  static deserializeBinaryFromReader(message: GetCaseRequest, reader: jspb.BinaryReader): GetCaseRequest;
+}
+
+export namespace GetCaseRequest {
+  export type AsObject = {
+    caseId: number,
+  }
+}
+
+export class GetCaseResponse extends jspb.Message {
+  getCase(): Case | undefined;
+  setCase(value?: Case): GetCaseResponse;
+  hasCase(): boolean;
+  clearCase(): GetCaseResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCaseResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCaseResponse): GetCaseResponse.AsObject;
+  static serializeBinaryToWriter(message: GetCaseResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCaseResponse;
+  static deserializeBinaryFromReader(message: GetCaseResponse, reader: jspb.BinaryReader): GetCaseResponse;
+}
+
+export namespace GetCaseResponse {
+  export type AsObject = {
+    pb_case?: Case.AsObject,
+  }
+}
+

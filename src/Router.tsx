@@ -11,25 +11,41 @@ import ClaimsPage from "./pages/claims/ClaimsPage";
 import NewClaim from "./pages/claims/NewClaim";
 import ClaimsDetail from "./pages/claims/detail/Detail";
 
+enum RouterPathMapping {
+	Root = "/",
+	Index = "/index",
+	Login = "/login",
+	Error = "/error",
+	ClaimsIndexDefault = "/claims",
+	ClaimsTab = "/claims/:tab",
+	ClaimsNew = "/claim/new",
+	ClaimsNewResume = "/claim/new/:id",
+	ClaimsDetail = "/claim/:id/detail"
+}
+
 function Router() {
 	return (
 		<BrowserRouter>
 			<Routes>
 				<Route element={<PrivateRoute />}>
-					<Route path={"/"} element={<Navigate to={"/index"} />} />
-					<Route path={"/index"} element={<IndexPage />} />
+					<Route path={RouterPathMapping.Root} element={<Navigate to={"/index"} />} />
+					<Route path={RouterPathMapping.Index} element={<IndexPage />} />
 
 					{/* <Route path={"/claims"} element={<Navigate to={"/claims/duetoday"} replace={true} />} />
 					<Route path={"/claims/:tab"} element={<ClaimsPage />} />
 					<Route path={"/claim/new"} element={<NewClaim />} /> */}
 				</Route>
-				<Route path={"/login"} element={<LoginPage />} />
-				<Route path={"/error"} element={<FatalErrorPage />} />
+				<Route path={RouterPathMapping.Login} element={<LoginPage />} />
+				<Route path={RouterPathMapping.Error} element={<FatalErrorPage />} />
 
-				<Route path={"/claims"} element={<Navigate to={"/claims/duetoday"} replace={true} />} />
-				<Route path={"/claims/:tab"} element={<ClaimsPage />} />
-				<Route path={"/claim/new"} element={<NewClaim />} />
-				<Route path={"/claim/:id/detail"} element={<ClaimsDetail />} />
+				<Route
+					path={RouterPathMapping.ClaimsIndexDefault}
+					element={<Navigate to={"/claims/duetoday"} replace={true} />}
+				/>
+				<Route path={RouterPathMapping.ClaimsTab} element={<ClaimsPage />} />
+				<Route path={RouterPathMapping.ClaimsNew} element={<NewClaim />} />
+				<Route path={RouterPathMapping.ClaimsNewResume} element={<NewClaim />} />
+				<Route path={RouterPathMapping.ClaimsDetail} element={<ClaimsDetail />} />
 			</Routes>
 		</BrowserRouter>
 	);

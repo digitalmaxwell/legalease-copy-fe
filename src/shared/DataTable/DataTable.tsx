@@ -65,6 +65,13 @@ interface DataTableProps {
 	shouldShowDisabled?: boolean;
 
 	/**
+	 * Should the table display the column for context-specific actions?
+	 * Defaults to FALSE
+	 * NOTE: Enabling this requires providing the contents of the <Menu /> component
+	 */
+	shouldShowActionsMenu?: boolean;
+
+	/**
 	 * Should the Table display the Advanced Search Toggle?
 	 * Defaults to TRUE
 	 * TODO: Remove this when Advanced Search implementation is finished
@@ -93,6 +100,13 @@ interface DataTableProps {
 	 * @param clearSelectedRows Delegate to handle clearing the selected rows
 	 */
 	customSelectedActions?: (selectedRows: Array<KVP>, clearSelectedRows: () => void) => ReactElement;
+
+	/**
+	 * Handles providing the contents for the Actions Menu column if the feature is enabled
+	 * @param currentRow
+	 * @returns
+	 */
+	customActionsMenuContents?: (currentRow: KVP) => ReactElement | undefined;
 
 	/**
 	 * Optional Validation function. If the consumer's model requires validation on certain
@@ -162,10 +176,12 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 		shouldShowTableContainer = true,
 		shouldAllowExport = true,
 		shouldShowDisabled = false,
+		shouldShowActionsMenu = false,
 		// advancedSearchEnabled = true,
 		refetchTrigger,
 		// exportHandler,
 		customSelectedActions,
+		customActionsMenuContents,
 		modelValidation
 	} = props;
 	const [searchModel, setSearchModel] = useState<KVP>(mapColumnsToSearchParams(columns, existingParams));
@@ -330,9 +346,11 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 							<DataTableRow
 								key={`datatable-${row.id}`}
 								isSelected={isRowSelected(row)}
+								isActionMenuAvailable={shouldShowActionsMenu}
 								row={row}
 								columns={columns}
 								updateSelected={handleSelectUpdate}
+								getActionMenuContents={customActionsMenuContents}
 							/>
 						))}
 					</Tbody>

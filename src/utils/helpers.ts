@@ -235,7 +235,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 	};
 
 	// For development purposes, please fill this out later
-	return merge(initEmptyClaim(), convertedClaim);
+	const retVal = merge(initEmptyClaim(), convertedClaim);
+	return retVal;
 };
 
 export const convertBffLegalBenefitToLocalLegalBenefit = (bffBenefit: BffLegalBenefit): LegalBenefit => {

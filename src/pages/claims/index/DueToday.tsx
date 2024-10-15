@@ -1,15 +1,17 @@
 import { FunctionComponent, ReactElement } from "react";
-import { Button } from "@chakra-ui/react";
+import { Button, MenuItem, MenuList } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 
 // Components
 import DataTable from "../../../shared/DataTable/DataTable";
 
 // Utils
-import { PaginatedApiResponse, DataTableColumn, SortDirection } from "../../../utils/types";
+import { PaginatedApiResponse, DataTableColumn, SortDirection, KVP } from "../../../utils/types";
 
 // Hooks
 import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
+import { ClaimStatus } from "../../../utils/consts";
+import { getClaimStatusFromString } from "../../../utils/helpers";
 
 interface DueTodayProps {
 	claimsData: PaginatedApiResponse;
@@ -38,6 +40,17 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 
 	const getCustomSelectedActions = (): ReactElement => <></>;
 
+	const getCustomActionMenuActions = (claimsRow: KVP): ReactElement | undefined => {
+		const claimsStatus: ClaimStatus = getClaimStatusFromString(claimsRow["status"].toString());
+		if (claimsStatus === ClaimStatus.Draft)
+			return (
+				<MenuList>
+					<MenuItem onClick={() => navigate(`/claim/${claimsRow["id"]}/detail`)}>View</MenuItem>
+					<MenuItem onClick={() => navigate(`/claim/new/${claimsRow["id"]}`)}>Resume</MenuItem>
+				</MenuList>
+			);
+	};
+
 	return (
 		<DataTable
 			data={claimsData}
@@ -46,9 +59,11 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 			refetchTrigger={handleFetchClaims}
 			customHeaderActions={getCustomHeader()}
 			customSelectedActions={getCustomSelectedActions}
+			customActionsMenuContents={getCustomActionMenuActions}
 			defaultParams={defaultClaimsParams}
 			existingParams={searchParams}
 			shouldUpdateUrl={true}
+			shouldShowActionsMenu={true}
 		/>
 	);
 };

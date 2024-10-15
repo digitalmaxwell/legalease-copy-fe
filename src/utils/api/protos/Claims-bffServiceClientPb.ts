@@ -776,6 +776,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorDownloadDoc);
   }
 
+  methodDescriptorGetCase = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetCase',
+    grpcWeb.MethodType.UNARY,
+    messages_cases_message_pb.GetCaseRequest,
+    messages_cases_message_pb.GetCaseResponse,
+    (request: messages_cases_message_pb.GetCaseRequest) => {
+      return request.serializeBinary();
+    },
+    messages_cases_message_pb.GetCaseResponse.deserializeBinary
+  );
+
+  getCase(
+    request: messages_cases_message_pb.GetCaseRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_cases_message_pb.GetCaseResponse>;
+
+  getCase(
+    request: messages_cases_message_pb.GetCaseRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_cases_message_pb.GetCaseResponse) => void): grpcWeb.ClientReadableStream<messages_cases_message_pb.GetCaseResponse>;
+
+  getCase(
+    request: messages_cases_message_pb.GetCaseRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_cases_message_pb.GetCaseResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetCase',
+        request,
+        metadata || {},
+        this.methodDescriptorGetCase,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetCase',
+    request,
+    metadata || {},
+    this.methodDescriptorGetCase);
+  }
+
   methodDescriptorSearchMatchedCases = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/SearchMatchedCases',
     grpcWeb.MethodType.UNARY,

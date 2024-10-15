@@ -18,8 +18,8 @@ import useClaimsToast from "../../../hooks/useToast";
 import { ChakraSelectOption, Claim, GroupSelectOption } from "../../../utils/types";
 import { emptyFunc, footerStyles } from "../../../utils/consts";
 import { adjustDatePickerOffset } from "../../../utils/helpers";
-import { searchMatchedCases } from "../../../utils/api/cases";
-import { Case, CaseSearchResponse } from "../../../utils/api/protos/messages/cases.message_pb";
+import { getCase, searchMatchedCases } from "../../../utils/api/cases";
+import { Case, CaseSearchResponse, GetCaseResponse } from "../../../utils/api/protos/messages/cases.message_pb";
 import {
 	Provider,
 	ProvidersGetResponse,
@@ -243,6 +243,26 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			});
 	};
 
+	const handleFetchCase = async (caseId: number): Promise<Case | undefined> => {
+		setIsCaseSearchLoading(true);
+
+		return getCase(caseId)
+			.then((response: GetCaseResponse) => {
+				const foundCase: Case | undefined = response.getCase();
+
+				return foundCase;
+			})
+			.catch((err: RpcError) => {
+				console.error(err);
+				toast("Error", (err as RpcError).message, "error");
+
+				return undefined;
+			})
+			.finally(() => {
+				setIsCaseSearchLoading(false);
+			});
+	};
+
 	/**
 	 * Handles making the API call to the BFF
 	 * @param term Search term with which the User is searching
@@ -268,7 +288,6 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 
 		return getProvider(providerId)
 			.then((response: ProvidersGetResponse) => {
-				console.log(response);
 				const foundProvider: Provider | undefined = response.getProvider();
 
 				return foundProvider;
@@ -288,6 +307,37 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			.finally(() => {
 				setIsproviderSearchLoading(false);
 			});
+	};
+
+	const handleFetchProviderAndEffects = async (attyId: number): Promise<void> => {
+		const foundAttorney: Provider | undefined = await handleFetchProvider(attyId);
+		if (foundAttorney) {
+			processProvidersForSelect([foundAttorney]);
+			setproviderSearchResults([foundAttorney]);
+			const selectedProvider: ChakraSelectOption = {
+				label: formatProviderDisplay(foundAttorney),
+				value: foundAttorney.getAttyid().toString()
+			};
+			setSelectedproviderOption(selectedProvider);
+		}
+	};
+
+	const handleFetchCaseAndEffects = async (caseId: number): Promise<void> => {
+		const foundCase: Case | undefined = await handleFetchCase(caseId);
+		if (foundCase) {
+			processCasesForSelect([foundCase]);
+			setCaseSearchResults([foundCase]);
+			const selectedCase: ChakraSelectOption = {
+				label: formatCaseDisplay(foundCase),
+				value: foundCase.getCaseid().toString()
+			};
+			setSelectedCaseOption(selectedCase);
+
+			const attyId = foundCase.getAttyid();
+			if (attyId > -1) {
+				await handleFetchProviderAndEffects(attyId);
+			}
+		}
 	};
 
 	/**
@@ -324,16 +374,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					if (!workingCopyClone.attyId) {
 						workingCopyClone.attyId = foundCases[0].getAttyid();
 
-						const foundAttorney: Provider | undefined = await handleFetchProvider(workingCopyClone.attyId);
-						if (foundAttorney) {
-							processProvidersForSelect([foundAttorney]);
-							setproviderSearchResults([foundAttorney]);
-							const selectedProvider: ChakraSelectOption = {
-								label: formatProviderDisplay(foundAttorney),
-								value: foundAttorney.getAttyid().toString()
-							};
-							setSelectedproviderOption(selectedProvider);
-						}
+						await handleFetchProviderAndEffects(workingCopyClone.attyId);
 					}
 				}
 			} else {
@@ -376,6 +417,13 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 		debounceProviderSearch(providerSearchTerm);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [providerSearchTerm]);
+
+	useEffect(() => {
+		if (workingCopy.claimId) {
+			if (workingCopy.caseId) handleFetchCaseAndEffects(workingCopy.caseId);
+			else if (workingCopy.attyId) handleFetchProviderAndEffects(workingCopy.attyId);
+		}
+	}, []);
 
 	return (
 		<>
