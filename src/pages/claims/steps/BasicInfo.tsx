@@ -26,6 +26,7 @@ import {
 	ProvidersSearchResponse
 } from "../../../utils/api/protos/messages/providers.message_pb";
 import { getProvider, searchProviders } from "../../../utils/api/providers";
+import { getPolicyIdByMemberId } from "../../../utils/api/members";
 import { RpcError, StatusCode } from "grpc-web";
 
 interface BasicInfoProps {
@@ -41,6 +42,13 @@ interface BasicInfoProps {
 	 * @returns void
 	 */
 	handleClaimUpdate: (updatedClaim: Claim) => void;
+
+	/**
+	 * Helper delegate from parent to update the lg policy id on step completion
+	 * @param lgPolicyId lg policy id to save
+	 * @returns void
+	 */
+	handleSetLgPolicyId: (lgPolicyId: number) => void;
 }
 
 enum DatePickerIdentifier {
@@ -55,7 +63,7 @@ enum DatePickerIdentifier {
  */
 const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): ReactElement => {
 	// Props
-	const { claimsData, handleClaimUpdate } = props;
+	const { claimsData, handleClaimUpdate, handleSetLgPolicyId } = props;
 
 	// Refs
 	const firstRender = useRef(true);
@@ -68,6 +76,8 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	const [finalDateOfService, setFinalDateOfService] = useState<string>(
 		claimsData.finalDateOfService.toISOString().split("T")[0]
 	);
+	const [isLoadingPolicy, setIsLoadingPolicy] = useState(false);
+
 	// Case State
 	const [caseSelectOptions, setCaseSelectOptions] = useState<Array<GroupSelectOption>>([]);
 	const [caseSearchResults, setCaseSearchResults] = useState<Array<Case>>([]);
@@ -190,11 +200,26 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 		setproviderSelectOptions(selectOptionList);
 	};
 
-	/**
-	 * Handles functionality when the user clicks the "Next" button
-	 */
-	const handleNextClick = (): void => {
-		handleClaimUpdate(workingCopy);
+	const handleNextClick = async () => {
+		// Should be non-null by next button disable logic
+		if (workingCopy?.memberId) {
+			// Load the member's policy and save policy id, otherwise show an error
+			setIsLoadingPolicy(true);
+			try {
+				const result = await getPolicyIdByMemberId(
+					workingCopy.memberId,
+					workingCopy.dateOfInitialConsultation,
+					workingCopy.finalDateOfService
+				);
+				handleSetLgPolicyId(result.getLgPolicyId());
+				handleClaimUpdate(workingCopy);
+				setIsLoadingPolicy(false);
+			} catch (err) {
+				const rpcErr: RpcError = err as RpcError;
+				toast("Error", rpcErr.message, "error");
+				setIsLoadingPolicy(false);
+			}
+		}
 	};
 
 	const handleDateBlur = (propName: DatePickerIdentifier): void => {
@@ -494,6 +519,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					hasPreviousStep={false}
 					hasNextStep={true}
 					isNextDisabled={isNextDisabled()}
+					isNextLoading={isLoadingPolicy}
 					isSubmit={false}
 					onNext={() => handleNextClick()}
 				/>

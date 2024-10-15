@@ -77,6 +77,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [newClaim, setNewClaim] = useState<Claim>(initEmptyClaim());
 	const [benefits, setBenefits] = useState<LegalBenefit[]>([]);
+	const [lgPolicyId, setLgPolicyId] = useState<number>();
 
 	// Hooks
 	const { id } = useParams();
@@ -249,11 +250,16 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 					</Box>
 					<Box data-testid="new-claim-content-wrapper" margin="5px">
 						{activeStep === 0 && (
-							<BasicInfo claimsData={cloneDeep(newClaim)} handleClaimUpdate={handleStepClaimUpdate} />
+							<BasicInfo
+								claimsData={cloneDeep(newClaim)}
+								handleClaimUpdate={handleStepClaimUpdate}
+								handleSetLgPolicyId={setLgPolicyId}
+							/>
 						)}
 						{activeStep === 1 && (
 							<Services
 								claimsData={cloneDeep(newClaim)}
+								lgPolicyId={lgPolicyId}
 								handleStepPrevious={handlePreviousClick}
 								handleClaimUpdate={handleStepClaimUpdate}
 							/>

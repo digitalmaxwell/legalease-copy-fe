@@ -25,7 +25,6 @@ import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 
 // Utils
-import { getPolicyIdByMemberId } from "../../../utils/api/members";
 import { listLegalBenefits } from "../../../utils/api/benefits";
 import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
 import { convertBffLegalBenefitToLocalLegalBenefit } from "../../../utils/helpers";
@@ -33,7 +32,6 @@ import { Claim, ClaimService, GroupSelectOption, LegalBenefit, RecipientOptions 
 
 // misc
 import { LegalBenefit as BffLegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
-import { RpcError } from "grpc-web";
 import useClaimsToast from "../../../hooks/useToast";
 
 interface ServicesProps {
@@ -41,6 +39,11 @@ interface ServicesProps {
 	 * Copy of master Claims data object
 	 */
 	claimsData: Claim;
+
+	/**
+	 * The member's lg policy id
+	 */
+	lgPolicyId: number | undefined;
 
 	/**
 	 * Delegate to handle logic when User clicks the "Next" button or when
@@ -64,7 +67,7 @@ interface ServicesProps {
  */
 const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): ReactElement => {
 	// Props
-	const { claimsData, handleClaimUpdate, handleStepPrevious } = props;
+	const { claimsData, lgPolicyId, handleClaimUpdate, handleStepPrevious } = props;
 
 	// State
 	const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -74,7 +77,6 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	>();
 	const [legalBenefitsList, setLegalBenefitsList] = useState<GroupSelectOption[]>();
 	const [legalBenefit, setLegalBenefit] = useState<LegalBenefit | undefined>();
-	const [lgPolicyId, setLgPolicyId] = useState<number>();
 	const [selectedGroupId, setSelectedGroupId] = useState<number>();
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
 	const [serviceProvidedFor, setServiceProvidedFor] = useState<ClaimServiceProvidedFor | undefined>();
@@ -247,31 +249,6 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		workingCopyClone.claimServices.splice(index, 1);
 		setWorkingCopy(workingCopyClone);
 	};
-
-	/**
-	 * Fetches lg_policy_id for a member_id
-	 */
-	useEffect(() => {
-		const loadPolicy = async () => {
-			if (workingCopy?.memberId) {
-				try {
-					const result = await getPolicyIdByMemberId(
-						workingCopy.memberId,
-						workingCopy.dateOfInitialConsultation,
-						workingCopy.finalDateOfService
-					);
-					setLgPolicyId(result.getLgPolicyId());
-				} catch (err) {
-					const rpcErr: RpcError = err as RpcError;
-					toast("Error", rpcErr.message, "error");
-				}
-			}
-		};
-
-		setIsLoading(true);
-		loadPolicy();
-		setIsLoading(false);
-	}, [setLgPolicyId, workingCopy?.memberId]);
 
 	/**
 	 * Fetches the master benefitsList for a lg_policy_id
