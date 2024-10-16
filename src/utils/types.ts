@@ -133,8 +133,8 @@ export interface Claim {
 	documents: Array<ClaimDocument>;
 	otherNonCoveredFees?: string;
 	otherNonCoveredHours?: string;
-	billingAdditionalFees?: number;
-	billingtotal?: number;
+	billingAdditionalFees?: string;
+	billingtotal?: string;
 	status: ClaimStatus;
 	cancelReason?: string;
 	denyReason?: string;

@@ -24,6 +24,7 @@ import {
 	UsesPerYearDefinition as BffUsesPerYearDefinition
 } from "./api/protos/messages/benefits.message_pb";
 import { FileIdentifier } from "./api/protos/messages/file.message_pb";
+import { Decimal } from "./api/protos/google/type/decimal_pb";
 // import utc from "dayjs/plugin/utc";
 
 /**
@@ -82,8 +83,8 @@ export const initEmptyClaim = (): Claim => {
 		assignedAnalyst: 0,
 		claimServices: [],
 		documents: [],
-		billingAdditionalFees: 0,
-		billingtotal: 0,
+		billingAdditionalFees: new Decimal().setValue("0").getValue(),
+		billingtotal: new Decimal().setValue("0").getValue(),
 		status: ClaimStatus.Draft,
 		dueInDays: 0
 	};
@@ -251,7 +252,11 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		cancelReason: bffClaim.getCancelReason(),
 		denyReason: bffClaim.getDenyReason(),
 		claimServices: claimServices,
-		documents: claimsDocuments
+		documents: claimsDocuments,
+		otherNonCoveredFees: bffClaim.getBillingNonCoveredFees()?.getValue(),
+		otherNonCoveredHours: bffClaim.getBillingNonCoveredServicesHours()?.getValue(),
+		billingAdditionalFees: bffClaim.getClaimAndNonCoveredItemsTotal()?.getValue(),
+		billingtotal: bffClaim.getMarketValueTotal()?.getValue()
 	};
 
 	// For development purposes, please fill this out later
