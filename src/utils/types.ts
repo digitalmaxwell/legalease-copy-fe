@@ -130,6 +130,7 @@ export interface Claim {
 	finalDateOfService: Date;
 	assignedAnalyst: number;
 	claimServices: Array<ClaimService>;
+	documents: Array<ClaimDocument>;
 	otherNonCoveredFees?: string;
 	otherNonCoveredHours?: string;
 	billingAdditionalFees?: number;
@@ -164,7 +165,6 @@ export interface ClaimService {
 	claimId: number;
 	legalBenefitId: number;
 	serviceProvidedFor: ClaimServiceProvidedFor;
-	documents: Array<ClaimDocument>;
 	billing?: Array<ClaimServiceBilling>;
 }
 

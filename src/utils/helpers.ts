@@ -5,15 +5,25 @@ import {
 	ClaimsService as BffClaimService,
 	Billing,
 	BillingProviderType,
-	MemberType
+	MemberType,
+	ClaimsDocument
 } from "./api/protos/messages/claims.message_pb";
-import { Claim, ClaimService, ClaimServiceBilling, JwtToken, LegalBenefit } from "./types";
+import {
+	Claim,
+	ClaimDocument,
+	FileIdentifier as LocalFileIdentifier,
+	ClaimService,
+	ClaimServiceBilling,
+	JwtToken,
+	LegalBenefit
+} from "./types";
 import { merge } from "lodash";
 import {
 	LegalBenefit as BffLegalBenefit,
 	BillingTypeEnum,
 	UsesPerYearDefinition as BffUsesPerYearDefinition
 } from "./api/protos/messages/benefits.message_pb";
+import { FileIdentifier } from "./api/protos/messages/file.message_pb";
 // import utc from "dayjs/plugin/utc";
 
 /**
@@ -71,6 +81,7 @@ export const initEmptyClaim = (): Claim => {
 		finalDateOfService: new Date(),
 		assignedAnalyst: 0,
 		claimServices: [],
+		documents: [],
 		billingAdditionalFees: 0,
 		billingtotal: 0,
 		status: ClaimStatus.Draft,
@@ -170,7 +181,6 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 			legalBenefitId: bffSvc.getLegalBenefitId(),
 			serviceProvidedFor: getServiceProvidedFor(bffSvc.getServiceProvidedFor()),
 			serviceId: bffSvc.getId(),
-			documents: [], // @TODO -- load associated docs data
 			billing: bffSvc.getBillingList().map((b: Billing) => {
 				let newBilling: ClaimServiceBilling = {};
 				newBilling.claimId = bffSvc.getClaimId();
@@ -221,6 +231,15 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		return newSvc;
 	});
 
+	let claimsDocuments: Array<ClaimDocument> = bffClaim.getDocumentsList().map((doc: ClaimsDocument) => {
+		const document = doc.getFile();
+		let file: LocalFileIdentifier = {
+			fileId: document?.getFileId() ?? "",
+			fileName: document?.getFileName() ?? ""
+		};
+		return { file } as ClaimDocument;
+	});
+
 	let convertedClaim: Partial<Claim> = {
 		claimId: bffClaim.getId(),
 		caseId: bffClaim.getCaseId(),
@@ -231,7 +250,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		status: getClaimStatusFromString(bffClaim.getStatus()),
 		cancelReason: bffClaim.getCancelReason(),
 		denyReason: bffClaim.getDenyReason(),
-		claimServices: claimServices
+		claimServices: claimServices,
+		documents: claimsDocuments
 	};
 
 	// For development purposes, please fill this out later

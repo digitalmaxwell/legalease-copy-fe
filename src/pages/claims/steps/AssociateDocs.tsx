@@ -1,23 +1,24 @@
 import { FunctionComponent, ReactElement, useCallback, useState } from "react";
-import { ClaimDocument, ClaimService } from "../../../utils/types";
-import { Box, HStack, IconButton, Radio, RadioGroup, Stack, VStack } from "@chakra-ui/react";
+import { ClaimDocument, Claim } from "../../../utils/types";
+import { Box, HStack, IconButton, Stack, VStack } from "@chakra-ui/react";
 import { useDropzone } from "react-dropzone";
 import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
 import DataCard from "../../../shared/DataCard/DataCard";
 import { MdDelete } from "react-icons/md";
 import useClaimsToast from "../../../hooks/useToast";
-import { initEmptyClaim } from "../../../utils/helpers";
 
 interface AssociateDocsProps {
-	services: Array<ClaimService>;
+	/**
+	 * Copy of master Claims data object
+	 */
+	claimsData: Claim;
 
-	handleDocAssociation: (serviceId: number, bytes: Uint8Array, newFile: File) => void;
+	handleDocAssociation: (bytes: Uint8Array, newFile: File) => void;
 }
 
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
-	const { services, handleDocAssociation } = props;
-	const [workingCopy, setWorkingCopy] = useState<Array<ClaimService>>(services);
-	const [currentSvc, setCurrentSvc] = useState<number>(workingCopy[0].serviceId || 0);
+	const { claimsData, handleDocAssociation } = props;
+
 	const toast = useClaimsToast();
 	const onDrop = useCallback((acceptedFiles: Array<File>) => {
 		// We are using single select so the array should only ever have one result
@@ -29,9 +30,10 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 				if (buffer) {
 					const newbuffer = buffer as ArrayBuffer;
 					const bytes = new Uint8Array(newbuffer);
-					console.log(bytes);
+					// console.log(bytes);
 
-					handleDocAssociation(currentSvc, bytes, result);
+					handleDocAssociation(bytes, result);
+					console.log("after handleDocAssociation");
 				} else {
 					toast("Error", "An error was encountered when trying to read the file", "error");
 				}
@@ -43,10 +45,6 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		}
 	}, []);
 	const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple: false });
-
-	const handleRadioClick = (event: string) => {
-		console.log(event);
-	};
 
 	// const handleRemoveDocument = (documentId: string) => {
 	// 	console.log(documentId);
@@ -77,25 +75,6 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		);
 	};
 
-	const renderServices = (): ReactElement => {
-		return (
-			<>
-				{workingCopy.map((svc: ClaimService) => (
-					<Box key={`service-${svc.serviceId}`}>
-						<HStack width="100%">
-							<Box maxWidth="100%" width="100%">
-								<Radio value={svc.serviceId?.toString()}>
-									{svc.legalBenefitId} - {svc.serviceProvidedFor}
-								</Radio>
-							</Box>
-						</HStack>
-						{svc.documents.length > 0 && renderDocuments(svc.documents)}
-					</Box>
-				))}
-			</>
-		);
-	};
-
 	return (
 		<>
 			<HStack direction="row" width="100%" height="80vh" alignItems="baseline">
@@ -103,18 +82,12 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 					<Stack direction="column" width="100%">
 						<DataCard
 							editHandler={(isEnabled: boolean) => {}}
-							header="Added Services"
+							header="Added Documents"
 							isEditMode={false}
 							isFormValid={() => true}
 							onEditConfirm={() => emptyFunc()}
 							isEditable={false}>
-							{(areContentsEditable: boolean) => (
-								<HStack width="100%">
-									<RadioGroup onChange={(event) => handleRadioClick(event)} value={currentSvc.toString()} width="100%">
-										{renderServices()}
-									</RadioGroup>
-								</HStack>
-							)}
+							{(areContentsEditable: boolean) => <HStack width="100%">{renderDocuments(claimsData.documents)}</HStack>}
 						</DataCard>
 					</Stack>
 				</VStack>

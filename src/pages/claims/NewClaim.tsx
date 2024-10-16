@@ -125,7 +125,6 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 			.then((result: ClaimsGetClaimResponse) => {
 				const responseClaim: BffClaim | undefined = result.getClaim();
 				if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
-				setActiveStep(0);
 			})
 			.catch((err) => {
 				console.error("There was a problem fetching the Claim\n", err);
@@ -159,13 +158,14 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 			.finally(() => setIsLoading(false));
 	};
 
-	const handleDocumentAssociation = async (serviceId: number, bytes: Uint8Array, newFile: File): Promise<void> => {
+	const handleDocumentAssociation = async (bytes: Uint8Array, newFile: File): Promise<void> => {
 		setIsLoading(true);
 
 		if (newClaim.claimId) {
-			postAssociateDocs(newClaim.claimId, serviceId, bytes, newFile)
+			postAssociateDocs(newClaim.claimId, bytes, newFile)
 				.then(async (response: ClaimsAssociateDocsResponse) => {
-					// await handleFetchClaim();
+					console.log(response);
+					await handleFetchClaim(newClaim.claimId!);
 				})
 				.catch((err) => {
 					console.log(err);
@@ -215,7 +215,9 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 			if (isFirstPass.current) {
 				isFirstPass.current = false;
 				setActiveStep(-1);
-				handleFetchClaim(parseInt(id));
+				handleFetchClaim(parseInt(id)).then(() => {
+					setActiveStep(0);
+				});
 			}
 		}
 	}, []);
@@ -265,10 +267,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 							/>
 						)}
 						{activeStep === 3 && (
-							<AssociateDocs
-								services={cloneDeep(newClaim.claimServices)}
-								handleDocAssociation={handleDocumentAssociation}
-							/>
+							<AssociateDocs claimsData={cloneDeep(newClaim)} handleDocAssociation={handleDocumentAssociation} />
 						)}
 						{activeStep === 4 && (
 							<Confirmation

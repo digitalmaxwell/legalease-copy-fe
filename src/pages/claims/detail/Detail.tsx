@@ -222,20 +222,9 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 			return (
 				<>
 					{foundClaim.claimServices.map((svc: ClaimService) => (
-						<>
-							<DetailRow label={`Legal Benefit: ${svc.legalBenefitId}`}>
-								<DetailField type="string" isEdit={false} displayValue={svc.serviceProvidedFor} />
-							</DetailRow>
-							<Box marginLeft="5%">
-								<DetailRow label={`Documents: ${svc.documents.length}`}>
-									<ul>
-										{svc.documents.map((document: ClaimDocument) => (
-											<li>{document.file.fileName}</li>
-										))}
-									</ul>
-								</DetailRow>
-							</Box>
-						</>
+						<DetailRow label={`Legal Benefit: ${svc.legalBenefitId}`}>
+							<DetailField type="string" isEdit={false} displayValue={svc.serviceProvidedFor} />
+						</DetailRow>
 					))}
 				</>
 			);

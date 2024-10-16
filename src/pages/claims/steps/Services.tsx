@@ -139,7 +139,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			}
 		});
 
-		return !options[value as ClaimServiceProvidedFor] ?? false;
+		return !(options[value as ClaimServiceProvidedFor] ?? false);
 	};
 
 	/**
@@ -152,8 +152,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			workingCopyClone.claimServices.push({
 				legalBenefitId: legalBenefit.id,
 				claimId: workingCopy.claimId,
-				serviceProvidedFor,
-				documents: []
+				serviceProvidedFor
 			});
 
 			setWorkingCopy(workingCopyClone);
@@ -187,8 +186,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			workingCopyClone.claimServices.push({
 				legalBenefitId: legalBenefit.id,
 				claimId: workingCopy.claimId,
-				serviceProvidedFor,
-				documents: []
+				serviceProvidedFor
 			});
 
 			setWorkingCopy(workingCopyClone);

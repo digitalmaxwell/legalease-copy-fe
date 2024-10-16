@@ -221,8 +221,7 @@ export const getClaimsList = async (
 };
 
 export const postAssociateDocs = async (
-	claimsId: number,
-	serviceId: number,
+	claimId: number,
 	bytes: Uint8Array,
 	file: File
 ): Promise<ClaimsAssociateDocsResponse> => {
@@ -234,8 +233,7 @@ export const postAssociateDocs = async (
 	uploadFile.setFileName(file.name);
 	uploadFile.setMimeType(file.type);
 	request.setFile(uploadFile);
-	request.setServiceId(serviceId);
-	request.setClaimsId(claimsId);
+	request.setClaimId(claimId);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
@@ -297,11 +295,11 @@ export const postCancelClaim = async (claimsId: number, reason: string): Promise
 		});
 };
 
-export const postUncancelClaim = async (claimsId: number): Promise<UncancelClaimResponse> => {
+export const postUncancelClaim = async (claimId: number): Promise<UncancelClaimResponse> => {
 	const token: string = getApiToken();
 
 	const request: UncancelClaimRequest = new UncancelClaimRequest();
-	request.setClaimsId(claimsId);
+	request.setClaimId(claimId);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client

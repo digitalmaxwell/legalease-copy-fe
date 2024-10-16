@@ -159,11 +159,6 @@ export class ClaimsService extends jspb.Message {
   clearBillingList(): ClaimsService;
   addBilling(value?: Billing, index?: number): Billing;
 
-  getDocumentsList(): Array<ClaimsDocument>;
-  setDocumentsList(value: Array<ClaimsDocument>): ClaimsService;
-  clearDocumentsList(): ClaimsService;
-  addDocuments(value?: ClaimsDocument, index?: number): ClaimsDocument;
-
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsService.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsService): ClaimsService.AsObject;
@@ -179,7 +174,6 @@ export namespace ClaimsService {
     legalBenefitId: number,
     serviceProvidedFor: MemberType,
     billingList: Array<Billing.AsObject>,
-    documentsList: Array<ClaimsDocument.AsObject>,
   }
 
   export enum IdCase { 
@@ -259,6 +253,11 @@ export class Claim extends jspb.Message {
   hasDenyReason(): boolean;
   clearDenyReason(): Claim;
 
+  getDocumentsList(): Array<ClaimsDocument>;
+  setDocumentsList(value: Array<ClaimsDocument>): Claim;
+  clearDocumentsList(): Claim;
+  addDocuments(value?: ClaimsDocument, index?: number): ClaimsDocument;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -285,6 +284,7 @@ export namespace Claim {
     status?: string,
     cancelReason?: string,
     denyReason?: string,
+    documentsList: Array<ClaimsDocument.AsObject>,
   }
 
   export enum IdCase { 
@@ -926,11 +926,8 @@ export namespace ClaimsDenyResponse {
 }
 
 export class ClaimsAssociateDocsRequest extends jspb.Message {
-  getClaimsId(): number;
-  setClaimsId(value: number): ClaimsAssociateDocsRequest;
-
-  getServiceId(): number;
-  setServiceId(value: number): ClaimsAssociateDocsRequest;
+  getClaimId(): number;
+  setClaimId(value: number): ClaimsAssociateDocsRequest;
 
   getFile(): messages_file_message_pb.File | undefined;
   setFile(value?: messages_file_message_pb.File): ClaimsAssociateDocsRequest;
@@ -947,8 +944,7 @@ export class ClaimsAssociateDocsRequest extends jspb.Message {
 
 export namespace ClaimsAssociateDocsRequest {
   export type AsObject = {
-    claimsId: number,
-    serviceId: number,
+    claimId: number,
     file?: messages_file_message_pb.File.AsObject,
   }
 }
@@ -968,11 +964,13 @@ export namespace ClaimsAssociateDocsResponse {
 }
 
 export class CoreClaimsAssociateDocsRequest extends jspb.Message {
-  getServiceId(): number;
-  setServiceId(value: number): CoreClaimsAssociateDocsRequest;
+  getClaimId(): number;
+  setClaimId(value: number): CoreClaimsAssociateDocsRequest;
 
-  getFileId(): string;
-  setFileId(value: string): CoreClaimsAssociateDocsRequest;
+  getFile(): messages_file_message_pb.FileIdentifier | undefined;
+  setFile(value?: messages_file_message_pb.FileIdentifier): CoreClaimsAssociateDocsRequest;
+  hasFile(): boolean;
+  clearFile(): CoreClaimsAssociateDocsRequest;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): CoreClaimsAssociateDocsRequest.AsObject;
@@ -984,8 +982,8 @@ export class CoreClaimsAssociateDocsRequest extends jspb.Message {
 
 export namespace CoreClaimsAssociateDocsRequest {
   export type AsObject = {
-    serviceId: number,
-    fileId: string,
+    claimId: number,
+    file?: messages_file_message_pb.FileIdentifier.AsObject,
   }
 }
 
@@ -1004,11 +1002,8 @@ export namespace CoreClaimsAssociateDocsResponse {
 }
 
 export class RemoveAssociatedDocumentRequest extends jspb.Message {
-  getClaimsId(): number;
-  setClaimsId(value: number): RemoveAssociatedDocumentRequest;
-
-  getServiceId(): number;
-  setServiceId(value: number): RemoveAssociatedDocumentRequest;
+  getClaimId(): number;
+  setClaimId(value: number): RemoveAssociatedDocumentRequest;
 
   getFileId(): string;
   setFileId(value: string): RemoveAssociatedDocumentRequest;
@@ -1023,8 +1018,7 @@ export class RemoveAssociatedDocumentRequest extends jspb.Message {
 
 export namespace RemoveAssociatedDocumentRequest {
   export type AsObject = {
-    claimsId: number,
-    serviceId: number,
+    claimId: number,
     fileId: string,
   }
 }
@@ -1080,8 +1074,8 @@ export namespace ClaimsCancelResponse {
 }
 
 export class UncancelClaimRequest extends jspb.Message {
-  getClaimsId(): number;
-  setClaimsId(value: number): UncancelClaimRequest;
+  getClaimId(): number;
+  setClaimId(value: number): UncancelClaimRequest;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): UncancelClaimRequest.AsObject;
@@ -1093,7 +1087,7 @@ export class UncancelClaimRequest extends jspb.Message {
 
 export namespace UncancelClaimRequest {
   export type AsObject = {
-    claimsId: number,
+    claimId: number,
   }
 }
 
@@ -1108,6 +1102,44 @@ export class UncancelClaimResponse extends jspb.Message {
 
 export namespace UncancelClaimResponse {
   export type AsObject = {
+  }
+}
+
+export class CoreClaimsGetDocsRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): CoreClaimsGetDocsRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CoreClaimsGetDocsRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: CoreClaimsGetDocsRequest): CoreClaimsGetDocsRequest.AsObject;
+  static serializeBinaryToWriter(message: CoreClaimsGetDocsRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CoreClaimsGetDocsRequest;
+  static deserializeBinaryFromReader(message: CoreClaimsGetDocsRequest, reader: jspb.BinaryReader): CoreClaimsGetDocsRequest;
+}
+
+export namespace CoreClaimsGetDocsRequest {
+  export type AsObject = {
+    claimId: number,
+  }
+}
+
+export class CoreClaimsGetDocsResponse extends jspb.Message {
+  getDocumentsList(): Array<ClaimsDocument>;
+  setDocumentsList(value: Array<ClaimsDocument>): CoreClaimsGetDocsResponse;
+  clearDocumentsList(): CoreClaimsGetDocsResponse;
+  addDocuments(value?: ClaimsDocument, index?: number): ClaimsDocument;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CoreClaimsGetDocsResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: CoreClaimsGetDocsResponse): CoreClaimsGetDocsResponse.AsObject;
+  static serializeBinaryToWriter(message: CoreClaimsGetDocsResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CoreClaimsGetDocsResponse;
+  static deserializeBinaryFromReader(message: CoreClaimsGetDocsResponse, reader: jspb.BinaryReader): CoreClaimsGetDocsResponse;
+}
+
+export namespace CoreClaimsGetDocsResponse {
+  export type AsObject = {
+    documentsList: Array<ClaimsDocument.AsObject>,
   }
 }
 
