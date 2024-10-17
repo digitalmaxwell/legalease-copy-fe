@@ -82,7 +82,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	// Hooks
 	const { id } = useParams();
 	const { activeStep, setActiveStep } = useSteps({
-		index: 0,
+		index: -1,
 		count: steps.length
 	});
 	const toast = useClaimsToast();
@@ -122,7 +122,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	const handleFetchClaim = async (claimId: number): Promise<void> => {
 		setIsLoading(true);
 
-		getClaim(claimId)
+		return getClaim(claimId)
 			.then((result: ClaimsGetClaimResponse) => {
 				const responseClaim: BffClaim | undefined = result.getClaim();
 				if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
@@ -212,15 +212,23 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	};
 
 	useEffect(() => {
-		if (id && !newClaim.claimId?.toString()) {
-			if (isFirstPass.current) {
-				isFirstPass.current = false;
-				setActiveStep(-1);
-				handleFetchClaim(parseInt(id)).then(() => {
+		const existingClaimsCheck = async () => {
+			isFirstPass.current = false;
+			if (id)
+				await handleFetchClaim(parseInt(id)).finally(() => {
 					setActiveStep(0);
 				});
+		};
+
+		if (id && !newClaim.claimId?.toString()) {
+			if (isFirstPass.current) {
+				existingClaimsCheck();
 			}
+		} else {
+			if (activeStep < 0) setActiveStep(0);
 		}
+
+		existingClaimsCheck();
 	}, []);
 
 	return (

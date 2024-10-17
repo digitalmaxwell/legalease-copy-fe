@@ -358,10 +358,10 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			};
 			setSelectedCaseOption(selectedCase);
 
-			const attyId = foundCase.getAttyid();
-			if (attyId > -1) {
-				await handleFetchProviderAndEffects(attyId);
-			}
+			const claimAttyId: number | undefined = workingCopy.attyId;
+
+			if (claimAttyId) await handleFetchProviderAndEffects(claimAttyId);
+			else console.log("Somehow processed a Claim with no Provider!");
 		}
 	};
 
