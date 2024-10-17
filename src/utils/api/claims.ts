@@ -74,21 +74,35 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	const bffClaim: BffClaim = new BffClaim();
 
 	if (claim.claimId) bffClaim.setId(claim.claimId);
+	if (claim.caseId) bffClaim.setCaseId(claim.caseId);
 	if (claim.attyId) bffClaim.setAttyId(claim.attyId);
 	if (claim.memberId) bffClaim.setMemberId(claim.memberId);
-	if (claim.caseId) bffClaim.setCaseId(claim.caseId);
+	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
+	bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
+
 	if (claim.otherNonCoveredFees) {
 		const val = new Decimal();
 		val.setValue(claim.otherNonCoveredFees);
 		bffClaim.setBillingNonCoveredFees(val);
 	}
+
 	if (claim.otherNonCoveredHours) {
 		const val = new Decimal();
 		val.setValue(claim.otherNonCoveredHours);
 		bffClaim.setBillingNonCoveredServicesHours(val);
 	}
-	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
-	bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
+
+	if (claim.billingAdditionalFees) {
+		const val = new Decimal();
+		val.setValue(claim.billingAdditionalFees);
+		bffClaim.setClaimAndNonCoveredItemsTotal(val);
+	}
+
+	if (claim.billingtotal) {
+		const val = new Decimal();
+		val.setValue(claim.billingtotal);
+		bffClaim.setMarketValueTotal(val);
+	}
 
 	const servicesList: Array<BffClaimService> = [];
 	claim.claimServices.forEach((svc: ClaimService) => {

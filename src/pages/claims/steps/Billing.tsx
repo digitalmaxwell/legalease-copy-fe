@@ -67,8 +67,10 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const [claimPlusNonCoveredItems, setClaimPlusNonCoveredItems] = useState<string>("");
 	const [marketValue, setMarketValue] = useState<string>("");
 
-	const [otherNonCoveredFees, setOtherNonCoveredFees] = useState<string>("");
-	const [otherNonCoveredServicesHours, setOtherNonCoveredServicesHours] = useState<string>("");
+	const [otherNonCoveredFees, setOtherNonCoveredFees] = useState<string>(claimsData.otherNonCoveredFees ?? "");
+	const [otherNonCoveredServicesHours, setOtherNonCoveredServicesHours] = useState<string>(
+		claimsData.otherNonCoveredHours ?? ""
+	);
 
 	const [attorneyOrParalegal, setAttorneyOrParalegal] = useState<Array<BillingProviderType>>([
 		BillingProviderType.ATTORNEY
