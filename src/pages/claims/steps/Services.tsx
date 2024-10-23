@@ -82,6 +82,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const [serviceProvidedFor, setServiceProvidedFor] = useState<ClaimServiceProvidedFor | undefined>();
 	const [recipientOptionsIndex, setRecipientOptionsIndex] = useState<{ [key: string]: RecipientOptions }>();
 	const [currentRecipientOptions, setCurrentRecipientOptions] = useState<RecipientOptions>();
+	const [canAddMoreServices, setCanAddMoreServices] = useState<boolean>(true);
 
 	// Hooks
 	const toast = useClaimsToast();
@@ -114,8 +115,22 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		) {
 			return true;
 		}
-
 		return false;
+	};
+
+	/**
+	 * Determines whether the User can add more services
+	 */
+	const checkCanAddMoreServices = (): void => {
+		const nonGroupedBenefits = legalBenefitsList?.find((group) => group.value === "non-grouped")?.options ?? [];
+
+		// Check if any claim service corresponds to a non-grouped benefit
+		let nonGroupedBenefitPresent = workingCopy.claimServices.some((svc) => {
+			const benefit = masterLegalBenefitsList?.find((masterBenefit) => masterBenefit.getId() === svc.legalBenefitId);
+			return nonGroupedBenefits.some((option) => option.value === benefit?.getMatterBillingCode());
+		});
+
+		setCanAddMoreServices(!nonGroupedBenefitPresent);
 	};
 
 	/**
@@ -348,6 +363,15 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	}, [masterLegalBenefitsList, selectedGroupId, workingCopy]);
 
 	/**
+	 * Only check if services can be added when masterLegalBenefitsList and legalBenefitsList are fully loaded
+	 */
+	useEffect(() => {
+		if (masterLegalBenefitsList && legalBenefitsList) {
+			checkCanAddMoreServices(); // Ensure data is fully loaded before running this
+		}
+	}, [masterLegalBenefitsList, legalBenefitsList, workingCopy.claimServices]);
+
+	/**
 	 * Set selected group id, if service sample belongs to a group
 	 */
 	useEffect(() => {
@@ -424,6 +448,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 								isEdit={true}
 								type="chakra-select"
 								onMultiChange={(values) => handleSelectChange(values)}
+								isDisabled={!canAddMoreServices}
 							/>
 						</DetailRow>
 						<DetailRow label="Service Provided For" key="2">
