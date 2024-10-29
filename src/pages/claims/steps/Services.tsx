@@ -33,6 +33,7 @@ import { Claim, ClaimService, GroupSelectOption, LegalBenefit, RecipientOptions 
 // misc
 import { LegalBenefit as BffLegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
 import useClaimsToast from "../../../hooks/useToast";
+import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 
 interface ServicesProps {
 	/**
@@ -83,6 +84,9 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const [recipientOptionsIndex, setRecipientOptionsIndex] = useState<{ [key: string]: RecipientOptions }>();
 	const [currentRecipientOptions, setCurrentRecipientOptions] = useState<RecipientOptions>();
 	const [canAddMoreServices, setCanAddMoreServices] = useState<boolean>(true);
+
+	const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+	const [serviceToRemove, setServiceToRemove] = useState<number | null>(null);
 
 	// Hooks
 	const toast = useClaimsToast();
@@ -263,6 +267,34 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		const workingCopyClone: Claim = cloneDeep(workingCopy);
 		workingCopyClone.claimServices.splice(index, 1);
 		setWorkingCopy(workingCopyClone);
+		setShowConfirmationModal(false); // Close the modal after removal
+		setServiceToRemove(null); // Reset the service to remove
+	};
+
+	/**
+	 * Shows the confirmation modal and stores the index of the service to remove
+	 * @param index Index of the service to remove
+	 */
+	const showRemoveConfirmationModal = (index: number) => {
+		setServiceToRemove(index);
+		setShowConfirmationModal(true); // Open the modal
+	};
+
+	/**
+	 * Close the confirmation modal without removing the service
+	 */
+	const handleCancelRemove = () => {
+		setShowConfirmationModal(false); // Close the modal
+		setServiceToRemove(null); // Reset the service to remove
+	};
+
+	/**
+	 * Confirms the removal of the service
+	 */
+	const handleConfirmRemove = () => {
+		if (serviceToRemove !== null) {
+			handleRemoveService(serviceToRemove);
+		}
 	};
 
 	/**
@@ -429,6 +461,15 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	return (
 		<>
 			{isLoading && <LoadingSpinner />}
+
+			<ConfirmationModal
+				isOpen={showConfirmationModal}
+				size="3xl"
+				message="Are you sure you want to remove this service?"
+				continueText="Confirm"
+				onContinue={handleConfirmRemove}
+				onCancel={handleCancelRemove}
+			/>
 			<DataCard
 				editHandler={(isEnabled: boolean) => {}}
 				header="Services"
@@ -516,7 +557,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 													<Td>
 														<IconButton
 															aria-label="Remove Service"
-															onClick={() => handleRemoveService(index)}
+															onClick={() => showRemoveConfirmationModal(index)}
 															icon={<MdDelete />}
 														/>
 													</Td>
