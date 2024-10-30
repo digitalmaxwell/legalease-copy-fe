@@ -11,6 +11,7 @@ import { DocumentCategory } from "../../../utils/api/protos/messages/claims.mess
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 import { cloneDeep } from "lodash";
 import { MdInfoOutline } from "react-icons/md";
+import { downloadDoc } from "../../../utils/api/files";
 
 interface AssociateDocsProps {
 	/**
@@ -125,6 +126,29 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		return categoriesFilled.length !== checkCategories.length;
 	};
 
+	const handleDocClick = async (file_id: string) => {
+		try {
+			const doc = await downloadDoc(file_id);
+			const file = doc.getFile();
+			if (file) {
+				const mimeType = file.getMimeType();
+				const data = file.getContent();
+				const blob = new Blob([data], { type: mimeType });
+				const fileURL = window.URL.createObjectURL(blob);
+				let tab = window.open();
+				if (tab) {
+					tab.location.href = fileURL;
+				}
+			} else {
+				console.error("Attempted to open an uploaded file but no file was found");
+				toast("Error", "Unable to upload file, please try again later", "error");
+			}
+		} catch (e) {
+			console.error(e);
+			toast("Error", "Unable to upload file, please try again later", "error");
+		}
+	};
+
 	const renderDocuments = (documents: Array<ClaimDocument>, category: DocumentCategory): ReactElement => {
 		return (
 			<Stack>
@@ -136,7 +160,12 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 								return (
 									<Box key={`document-${doc.file.fileId}`} maxWidth="100%" width="100%" display="flex">
 										<li>
-											<Text textDecoration={"underline"} fontSize={"14px"} lineHeight={"17px"} color={"#C05621"}>
+											<Text
+												textDecoration={"underline"}
+												fontSize={"14px"}
+												lineHeight={"17px"}
+												color={"#C05621"}
+												onClick={() => handleDocClick(doc.file.fileId)}>
 												{doc.file.fileName}
 												<IconButton
 													aria-label="Remove Document"
