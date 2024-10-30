@@ -1,11 +1,16 @@
-import { FunctionComponent, ReactElement, useCallback, useState } from "react";
+import { FunctionComponent, ReactElement, useCallback } from "react";
+import { SecondaryButton } from "../../../shared/Button/index.styles";
 import { ClaimDocument, Claim } from "../../../utils/types";
-import { Box, HStack, IconButton, Stack, VStack } from "@chakra-ui/react";
+import { Box, HStack, IconButton, Stack, Text, Tooltip } from "@chakra-ui/react";
 import { useDropzone } from "react-dropzone";
-import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
-import DataCard from "../../../shared/DataCard/DataCard";
-import { MdDelete } from "react-icons/md";
+import { ClaimServiceProvidedFor } from "../../../utils/consts";
+import { documentCategoryTypeToLocal } from "../../../utils/helpers";
+import { TiDelete } from "react-icons/ti";
 import useClaimsToast from "../../../hooks/useToast";
+import { DocumentCategory } from "../../../utils/api/protos/messages/claims.message_pb";
+import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
+import { cloneDeep } from "lodash";
+import { MdInfoOutline } from "react-icons/md";
 
 interface AssociateDocsProps {
 	/**
@@ -13,106 +18,244 @@ interface AssociateDocsProps {
 	 */
 	claimsData: Claim;
 
-	handleDocAssociation: (bytes: Uint8Array, newFile: File) => void;
+	/**
+	 * Delegate to handle logic when User clicks the "Next" button or when
+	 * Claims data need to be persisted
+	 * @param updatedClaim Working copy of Claims data
+	 * @returns void
+	 */
+	handleClaimUpdate: (updatedClaim: Claim) => void;
+
+	handleDocAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => void;
+
+	/**
+	 * Delegate to handle logic when User clicks the Previous button
+	 * @returns void
+	 */
+	handleStepPrevious: () => void;
 }
 
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
-	const { claimsData, handleDocAssociation } = props;
-
+	const { claimsData, handleDocAssociation, handleClaimUpdate, handleStepPrevious } = props;
+	const showProofOfSchool = claimsData.claimServices.find(
+		(s) => s.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild
+	);
 	const toast = useClaimsToast();
-	const onDrop = useCallback((acceptedFiles: Array<File>) => {
-		// We are using single select so the array should only ever have one result
-		if (acceptedFiles.length === 1) {
-			const result = acceptedFiles[0];
-			const reader = new FileReader();
-			reader.onload = (event) => {
-				const buffer = reader.result;
-				if (buffer) {
-					const newbuffer = buffer as ArrayBuffer;
-					const bytes = new Uint8Array(newbuffer);
-					// console.log(bytes);
 
-					handleDocAssociation(bytes, result);
-					console.log("after handleDocAssociation");
-				} else {
-					toast("Error", "An error was encountered when trying to read the file", "error");
-				}
-			};
+	const useOnDrop = (category: DocumentCategory) => {
+		return useCallback((acceptedFiles: Array<File>) => {
+			// We are using single select so the array should only ever have one result
+			if (acceptedFiles.length === 1) {
+				const result = acceptedFiles[0];
+				const reader = new FileReader();
+				reader.onload = (event) => {
+					const buffer = reader.result;
+					if (buffer) {
+						const newbuffer = buffer as ArrayBuffer;
+						const bytes = new Uint8Array(newbuffer);
+						// console.log(bytes);
 
-			reader.readAsArrayBuffer(result);
-		} else {
-			toast("Error", "An error was encountered when parsing upload files", "error");
-		}
-	}, []);
-	const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple: false });
+						handleDocAssociation(bytes, result, category);
+						console.log("after handleDocAssociation");
+					} else {
+						toast("Error", "An error was encountered when trying to read the file", "error");
+					}
+				};
+
+				reader.readAsArrayBuffer(result);
+			} else {
+				toast("Error", "An error was encountered when parsing upload files", "error");
+			}
+		}, []);
+	};
+
+	const {
+		getRootProps: getRootPropsInvoices,
+		getInputProps: getInputPropsInvoices,
+		isDragActive: isDragActiveInvoices,
+		open: openInvoices
+	} = useDropzone({
+		onDrop: useOnDrop(DocumentCategory.INVOICES),
+		multiple: false,
+		noClick: true,
+		noKeyboard: true
+	});
+
+	const {
+		getRootProps: getRootPropsSupportingDocuments,
+		getInputProps: getInputPropsSupportingDocuments,
+		isDragActive: isDragActiveSupportingDocuments,
+		open: openSupportingDocuments
+	} = useDropzone({
+		onDrop: useOnDrop(DocumentCategory.SUPPORTING_DOCUMENTS),
+		multiple: false,
+		noClick: true,
+		noKeyboard: true
+	});
+
+	const {
+		getRootProps: getRootPropsProofOfFullTimeSchool,
+		getInputProps: getInputPropsProofOfFullTimeSchool,
+		isDragActive: isDragActiveProofOfFullTimeSchool,
+		open: openProofOfFullTimeSchool
+	} = useDropzone({
+		onDrop: useOnDrop(DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT),
+		multiple: false,
+		noClick: true,
+		noKeyboard: true
+	});
 
 	// const handleRemoveDocument = (documentId: string) => {
 	// 	console.log(documentId);
 	// };
 
-	const renderDocuments = (documents: Array<ClaimDocument>): ReactElement => {
+	const handleNextClick = (): void => {
+		const workingCopyClone: Claim = cloneDeep(claimsData);
+		handleClaimUpdate(workingCopyClone);
+	};
+
+	const isNextDisabled = (): boolean => {
+		let checkCategories = [DocumentCategory.INVOICES, DocumentCategory.SUPPORTING_DOCUMENTS];
+		if (showProofOfSchool) {
+			checkCategories.push(DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT);
+		}
+		const categoriesFilled = checkCategories.map((category) => {
+			return claimsData.documents.find((doc) => doc.category === documentCategoryTypeToLocal(category));
+		});
+		return categoriesFilled.length !== checkCategories.length;
+	};
+
+	const renderDocuments = (documents: Array<ClaimDocument>, category: DocumentCategory): ReactElement => {
 		return (
-			<HStack width="100%">
+			<Stack>
 				<Box key={`document-wrapper`} maxWidth="100%" width="100%">
-					<ul style={{ paddingLeft: "15%" }}>
-						{documents.map((doc: ClaimDocument) => (
-							<Box key={`document-${doc.file.fileId}`} maxWidth="100%" width="100%" display="flex">
-								<Box maxWidth="90%" width="100%">
-									<li>{doc.file.fileName}</li>
-								</Box>
-								<Box maxWidth="10%" width="100%">
-									{/* <IconButton
-										aria-label="Remove Document"
-										onClick={() => handleRemoveDocument(doc.file.fileId)}
-										icon={<MdDelete />}
-									/> */}
-								</Box>
-							</Box>
-						))}
+					<ul style={{ listStyle: "none" }}>
+						{documents.map((doc: ClaimDocument) => {
+							const localCategory = documentCategoryTypeToLocal(category);
+							if (doc.category === localCategory) {
+								return (
+									<Box key={`document-${doc.file.fileId}`} maxWidth="100%" width="100%" display="flex">
+										<li>
+											<Text textDecoration={"underline"} fontSize={"14px"} lineHeight={"17px"} color={"#C05621"}>
+												{doc.file.fileName}
+												<IconButton
+													aria-label="Remove Document"
+													// onClick={() => handleRemoveDocument(doc.file.fileId)}
+													icon={<TiDelete />}
+												/>
+											</Text>
+										</li>
+									</Box>
+								);
+							}
+						})}
 					</ul>
 				</Box>
-			</HStack>
+			</Stack>
 		);
 	};
 
 	return (
 		<>
-			<HStack direction="row" width="100%" height="80vh" alignItems="baseline">
-				<VStack maxW="40%" width="100%" alignItems="flex-start">
-					<Stack direction="column" width="100%">
-						<DataCard
-							editHandler={(isEnabled: boolean) => {}}
-							header="Added Documents"
-							isEditMode={false}
-							isFormValid={() => true}
-							onEditConfirm={() => emptyFunc()}
-							isEditable={false}>
-							{(areContentsEditable: boolean) => <HStack width="100%">{renderDocuments(claimsData.documents)}</HStack>}
-						</DataCard>
-					</Stack>
-				</VStack>
-				<VStack maxW="60%" width="100%" height="100%">
+			<Stack padding={6} rowGap={10}>
+				<div>
+					<Text as="span" fontSize="16" fontWeight={"700"} lineHeight={10}>
+						Invoices *
+					</Text>
 					<Box
-						{...getRootProps()}
-						backgroundColor="antiquewhite"
-						width="100%"
-						paddingLeft="5%"
-						paddingRight="5%"
-						height="100%"
-						borderColor="black"
+						{...getRootPropsInvoices()}
+						backgroundColor="#f5f5f5"
+						color="#b4b4b4"
+						padding="16px"
+						borderColor="#b4b4b4"
 						borderWidth="1px"
-						borderRadius="5%"
-						display="flex"
-						justifyContent="center">
-						<input {...getInputProps()} />
-						{isDragActive ? (
-							<p>Drop the files here ...</p>
-						) : (
-							<p>Drag 'n' drop some files here, or click to select files</p>
-						)}
+						borderRadius="5px"
+						borderStyle="dashed"
+						display="flex">
+						<Stack rowGap={4}>
+							{renderDocuments(claimsData.documents, DocumentCategory.INVOICES)}
+							<input {...getInputPropsInvoices()} />
+							<HStack>
+								<SecondaryButton size={"xs"} onClick={openInvoices}>
+									Upload Files
+								</SecondaryButton>
+								<p color={isDragActiveInvoices ? "red" : "#696969"}>or drag & drop</p>
+							</HStack>
+						</Stack>
 					</Box>
-				</VStack>
-			</HStack>
+				</div>
+				<div>
+					<Text as="span" fontSize="16" fontWeight={"700"} lineHeight={10}>
+						Supporting Documents *
+					</Text>
+					<Box
+						{...getRootPropsSupportingDocuments()}
+						backgroundColor="#f5f5f5"
+						color="#b4b4b4"
+						padding="16px"
+						borderColor="#b4b4b4"
+						borderWidth="1px"
+						borderRadius="5px"
+						borderStyle="dashed"
+						display="flex">
+						<Stack>
+							{renderDocuments(claimsData.documents, DocumentCategory.SUPPORTING_DOCUMENTS)}
+							<input {...getInputPropsSupportingDocuments()} />
+							<HStack>
+								<SecondaryButton size={"xs"} onClick={openSupportingDocuments}>
+									Upload Files
+								</SecondaryButton>
+								<p color={isDragActiveSupportingDocuments ? "red" : "#696969"}>or drag & drop</p>
+							</HStack>
+						</Stack>
+					</Box>
+				</div>
+				{showProofOfSchool && (
+					<div>
+						<Text as="span" fontSize="16" fontWeight={"700"} lineHeight={10}>
+							Proof of Full-Time School Enrollment
+						</Text>
+						<Tooltip
+							label="If services were provided for a dependent child, their age is required. Proof of Enrollment as a full-time student MAY be required per the member's policy."
+							placement="bottom">
+							<span>
+								<MdInfoOutline
+									style={{ display: "inline-block", fontSize: "16px", verticalAlign: "middle", marginLeft: "8px" }}
+								/>
+							</span>
+						</Tooltip>
+						<Box
+							{...getRootPropsProofOfFullTimeSchool()}
+							backgroundColor="#f5f5f5"
+							color="#b4b4b4"
+							padding="16px"
+							borderColor="#b4b4b4"
+							borderWidth="1px"
+							borderRadius="5px"
+							borderStyle="dashed"
+							display="flex">
+							<Stack>
+								{renderDocuments(claimsData.documents, DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT)}
+								<input {...getInputPropsProofOfFullTimeSchool()} />
+								<HStack>
+									<SecondaryButton size={"xs"} onClick={openProofOfFullTimeSchool}>
+										Upload Files
+									</SecondaryButton>
+									<p color={isDragActiveProofOfFullTimeSchool ? "red" : "#696969"}>or drag & drop</p>
+								</HStack>
+							</Stack>
+						</Box>
+					</div>
+				)}
+			</Stack>
+			<StepperFooter
+				hasPreviousStep={true}
+				hasNextStep={true}
+				isNextDisabled={isNextDisabled()}
+				isSubmit={false}
+				onNext={() => handleNextClick()}
+				onPrevious={() => handleStepPrevious()}
+			/>
 		</>
 	);
 };

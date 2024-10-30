@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition } from "./consts";
+import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition, DocumentCategory } from "./consts";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -119,6 +119,7 @@ export interface FileIdentifier {
 
 export interface ClaimDocument {
 	file: FileIdentifier;
+	category: DocumentCategory;
 }
 
 export interface Claim {

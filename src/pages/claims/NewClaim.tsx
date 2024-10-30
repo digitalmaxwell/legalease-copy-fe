@@ -38,6 +38,7 @@ import {
 	Claim as BffClaim,
 	ClaimsAssociateDocsResponse,
 	ClaimsGetClaimResponse,
+	DocumentCategory,
 	UpsertClaimResponse
 } from "../../utils/api/protos/messages/claims.message_pb";
 import {
@@ -159,11 +160,15 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 			.finally(() => setIsLoading(false));
 	};
 
-	const handleDocumentAssociation = async (bytes: Uint8Array, newFile: File): Promise<void> => {
+	const handleDocumentAssociation = async (
+		bytes: Uint8Array,
+		newFile: File,
+		category: DocumentCategory
+	): Promise<void> => {
 		setIsLoading(true);
 
 		if (newClaim.claimId) {
-			postAssociateDocs(newClaim.claimId, bytes, newFile)
+			postAssociateDocs(newClaim.claimId, bytes, newFile, category)
 				.then(async (response: ClaimsAssociateDocsResponse) => {
 					console.log(response);
 					await handleFetchClaim(newClaim.claimId!);
@@ -281,7 +286,12 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 							/>
 						)}
 						{activeStep === 3 && (
-							<AssociateDocs claimsData={cloneDeep(newClaim)} handleDocAssociation={handleDocumentAssociation} />
+							<AssociateDocs
+								claimsData={cloneDeep(newClaim)}
+								handleClaimUpdate={handleStepClaimUpdate}
+								handleStepPrevious={handlePreviousClick}
+								handleDocAssociation={handleDocumentAssociation}
+							/>
 						)}
 						{activeStep === 4 && (
 							<Confirmation

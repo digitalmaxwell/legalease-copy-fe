@@ -6,7 +6,8 @@ import {
 	Billing,
 	BillingProviderType,
 	MemberType,
-	ClaimsDocument
+	ClaimsDocument,
+	DocumentCategory
 } from "./api/protos/messages/claims.message_pb";
 import {
 	Claim,
@@ -17,6 +18,7 @@ import {
 	JwtToken,
 	LegalBenefit
 } from "./types";
+import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
 import {
 	LegalBenefit as BffLegalBenefit,
@@ -103,55 +105,34 @@ export const initEmptyClaim = (): Claim => {
 	// 			legalBenefitId: 1,
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
 	// 			serviceId: 111,
-	// 			billing: [],
-	// 			documents: [
-	// 				{
-	// 					file: {
-	// 						fileId: "123",
-	// 						fileName: "dummy1.pdf"
-	// 					}
-	// 				}
-	// 			]
+	// 			billing: []
 	// 		},
 	// 		{
 	// 			claimId: 1,
 	// 			legalBenefitId: 2,
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
 	// 			serviceId: 222,
-	// 			billing: [],
-	// 			documents: [
-	// 				{
-	// 					file: {
-	// 						fileId: "456",
-	// 						fileName: "dummy1.pdf"
-	// 					}
-	// 				},
-	// 				{
-	// 					file: {
-	// 						fileId: "4564",
-	// 						fileName: "dummy2.pdf"
-	// 					}
-	// 				}
-	// 			]
+	// 			billing: []
 	// 		},
 	// 		{
 	// 			claimId: 1,
 	// 			legalBenefitId: 3,
 	// 			serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
 	// 			serviceId: 333,
-	// 			billing: [],
-	// 			documents: [
-	// 				{
-	// 					file: {
-	// 						fileId: "123",
-	// 						fileName: "dummy1.pdf"
-	// 					}
-	// 				}
-	// 			]
+	// 			billing: []
 	// 		}
 	// 	],
-	// 	billingAdditionalFees: 0,
-	// 	billingtotal: 0,
+	// 	documents: [
+	// 		{
+	// 			file: {
+	// 				fileId: "123",
+	// 				fileName: "dummy1.pdf"
+	// 			},
+	// 			category: DocumentCategoryLocal.Invoices
+	// 		}
+	// 	],
+	// 	billingAdditionalFees: "0",
+	// 	billingtotal: "0",
 	// 	status: ClaimStatus.Draft,
 	// 	dueInDays: 0
 	// };
@@ -234,11 +215,13 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 
 	let claimsDocuments: Array<ClaimDocument> = bffClaim.getDocumentsList().map((doc: ClaimsDocument) => {
 		const document = doc.getFile();
+		let category = documentCategoryTypeToLocal(doc.getCategory());
+
 		let file: LocalFileIdentifier = {
 			fileId: document?.getFileId() ?? "",
 			fileName: document?.getFileName() ?? ""
 		};
-		return { file } as ClaimDocument;
+		return { file, category } as ClaimDocument;
 	});
 
 	let convertedClaim: Partial<Claim> = {
@@ -247,6 +230,7 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		attyId: bffClaim.getAttyId(),
 		memberId: bffClaim.getMemberId(),
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
+		assignedAnalyst: bffClaim.getAssignedAnalystId(),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
 		status: getClaimStatusFromString(bffClaim.getStatus()),
 		cancelReason: bffClaim.getCancelReason(),
@@ -262,6 +246,17 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 	// For development purposes, please fill this out later
 	const retVal = merge(initEmptyClaim(), convertedClaim);
 	return retVal;
+};
+
+export const documentCategoryTypeToLocal = (category: DocumentCategory): DocumentCategoryLocal => {
+	switch (category) {
+		case DocumentCategory.INVOICES:
+			return DocumentCategoryLocal.Invoices;
+		case DocumentCategory.SUPPORTING_DOCUMENTS:
+			return DocumentCategoryLocal.SupportingDocuments;
+		case DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT:
+			return DocumentCategoryLocal.ProofOfFullTimeSchoolEnrollment;
+	}
 };
 
 export const convertBffLegalBenefitToLocalLegalBenefit = (bffBenefit: BffLegalBenefit): LegalBenefit => {

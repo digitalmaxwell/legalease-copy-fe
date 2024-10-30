@@ -61,6 +61,7 @@ goog.exportSymbol('proto.claims_messages.DeleteBillingsRequest', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteBillingsResponse', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteServiceRequest', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteServiceResponse', null, global);
+goog.exportSymbol('proto.claims_messages.DocumentCategory', null, global);
 goog.exportSymbol('proto.claims_messages.MemberType', null, global);
 goog.exportSymbol('proto.claims_messages.PaginationResponse', null, global);
 goog.exportSymbol('proto.claims_messages.RemoveAssociatedDocumentRequest', null, global);
@@ -1871,7 +1872,8 @@ proto.claims_messages.ClaimsDocument.prototype.toObject = function(opt_includeIn
  */
 proto.claims_messages.ClaimsDocument.toObject = function(includeInstance, msg) {
   var f, obj = {
-    file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f)
+    file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f),
+    category: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -1913,6 +1915,10 @@ proto.claims_messages.ClaimsDocument.deserializeBinaryFromReader = function(msg,
       reader.readMessage(value,messages_file_message_pb.FileIdentifier.deserializeBinaryFromReader);
       msg.setFile(value);
       break;
+    case 2:
+      var value = /** @type {!proto.claims_messages.DocumentCategory} */ (reader.readEnum());
+      msg.setCategory(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -1948,6 +1954,13 @@ proto.claims_messages.ClaimsDocument.serializeBinaryToWriter = function(message,
       1,
       f,
       messages_file_message_pb.FileIdentifier.serializeBinaryToWriter
+    );
+  }
+  f = message.getCategory();
+  if (f !== 0.0) {
+    writer.writeEnum(
+      2,
+      f
     );
   }
 };
@@ -1987,6 +2000,24 @@ proto.claims_messages.ClaimsDocument.prototype.clearFile = function() {
  */
 proto.claims_messages.ClaimsDocument.prototype.hasFile = function() {
   return jspb.Message.getField(this, 1) != null;
+};
+
+
+/**
+ * optional DocumentCategory category = 2;
+ * @return {!proto.claims_messages.DocumentCategory}
+ */
+proto.claims_messages.ClaimsDocument.prototype.getCategory = function() {
+  return /** @type {!proto.claims_messages.DocumentCategory} */ (jspb.Message.getFieldWithDefault(this, 2, 0));
+};
+
+
+/**
+ * @param {!proto.claims_messages.DocumentCategory} value
+ * @return {!proto.claims_messages.ClaimsDocument} returns this
+ */
+proto.claims_messages.ClaimsDocument.prototype.setCategory = function(value) {
+  return jspb.Message.setProto3EnumField(this, 2, value);
 };
 
 
@@ -7397,7 +7428,8 @@ proto.claims_messages.ClaimsAssociateDocsRequest.prototype.toObject = function(o
 proto.claims_messages.ClaimsAssociateDocsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
     claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    file: (f = msg.getFile()) && messages_file_message_pb.File.toObject(includeInstance, f)
+    file: (f = msg.getFile()) && messages_file_message_pb.File.toObject(includeInstance, f),
+    category: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -7443,6 +7475,10 @@ proto.claims_messages.ClaimsAssociateDocsRequest.deserializeBinaryFromReader = f
       reader.readMessage(value,messages_file_message_pb.File.deserializeBinaryFromReader);
       msg.setFile(value);
       break;
+    case 3:
+      var value = /** @type {!proto.claims_messages.DocumentCategory} */ (reader.readEnum());
+      msg.setCategory(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -7485,6 +7521,13 @@ proto.claims_messages.ClaimsAssociateDocsRequest.serializeBinaryToWriter = funct
       2,
       f,
       messages_file_message_pb.File.serializeBinaryToWriter
+    );
+  }
+  f = message.getCategory();
+  if (f !== 0.0) {
+    writer.writeEnum(
+      3,
+      f
     );
   }
 };
@@ -7542,6 +7585,24 @@ proto.claims_messages.ClaimsAssociateDocsRequest.prototype.clearFile = function(
  */
 proto.claims_messages.ClaimsAssociateDocsRequest.prototype.hasFile = function() {
   return jspb.Message.getField(this, 2) != null;
+};
+
+
+/**
+ * optional DocumentCategory category = 3;
+ * @return {!proto.claims_messages.DocumentCategory}
+ */
+proto.claims_messages.ClaimsAssociateDocsRequest.prototype.getCategory = function() {
+  return /** @type {!proto.claims_messages.DocumentCategory} */ (jspb.Message.getFieldWithDefault(this, 3, 0));
+};
+
+
+/**
+ * @param {!proto.claims_messages.DocumentCategory} value
+ * @return {!proto.claims_messages.ClaimsAssociateDocsRequest} returns this
+ */
+proto.claims_messages.ClaimsAssociateDocsRequest.prototype.setCategory = function(value) {
+  return jspb.Message.setProto3EnumField(this, 3, value);
 };
 
 
@@ -7679,7 +7740,8 @@ proto.claims_messages.CoreClaimsAssociateDocsRequest.prototype.toObject = functi
 proto.claims_messages.CoreClaimsAssociateDocsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
     claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f)
+    file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f),
+    category: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -7725,6 +7787,10 @@ proto.claims_messages.CoreClaimsAssociateDocsRequest.deserializeBinaryFromReader
       reader.readMessage(value,messages_file_message_pb.FileIdentifier.deserializeBinaryFromReader);
       msg.setFile(value);
       break;
+    case 3:
+      var value = /** @type {!proto.claims_messages.DocumentCategory} */ (reader.readEnum());
+      msg.setCategory(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -7767,6 +7833,13 @@ proto.claims_messages.CoreClaimsAssociateDocsRequest.serializeBinaryToWriter = f
       2,
       f,
       messages_file_message_pb.FileIdentifier.serializeBinaryToWriter
+    );
+  }
+  f = message.getCategory();
+  if (f !== 0.0) {
+    writer.writeEnum(
+      3,
+      f
     );
   }
 };
@@ -7824,6 +7897,24 @@ proto.claims_messages.CoreClaimsAssociateDocsRequest.prototype.clearFile = funct
  */
 proto.claims_messages.CoreClaimsAssociateDocsRequest.prototype.hasFile = function() {
   return jspb.Message.getField(this, 2) != null;
+};
+
+
+/**
+ * optional DocumentCategory category = 3;
+ * @return {!proto.claims_messages.DocumentCategory}
+ */
+proto.claims_messages.CoreClaimsAssociateDocsRequest.prototype.getCategory = function() {
+  return /** @type {!proto.claims_messages.DocumentCategory} */ (jspb.Message.getFieldWithDefault(this, 3, 0));
+};
+
+
+/**
+ * @param {!proto.claims_messages.DocumentCategory} value
+ * @return {!proto.claims_messages.CoreClaimsAssociateDocsRequest} returns this
+ */
+proto.claims_messages.CoreClaimsAssociateDocsRequest.prototype.setCategory = function(value) {
+  return jspb.Message.setProto3EnumField(this, 3, value);
 };
 
 
@@ -8988,6 +9079,15 @@ proto.claims_messages.MemberType = {
 proto.claims_messages.BillingProviderType = {
   ATTORNEY: 0,
   PARALEGAL: 1
+};
+
+/**
+ * @enum {number}
+ */
+proto.claims_messages.DocumentCategory = {
+  INVOICES: 0,
+  SUPPORTING_DOCUMENTS: 1,
+  PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT: 2
 };
 
 goog.object.extend(exports, proto.claims_messages);

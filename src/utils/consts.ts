@@ -55,6 +55,12 @@ export enum UsesPerYearDefinition {
 	PerCoveredPerson = "PerCoveredPerson"
 }
 
+export enum DocumentCategory {
+	Invoices = "Invoices",
+	SupportingDocuments = "SupportingDocuments",
+	ProofOfFullTimeSchoolEnrollment = "ProofOfFullTimeSchoolEnrollment"
+}
+
 /**
  * Object to hold footer styles so we don't copy/paste the same thing 400 times
  */

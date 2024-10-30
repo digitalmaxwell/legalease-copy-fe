@@ -39,7 +39,8 @@ import {
 	DeleteBillingResponse,
 	DeleteBillingRequest,
 	DeleteBillingsResponse,
-	DeleteBillingsRequest
+	DeleteBillingsRequest,
+	DocumentCategory
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
@@ -237,7 +238,8 @@ export const getClaimsList = async (
 export const postAssociateDocs = async (
 	claimId: number,
 	bytes: Uint8Array,
-	file: File
+	file: File,
+	category: DocumentCategory
 ): Promise<ClaimsAssociateDocsResponse> => {
 	const token: string = getApiToken();
 
@@ -248,6 +250,7 @@ export const postAssociateDocs = async (
 	uploadFile.setMimeType(file.type);
 	request.setFile(uploadFile);
 	request.setClaimId(claimId);
+	request.setCategory(category);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client

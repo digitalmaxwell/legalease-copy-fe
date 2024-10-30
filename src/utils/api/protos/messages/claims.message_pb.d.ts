@@ -125,6 +125,9 @@ export class ClaimsDocument extends jspb.Message {
   hasFile(): boolean;
   clearFile(): ClaimsDocument;
 
+  getCategory(): DocumentCategory;
+  setCategory(value: DocumentCategory): ClaimsDocument;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsDocument.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsDocument): ClaimsDocument.AsObject;
@@ -136,6 +139,7 @@ export class ClaimsDocument extends jspb.Message {
 export namespace ClaimsDocument {
   export type AsObject = {
     file?: messages_file_message_pb.FileIdentifier.AsObject,
+    category: DocumentCategory,
   }
 }
 
@@ -934,6 +938,9 @@ export class ClaimsAssociateDocsRequest extends jspb.Message {
   hasFile(): boolean;
   clearFile(): ClaimsAssociateDocsRequest;
 
+  getCategory(): DocumentCategory;
+  setCategory(value: DocumentCategory): ClaimsAssociateDocsRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsAssociateDocsRequest.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsAssociateDocsRequest): ClaimsAssociateDocsRequest.AsObject;
@@ -946,6 +953,7 @@ export namespace ClaimsAssociateDocsRequest {
   export type AsObject = {
     claimId: number,
     file?: messages_file_message_pb.File.AsObject,
+    category: DocumentCategory,
   }
 }
 
@@ -972,6 +980,9 @@ export class CoreClaimsAssociateDocsRequest extends jspb.Message {
   hasFile(): boolean;
   clearFile(): CoreClaimsAssociateDocsRequest;
 
+  getCategory(): DocumentCategory;
+  setCategory(value: DocumentCategory): CoreClaimsAssociateDocsRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): CoreClaimsAssociateDocsRequest.AsObject;
   static toObject(includeInstance: boolean, msg: CoreClaimsAssociateDocsRequest): CoreClaimsAssociateDocsRequest.AsObject;
@@ -984,6 +995,7 @@ export namespace CoreClaimsAssociateDocsRequest {
   export type AsObject = {
     claimId: number,
     file?: messages_file_message_pb.FileIdentifier.AsObject,
+    category: DocumentCategory,
   }
 }
 
@@ -1153,4 +1165,9 @@ export enum MemberType {
 export enum BillingProviderType { 
   ATTORNEY = 0,
   PARALEGAL = 1,
+}
+export enum DocumentCategory { 
+  INVOICES = 0,
+  SUPPORTING_DOCUMENTS = 1,
+  PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT = 2,
 }
