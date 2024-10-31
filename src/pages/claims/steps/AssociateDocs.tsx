@@ -4,7 +4,7 @@ import { ClaimDocument, Claim } from "../../../utils/types";
 import { Box, HStack, IconButton, Stack, Text, Tooltip } from "@chakra-ui/react";
 import { useDropzone } from "react-dropzone";
 import { ClaimServiceProvidedFor } from "../../../utils/consts";
-import { documentCategoryTypeToLocal } from "../../../utils/helpers";
+import { documentCategoryTypeToLocal, handleDocClick } from "../../../utils/helpers";
 import { TiDelete } from "react-icons/ti";
 import useClaimsToast from "../../../hooks/useToast";
 import { DocumentCategory } from "../../../utils/api/protos/messages/claims.message_pb";
@@ -126,29 +126,6 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		return categoriesFilled.length !== checkCategories.length;
 	};
 
-	const handleDocClick = async (file_id: string) => {
-		try {
-			const doc = await downloadDoc(file_id);
-			const file = doc.getFile();
-			if (file) {
-				const mimeType = file.getMimeType();
-				const data = file.getContent();
-				const blob = new Blob([data], { type: mimeType });
-				const fileURL = window.URL.createObjectURL(blob);
-				let tab = window.open();
-				if (tab) {
-					tab.location.href = fileURL;
-				}
-			} else {
-				console.error("Attempted to open an uploaded file but no file was found");
-				toast("Error", "Unable to upload file, please try again later", "error");
-			}
-		} catch (e) {
-			console.error(e);
-			toast("Error", "Unable to upload file, please try again later", "error");
-		}
-	};
-
 	const renderDocuments = (documents: Array<ClaimDocument>, category: DocumentCategory): ReactElement => {
 		return (
 			<Stack>
@@ -165,7 +142,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 												fontSize={"14px"}
 												lineHeight={"17px"}
 												color={"#C05621"}
-												onClick={() => handleDocClick(doc.file.fileId)}>
+												onClick={() => handleDocClick(doc.file.fileId, toast)}>
 												{doc.file.fileName}
 												<IconButton
 													aria-label="Remove Document"

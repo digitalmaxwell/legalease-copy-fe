@@ -205,3 +205,31 @@ export interface LegalBenefit {
 export type RecipientOptions = {
 	[key in ClaimServiceProvidedFor]?: boolean;
 };
+
+export interface DisplayCardStatementProps {
+	data: {
+		dates: {
+			dateOfInitialConsultation: string;
+			finalDateOfService: string;
+		};
+		billingItems: {
+			service: string;
+			recipient: string;
+			providerType: string;
+			hours: any;
+			networkRate: string;
+			standardRate: string;
+		}[];
+		summary: {
+			otherNonCoveredFees: string;
+			otherNonCoveredHours: string;
+			billingAdditionalFees: string;
+			billingTotal: string;
+			totalHours: string;
+			totalNetworkCost: string;
+			totalStandardCost: string;
+			claimAndNonCoveredItems: string;
+			marketValue: string;
+		};
+	};
+}

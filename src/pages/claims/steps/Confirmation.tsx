@@ -1,14 +1,14 @@
-import { FunctionComponent, ReactElement, useState } from "react";
-import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
-import LayoutWrapper from "../../../shared/layout";
-import DataCard from "../../../shared/DataCard/DataCard";
-import { emptyFunc, footerStyles } from "../../../utils/consts";
-import DetailRow from "../../../shared/DetailElement/DetailRow";
-import DetailField from "../../../shared/DetailElement/DetailField";
-import { Claim, ClaimDocument, ClaimService } from "../../../utils/types";
-import { Box, HStack } from "@chakra-ui/react";
+import { FunctionComponent, ReactElement } from "react";
+import { footerStyles } from "../../../utils/consts";
+import { Claim, ClaimDocument, FileIdentifier } from "../../../utils/types";
+import { Box, VStack } from "@chakra-ui/react";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
+import DataCardDisplay from "../../../shared/DataDisplay";
+import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
+import SectionHeader from "../../../shared/DataCardHeader";
+import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
+import { transformClaimToDisplayStatementData } from "../../../utils/helpers";
 
 interface ConfirmationProps {
 	newClaim: Claim;
@@ -19,81 +19,65 @@ interface ConfirmationProps {
 	 */
 	handleStepPrevious: () => void;
 	handleClaimSubmit: () => void;
+	handleEditStep: (index: number) => void;
 }
 
+const categorizeDocuments = (documents: ClaimDocument[]) => {
+	return documents.reduce(
+		(acc, doc) => {
+			const documentItem: FileIdentifier = {
+				fileId: doc.file.fileId,
+				fileName: doc.file.fileName
+			};
+
+			if (!acc[doc.category]) acc[doc.category] = [];
+			acc[doc.category].push(documentItem);
+
+			return acc;
+		},
+		{} as Record<string, FileIdentifier[]>
+	);
+};
+
 const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationProps): ReactElement => {
-	const { newClaim, handleStepPrevious, handleClaimSubmit } = props;
+	const { newClaim, handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
+	const dateFormatted = (date: any) => {
+		const d = new Date(date);
+		return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+	};
+
+	const categorizedDocs = categorizeDocuments(newClaim.documents);
 
 	return (
 		<>
-			<HStack width="100%" alignItems="baseline">
-				<Box width="48%" paddingRight="5px">
-					<DataCard
-						editHandler={(isEnabled: boolean) => {}}
-						header="Basic Information"
-						isEditMode={false}
-						isFormValid={() => true}
-						onEditConfirm={() => emptyFunc()}
-						isEditable={false}>
-						{(areContentsEditable: boolean) => (
-							<>
-								<DetailRow label="Attorney">
-									<DetailField type="string" isEdit={false} displayValue={newClaim.attyId?.toString() ?? ""} />
-								</DetailRow>
-								<DetailRow label="Member / Case">
-									<DetailField
-										type="string"
-										isEdit={false}
-										displayValue={newClaim.memberId?.toString() ?? newClaim.caseId?.toString() ?? ""}
-									/>
-								</DetailRow>
-								<DetailRow label="Date of Initial Consultation">
-									<DetailField
-										type="string"
-										isEdit={false}
-										displayValue={newClaim.dateOfInitialConsultation.toString()}
-									/>
-								</DetailRow>
-								<DetailRow label="Final Date of Service">
-									<DetailField type="string" isEdit={false} displayValue={newClaim.finalDateOfService.toString()} />
-								</DetailRow>
-							</>
-						)}
-					</DataCard>
+			<VStack width="100%" spacing={5} alignItems="flex-start">
+				<Box width="100%">
+					<SectionHeader title="Claim Information" onEdit={() => handleEditStep(0)} />
+					<DataCardDisplay
+						isStatement={false}
+						data={[
+							{ title: "Attorney", value: newClaim.attyId?.toString() ?? "" },
+							{ title: "Date of Initial Consultation", value: dateFormatted(newClaim.dateOfInitialConsultation) },
+							{ title: "Member / Case", value: newClaim.memberId?.toString() ?? newClaim.caseId?.toString() ?? "" },
+							{ title: "Final Date of Service", value: dateFormatted(newClaim.finalDateOfService) }
+						]}
+					/>
 				</Box>
-				<Box width="48%">
-					<DataCard
-						editHandler={(isEnabled: boolean) => {}}
-						header="Services"
-						isEditMode={false}
-						isFormValid={() => true}
-						onEditConfirm={() => emptyFunc()}
-						isEditable={false}>
-						{(areContentsEditable: boolean) => (
-							<>
-								{newClaim.claimServices.map((svc: ClaimService) => (
-									<DetailRow label={`Legal Benefit: ${svc.legalBenefitId}`}>
-										<DetailField type="string" isEdit={false} displayValue={svc.serviceProvidedFor} />
-									</DetailRow>
-								))}
-							</>
-						)}
-					</DataCard>
+
+				<Box width="100%">
+					<SectionHeader title="Services & Billing" onEdit={() => handleEditStep(1)} />
+					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(newClaim).data} />
 				</Box>
-			</HStack>
-			<HStack width="100%" alignItems="baseline">
-				<Box width="48%">
-					<DataCard
-						editHandler={(isEnabled: boolean) => {}}
-						header="Billing"
-						isEditMode={false}
-						isFormValid={() => true}
-						onEditConfirm={() => emptyFunc()}
-						isEditable={false}>
-						{(areContentsEditable: boolean) => <>Soon&trade;</>}
-					</DataCard>
+
+				<Box width="100%">
+					<SectionHeader title="Documents" onEdit={() => handleEditStep(3)} />
+					<DataCardDisplayDocs
+						invoices={categorizedDocs.Invoices || []}
+						supportingDocuments={categorizedDocs.SupportingDocuments || []}
+						additionalDocuments={categorizedDocs.additionalDocuments || []}
+					/>
 				</Box>
-			</HStack>
+			</VStack>
 			<StickyFooter normalStyles={footerStyles} stickyStyles={footerStyles}>
 				<StepperFooter
 					hasPreviousStep={true}

@@ -16,7 +16,8 @@ import {
 	ClaimService,
 	ClaimServiceBilling,
 	JwtToken,
-	LegalBenefit
+	LegalBenefit,
+	DisplayCardStatementProps
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
@@ -27,6 +28,7 @@ import {
 } from "./api/protos/messages/benefits.message_pb";
 import { FileIdentifier } from "./api/protos/messages/file.message_pb";
 import { Decimal } from "./api/protos/google/type/decimal_pb";
+import { downloadDoc } from "./api/files";
 // import utc from "dayjs/plugin/utc";
 
 /**
@@ -429,4 +431,107 @@ export const getApiToken = (): string => {
 	}
 
 	return token;
+};
+/**
+ * Helper function to convert a Claim object to a DisplayCardStatementProps object
+ * @param claim Claim object
+ * @returns DisplayCardStatementProps
+ */
+export function transformClaimToDisplayStatementData(claim: any): DisplayCardStatementProps {
+	let totalHours = 0;
+	let totalNetworkCost = 0;
+	let totalStandardCost = 0;
+
+	const billingItems = claim.claimServices.flatMap((service: any) =>
+		service.billing.map((billingItem: any) => {
+			const isFlatRate = !!billingItem.flat;
+			const providerType = isFlatRate
+				? "N/A"
+				: billingItem.hourly.attorney
+					? "Attorney"
+					: billingItem.hourly.paralegal
+						? "Paralegal"
+						: "N/A";
+			const hours = isFlatRate
+				? "N/A"
+				: billingItem.hourly.attorney
+					? parseFloat(billingItem.hourly.attorney.hours)
+					: parseFloat(billingItem.hourly.paralegal.hours);
+			const networkRate = isFlatRate
+				? parseFloat(billingItem.flat.discountedRate)
+				: billingItem.hourly.attorney
+					? parseFloat(billingItem.hourly.attorney.discountedRate)
+					: parseFloat(billingItem.hourly.paralegal.discountedRate);
+			const standardRate = isFlatRate
+				? parseFloat(billingItem.flat.standardRate)
+				: billingItem.hourly.attorney
+					? parseFloat(billingItem.hourly.attorney.standardRate)
+					: parseFloat(billingItem.hourly.paralegal.standardRate);
+
+			// Accumulate totals
+			if (hours !== "N/A") {
+				totalHours += hours;
+				totalNetworkCost += hours * networkRate;
+				totalStandardCost += hours * standardRate;
+			}
+			if (hours === "N/A") {
+				totalNetworkCost += networkRate;
+				totalStandardCost += standardRate;
+			}
+
+			return {
+				service: `Service ${service.serviceId}`,
+				recipient: service.serviceProvidedFor,
+				providerType: providerType,
+				hours: hours === "N/A" ? "N/A" : hours.toFixed(2),
+				networkRate: networkRate.toFixed(2),
+				standardRate: standardRate.toFixed(2)
+			};
+		})
+	);
+
+	return {
+		data: {
+			dates: {
+				dateOfInitialConsultation: claim.dateOfInitialConsultation,
+				finalDateOfService: claim.finalDateOfService
+			},
+			billingItems: billingItems,
+			summary: {
+				otherNonCoveredFees: claim.otherNonCoveredFees || "0.00",
+				otherNonCoveredHours: claim.otherNonCoveredHours || "0.00",
+				billingAdditionalFees: claim.billingAdditionalFees || "0.00",
+				billingTotal: claim.billingtotal || "0.00",
+				totalHours: totalHours.toFixed(2),
+				totalNetworkCost: totalNetworkCost.toFixed(2),
+				totalStandardCost: totalStandardCost.toFixed(2),
+				claimAndNonCoveredItems: claim.billingAdditionalFees,
+				marketValue: claim.billingtotal
+			}
+		}
+	};
+}
+
+export const handleDocClick = async (file_id: string, toast: any) => {
+	try {
+		const doc = await downloadDoc(file_id);
+		console.log(doc);
+		const file = doc.getFile();
+		if (file) {
+			const mimeType = file.getMimeType();
+			const data = file.getContent();
+			const blob = new Blob([data], { type: mimeType });
+			const fileURL = window.URL.createObjectURL(blob);
+			let tab = window.open();
+			if (tab) {
+				tab.location.href = fileURL;
+			}
+		} else {
+			console.error("Attempted to open an uploaded file but no file was found");
+			toast("Error", "Unable to upload file, please try again later", "error");
+		}
+	} catch (e) {
+		console.error(e);
+		toast("Error", "Unable to upload file, please try again later", "error");
+	}
 };

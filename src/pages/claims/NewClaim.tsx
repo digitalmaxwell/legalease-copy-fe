@@ -204,6 +204,13 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 	const handlePreviousClick = (): void => handleStepClick(activeStep - 1);
 
 	/**
+	 * Navigate user to edit a specific step
+	 */
+	const handleEditStep = (index: number): void => {
+		setActiveStep(index);
+	};
+
+	/**
 	 * Delegate function to handle updating the Claim between steps
 	 * @param updatedClaim The current state of the claim
 	 */
@@ -298,6 +305,7 @@ const NewClaim: FunctionComponent<NewClaimProps> = (props: NewClaimProps): React
 								newClaim={newClaim}
 								handleStepPrevious={handlePreviousClick}
 								handleClaimSubmit={handleSubmitClaim}
+								handleEditStep={handleEditStep}
 							/>
 						)}
 					</Box>
