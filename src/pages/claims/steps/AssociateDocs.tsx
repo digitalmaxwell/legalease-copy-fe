@@ -11,33 +11,29 @@ import { DocumentCategory } from "../../../utils/api/protos/messages/claims.mess
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 import { cloneDeep } from "lodash";
 import { MdInfoOutline } from "react-icons/md";
-import { downloadDoc } from "../../../utils/api/files";
+
+// Context
+import { useClaim } from "../../../context-providers/claims-provider";
 
 interface AssociateDocsProps {
-	/**
-	 * Copy of master Claims data object
-	 */
-	claimsData: Claim;
-
-	/**
-	 * Delegate to handle logic when User clicks the "Next" button or when
-	 * Claims data need to be persisted
-	 * @param updatedClaim Working copy of Claims data
-	 * @returns void
-	 */
-	handleClaimUpdate: (updatedClaim: Claim) => void;
-
-	handleDocAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => void;
-
 	/**
 	 * Delegate to handle logic when User clicks the Previous button
 	 * @returns void
 	 */
 	handleStepPrevious: () => void;
+	handleStepClick: (index: number) => void;
+	currentStep: number;
 }
 
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
-	const { claimsData, handleDocAssociation, handleClaimUpdate, handleStepPrevious } = props;
+	const { handleStepPrevious, handleStepClick, currentStep } = props;
+
+	const {
+		newClaim: claimsData,
+		handleClaimUpsert: handleClaimUpdate,
+		handleDocumentAssociation: handleDocAssociation
+	} = useClaim();
+
 	const showProofOfSchool = claimsData.claimServices.find(
 		(s) => s.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild
 	);
@@ -110,9 +106,10 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 	// 	console.log(documentId);
 	// };
 
-	const handleNextClick = (): void => {
+	const handleNextClick = async () => {
 		const workingCopyClone: Claim = cloneDeep(claimsData);
-		handleClaimUpdate(workingCopyClone);
+		await handleClaimUpdate(workingCopyClone);
+		handleStepClick(currentStep + 1);
 	};
 
 	const isNextDisabled = (): boolean => {

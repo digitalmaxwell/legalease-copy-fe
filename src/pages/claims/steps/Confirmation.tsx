@@ -10,9 +10,10 @@ import SectionHeader from "../../../shared/DataCardHeader";
 import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
 import { transformClaimToDisplayStatementData } from "../../../utils/helpers";
 
-interface ConfirmationProps {
-	newClaim: Claim;
+// Context
+import { useClaim } from "../../../context-providers/claims-provider";
 
+interface ConfirmationProps {
 	/**
 	 * Delegate to handle logic when User clicks the Previous button
 	 * @returns void
@@ -40,7 +41,10 @@ const categorizeDocuments = (documents: ClaimDocument[]) => {
 };
 
 const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationProps): ReactElement => {
-	const { newClaim, handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
+	const { handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
+
+	const { newClaim } = useClaim();
+
 	const dateFormatted = (date: any) => {
 		const d = new Date(date);
 		return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;

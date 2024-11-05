@@ -32,33 +32,17 @@ import { Claim, ClaimService, GroupSelectOption, LegalBenefit, RecipientOptions 
 
 // misc
 import { LegalBenefit as BffLegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
-import useClaimsToast from "../../../hooks/useToast";
 import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
-
+import { useClaim } from "../../../context-providers/claims-provider";
 interface ServicesProps {
-	/**
-	 * Copy of master Claims data object
-	 */
-	claimsData: Claim;
-
-	/**
-	 * The member's lg policy id
-	 */
-	lgPolicyId: number | undefined;
-
-	/**
-	 * Delegate to handle logic when User clicks the "Next" button or when
-	 * Claims data need to be persisted
-	 * @param updatedClaim Working copy of Claims data
-	 * @returns void
-	 */
-	handleClaimUpdate: (updatedClaim: Claim) => void;
-
 	/**
 	 * Delegate to handle logic when User clicks the Previous button
 	 * @returns void
 	 */
 	handleStepPrevious: () => void;
+
+	handleStepClick: (index: number) => void;
+	currentStep: number;
 }
 
 /**
@@ -68,10 +52,17 @@ interface ServicesProps {
  */
 const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): ReactElement => {
 	// Props
-	const { claimsData, lgPolicyId, handleClaimUpdate, handleStepPrevious } = props;
+	const { handleStepPrevious, handleStepClick, currentStep } = props;
+
+	const {
+		isLoading,
+		setIsLoading,
+		newClaim: claimsData,
+		handleClaimUpsert: handleClaimUpdate,
+		lgPolicyId
+	} = useClaim();
 
 	// State
-	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [masterLegalBenefitsList, setMasterLegalBenefitsList] = useState<BffLegalBenefit[]>();
 	const [matterBillingCodeGroupingIndex, setMatterBillingCodeGroupingIndex] = useState<
 		{ [key: string]: number } | undefined
@@ -89,7 +80,6 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const [serviceToRemove, setServiceToRemove] = useState<number | null>(null);
 
 	// Hooks
-	const toast = useClaimsToast();
 
 	/**
 	 * Determines whether the "Next" button is disabled
@@ -201,18 +191,22 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 * Handles the logic when the "Next" button is clicked
 	 * Upserts Claim and proceeds to next step
 	 */
-	const handleNextClick = (): void => {
-		const workingCopyClone: Claim = cloneDeep(workingCopy);
-		if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
-			workingCopyClone.claimServices.push({
-				legalBenefitId: legalBenefit.id,
-				claimId: workingCopy.claimId,
-				serviceProvidedFor
-			});
-
-			setWorkingCopy(workingCopyClone);
+	const handleNextClick = async () => {
+		try {
+			const workingCopyClone: Claim = cloneDeep(workingCopy);
+			if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
+				workingCopyClone.claimServices.push({
+					legalBenefitId: legalBenefit.id,
+					claimId: workingCopy.claimId,
+					serviceProvidedFor
+				});
+				setWorkingCopy(workingCopyClone);
+			}
+			await handleClaimUpdate(workingCopyClone);
+			handleStepClick(currentStep + 1);
+		} catch (e) {
+			console.log("error in next click", e);
 		}
-		handleClaimUpdate(workingCopyClone);
 	};
 
 	/**

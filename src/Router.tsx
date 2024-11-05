@@ -11,6 +11,9 @@ import ClaimsPage from "./pages/claims/ClaimsPage";
 import NewClaim from "./pages/claims/NewClaim";
 import ClaimsDetail from "./pages/claims/detail/Detail";
 
+//providers
+import { ClaimProvider } from "./context-providers/claims-provider";
+
 enum RouterPathMapping {
 	Root = "/",
 	Index = "/index",
@@ -43,8 +46,22 @@ function Router() {
 					element={<Navigate to={"/claims/duetoday"} replace={true} />}
 				/>
 				<Route path={RouterPathMapping.ClaimsTab} element={<ClaimsPage />} />
-				<Route path={RouterPathMapping.ClaimsNew} element={<NewClaim />} />
-				<Route path={RouterPathMapping.ClaimsNewResume} element={<NewClaim />} />
+				<Route
+					path={RouterPathMapping.ClaimsNew}
+					element={
+						<ClaimProvider>
+							<NewClaim />
+						</ClaimProvider>
+					}
+				/>
+				<Route
+					path={RouterPathMapping.ClaimsNewResume}
+					element={
+						<ClaimProvider>
+							<NewClaim />
+						</ClaimProvider>
+					}
+				/>
 				<Route path={RouterPathMapping.ClaimsDetail} element={<ClaimsDetail />} />
 			</Routes>
 		</BrowserRouter>

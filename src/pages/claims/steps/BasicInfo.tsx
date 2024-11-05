@@ -28,27 +28,12 @@ import {
 import { getProvider, searchProviders } from "../../../utils/api/providers";
 import { getPolicyIdByMemberId } from "../../../utils/api/members";
 import { RpcError, StatusCode } from "grpc-web";
+// Context
+import { useClaim } from "../../../context-providers/claims-provider";
 
 interface BasicInfoProps {
-	/**
-	 * Object containing the current Claim object
-	 * Should be cloned from parent to avoid reference overwriting
-	 */
-	claimsData: Claim;
-
-	/**
-	 * Helper delegate from parent to update the Claim on step completion
-	 * @param updatedClaim Current state of Claim working copy
-	 * @returns void
-	 */
-	handleClaimUpdate: (updatedClaim: Claim) => void;
-
-	/**
-	 * Helper delegate from parent to update the lg policy id on step completion
-	 * @param lgPolicyId lg policy id to save
-	 * @returns void
-	 */
-	handleSetLgPolicyId: (lgPolicyId: number) => void;
+	handleStepClick: (index: number) => void;
+	currentStep: number;
 }
 
 enum DatePickerIdentifier {
@@ -62,8 +47,8 @@ enum DatePickerIdentifier {
  * @returns ReactElement
  */
 const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): ReactElement => {
-	// Props
-	const { claimsData, handleClaimUpdate, handleSetLgPolicyId } = props;
+	const { handleStepClick, currentStep } = props;
+	const { newClaim: claimsData, setLgPolicyId: handleSetLgPolicyId, handleClaimUpsert: handleClaimUpdate } = useClaim();
 
 	// Refs
 	const firstRender = useRef(true);
@@ -212,8 +197,9 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					workingCopy.finalDateOfService
 				);
 				handleSetLgPolicyId(result.getLgPolicyId());
-				handleClaimUpdate(workingCopy);
+				await handleClaimUpdate(workingCopy);
 				setIsLoadingPolicy(false);
+				handleStepClick(currentStep + 1);
 			} catch (err) {
 				const rpcErr: RpcError = err as RpcError;
 				toast("Error", rpcErr.message, "error");

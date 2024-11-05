@@ -30,34 +30,23 @@ import { MdDelete, MdAdd, MdInfoOutline } from "react-icons/md";
 import { BillingProviderType } from "../../../utils/api/protos/messages/claims.message_pb";
 import { BillingType } from "../../../utils/consts";
 
+// Context
+import { useClaim } from "../../../context-providers/claims-provider";
+
 interface BillingProps {
-	/**
-	 * Copy of master Claims data object
-	 */
-	claimsData: Claim;
-
-	/**
-	 * Copy of Beneifts data
-	 */
-	benefitsData: LegalBenefit[];
-
-	/**
-	 * Delegate to handle logic when User clicks the "Next" button or when
-	 * Claims data need to be persisted
-	 * @param updatedClaim Working copy of Claims data
-	 * @returns void
-	 */
-	handleClaimUpdate: (updatedClaim: Claim) => void;
-
 	/**
 	 * Delegate to handle logic when User clicks the Previous button
 	 * @returns void
 	 */
 	handleStepPrevious: () => void;
+	handleStepClick: (index: number) => void;
+	currentStep: number;
 }
 
 const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactElement => {
-	const { claimsData, benefitsData, handleClaimUpdate, handleStepPrevious } = props;
+	const { handleStepPrevious, handleStepClick, currentStep } = props;
+
+	const { newClaim: claimsData, benefits: benefitsData, handleClaimUpsert: handleClaimUpdate } = useClaim();
 
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
 
@@ -109,9 +98,10 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	 * Handles the logic when the "Next" button is clicked
 	 * Upserts Claim and proceeds to next step
 	 */
-	const handleNextClick = (): void => {
+	const handleNextClick = async () => {
 		const workingCopyClone: Claim = cloneDeep(workingCopy);
-		handleClaimUpdate(workingCopyClone);
+		await handleClaimUpdate(workingCopyClone);
+		handleStepClick(currentStep + 1);
 	};
 
 	const onDisabledAddRow = (svcIdx: number) => {
