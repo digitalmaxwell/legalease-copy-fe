@@ -1,4 +1,4 @@
-import { Box, Flex, HStack, Text, Tooltip } from "@chakra-ui/react";
+import { Box, BoxProps, Flex, HStack, Text, Tooltip } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement } from "react";
 import { MdInfoOutline } from "react-icons/md";
 import { isEmpty } from "lodash";
@@ -14,8 +14,8 @@ interface DetailRowProps {
 /**
  * Detail row that has a label and value
  */
-const DetailRow: FunctionComponent<DetailRowProps> = (props: DetailRowProps): ReactElement => {
-	const { label, labelWidth, hidden, children, tooltip = "" } = props;
+const DetailRow: FunctionComponent<DetailRowProps & BoxProps> = (props: DetailRowProps & BoxProps): ReactElement => {
+	const { label, labelWidth, hidden, children, tooltip = "", ...boxProps } = props;
 
 	return hidden ? (
 		<></>
@@ -32,7 +32,9 @@ const DetailRow: FunctionComponent<DetailRowProps> = (props: DetailRowProps): Re
 				</Text>
 			</Tooltip>
 
-			<Box flex={1}>{children}</Box>
+			<Box flex={1} {...boxProps}>
+				{children}
+			</Box>
 		</HStack>
 	);
 };

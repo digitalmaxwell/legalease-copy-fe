@@ -438,78 +438,70 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 
 	return (
 		<>
-			<DataCard
-				editHandler={(isEnabled: boolean) => {}}
-				header="Basic Information"
-				isEditMode={true}
-				isFormValid={() => true}
-				onEditConfirm={() => emptyFunc()}
-				isEditable={false}>
-				{(areContentsEditable: boolean) => (
-					<>
-						<DetailRow label="Attorney">
-							<DetailField
-								type="chakra-select"
-								isDeleteable={true}
-								isEdit={true}
-								selectedOptions={[
-									{ label: selectedproviderOption?.label ?? "", value: selectedproviderOption?.value ?? "" }
-								]}
-								isLoading={isproviderSearchLoading}
-								options={providerSelectOptions}
-								displayValue={workingCopy?.attyId ?? ""}
-								onMultiChange={(event) => handleMultiChange(event, "attyId")}
-								onTextChange={(event) => setproviderSearchTerm(event.target.value)}
-								allowNew={false}
-								isDisabled={false}
-							/>
-						</DetailRow>
-						<DetailRow label="Member / Case">
-							<DetailField
-								type="chakra-select"
-								isDeleteable={true}
-								isEdit={true}
-								selectedOptions={[{ label: selectedCaseOption?.label ?? "", value: selectedCaseOption?.value ?? "" }]}
-								isLoading={isCaseSearchLoading}
-								options={caseSelectOptions}
-								displayValue={workingCopy?.caseId ?? ""}
-								onMultiChange={(event) => handleMultiChange(event, "caseId")}
-								onTextChange={(event) => setCaseSearchTerm(event.target.value)}
-								allowNew={false}
-								isDisabled={false}
-							/>
-						</DetailRow>
-						<HStack alignItems="flex-start">
-							<DetailRow label="Date of Initial Consultation">
-								<DatePicker
-									value={dateOfInitialConsultation}
-									max={new Date().toISOString().split("T")[0]}
-									onDateChange={(newDate) => setDateOfInitialConsultation(newDate)}
-									onDateBlur={() => handleDateBlur(DatePickerIdentifier.DateOfInitialConsultation)}
-								/>
-							</DetailRow>
-							<DetailRow label="Final Date of Service">
-								<DatePicker
-									value={finalDateOfService}
-									max={new Date().toISOString().split("T")[0]}
-									onDateChange={(newDate) => setFinalDateOfService(newDate)}
-									onDateBlur={() => handleDateBlur(DatePickerIdentifier.FinalDateOfService)}
-								/>
-							</DetailRow>
-						</HStack>
-					</>
-				)}
-			</DataCard>
-			<StickyFooter normalStyles={footerStyles} stickyStyles={footerStyles}>
-				<StepperFooter
-					hasPreviousStep={false}
-					hasNextStep={true}
-					isNextDisabled={isNextDisabled()}
-					isNextLoading={isLoadingPolicy}
-					isSubmit={false}
-					onNext={() => handleNextClick()}
+			<DetailRow label="Attorney">
+				<DetailField
+					type="chakra-select"
+					isDeleteable={true}
+					isEdit={true}
+					selectedOptions={
+						selectedproviderOption != null
+							? [{ label: selectedproviderOption?.label ?? "", value: selectedproviderOption?.value ?? "" }]
+							: []
+					}
+					isLoading={isproviderSearchLoading}
+					options={providerSelectOptions}
+					displayValue={workingCopy?.attyId ?? ""}
+					onMultiChange={(event) => handleMultiChange(event, "attyId")}
+					onTextChange={(event) => setproviderSearchTerm(event.target.value)}
+					allowNew={false}
+					isDisabled={false}
+					placeholder=""
 				/>
-			</StickyFooter>
+			</DetailRow>
+			<DetailRow label="Member/Case">
+				<DetailField
+					type="chakra-select"
+					isDeleteable={true}
+					isEdit={true}
+					selectedOptions={
+						selectedCaseOption != null
+							? [{ label: selectedCaseOption?.label ?? "", value: selectedCaseOption?.value ?? "" }]
+							: []
+					}
+					isLoading={isCaseSearchLoading}
+					options={caseSelectOptions}
+					displayValue={workingCopy?.caseId ?? ""}
+					onMultiChange={(event) => handleMultiChange(event, "caseId")}
+					onTextChange={(event) => setCaseSearchTerm(event.target.value)}
+					allowNew={false}
+					isDisabled={false}
+					placeholder=""
+				/>
+			</DetailRow>
+			<DetailRow label="Date of Initial Consultation" flex={0}>
+				<DatePicker
+					value={dateOfInitialConsultation}
+					max={new Date().toISOString().split("T")[0]}
+					onDateChange={(newDate) => setDateOfInitialConsultation(newDate)}
+					onDateBlur={() => handleDateBlur(DatePickerIdentifier.DateOfInitialConsultation)}
+				/>
+			</DetailRow>
+			<DetailRow label="Final Date of Service" flex={0}>
+				<DatePicker
+					value={finalDateOfService}
+					max={new Date().toISOString().split("T")[0]}
+					onDateChange={(newDate) => setFinalDateOfService(newDate)}
+					onDateBlur={() => handleDateBlur(DatePickerIdentifier.FinalDateOfService)}
+				/>
+			</DetailRow>
+			<StepperFooter
+				hasPreviousStep={false}
+				hasNextStep={true}
+				isNextDisabled={isNextDisabled()}
+				isNextLoading={isLoadingPolicy}
+				isSubmit={false}
+				onNext={() => handleNextClick()}
+			/>
 		</>
 	);
 };

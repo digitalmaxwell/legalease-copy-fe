@@ -1,5 +1,5 @@
 import { FunctionComponent, ReactElement } from "react";
-import { Input } from "@chakra-ui/react";
+import { Input, InputProps } from "@chakra-ui/react";
 import useClaimsToast from "../../../hooks/useToast";
 
 interface DatePickerProps {
@@ -36,6 +36,7 @@ const DatePicker: FunctionComponent<DatePickerProps> = (props: DatePickerProps):
 			onChange={(event) => onDateChange(event.target.value)}
 			onBlur={onDateBlur}
 			disabled={disabled}
+			variant="flushed"
 			onPaste={(event: React.ClipboardEvent<HTMLInputElement>) => handleOnPasteEvent()}
 		/>
 	);

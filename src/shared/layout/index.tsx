@@ -12,7 +12,7 @@ const LayoutWrapper: FunctionComponent<LayoutWrapperProps> = (props: LayoutWrapp
 	const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
 	return (
-		<Box display="flex" flexDirection="column" overflow="hidden" width="100%">
+		<Box display="flex" flexDirection="column" overflow="hidden" width="100%" height="100%">
 			<Box height="80px" boxShadow="2px 5px 7px 0px rgb(0 0 0 / 9%)">
 				<Header />
 			</Box>

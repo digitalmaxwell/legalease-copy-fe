@@ -393,6 +393,7 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 						<Tooltip label={error} isDisabled={!showErrorText} textAlign="center">
 							{allowNew ? (
 								<ChakraReactCreatableSelect
+									variant="flushed"
 									options={options ?? []}
 									placeholder={placeholder}
 									value={selectedOptions ?? []}
@@ -412,9 +413,9 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 									menuShouldBlockScroll={true}
 									maxMenuHeight={280}
 									chakraStyles={{
-										container: (provided) => ({
+										control: (provided) => ({
 											...provided,
-											borderColor: "#bbbbbb"
+											fontSize: "1rem"
 										}),
 										downChevron: (provided) => ({
 											...provided,
@@ -424,6 +425,7 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 								/>
 							) : (
 								<ChakraReactSelect
+									variant="flushed"
 									options={options ?? []}
 									placeholder={placeholder}
 									value={selectedOptions ?? []}
@@ -447,9 +449,9 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 									menuShouldBlockScroll={true}
 									maxMenuHeight={280}
 									chakraStyles={{
-										container: (provided) => ({
+										control: (provided) => ({
 											...provided,
-											borderColor: "#bbbbbb"
+											fontSize: "1rem"
 										}),
 										downChevron: (provided) => ({
 											...provided,
