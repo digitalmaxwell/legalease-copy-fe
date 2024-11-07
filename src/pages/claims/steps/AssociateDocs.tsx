@@ -1,5 +1,6 @@
 import { FunctionComponent, ReactElement, useCallback } from "react";
 import { SecondaryButton } from "../../../shared/Button/index.styles";
+import { DocLink } from "../NewClaim.styles";
 import { ClaimDocument, Claim } from "../../../utils/types";
 import { Box, HStack, IconButton, Stack, Text, Tooltip } from "@chakra-ui/react";
 import { useDropzone } from "react-dropzone";
@@ -114,10 +115,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 
 	const isNextDisabled = (): boolean => {
 		let checkCategories = [DocumentCategory.INVOICES, DocumentCategory.SUPPORTING_DOCUMENTS];
-		if (showProofOfSchool) {
-			checkCategories.push(DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT);
-		}
-		const categoriesFilled = checkCategories.map((category) => {
+		const categoriesFilled = checkCategories.filter((category) => {
 			return claimsData.documents.find((doc) => doc.category === documentCategoryTypeToLocal(category));
 		});
 		return categoriesFilled.length !== checkCategories.length;
@@ -134,19 +132,20 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 								return (
 									<Box key={`document-${doc.file.fileId}`} maxWidth="100%" width="100%" display="flex">
 										<li>
-											<Text
-												textDecoration={"underline"}
-												fontSize={"14px"}
-												lineHeight={"17px"}
-												color={"#C05621"}
-												onClick={() => handleDocClick(doc.file.fileId, toast)}>
+											<DocLink onClick={() => handleDocClick(doc.file.fileId, toast)}>
 												{doc.file.fileName}
 												<IconButton
+													colorScheme="blackAlpha"
+													variant="ghost"
+													verticalAlign="bottom"
+													size="xs"
+													ml={1}
+													fontSize="1.5rem"
 													aria-label="Remove Document"
 													// onClick={() => handleRemoveDocument(doc.file.fileId)}
 													icon={<TiDelete />}
 												/>
-											</Text>
+											</DocLink>
 										</li>
 									</Box>
 								);
@@ -160,17 +159,17 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 
 	return (
 		<>
-			<Stack padding={6} rowGap={10}>
+			<Stack pb={8} rowGap={5}>
 				<div>
 					<Text as="span" fontSize="16" fontWeight={"700"} lineHeight={10}>
 						Invoices *
 					</Text>
 					<Box
 						{...getRootPropsInvoices()}
-						backgroundColor="#f5f5f5"
+						backgroundColor={isDragActiveInvoices ? "#e9e9e9" : "#f5f5f5"}
 						color="#b4b4b4"
 						padding="16px"
-						borderColor="#b4b4b4"
+						borderColor={isDragActiveInvoices ? "gray.800" : "#b4b4b4"}
 						borderWidth="1px"
 						borderRadius="5px"
 						borderStyle="dashed"
@@ -179,10 +178,10 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 							{renderDocuments(claimsData.documents, DocumentCategory.INVOICES)}
 							<input {...getInputPropsInvoices()} />
 							<HStack>
-								<SecondaryButton size={"xs"} onClick={openInvoices}>
+								<SecondaryButton colorScheme="blackAlpha" size={"sm"} onClick={openInvoices}>
 									Upload Files
 								</SecondaryButton>
-								<p color={isDragActiveInvoices ? "red" : "#696969"}>or drag & drop</p>
+								<Text color={isDragActiveInvoices ? "orange.600" : "gray"}>or drag & drop</Text>
 							</HStack>
 						</Stack>
 					</Box>
@@ -193,22 +192,22 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 					</Text>
 					<Box
 						{...getRootPropsSupportingDocuments()}
-						backgroundColor="#f5f5f5"
+						backgroundColor={isDragActiveSupportingDocuments ? "#e9e9e9" : "#f5f5f5"}
 						color="#b4b4b4"
 						padding="16px"
-						borderColor="#b4b4b4"
+						borderColor={isDragActiveSupportingDocuments ? "gray.800" : "#b4b4b4"}
 						borderWidth="1px"
 						borderRadius="5px"
 						borderStyle="dashed"
 						display="flex">
-						<Stack>
+						<Stack rowGap={4}>
 							{renderDocuments(claimsData.documents, DocumentCategory.SUPPORTING_DOCUMENTS)}
 							<input {...getInputPropsSupportingDocuments()} />
 							<HStack>
-								<SecondaryButton size={"xs"} onClick={openSupportingDocuments}>
+								<SecondaryButton colorScheme="blackAlpha" size={"sm"} onClick={openSupportingDocuments}>
 									Upload Files
 								</SecondaryButton>
-								<p color={isDragActiveSupportingDocuments ? "red" : "#696969"}>or drag & drop</p>
+								<Text color={isDragActiveSupportingDocuments ? "orange.600" : "gray"}>or drag & drop</Text>
 							</HStack>
 						</Stack>
 					</Box>
@@ -229,22 +228,22 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						</Tooltip>
 						<Box
 							{...getRootPropsProofOfFullTimeSchool()}
-							backgroundColor="#f5f5f5"
+							backgroundColor={isDragActiveProofOfFullTimeSchool ? "#e9e9e9" : "#f5f5f5"}
 							color="#b4b4b4"
 							padding="16px"
-							borderColor="#b4b4b4"
+							borderColor={isDragActiveProofOfFullTimeSchool ? "gray.800" : "#b4b4b4"}
 							borderWidth="1px"
 							borderRadius="5px"
 							borderStyle="dashed"
 							display="flex">
-							<Stack>
+							<Stack rowGap={4}>
 								{renderDocuments(claimsData.documents, DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT)}
 								<input {...getInputPropsProofOfFullTimeSchool()} />
 								<HStack>
-									<SecondaryButton size={"xs"} onClick={openProofOfFullTimeSchool}>
+									<SecondaryButton colorScheme="blackAlpha" size={"sm"} onClick={openProofOfFullTimeSchool}>
 										Upload Files
 									</SecondaryButton>
-									<p color={isDragActiveProofOfFullTimeSchool ? "red" : "#696969"}>or drag & drop</p>
+									<Text color={isDragActiveProofOfFullTimeSchool ? "orange.600" : "gray"}>or drag & drop</Text>
 								</HStack>
 							</Stack>
 						</Box>

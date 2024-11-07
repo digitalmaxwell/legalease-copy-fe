@@ -1,7 +1,8 @@
-import { Box, Flex, Text, Link, Grid, GridItem } from "@chakra-ui/react";
-import { ClaimDocument, FileIdentifier } from "../../utils/types";
+import { Box, Text, Link, Grid, GridItem } from "@chakra-ui/react";
+import { FileIdentifier } from "../../utils/types";
 import { handleDocClick } from "../../utils/helpers";
 import useClaimsToast from "../../hooks/useToast";
+import { DocLink } from "../../pages/claims/NewClaim.styles";
 
 interface DataCardDisplayDocsProps {
 	invoices: FileIdentifier[];
@@ -20,15 +21,8 @@ const DataCardDisplayDocs = ({ invoices, supportingDocuments, additionalDocument
 						<Text fontWeight="600" color="#404040" fontSize="16px" mb="8px">
 							Invoices
 						</Text>
-						{invoices.map((doc, index) => (
-							<Text
-								textDecoration={"underline"}
-								fontSize={"14px"}
-								lineHeight={"17px"}
-								color={"#C05621"}
-								onClick={() => handleDocClick(doc.fileId, toast)}>
-								{doc.fileName}
-							</Text>
+						{invoices.map((doc) => (
+							<DocLink onClick={() => handleDocClick(doc.fileId, toast)}>{doc.fileName}</DocLink>
 						))}
 					</GridItem>
 				)}
@@ -39,15 +33,8 @@ const DataCardDisplayDocs = ({ invoices, supportingDocuments, additionalDocument
 						<Text fontWeight="600" color="#404040" fontSize="16px" mb="8px">
 							Supporting Documents
 						</Text>
-						{supportingDocuments.map((doc, index) => (
-							<Text
-								textDecoration={"underline"}
-								fontSize={"14px"}
-								lineHeight={"17px"}
-								color={"#C05621"}
-								onClick={() => handleDocClick(doc.fileId, toast)}>
-								{doc.fileName}
-							</Text>
+						{supportingDocuments.map((doc) => (
+							<DocLink onClick={() => handleDocClick(doc.fileId, toast)}>{doc.fileName}</DocLink>
 						))}
 					</GridItem>
 				)}
@@ -58,23 +45,8 @@ const DataCardDisplayDocs = ({ invoices, supportingDocuments, additionalDocument
 						<Text fontWeight="600" color="#404040" fontSize="16px" mb="8px">
 							Proof of Full-Time School Enrollment
 						</Text>
-						{additionalDocuments.map((doc, index) => (
-							<Link
-								onClick={() => handleDocClick(doc.fileId, toast)}
-								key={index}
-								href={doc.fileId}
-								isExternal
-								color="#C05621"
-								fontFamily="Inter"
-								fontSize="16px"
-								fontStyle="normal"
-								fontWeight="500"
-								lineHeight="normal"
-								textDecoration="underline"
-								mb="4px"
-								display="block">
-								{doc.fileName}
-							</Link>
+						{additionalDocuments.map((doc) => (
+							<DocLink onClick={() => handleDocClick(doc.fileId, toast)}>{doc.fileName}</DocLink>
 						))}
 					</GridItem>
 				)}

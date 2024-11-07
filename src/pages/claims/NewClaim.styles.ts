@@ -1,4 +1,4 @@
-import { styled, Box, Step, StepDescription, StepTitle } from "@chakra-ui/react";
+import { styled, Box, Step, StepDescription, StepTitle, Link } from "@chakra-ui/react";
 
 export const SpecialStep = styled(Step, {
 	baseStyle: {
@@ -43,5 +43,14 @@ export const StepPage = styled(Box, {
 		overflow: "hidden",
 		borderRadius: "4px",
 		boxShadow: "1px 2px 9px 1px gainsboro"
+	}
+});
+
+export const DocLink = styled(Link, {
+	baseStyle: {
+		textDecoration: "underline",
+		fontSize: "1rem",
+		lineHeight: "17px",
+		color: "#C05621"
 	}
 });
