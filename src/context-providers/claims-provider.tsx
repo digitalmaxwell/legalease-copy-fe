@@ -6,7 +6,7 @@ import {
 	convertBffLegalBenefitToLocalLegalBenefit,
 	initEmptyClaim
 } from "../utils/helpers";
-import { getClaim, upsertClaim, postAssociateDocs } from "../utils/api/claims";
+import { getClaim, upsertClaim, postAssociateDocs, deleteService } from "../utils/api/claims";
 import { cloneDeep, merge } from "lodash";
 import {
 	LegalBenefit as BffLegalBenefit,
@@ -32,6 +32,7 @@ interface ClaimContextType {
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
 	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
 	handleSubmitClaim: () => void;
+	handleServiceDelete: (claimId: number, serviceId: number) => Promise<void>;
 }
 
 interface ClaimProviderProps {
@@ -114,6 +115,22 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
+	const handleServiceDelete = async (claimId: number, serviceId: number) => {
+		setIsLoading(true);
+		try {
+			await deleteService(claimId, serviceId);
+			setNewClaim({
+				...newClaim,
+				claimServices: newClaim.claimServices.filter((service) => service.serviceId !== serviceId)
+			});
+		} catch (error) {
+			console.error("Error deleting service", error);
+			toast("Error", "Failed to delete service", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
 	const handleDocumentAssociation = async (bytes: Uint8Array, newFile: File, category: DocumentCategory) => {
 		setIsLoading(true);
 		if (newClaim.claimId) {
@@ -148,7 +165,8 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				handleDocumentAssociation,
 				lgPolicyId,
 				setLgPolicyId,
-				handleSubmitClaim
+				handleSubmitClaim,
+				handleServiceDelete
 			}}>
 			{children}
 		</ClaimContext.Provider>

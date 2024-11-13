@@ -43,7 +43,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		setIsLoading,
 		newClaim: claimsData,
 		handleClaimUpsert: handleClaimUpdate,
-		lgPolicyId
+		lgPolicyId,
+		handleServiceDelete
 	} = useClaim();
 
 	// State
@@ -208,6 +209,10 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 * @param index Index of the Service to be removed
 	 */
 	const handleRemoveService = (index: number): void => {
+		const serviceToRemove = claimServices[index];
+		if (serviceToRemove && serviceToRemove.serviceId && claimsData.claimId) {
+			handleServiceDelete(claimsData.claimId, serviceToRemove.serviceId);
+		}
 		setClaimServices(claimServices.filter((_, i) => i !== index));
 		setShowConfirmationModal(false); // Close the modal after removal
 		setServiceToRemove(null); // Reset the service to remove
