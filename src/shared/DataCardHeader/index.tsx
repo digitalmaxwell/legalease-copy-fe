@@ -8,7 +8,7 @@ interface SectionHeaderProps {
 
 const SectionHeader: React.FC<SectionHeaderProps> = ({ title, onEdit }) => {
 	return (
-		<HStack justifyContent="space-between" mb={2} width="85%">
+		<HStack justifyContent="space-between">
 			<Text
 				color="#818181"
 				fontSize="16px"

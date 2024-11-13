@@ -8,7 +8,7 @@ import DataCardDisplay from "../../../shared/DataDisplay";
 import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import SectionHeader from "../../../shared/DataCardHeader";
 import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
-import { transformClaimToDisplayStatementData } from "../../../utils/helpers";
+import { categorizeDocuments, transformClaimToDisplayStatementData } from "../../../utils/helpers";
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
@@ -22,23 +22,6 @@ interface ConfirmationProps {
 	handleClaimSubmit: () => void;
 	handleEditStep: (index: number) => void;
 }
-
-const categorizeDocuments = (documents: ClaimDocument[]) => {
-	return documents.reduce(
-		(acc, doc) => {
-			const documentItem: FileIdentifier = {
-				fileId: doc.file.fileId,
-				fileName: doc.file.fileName
-			};
-
-			if (!acc[doc.category]) acc[doc.category] = [];
-			acc[doc.category].push(documentItem);
-
-			return acc;
-		},
-		{} as Record<string, FileIdentifier[]>
-	);
-};
 
 const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationProps): ReactElement => {
 	const { handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
@@ -61,8 +44,8 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 						isStatement={false}
 						data={[
 							{ title: "Attorney", value: newClaim.attyId?.toString() ?? "" },
-							{ title: "Date of Initial Consultation", value: dateFormatted(newClaim.dateOfInitialConsultation) },
 							{ title: "Member / Case", value: newClaim.memberId?.toString() ?? newClaim.caseId?.toString() ?? "" },
+							{ title: "Date of Initial Consultation", value: dateFormatted(newClaim.dateOfInitialConsultation) },
 							{ title: "Final Date of Service", value: dateFormatted(newClaim.finalDateOfService) }
 						]}
 					/>
@@ -70,10 +53,10 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 
 				<Box width="100%">
 					<SectionHeader title="Services & Billing" onEdit={() => handleEditStep(1)} />
-					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(newClaim).data} />
+					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(newClaim)} />
 				</Box>
 
-				<Box width="100%">
+				<Box width="100%" mb={5}>
 					<SectionHeader title="Documents" onEdit={() => handleEditStep(3)} />
 					<DataCardDisplayDocs
 						invoices={categorizedDocs.Invoices || []}

@@ -1,14 +1,28 @@
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
+import { useParams, useNavigate } from "react-router-dom";
+import {
+	Box,
+	VStack,
+	Tab,
+	TabList,
+	TabPanel,
+	TabPanels,
+	Tabs,
+	Button,
+	Badge,
+	HStack,
+	Heading,
+	MenuItem,
+	Textarea
+} from "@chakra-ui/react";
+import { HiChevronLeft } from "react-icons/hi";
 import LayoutWrapper from "../../../shared/layout";
-import { Box, Button, HStack, Menu, MenuButton, MenuItem, MenuList, Textarea } from "@chakra-ui/react";
-import DataCard from "../../../shared/DataCard/DataCard";
-import { ClaimStatus, emptyFunc } from "../../../utils/consts";
-import DetailRow from "../../../shared/DetailElement/DetailRow";
-import DetailField from "../../../shared/DetailElement/DetailField";
-import { Claim, ClaimDocument, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../../../utils/types";
-import useClaimsToast from "../../../hooks/useToast";
+import DataCardDisplay from "../../../shared/DataDisplay";
+import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
+import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
+import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
+import { ClaimStatus } from "../../../utils/consts";
+import { Claim } from "../../../utils/types";
 import {
 	getClaim,
 	postApproveClaim,
@@ -24,16 +38,19 @@ import {
 	UncancelClaimResponse
 } from "../../../utils/api/protos/messages/claims.message_pb";
 import { Claim as BffClaim } from "../../../utils/api/protos/messages/claims.message_pb";
-import { convertBffClaimToLocalClaim } from "../../../utils/helpers";
-import { ChevronDownIcon } from "@chakra-ui/icons";
+import { categorizeDocuments, convertBffClaimToLocalClaim } from "../../../utils/helpers";
+import useClaimsToast from "../../../hooks/useToast";
+import { transformClaimToDisplayStatementData } from "../../../utils/helpers";
+import SectionHeader from "../../../shared/SectionHeader";
 import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 import CustomModal from "../../../shared/Modals/CustomModal";
+import { StepPage } from "../NewClaim.styles";
 
 interface ClaimsDetailProps {}
 
-const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailProps): ReactElement => {
-	// const {} = props;
+const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const { id } = useParams();
+	const navigate = useNavigate();
 	const toast = useClaimsToast();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [foundClaim, setFoundClaim] = useState<Claim | undefined>();
@@ -176,117 +193,6 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 			resetModals();
 		}
 	};
-
-	const getBasicInformation = (): ReactElement => {
-		if (foundClaim) {
-			const reasonDisplay: string =
-				foundClaim.status === ClaimStatus.Cancelled
-					? ` - ${foundClaim.cancelReason ?? ""}`
-					: foundClaim.status === ClaimStatus.Denied
-						? ` - ${foundClaim.denyReason ?? ""}`
-						: "";
-			return (
-				<>
-					<DetailRow label="Attorney">
-						<DetailField type="string" isEdit={false} displayValue={foundClaim.attyId?.toString() ?? ""} />
-					</DetailRow>
-					<DetailRow label="Member / Case">
-						<DetailField
-							type="string"
-							isEdit={false}
-							displayValue={foundClaim.memberId?.toString() ?? foundClaim.caseId?.toString() ?? ""}
-						/>
-					</DetailRow>
-					<DetailRow label="Date of Initial Consultation">
-						<DetailField type="string" isEdit={false} displayValue={foundClaim.dateOfInitialConsultation.toString()} />
-					</DetailRow>
-					<DetailRow label="Final Date of Service">
-						<DetailField type="string" isEdit={false} displayValue={foundClaim.finalDateOfService.toString()} />
-					</DetailRow>
-					<DetailRow label="Status">
-						<DetailField
-							type="string"
-							isEdit={false}
-							displayValue={`${foundClaim.status.toString()}${reasonDisplay}`}
-						/>
-					</DetailRow>
-				</>
-			);
-		} else {
-			return <>There is no Claim Data to display...</>;
-		}
-	};
-
-	const getServices = (): ReactElement => {
-		if (foundClaim && foundClaim.claimServices.length > 0) {
-			return (
-				<>
-					{foundClaim.claimServices.map((svc: ClaimService) => (
-						<DetailRow label={`Legal Benefit: ${svc.legalBenefitId}`}>
-							<DetailField type="string" isEdit={false} displayValue={svc.serviceProvidedFor} />
-						</DetailRow>
-					))}
-				</>
-			);
-		} else {
-			return <>There is no Service Data to display...</>;
-		}
-	};
-
-	const getBilling = (): ReactElement => {
-		if (foundClaim && foundClaim.claimServices.length > 0) {
-			return (
-				<>
-					{foundClaim.claimServices.map((svc: ClaimService) => (
-						<DetailRow label={`Service: ${svc.serviceId} - ${svc.serviceProvidedFor}`}>
-							<ul>
-								{svc.billing &&
-									svc.billing.map((billing: ClaimServiceBilling) => {
-										return (
-											<>
-												<li>${billing.id}</li>
-												<li>${billing.claimId}</li>
-												<li>${billing.serviceId}</li>
-												{billing.type === ClaimServiceBillingType.Flat && (
-													<DetailRow label={"Flat Billing"}>
-														<ul>
-															<li>${billing.standardRate}</li>
-															<li>${billing.discountedRate}</li>
-															<li>${billing.hours}</li>
-														</ul>
-													</DetailRow>
-												)}
-												{billing.type !== ClaimServiceBillingType.Flat && (
-													<DetailRow label={"Hourly Billing"}>
-														<ul>
-															{billing.type !== ClaimServiceBillingType.HourlyAttorney && (
-																<>
-																	<li>${billing.standardRate}</li>
-																	<li>${billing.discountedRate}</li>
-																	<li>${billing.hours}</li>
-																</>
-															)}
-															{billing.type !== ClaimServiceBillingType.HourlyParalegal && (
-																<>
-																	<li>${billing.standardRate}</li>
-																	<li>${billing.discountedRate}</li>
-																	<li>${billing.hours}</li>
-																</>
-															)}
-														</ul>
-													</DetailRow>
-												)}
-											</>
-										);
-									})}
-							</ul>
-						</DetailRow>
-					))}
-				</>
-			);
-		} else return <>There is no Billing Data to display...</>;
-	};
-
 	const getMenuList = (): ReactElement => {
 		if (foundClaim) {
 			if (
@@ -390,86 +296,163 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 			</>
 		);
 	};
-
 	useEffect(() => {
-		if (id && !foundClaim) {
-			try {
-				const parsedId: number = parseInt(id);
-				handleGetClaim(parsedId);
-			} catch (err) {
-				console.error(err);
-				toast("Error", "The given ID could not be parsed as a number", "error");
-			}
+		if (id) {
+			const parsedId = parseInt(id);
+			handleGetClaim(parsedId);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	}, [id]);
+
+	if (isLoading) {
+		return <LoadingSpinner />;
+	}
+
+	if (!foundClaim) {
+		return <Box>No claim data available.</Box>;
+	}
+
+	const categorizedDocs = categorizeDocuments(foundClaim.documents);
 
 	return (
-		<>
-			{isLoading && <LoadingSpinner />}
-			{isApproveClaimModalOpen && getApproveClaimModal()}
-			{isCancelClaimModalOpen && getCancelClaimModal()}
-			{isUncancelClaimModalOpen && getUncancelClaimModal()}
-			{isDenyClaimModalOpen && getDenyClaimModal()}
-			<LayoutWrapper>
-				<Box data-testid="claims-detail-wrapper" padding="10px">
-					<Box data-testid="claims-detail-header-wrapper" display="flex" margin="5px">
-						<Box width="30%">Claim #&nbsp;{foundClaim?.claimId}</Box>
-						<Box width="40%" display="flex" justifyContent="center">
-							Claim Details
-						</Box>
-						<Box width="30%" display="flex" justifyContent="right">
-							<Menu>
-								<MenuButton as={Button} rightIcon={<ChevronDownIcon />}>
-									Actions
-								</MenuButton>
-								<MenuList>{getMenuList()}</MenuList>
-							</Menu>
-						</Box>
-					</Box>
-					<hr />
-					<Box data-testid="claims-detail-content-wrapper" margin="5px">
-						<HStack width="100%" alignItems="baseline">
-							<Box width="48%" paddingRight="5px">
-								<DataCard
-									editHandler={(isEnabled: boolean) => {}}
-									header="Basic Information"
-									isEditMode={false}
-									isFormValid={() => true}
-									onEditConfirm={() => emptyFunc()}
-									isEditable={false}>
-									{(areContentsEditable: boolean) => getBasicInformation()}
-								</DataCard>
-							</Box>
-							<Box width="48%">
-								<DataCard
-									editHandler={(isEnabled: boolean) => {}}
-									header="Services"
-									isEditMode={false}
-									isFormValid={() => true}
-									onEditConfirm={() => emptyFunc()}
-									isEditable={false}>
-									{(areContentsEditable: boolean) => getServices()}
-								</DataCard>
-							</Box>
-						</HStack>
-						<HStack width="100%" alignItems="baseline">
-							<Box width="48%">
-								<DataCard
-									editHandler={(isEnabled: boolean) => {}}
-									header="Billing"
-									isEditMode={false}
-									isFormValid={() => true}
-									onEditConfirm={() => emptyFunc()}
-									isEditable={false}>
-									{(areContentsEditable: boolean) => getBilling()}
-								</DataCard>
-							</Box>
-						</HStack>
+		<LayoutWrapper>
+			<>
+				{isLoading && <LoadingSpinner />}
+				{isApproveClaimModalOpen && getApproveClaimModal()}
+				{isCancelClaimModalOpen && getCancelClaimModal()}
+				{isUncancelClaimModalOpen && getUncancelClaimModal()}
+				{isDenyClaimModalOpen && getDenyClaimModal()}
+				<Box width="100%" height="100%">
+					<Box mx={8}>
+						<StepPage>
+							{/* Header Section */}
+							<HStack alignItems="center" width="99%" margin="0 auto">
+								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/claims")}>
+									Back
+								</Button>
+								<Heading fontSize="21px" fontWeight="700" color="#606060" flex={1} textAlign="center">
+									Claim {foundClaim.claimId ? "#" + foundClaim.claimId : ""}{" "}
+									{foundClaim.caseId ? "for Case #" + foundClaim.caseId : ""}
+									{foundClaim.attyId ? (foundClaim.caseId ? ", " : "for ") : ""}
+									{foundClaim.attyId ? "Attorney #" + foundClaim.attyId : ""}
+								</Heading>
+								<Box maxWidth="100px" display="flex" flexDirection="column">
+									<Badge
+										fontSize="sm"
+										variant="outline"
+										fontWeight={500}
+										textTransform="none"
+										borderRadius="4px"
+										mb="2">
+										{foundClaim.status}
+									</Badge>
+									{/* <Menu>
+							<MenuButton as={Button} rightIcon={<ChevronDownIcon />} size="sm">
+								Analyst: William Johnson
+							</MenuButton>
+							<MenuList>
+								<MenuItem>Assign to John Doe</MenuItem>
+								<MenuItem>Assign to Jane Smith</MenuItem>
+								<MenuItem>Assign to William Johnson</MenuItem>
+							</MenuList>
+						</Menu> */}
+								</Box>
+							</HStack>
+
+							{/* Tab Navigation */}
+							<Tabs colorScheme="orange" align="center" width="100%" margin="5px auto">
+								<TabList
+									display="flex"
+									justifyContent="center"
+									gap="22px"
+									borderColor="chakra-border-color"
+									borderBottomWidth="2px"
+									borderBottomStyle="solid">
+									{["Details", "Policy", "Payments", "Notes"].map((tab) => (
+										<Tab
+											key={tab}
+											fontSize="18px"
+											fontWeight="400"
+											lineHeight="normal"
+											textAlign="center"
+											color="#606060"
+											mb="-2px"
+											position="relative"
+											_selected={{
+												color: "#C05621", // Selected color
+												borderBottom: "2px solid #C05621"
+											}}>
+											{tab}
+										</Tab>
+									))}
+								</TabList>
+
+								<TabPanels>
+									<TabPanel p={0} pt={4}>
+										<VStack spacing={5} align="stretch">
+											{/* Claim Information Section */}
+											<Box>
+												<SectionHeader title="Claim Information" width="100%" />
+												<DataCardDisplay
+													isStatement={false}
+													data={[
+														{ title: "Attorney", value: foundClaim.attyId?.toString() ?? "" },
+														{
+															title: "Member / Case",
+															value: foundClaim.memberId?.toString() ?? foundClaim.caseId?.toString() ?? ""
+														},
+														{
+															title: "Date of Initial Consultation",
+															value: new Date(foundClaim.dateOfInitialConsultation).toLocaleDateString()
+														},
+														{
+															title: "Final Date of Service",
+															value: new Date(foundClaim.finalDateOfService).toLocaleDateString()
+														}
+													]}
+													style={{ width: "100%" }}
+												/>
+											</Box>
+
+											{/* Services & Billing Section */}
+											<Box>
+												<SectionHeader title="Services & Billing" width="100%" />
+												<DataCardDisplayStatement
+													data={transformClaimToDisplayStatementData(foundClaim)}
+													style={{ width: "100%" }}
+												/>
+											</Box>
+
+											{/* Documents Section */}
+											<Box>
+												<SectionHeader title="Documents" width="100%" />
+												<DataCardDisplayDocs
+													invoices={categorizedDocs["Invoices"] || []}
+													supportingDocuments={categorizedDocs["SupportingDocuments"] || []}
+													additionalDocuments={categorizedDocs["AdditionalDocuments"] || []}
+													style={{ width: "100%", alignItems: "start", textAlign: "left" }}
+												/>
+											</Box>
+										</VStack>
+									</TabPanel>
+									<TabPanel>
+										{/* Policy Content */}
+										<Box>Policy content goes here...</Box>
+									</TabPanel>
+									<TabPanel>
+										{/* Payments Content */}
+										<Box>Payments content goes here...</Box>
+									</TabPanel>
+									<TabPanel>
+										{/* Notes Content */}
+										<Box>Notes content goes here...</Box>
+									</TabPanel>
+								</TabPanels>
+							</Tabs>
+						</StepPage>
 					</Box>
 				</Box>
-			</LayoutWrapper>
-		</>
+			</>
+		</LayoutWrapper>
 	);
 };
 

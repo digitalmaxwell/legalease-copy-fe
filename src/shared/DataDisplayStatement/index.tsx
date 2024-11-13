@@ -1,10 +1,18 @@
-import { Box, Flex, Text, Divider, VStack, Table, Thead, Tbody, Tr, Th, Td } from "@chakra-ui/react";
+import { Box, Flex, Text, Divider, VStack, Table, Thead, Tbody, Tr, Th, Td, BoxProps } from "@chakra-ui/react";
 import { DisplayCardStatementProps } from "../../utils/types";
 
-const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
+interface DataCardDisplayStatementProps {
+	data: DisplayCardStatementProps;
+	style?: BoxProps;
+}
+
+const DataCardDisplayStatement = ({
+	data,
+	style = {} // Default styles here
+}: DataCardDisplayStatementProps) => {
 	return (
-		<Box width="85%" bg="#F5F5F5" borderRadius="5px" flexShrink="0">
-			<Flex direction="column" gap="8px">
+		<Box bg="#F5F5F5" borderRadius="5px" flexShrink="0" {...style}>
+			<Flex direction="column" gap="8px" py={2}>
 				{/* Main Itemized Table Section */}
 				<Table variant="unstyled" size="sm">
 					<Thead>
@@ -30,7 +38,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 						</Tr>
 					</Thead>
 					<Tbody>
-						{data.billingItems.map((item, index) => (
+						{data.data.billingItems.map((item, index) => (
 							<Tr key={index}>
 								<Td color="#404040" fontSize="16px" fontWeight="400">
 									{item.service}
@@ -45,10 +53,10 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 									{item.hours}
 								</Td>
 								<Td color="#404040" fontSize="16px" fontWeight="400">
-									{item.networkRate}
+									${item.networkRate}
 								</Td>
 								<Td color="#404040" fontSize="16px" fontWeight="400">
-									{item.standardRate}
+									${item.standardRate}
 								</Td>
 							</Tr>
 						))}
@@ -56,7 +64,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 				</Table>
 
 				{/* Divider Line */}
-				<Divider width="95%" borderWidth="2px" borderColor="#CDCDCD" height="0px" flexShrink="0" mx="auto" my="8px" />
+				<Divider width="auto" borderWidth="1px" borderColor="#CDCDCD" height="0px" flexShrink="0" mx={4} my="0" />
 
 				{/* Summary Section with Two Columns */}
 				<Flex justify="space-between">
@@ -67,7 +75,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 								Other Non-Covered Charges:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.summary.otherNonCoveredFees}
+								${data.data.summary.otherNonCoveredFees}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -75,7 +83,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 								Non-Covered Services/Hours Shown on Invoice:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.summary.otherNonCoveredHours}
+								${data.data.summary.otherNonCoveredHours}
 							</Text>
 						</Flex>
 					</VStack>
@@ -87,7 +95,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 								Total Hours:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.summary.totalHours}
+								{data.data.summary.totalHours}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -95,7 +103,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 								Total Network Cost:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.summary.totalNetworkCost}
+								${data.data.summary.totalNetworkCost}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -103,7 +111,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 								Total Standard Cost:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.summary.totalStandardCost}
+								${data.data.summary.totalStandardCost}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -111,7 +119,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 								Claim + Non-Covered Items:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.summary.claimAndNonCoveredItems}
+								${data.data.summary.claimAndNonCoveredItems}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -119,7 +127,7 @@ const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 								Market Value:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.summary.marketValue}
+								${data.data.summary.marketValue}
 							</Text>
 						</Flex>
 					</VStack>

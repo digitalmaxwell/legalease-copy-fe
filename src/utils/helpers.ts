@@ -445,58 +445,48 @@ export const getApiToken = (): string => {
  * @param claim Claim object
  * @returns DisplayCardStatementProps
  */
-export function transformClaimToDisplayStatementData(claim: any): DisplayCardStatementProps {
+export function transformClaimToDisplayStatementData(claim: Claim): DisplayCardStatementProps {
 	let totalHours = 0;
 	let totalNetworkCost = 0;
 	let totalStandardCost = 0;
 
-	const billingItems = claim.claimServices.flatMap((service: any) =>
-		service.billing.map((billingItem: any) => {
-			const isFlatRate = !!billingItem.flat;
-			const providerType = isFlatRate
-				? "N/A"
-				: billingItem.hourly.attorney
-					? "Attorney"
-					: billingItem.hourly.paralegal
-						? "Paralegal"
-						: "N/A";
-			const hours = isFlatRate
-				? "N/A"
-				: billingItem.hourly.attorney
-					? parseFloat(billingItem.hourly.attorney.hours)
-					: parseFloat(billingItem.hourly.paralegal.hours);
-			const networkRate = isFlatRate
-				? parseFloat(billingItem.flat.discountedRate)
-				: billingItem.hourly.attorney
-					? parseFloat(billingItem.hourly.attorney.discountedRate)
-					: parseFloat(billingItem.hourly.paralegal.discountedRate);
-			const standardRate = isFlatRate
-				? parseFloat(billingItem.flat.standardRate)
-				: billingItem.hourly.attorney
-					? parseFloat(billingItem.hourly.attorney.standardRate)
-					: parseFloat(billingItem.hourly.paralegal.standardRate);
+	const billingItems = claim.claimServices
+		.filter((service) => !!service.billing)
+		.flatMap((service) =>
+			service.billing!.map((billingItem) => {
+				const isFlatRate = billingItem.type === ClaimServiceBillingType.Flat;
+				const providerType = isFlatRate
+					? "N/A"
+					: billingItem.type === ClaimServiceBillingType.HourlyAttorney
+						? "Attorney"
+						: billingItem.type === ClaimServiceBillingType.HourlyParalegal
+							? "Paralegal"
+							: "N/A";
+				const hours = isFlatRate ? "N/A" : parseFloat(billingItem.hours ?? "0.00");
+				const networkRate = parseFloat(billingItem.discountedRate);
+				const standardRate = parseFloat(billingItem.standardRate);
 
-			// Accumulate totals
-			if (hours !== "N/A") {
-				totalHours += hours;
-				totalNetworkCost += hours * networkRate;
-				totalStandardCost += hours * standardRate;
-			}
-			if (hours === "N/A") {
-				totalNetworkCost += networkRate;
-				totalStandardCost += standardRate;
-			}
+				// Accumulate totals
+				if (hours !== "N/A") {
+					totalHours += hours;
+					totalNetworkCost += hours * networkRate;
+					totalStandardCost += hours * standardRate;
+				}
+				if (hours === "N/A") {
+					totalNetworkCost += networkRate;
+					totalStandardCost += standardRate;
+				}
 
-			return {
-				service: `Service ${service.serviceId}`,
-				recipient: service.serviceProvidedFor,
-				providerType: providerType,
-				hours: hours === "N/A" ? "N/A" : hours.toFixed(2),
-				networkRate: networkRate.toFixed(2),
-				standardRate: standardRate.toFixed(2)
-			};
-		})
-	);
+				return {
+					service: `Service ${service.serviceId}`,
+					recipient: service.serviceProvidedFor,
+					providerType: providerType,
+					hours: hours === "N/A" ? "N/A" : hours.toFixed(2),
+					networkRate: networkRate.toFixed(2),
+					standardRate: standardRate.toFixed(2)
+				};
+			})
+		);
 
 	return {
 		data: {
@@ -504,7 +494,7 @@ export function transformClaimToDisplayStatementData(claim: any): DisplayCardSta
 				dateOfInitialConsultation: claim.dateOfInitialConsultation,
 				finalDateOfService: claim.finalDateOfService
 			},
-			billingItems: billingItems,
+			billingItems: billingItems ?? [],
 			summary: {
 				otherNonCoveredFees: claim.otherNonCoveredFees || "0.00",
 				otherNonCoveredHours: claim.otherNonCoveredHours || "0.00",
@@ -513,8 +503,8 @@ export function transformClaimToDisplayStatementData(claim: any): DisplayCardSta
 				totalHours: totalHours.toFixed(2),
 				totalNetworkCost: totalNetworkCost.toFixed(2),
 				totalStandardCost: totalStandardCost.toFixed(2),
-				claimAndNonCoveredItems: claim.billingAdditionalFees,
-				marketValue: claim.billingtotal
+				claimAndNonCoveredItems: claim.billingAdditionalFees ?? "0.00",
+				marketValue: claim.billingtotal ?? "0.00"
 			}
 		}
 	};
@@ -542,4 +532,21 @@ export const handleDocClick = async (file_id: string, toast: any) => {
 		console.error(e);
 		toast("Error", "Unable to upload file, please try again later", "error");
 	}
+};
+
+export const categorizeDocuments = (documents: ClaimDocument[]) => {
+	return documents.reduce(
+		(acc, doc) => {
+			const documentItem: LocalFileIdentifier = {
+				fileId: doc.file.fileId,
+				fileName: doc.file.fileName
+			};
+
+			if (!acc[doc.category]) acc[doc.category] = [];
+			acc[doc.category].push(documentItem);
+
+			return acc;
+		},
+		{} as Record<string, LocalFileIdentifier[]>
+	);
 };

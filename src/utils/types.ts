@@ -220,8 +220,8 @@ export type RecipientOptions = {
 export interface DisplayCardStatementProps {
 	data: {
 		dates: {
-			dateOfInitialConsultation: string;
-			finalDateOfService: string;
+			dateOfInitialConsultation: Date;
+			finalDateOfService: Date;
 		};
 		billingItems: {
 			service: string;
