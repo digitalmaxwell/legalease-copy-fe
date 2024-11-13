@@ -10,6 +10,12 @@ export enum SortDirection {
 	Desc = "desc"
 }
 
+export enum ClaimServiceBillingType {
+	Flat = "flat",
+	HourlyAttorney = "hourly-attorney",
+	HourlyParalegal = "hourly-paralegal"
+}
+
 export interface DataTableColumn {
 	header: string;
 	id: string;
@@ -142,23 +148,28 @@ export interface Claim {
 	dueInDays: number;
 }
 
-export interface ClaimServiceBillingRate {
-	discountedRate: string;
-	standardRate: string;
-	hours?: string;
-}
+// export interface ClaimServiceBillingRate {
+// 	discountedRate: string;
+// 	standardRate: string;
+// 	hours?: string;
+// }
 
-export interface ClaimServiceBillingHourly {
-	attorney?: ClaimServiceBillingRate;
-	paralegal?: ClaimServiceBillingRate;
-}
+// export interface ClaimServiceBillingHourly {
+// 	attorney?: ClaimServiceBillingRate;
+// 	paralegal?: ClaimServiceBillingRate;
+// }
 
 export interface ClaimServiceBilling {
 	id?: number;
-	claimId?: number;
-	serviceId?: number;
-	flat?: ClaimServiceBillingRate;
-	hourly?: ClaimServiceBillingHourly;
+	claimId: number;
+	serviceId: number;
+	discountedRate: string;
+	standardRate: string;
+	hours?: string;
+	type?:
+		| ClaimServiceBillingType.Flat
+		| ClaimServiceBillingType.HourlyAttorney
+		| ClaimServiceBillingType.HourlyParalegal;
 }
 
 export interface ClaimService {

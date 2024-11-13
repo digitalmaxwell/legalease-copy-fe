@@ -51,33 +51,38 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 
 	// when `newClaim` changes, if we have services; load legalBenefits.
 	useEffect(() => {
-		if (newClaim.claimId && newClaim.claimServices.length > 0) {
-			const workingBenefits = cloneDeep(benefits);
-			newClaim.claimServices.forEach((svc) => {
-				// check if we have benefit, if not -- load
-				const svcBenefit: LegalBenefit | undefined = workingBenefits.find(
-					(benefitItem: LegalBenefit) => benefitItem.id === svc.legalBenefitId
-				);
-				if (!svcBenefit) {
-					setIsLoading(true);
-					getLegalBenefitById(svc.legalBenefitId)
-						.then((result: GetLegalBenefitByIdResponse) => {
-							const benefit: BffLegalBenefit | undefined = result.getBenefit();
-							if (benefit) {
-								workingBenefits.push(convertBffLegalBenefitToLocalLegalBenefit(benefit));
-							}
-						})
-						.catch((err) => {
-							console.error(`There was a problem fetching the LegalBenefit: ${svc.legalBenefitId}\n`, err);
-							toast("Error", "There was a problem loading benefit data.", "error");
-						})
-						.finally(() => {
-							setIsLoading(false);
-						});
+		async function updateBenefits() {
+			if (newClaim.claimId && newClaim.claimServices.length > 0) {
+				const workingBenefits = cloneDeep(benefits);
+				const newBenefits: LegalBenefit[] = [];
+				for (const svc of newClaim.claimServices) {
+					// check if we have benefit, if not -- load
+					const svcBenefit: LegalBenefit | undefined = workingBenefits.find(
+						(benefitItem: LegalBenefit) => benefitItem.id === svc.legalBenefitId
+					);
+					if (!svcBenefit) {
+						setIsLoading(true);
+						await getLegalBenefitById(svc.legalBenefitId)
+							.then((result: GetLegalBenefitByIdResponse) => {
+								const benefit: BffLegalBenefit | undefined = result.getBenefit();
+								if (benefit) {
+									newBenefits.push(convertBffLegalBenefitToLocalLegalBenefit(benefit));
+								}
+							})
+							.catch((err) => {
+								console.error(`There was a problem fetching the LegalBenefit: ${svc.legalBenefitId}\n`, err);
+								toast("Error", "There was a problem loading benefit data.", "error");
+							})
+							.finally(() => {
+								setIsLoading(false);
+							});
+					}
 				}
-			});
-			setBenefits(workingBenefits);
+				setBenefits(workingBenefits.concat(...newBenefits));
+			}
 		}
+
+		updateBenefits();
 	}, [newClaim]);
 
 	// Define the methods as functions within the provider

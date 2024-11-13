@@ -1,5 +1,5 @@
 import { Box, Flex, Text, Divider, VStack, Table, Thead, Tbody, Tr, Th, Td } from "@chakra-ui/react";
-import { ClaimServiceBillingHourly, DisplayCardStatementProps } from "../../utils/types";
+import { DisplayCardStatementProps } from "../../utils/types";
 
 const DataCardDisplayStatement = ({ data }: DisplayCardStatementProps) => {
 	return (

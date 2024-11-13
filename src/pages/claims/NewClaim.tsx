@@ -141,7 +141,7 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 											))}
 										</Stepper>
 									</Box>
-									<Box data-testid="new-claim-content-wrapper" margin="5px" flex={1}>
+									<Box data-testid="new-claim-content-wrapper" margin="5px" flex={1} display="flex" flexDir="column">
 										{activeStep === 0 && <BasicInfo handleStepClick={handleStepClick} currentStep={activeStep} />}
 										{activeStep === 1 && (
 											<Services

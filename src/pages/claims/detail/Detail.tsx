@@ -7,7 +7,7 @@ import DataCard from "../../../shared/DataCard/DataCard";
 import { ClaimStatus, emptyFunc } from "../../../utils/consts";
 import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField from "../../../shared/DetailElement/DetailField";
-import { Claim, ClaimDocument, ClaimService, ClaimServiceBilling } from "../../../utils/types";
+import { Claim, ClaimDocument, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../../../utils/types";
 import useClaimsToast from "../../../hooks/useToast";
 import {
 	getClaim,
@@ -247,30 +247,30 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (props: ClaimsDetailP
 												<li>${billing.id}</li>
 												<li>${billing.claimId}</li>
 												<li>${billing.serviceId}</li>
-												{billing.flat && (
+												{billing.type === ClaimServiceBillingType.Flat && (
 													<DetailRow label={"Flat Billing"}>
 														<ul>
-															<li>${billing.flat.standardRate}</li>
-															<li>${billing.flat.discountedRate}</li>
-															<li>${billing.flat.hours}</li>
+															<li>${billing.standardRate}</li>
+															<li>${billing.discountedRate}</li>
+															<li>${billing.hours}</li>
 														</ul>
 													</DetailRow>
 												)}
-												{billing.hourly && (
+												{billing.type !== ClaimServiceBillingType.Flat && (
 													<DetailRow label={"Hourly Billing"}>
 														<ul>
-															{billing.hourly.attorney && (
+															{billing.type !== ClaimServiceBillingType.HourlyAttorney && (
 																<>
-																	<li>${billing.hourly.attorney.standardRate}</li>
-																	<li>${billing.hourly.attorney.discountedRate}</li>
-																	<li>${billing.hourly.attorney.hours}</li>
+																	<li>${billing.standardRate}</li>
+																	<li>${billing.discountedRate}</li>
+																	<li>${billing.hours}</li>
 																</>
 															)}
-															{billing.hourly.paralegal && (
+															{billing.type !== ClaimServiceBillingType.HourlyParalegal && (
 																<>
-																	<li>${billing.hourly.paralegal.standardRate}</li>
-																	<li>${billing.hourly.paralegal.discountedRate}</li>
-																	<li>${billing.hourly.paralegal.hours}</li>
+																	<li>${billing.standardRate}</li>
+																	<li>${billing.discountedRate}</li>
+																	<li>${billing.hours}</li>
 																</>
 															)}
 														</ul>

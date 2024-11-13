@@ -17,7 +17,8 @@ import {
 	ClaimServiceBilling,
 	JwtToken,
 	LegalBenefit,
-	DisplayCardStatementProps
+	DisplayCardStatementProps,
+	ClaimServiceBillingType
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
@@ -165,51 +166,58 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 			legalBenefitId: bffSvc.getLegalBenefitId(),
 			serviceProvidedFor: getServiceProvidedFor(bffSvc.getServiceProvidedFor()),
 			serviceId: bffSvc.getId(),
-			billing: bffSvc.getBillingList().map((b: Billing) => {
-				let newBilling: ClaimServiceBilling = {};
-				newBilling.claimId = bffSvc.getClaimId();
-				newBilling.serviceId = bffSvc.getId();
-				newBilling.id = b.getId();
+			billing: bffSvc
+				.getBillingList()
+				.map((b: Billing) => {
+					let newBilling: ClaimServiceBilling | undefined = undefined;
+					const ids = {
+						claimId: bffSvc.getClaimId(),
+						serviceId: bffSvc.getId(),
+						id: b.getId()
+					};
 
-				switch (b.getBillingCase()) {
-					case Billing.BillingCase.FLAT: {
-						const flat = b.getFlat();
-						newBilling.flat = {
-							discountedRate: flat?.getDiscountedRate()?.getValue() ?? "",
-							standardRate: flat?.getStandardRate()?.getValue() ?? ""
-						};
-						break;
-					}
-					case Billing.BillingCase.HOURLY: {
-						const hourly = b.getHourly();
-						switch (hourly?.getProvidertype()) {
-							case BillingProviderType.ATTORNEY: {
-								newBilling.hourly = {
-									attorney: {
-										standardRate: hourly.getStandardRate()?.getValue() ?? "",
-										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
-										hours: hourly.getHours()?.getValue()
-									}
-								};
-
-								break;
-							}
-							case BillingProviderType.PARALEGAL: {
-								newBilling.hourly = {
-									paralegal: {
-										standardRate: hourly.getStandardRate()?.getValue() ?? "",
-										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
-										hours: hourly.getHours()?.getValue()
-									}
-								};
-								break;
-							}
+					switch (b.getBillingCase()) {
+						case Billing.BillingCase.FLAT: {
+							const flat = b.getFlat();
+							newBilling = {
+								...ids,
+								type: ClaimServiceBillingType.Flat,
+								discountedRate: flat?.getDiscountedRate()?.getValue() ?? "",
+								standardRate: flat?.getStandardRate()?.getValue() ?? ""
+							};
+							break;
 						}
-						break;
+						case Billing.BillingCase.HOURLY: {
+							const hourly = b.getHourly();
+							switch (hourly?.getProvidertype()) {
+								case BillingProviderType.ATTORNEY: {
+									newBilling = {
+										...ids,
+										type: ClaimServiceBillingType.HourlyAttorney,
+										standardRate: hourly.getStandardRate()?.getValue() ?? "",
+										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
+										hours: hourly.getHours()?.getValue()
+									};
+
+									break;
+								}
+								case BillingProviderType.PARALEGAL: {
+									newBilling = {
+										...ids,
+										type: ClaimServiceBillingType.HourlyParalegal,
+										standardRate: hourly.getStandardRate()?.getValue() ?? "",
+										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
+										hours: hourly.getHours()?.getValue()
+									};
+									break;
+								}
+							}
+							break;
+						}
 					}
-				}
-				return newBilling;
-			})
+					return newBilling;
+				})
+				.filter((item) => item != null) as ClaimServiceBilling[]
 		};
 
 		return newSvc;

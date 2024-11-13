@@ -1,7 +1,7 @@
 import { getBffRequest } from "./base/api";
 
 // Types
-import { Claim, ClaimService, ClaimServiceBilling } from "../types";
+import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../types";
 
 // Helpers
 import { dateToInt64UTC, getApiToken } from "../helpers";
@@ -142,52 +142,46 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 
 				if (billing.id) b.setId(billing.id);
 
-				if (billing.flat) {
-					const billingItem = new BillingFlat();
-
-					const discountedRate = new Decimal();
-					discountedRate.setValue(billing.flat.discountedRate);
-					billingItem.setDiscountedRate(discountedRate);
-
-					const standardRate = new Decimal();
-					standardRate.setValue(billing.flat.standardRate);
-					billingItem.setStandardRate(standardRate);
-
-					b.setFlat(billingItem);
-				} else if (billing.hourly) {
-					const billingItem = new BillingHourly();
-
-					if (billing.hourly.attorney) {
-						billingItem.setProvidertype(BillingProviderType.ATTORNEY);
+				switch (billing.type) {
+					case ClaimServiceBillingType.Flat: {
+						const billingItem = new BillingFlat();
 
 						const discountedRate = new Decimal();
-						discountedRate.setValue(billing.hourly.attorney.discountedRate);
+						discountedRate.setValue(billing.discountedRate);
 						billingItem.setDiscountedRate(discountedRate);
 
 						const standardRate = new Decimal();
-						standardRate.setValue(billing.hourly.attorney.standardRate);
+						standardRate.setValue(billing.standardRate);
 						billingItem.setStandardRate(standardRate);
 
-						const hours = new Decimal();
-						hours.setValue(billing.hourly.attorney.hours!);
-						billingItem.setHours(hours);
-					} else if (billing.hourly.paralegal) {
-						billingItem.setProvidertype(BillingProviderType.PARALEGAL);
-
-						const discountedRate = new Decimal();
-						discountedRate.setValue(billing.hourly.paralegal.discountedRate);
-						billingItem.setDiscountedRate(discountedRate);
-
-						const standardRate = new Decimal();
-						standardRate.setValue(billing.hourly.paralegal.standardRate);
-						billingItem.setStandardRate(standardRate);
-
-						const hours = new Decimal();
-						hours.setValue(billing.hourly.paralegal.hours!);
-						billingItem.setHours(hours);
+						b.setFlat(billingItem);
+						break;
 					}
+					case ClaimServiceBillingType.HourlyAttorney:
+					case ClaimServiceBillingType.HourlyParalegal: {
+						const billingItem = new BillingHourly();
 
-					b.setHourly(billingItem);
+						billingItem.setProvidertype(
+							billing.type === ClaimServiceBillingType.HourlyAttorney
+								? BillingProviderType.ATTORNEY
+								: BillingProviderType.PARALEGAL
+						);
+
+						const discountedRate = new Decimal();
+						discountedRate.setValue(billing.discountedRate);
+						billingItem.setDiscountedRate(discountedRate);
+
+						const standardRate = new Decimal();
+						standardRate.setValue(billing.standardRate);
+						billingItem.setStandardRate(standardRate);
+
+						const hours = new Decimal();
+						hours.setValue(billing.hours!);
+						billingItem.setHours(hours);
+
+						b.setHourly(billingItem);
+						break;
+					}
 				}
 				billingList.push(b);
 			});

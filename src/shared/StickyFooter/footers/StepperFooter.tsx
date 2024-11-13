@@ -34,11 +34,11 @@ const StepperFooter: FunctionComponent<StepperFooterProps> = (props: StepperFoot
 	} = props;
 
 	return (
-		<HStack width="100%">
+		<HStack width="100%" mt="auto">
 			{hasPreviousStep && (
 				<HStack>
 					<Button
-						colorScheme="orange"
+						colorScheme="blackAlpha"
 						onClick={() => onPrevious && onPrevious()}
 						isDisabled={isPreviousDisabled || isPreviousLoading}
 						isLoading={isPreviousLoading}>

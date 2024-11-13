@@ -1,38 +1,22 @@
-import { FunctionComponent, ReactElement, useState, useEffect } from "react";
-import { cloneDeep, isEmpty } from "lodash";
-import {
-	Button,
-	Checkbox,
-	CheckboxGroup,
-	HStack,
-	IconButton,
-	Stack,
-	Table,
-	TableContainer,
-	Tbody,
-	Td,
-	Th,
-	Thead,
-	Tr
-} from "@chakra-ui/react";
-import { MdDelete } from "react-icons/md";
+import { Button, HStack, IconButton, Select, Table, TableContainer, Tbody, Td, Th, Thead, Tr } from "@chakra-ui/react";
 import { MultiValue } from "chakra-react-select";
+import { cloneDeep } from "lodash";
+import { FunctionComponent, ReactElement, useEffect, useMemo, useState } from "react";
+import { MdDelete } from "react-icons/md";
+
 // Components
-import DataCard from "../../../shared/DataCard/DataCard";
-import DetailRow from "../../../shared/DetailElement/DetailRow";
 import DetailField from "../../../shared/DetailElement/DetailField";
-import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
+import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
+import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
 // Utils
 import { listLegalBenefits } from "../../../utils/api/benefits";
-import { ClaimServiceProvidedFor, emptyFunc } from "../../../utils/consts";
-import { convertBffLegalBenefitToLocalLegalBenefit } from "../../../utils/helpers";
-import { Claim, ClaimService, GroupSelectOption, LegalBenefit, RecipientOptions } from "../../../utils/types";
+import { ClaimServiceProvidedFor } from "../../../utils/consts";
+import { Claim, ClaimService, GroupSelectOption, RecipientOptions } from "../../../utils/types";
 
-// misc
+// Protos
 import { LegalBenefit as BffLegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
-import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 import { useClaim } from "../../../context-providers/claims-provider";
 interface ServicesProps {
 	/**
@@ -68,123 +52,122 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		{ [key: string]: number } | undefined
 	>();
 	const [legalBenefitsList, setLegalBenefitsList] = useState<GroupSelectOption[]>();
-	const [legalBenefit, setLegalBenefit] = useState<LegalBenefit | undefined>();
 	const [selectedGroupId, setSelectedGroupId] = useState<number>();
 	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
-	const [serviceProvidedFor, setServiceProvidedFor] = useState<ClaimServiceProvidedFor | undefined>();
-	const [recipientOptionsIndex, setRecipientOptionsIndex] = useState<{ [key: string]: RecipientOptions }>();
-	const [currentRecipientOptions, setCurrentRecipientOptions] = useState<RecipientOptions>();
-	const [canAddMoreServices, setCanAddMoreServices] = useState<boolean>(true);
+	const [claimServices, setClaimServices] = useState<Partial<ClaimService>[]>(
+		claimsData.claimServices?.length
+			? claimsData.claimServices
+			: [{ legalBenefitId: undefined, claimId: claimsData.claimId, serviceProvidedFor: undefined }]
+	);
 
 	const [showConfirmationModal, setShowConfirmationModal] = useState(false);
 	const [serviceToRemove, setServiceToRemove] = useState<number | null>(null);
-
-	// Hooks
 
 	/**
 	 * Determines whether the "Next" button is disabled
 	 * Condition is whether the number of added Claims is greater than 0
 	 * @returns boolean
 	 */
-	const isNextDisabled = (): boolean => {
-		if (workingCopy.claimServices.length === 0 && (isEmpty(legalBenefit?.benefitTitle) || isEmpty(serviceProvidedFor)))
-			return true;
-
-		return false;
-	};
-
-	/**
-	 * Determines whether the "Add Service" button is disabled
-	 * Condition is both fields are required and benefit belongs to a group
-	 * @returns boolean
-	 */
-	const isAddServiceDisabled = (): boolean => {
-		if (isEmpty(legalBenefit?.benefitTitle) || isEmpty(serviceProvidedFor)) return true;
-
-		// disable if the currently selected benefit is not grouped
-		if (
-			legalBenefit &&
-			matterBillingCodeGroupingIndex &&
-			!matterBillingCodeGroupingIndex[legalBenefit?.matterBillingCode]
-		) {
-			return true;
-		}
-		return false;
-	};
-
-	/**
-	 * Determines whether the User can add more services
-	 */
-	const checkCanAddMoreServices = (): void => {
-		const nonGroupedBenefits = legalBenefitsList?.find((group) => group.value === "non-grouped")?.options ?? [];
-
-		// Check if any claim service corresponds to a non-grouped benefit
-		let nonGroupedBenefitPresent = workingCopy.claimServices.some((svc) => {
-			const benefit = masterLegalBenefitsList?.find((masterBenefit) => masterBenefit.getId() === svc.legalBenefitId);
-			return nonGroupedBenefits.some((option) => option.value === benefit?.getMatterBillingCode());
-		});
-
-		setCanAddMoreServices(!nonGroupedBenefitPresent);
-	};
-
-	/**
-	 * Determines whether the "Service Provided For" checkboxes are disabled or not
-	 * Condition is one option has already been chosen. Can be unchecked. And recipientOptions
-	 * @param value String representation of ClaimsServiceProvidedFor enum
-	 * @returns boolean
-	 */
-	const isCheckboxDisabled = (value: string): boolean => {
-		// if legal benefit isn't selected, disable all options
-		if (isEmpty(legalBenefit?.benefitTitle)) return true;
-
-		// don't disable the currently selected option
-		if (!isEmpty(serviceProvidedFor) && serviceProvidedFor === value) return false;
-
-		let options = { ...currentRecipientOptions };
-		workingCopy.claimServices.forEach((svc) => {
-			const benefit = masterLegalBenefitsList?.filter(
-				(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
-			)[0];
-			if (benefit && benefit.getMatterBillingCode() === legalBenefit?.matterBillingCode) {
-				options[svc.serviceProvidedFor] = false;
-			}
-		});
-
-		return !(options[value as ClaimServiceProvidedFor] ?? false);
-	};
+	const isNextDisabled = useMemo(() => {
+		return (
+			claimServices.length === 0 ||
+			claimServices.some((service) => !service.legalBenefitId || !service.serviceProvidedFor)
+		);
+	}, [claimServices]);
 
 	/**
 	 * Handles adding a service to the current working copy
 	 * Requires legalBenefit, serviceProvidedFor, and Claim ID to be non-empty
 	 */
 	const handleAddService = (): void => {
-		if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
-			const workingCopyClone: Claim = cloneDeep(workingCopy);
-			workingCopyClone.claimServices.push({
-				legalBenefitId: legalBenefit.id,
-				claimId: workingCopy.claimId,
-				serviceProvidedFor
-			});
-
-			setWorkingCopy(workingCopyClone);
-			setCurrentRecipientOptions(undefined);
-			setServiceProvidedFor(undefined);
-			setLegalBenefit(undefined);
-		}
+		setClaimServices(
+			claimServices.concat({
+				legalBenefitId: undefined,
+				claimId: claimsData.claimId,
+				serviceProvidedFor: undefined
+			})
+		);
 	};
 
 	/**
 	 * Handles the logic when the Select element is changed
 	 * @param data typeof: MultiValue
 	 */
-	const handleSelectChange = (data: MultiValue<{ label: string; value: string }>): void => {
-		setServiceProvidedFor(undefined);
+	const handleBenefitChange = (index: number, data: MultiValue<{ label: string; value: string }>): void => {
 		const matterBillingCode = data[0].value;
 
 		const foundBenefit = masterLegalBenefitsList?.filter(
 			(masterBenefit: BffLegalBenefit) => masterBenefit.getMatterBillingCode() === matterBillingCode
 		)[0];
-		if (foundBenefit) setLegalBenefit(convertBffLegalBenefitToLocalLegalBenefit(foundBenefit));
+		if (foundBenefit && claimServices.length > index) {
+			// Set updated benefit id and clear the service id, billing, and recipient
+			setClaimServices(
+				claimServices.map((item, i) =>
+					i === index
+						? {
+								...item,
+								legalBenefitId: foundBenefit.getId(),
+								serviceProvidedFor: undefined,
+								serviceId: undefined,
+								billing: undefined
+							}
+						: item
+				)
+			);
+			// Update selected group id if updating the first service
+			if (
+				index === 0 &&
+				matterBillingCodeGroupingIndex &&
+				matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()] != null
+			) {
+				const groupId = matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()];
+				setSelectedGroupId(groupId);
+			}
+		}
+	};
+
+	/** An array of benefit id and recipient combined into one string of format "benefitId-recipient" used for not allowing duplicate selection */
+	const selectedBenefitRecipients = useMemo(() => {
+		return claimServices
+			.filter((item) => item.serviceProvidedFor !== undefined)
+			.map((item) => (item.legalBenefitId ?? "") + "-" + (item.serviceProvidedFor?.toString() ?? ""));
+	}, [claimServices]);
+
+	/** If another service is allowed to be added or not */
+	const canAddMoreServices = useMemo(() => {
+		// Not allowed if benefits are not loaded or if the first benefit has not been chosen yet
+		if (!masterLegalBenefitsList || (claimServices.length && !claimServices[0].legalBenefitId)) {
+			return false;
+		}
+
+		// Check if any claim service corresponds to a non-grouped benefit
+		const nonGroupedBenefits = legalBenefitsList?.find((group) => group.value === "non-grouped")?.options ?? [];
+		let nonGroupedBenefitPresent = claimServices.some((svc) => {
+			const benefit = masterLegalBenefitsList?.find((masterBenefit) => masterBenefit.getId() === svc.legalBenefitId);
+			return nonGroupedBenefits.some((option) => option.value === benefit?.getMatterBillingCode());
+		});
+
+		return claimServices.length > 0 && !nonGroupedBenefitPresent;
+	}, [claimServices]);
+
+	/**
+	 * Handles the logic when a Checkbox in the CheckboxGroup is checked
+	 * @param event typeof: Array<string | number>
+	 */
+	const handleRecipientChange = (index: number, value: ClaimServiceProvidedFor | undefined): void => {
+		// Set updated benefit id and clear the service recipient
+		if (claimServices.length > index) {
+			setClaimServices(
+				claimServices.map((item, i) =>
+					i === index
+						? {
+								...item,
+								serviceProvidedFor: value
+							}
+						: item
+				)
+			);
+		}
 	};
 
 	/**
@@ -194,12 +177,14 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const handleNextClick = async () => {
 		try {
 			const workingCopyClone: Claim = cloneDeep(workingCopy);
-			if (legalBenefit && serviceProvidedFor && workingCopy.claimId) {
-				workingCopyClone.claimServices.push({
-					legalBenefitId: legalBenefit.id,
-					claimId: workingCopy.claimId,
-					serviceProvidedFor
-				});
+			// Ensure every service has the required fields so you can cast to ClaimService
+			if (
+				claimServices.length &&
+				claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
+				workingCopy.claimId
+			) {
+				workingCopyClone.claimServices = cloneDeep(claimServices as ClaimService[]);
+
 				setWorkingCopy(workingCopyClone);
 			}
 			await handleClaimUpdate(workingCopyClone);
@@ -217,50 +202,13 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const handlePreviousClick = (): void => handleStepPrevious();
 
 	/**
-	 * Handles the logic when a Checkbox in the CheckboxGroup is checked
-	 * @param event typeof: Array<string | number>
-	 */
-	const handleCheckboxChange = (event: Array<string | number>): void => {
-		// Because this is a CheckboxGroup, the event comes in as an array
-		const checkedBoxes: Array<string> = event.map((values: string | number) => values.toString());
-
-		if (checkedBoxes.length === 0) setServiceProvidedFor(undefined);
-		else {
-			checkedBoxes.forEach((checkedBox: string) => {
-				switch (checkedBox.toLowerCase()) {
-					case ClaimServiceProvidedFor.DependentChild.toLowerCase():
-						setServiceProvidedFor(ClaimServiceProvidedFor.DependentChild);
-						break;
-					case ClaimServiceProvidedFor.DomesticPartner.toLowerCase():
-						setServiceProvidedFor(ClaimServiceProvidedFor.DomesticPartner);
-						break;
-					case ClaimServiceProvidedFor.ElderParent.toLowerCase():
-						setServiceProvidedFor(ClaimServiceProvidedFor.ElderParent);
-						break;
-					case ClaimServiceProvidedFor.PrimaryMember.toLowerCase():
-						setServiceProvidedFor(ClaimServiceProvidedFor.PrimaryMember);
-						break;
-					case ClaimServiceProvidedFor.Spouse.toLowerCase():
-						setServiceProvidedFor(ClaimServiceProvidedFor.Spouse);
-						break;
-					default:
-						setServiceProvidedFor(undefined);
-						break;
-				}
-			});
-		}
-	};
-
-	/**
 	 * Handles the logic when the User removes an added Service
 	 * Updates the working copy, persistence happens on "Next" click
 	 * Will not persist changes between tab changes
 	 * @param index Index of the Service to be removed
 	 */
 	const handleRemoveService = (index: number): void => {
-		const workingCopyClone: Claim = cloneDeep(workingCopy);
-		workingCopyClone.claimServices.splice(index, 1);
-		setWorkingCopy(workingCopyClone);
+		setClaimServices(claimServices.filter((_, i) => i !== index));
 		setShowConfirmationModal(false); // Close the modal after removal
 		setServiceToRemove(null); // Reset the service to remove
 	};
@@ -319,7 +267,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 		const draftList: GroupSelectOption[] = [
 			{
-				label: "--------------",
+				label: "",
 				value: "non-grouped",
 				options: []
 			}
@@ -334,38 +282,15 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			const matterTitle = item.getMatterTitle();
 			const matterBillingCode = item.getMatterBillingCode();
 
-			// if there's a selected group, skip if item isn't in group
-			if (selectedGroupId && benefitsGroupingId !== selectedGroupId) {
+			// if there's a selected group and more than 1 service, skip if item isn't in group
+			if (selectedGroupId && claimServices.length > 1 && benefitsGroupingId !== selectedGroupId) {
 				continue;
 			}
-
-			// Scan existing services, skip identified dupes
-			let options =
-				recipientOptionsIndex && matterBillingCode in recipientOptionsIndex
-					? { ...recipientOptionsIndex[matterBillingCode] }
-					: {
-							[ClaimServiceProvidedFor.PrimaryMember]: true,
-							[ClaimServiceProvidedFor.Spouse]: true,
-							[ClaimServiceProvidedFor.DomesticPartner]: true,
-							[ClaimServiceProvidedFor.DependentChild]: true,
-							[ClaimServiceProvidedFor.ElderParent]: true
-						};
-
-			workingCopy.claimServices.forEach((svc) => {
-				const svcBenefit: BffLegalBenefit = masterLegalBenefitsList.filter(
-					(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
-				)[0];
-				if (svcBenefit && svcBenefit.getMatterBillingCode() === matterBillingCode) {
-					options[svc.serviceProvidedFor] = false;
-				}
-			});
-
-			if (!Object.entries(options).find(([_, value]) => value === true)) continue;
 
 			if (benefitsGroupingId) {
 				const listIdx = draftList.findIndex((listItem) => listItem.value === String(benefitsGroupingId));
 
-				// found group indice
+				// found group indices
 				if (listIdx > -1) {
 					draftList[listIdx].options.push({ label: matterTitle, value: matterBillingCode });
 				} else {
@@ -386,71 +311,19 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		}
 		setLegalBenefitsList(draftList);
 		setMatterBillingCodeGroupingIndex(draftIndex);
-	}, [masterLegalBenefitsList, selectedGroupId, workingCopy]);
 
-	/**
-	 * Only check if services can be added when masterLegalBenefitsList and legalBenefitsList are fully loaded
-	 */
-	useEffect(() => {
-		if (masterLegalBenefitsList && legalBenefitsList) {
-			checkCanAddMoreServices(); // Ensure data is fully loaded before running this
-		}
-	}, [masterLegalBenefitsList, legalBenefitsList, workingCopy.claimServices]);
+		// If services have been persisted, update selected group id
+		if (claimServices.length > 0) {
+			const foundBenefit = masterLegalBenefitsList?.find(
+				(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === claimServices[0].legalBenefitId
+			);
 
-	/**
-	 * Set selected group id, if service sample belongs to a group
-	 */
-	useEffect(() => {
-		if (workingCopy.claimServices.length > 0) {
-			const legalBenefitSample = workingCopy.claimServices[0].legalBenefitId;
-			const foundBenefit = masterLegalBenefitsList?.filter(
-				(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === legalBenefitSample
-			)[0];
-
-			if (
-				matterBillingCodeGroupingIndex &&
-				foundBenefit &&
-				matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()]
-			) {
-				setSelectedGroupId(matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()]);
+			if (foundBenefit && draftIndex && draftIndex[foundBenefit.getMatterBillingCode()] != null) {
+				const groupId = draftIndex[foundBenefit.getMatterBillingCode()];
+				setSelectedGroupId(groupId);
 			}
-		} else {
-			setSelectedGroupId(undefined);
 		}
-	}, [matterBillingCodeGroupingIndex, workingCopy]);
-
-	/**
-	 * Upon selecting a legalBenefit, fetch currentRecipientOptions
-	 */
-	useEffect(() => {
-		const loadRecipientOptions = async () => {
-			if (lgPolicyId && legalBenefit) {
-				setIsLoading(true);
-
-				const benefit = masterLegalBenefitsList?.filter(
-					(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === legalBenefit.id
-				)[0];
-
-				if (!benefit) {
-					return new Error("somehow selected a legalBenefit that's not in the masterList. Panic!");
-				}
-
-				const options = {
-					[ClaimServiceProvidedFor.PrimaryMember]: benefit.getPrimarymember(),
-					[ClaimServiceProvidedFor.Spouse]: benefit?.getSpouse(),
-					[ClaimServiceProvidedFor.DomesticPartner]: benefit?.getDomesticpartner(),
-					[ClaimServiceProvidedFor.DependentChild]: benefit?.getDependantchild(),
-					[ClaimServiceProvidedFor.ElderParent]: benefit?.getCoversEligibleParents()
-				};
-
-				setCurrentRecipientOptions(options);
-				setRecipientOptionsIndex({ ...recipientOptionsIndex, [legalBenefit.matterBillingCode]: options });
-				setIsLoading(false);
-			}
-		};
-
-		loadRecipientOptions();
-	}, [lgPolicyId, legalBenefit]);
+	}, [masterLegalBenefitsList, selectedGroupId, claimServices]);
 
 	return (
 		<>
@@ -458,117 +331,110 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 			<ConfirmationModal
 				isOpen={showConfirmationModal}
-				size="3xl"
+				size="xl"
 				message="Are you sure you want to remove this service?"
 				continueText="Confirm"
 				onContinue={handleConfirmRemove}
 				onCancel={handleCancelRemove}
 			/>
-			<DataCard
-				editHandler={(isEnabled: boolean) => {}}
-				header="Services"
-				isEditMode={true}
-				isFormValid={() => true}
-				onEditConfirm={() => emptyFunc()}
-				isEditable={false}>
-				{(areContentsEditable: boolean) => (
-					<>
-						<DetailRow label="Legal Benefit" key="1">
-							<DetailField
-								displayValue={legalBenefit?.benefitTitle ?? ""}
-								selectedOptions={[
-									{ label: legalBenefit?.benefitTitle ?? "", value: legalBenefit?.matterBillingCode ?? "" }
-								]}
-								options={legalBenefitsList}
-								isEdit={true}
-								type="chakra-select"
-								onMultiChange={(values) => handleSelectChange(values)}
-								isDisabled={!canAddMoreServices}
-							/>
-						</DetailRow>
-						<DetailRow label="Service Provided For" key="2">
-							<CheckboxGroup
-								colorScheme="orange"
-								value={[serviceProvidedFor ?? ""]}
-								onChange={(event: Array<string | number>) => handleCheckboxChange(event)}>
-								<Stack spacing={[1, 5]} direction={["column", "row"]}>
-									{currentRecipientOptions
-										? Object.keys(currentRecipientOptions).map((value) => {
-												return (
-													<Checkbox value={value} disabled={isCheckboxDisabled(value)}>
-														{value}
-													</Checkbox>
-												);
-											})
-										: Object.values(ClaimServiceProvidedFor).map((value) => {
-												return (
-													<Checkbox value={value} disabled={true}>
-														{value}
-													</Checkbox>
-												);
-											})}
-								</Stack>
-							</CheckboxGroup>
-						</DetailRow>
-						{!isAddServiceDisabled() && (
-							<HStack justifyContent="end">
-								<Button colorScheme="orange" onClick={() => handleAddService()} isDisabled={isAddServiceDisabled()}>
-									Add Service
-								</Button>
-							</HStack>
-						)}
-					</>
-				)}
-			</DataCard>
-			{workingCopy.claimServices.length > 0 && (
-				<DataCard
-					editHandler={(isEnabled: boolean) => {}}
-					header="Added Services"
-					isEditMode={false}
-					isFormValid={() => true}
-					onEditConfirm={() => emptyFunc()}
-					isEditable={false}>
-					{(areContentsEditable: boolean) => (
-						<>
-							<TableContainer>
-								<Table variant="simple">
-									<Thead>
-										<Tr>
-											<Th minWidth="40%">Legal Benefit</Th>
-											<Th minWidth="50%">Provided for</Th>
-											<Th minWidth="10%"></Th>
-										</Tr>
-									</Thead>
-									<Tbody>
-										{workingCopy.claimServices.map((svc: ClaimService, index: number) => {
-											const foundBenefit = masterLegalBenefitsList?.filter(
-												(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
-											)[0];
-											return (
-												<Tr>
-													<Td>{foundBenefit?.getMatterTitle()}</Td>
-													<Td>{svc.serviceProvidedFor}</Td>
-													<Td>
-														<IconButton
-															aria-label="Remove Service"
-															onClick={() => showRemoveConfirmationModal(index)}
-															icon={<MdDelete />}
-														/>
-													</Td>
-												</Tr>
-											);
-										})}
-									</Tbody>
-								</Table>
-							</TableContainer>
-						</>
-					)}
-				</DataCard>
+			<TableContainer>
+				<Table variant="unstyled" size="xs">
+					<Thead>
+						<Tr>
+							<Th minWidth="40%" textTransform="none" fontSize="1rem" fontWeight="500" pr={3}>
+								Legal Benefit
+							</Th>
+							<Th minWidth="50%" textTransform="none" fontSize="1rem" fontWeight="500">
+								Recipient
+							</Th>
+							<Th minWidth="10%"></Th>
+						</Tr>
+					</Thead>
+					<Tbody>
+						{claimServices.map((svc, index) => {
+							const foundBenefit = masterLegalBenefitsList?.find(
+								(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
+							);
+							return (
+								<Tr>
+									<Td pr={3}>
+										<DetailField
+											displayValue={foundBenefit?.getMatterTitle() ?? ""}
+											selectedOptions={[
+												{
+													label: foundBenefit?.getMatterTitle() ?? "",
+													value: foundBenefit?.getMatterBillingCode() ?? ""
+												}
+											]}
+											options={legalBenefitsList}
+											isEdit={true}
+											type="chakra-select"
+											onMultiChange={(values) => handleBenefitChange(index, values)}
+										/>
+									</Td>
+									<Td>
+										<Select
+											size="sm"
+											variant="flushed"
+											fontSize="1rem"
+											borderColor={"gray.400"}
+											_hover={{ borderColor: "gray.300" }}
+											onChange={(event) =>
+												handleRecipientChange(index, event.target.value as ClaimServiceProvidedFor | undefined)
+											}
+											value={svc.serviceProvidedFor ?? ""}
+											marginBottom="8px"
+											borderRadius="3px"
+											isDisabled={!svc.legalBenefitId}>
+											<option key={""} value={""}>
+												&nbsp;
+											</option>
+											{Object.values(ClaimServiceProvidedFor).map((value) => (
+												<option
+													margin-left={2}
+													margin-right={2}
+													disabled={
+														value !== svc.serviceProvidedFor &&
+														selectedBenefitRecipients.includes(svc.legalBenefitId?.toString() + "-" + value)
+													}
+													key={value}
+													value={value}>
+													{value}
+												</option>
+											))}
+										</Select>
+									</Td>
+									<Td verticalAlign="top">
+										{index > 0 && (
+											<IconButton
+												minW="32px"
+												minH="32px"
+												height="32px"
+												colorScheme="blackAlpha"
+												variant="ghost"
+												aria-label="Remove Service"
+												onClick={() => showRemoveConfirmationModal(index)}
+												icon={<MdDelete />}
+											/>
+										)}
+									</Td>
+								</Tr>
+							);
+						})}
+					</Tbody>
+				</Table>
+			</TableContainer>
+			{canAddMoreServices && (
+				<HStack justifyContent="start" mb="5">
+					<Button colorScheme="blackAlpha" size="sm" onClick={() => handleAddService()}>
+						Add Another
+					</Button>
+				</HStack>
 			)}
 			<StepperFooter
 				hasPreviousStep={true}
 				hasNextStep={true}
-				isNextDisabled={isNextDisabled()}
+				isNextDisabled={isNextDisabled}
 				isSubmit={false}
 				onNext={() => handleNextClick()}
 				onPrevious={() => handlePreviousClick()}

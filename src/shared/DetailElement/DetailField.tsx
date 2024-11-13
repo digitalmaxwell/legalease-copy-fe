@@ -340,10 +340,14 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 							{...props}
 							onChange={(value) => typeof onDecimalChange === "function" && onDecimalChange(value || "0")}
 							isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
-							<NumberInputField />
+							<NumberInputField fontSize={props.fontSize ?? "initial"} />
 							<NumberInputStepper>
-								<NumberIncrementStepper borderColor={isError() ? "red" : "gray.400"} />
-								<NumberDecrementStepper borderColor={isError() ? "red" : "gray.400"} />
+								<NumberIncrementStepper
+									borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
+								/>
+								<NumberDecrementStepper
+									borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
+								/>
 							</NumberInputStepper>
 						</NumberInput>
 						{unit && (
@@ -369,10 +373,10 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 								size="sm"
 								borderColor={isError() ? "red" : "gray.400"}
 								_hover={{ borderColor: isError() ? "red" : "gray.300" }}
-								{...inputProps}
-								onChange={onTextChange}
 								marginBottom="8px"
-								borderRadius="3px">
+								borderRadius="3px"
+								{...inputProps}
+								onChange={onTextChange}>
 								{values &&
 									Object.keys(values).map((key) => {
 										if (key === "") return <option selected hidden disabled value=""></option>;
