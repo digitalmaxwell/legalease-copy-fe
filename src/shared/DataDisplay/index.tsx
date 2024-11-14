@@ -1,4 +1,5 @@
 import { Box, Text, Link, BoxProps } from "@chakra-ui/react";
+import ClaimHyperlink from "../DetailElement/Elements/ClaimHyperlink";
 
 interface DataItem {
 	title: string;
@@ -24,17 +25,8 @@ const DataCardDisplay = ({ isStatement = false, data, style = {} }: DataCardDisp
 							<Text color="#404040" fontSize="16px" fontWeight="600" lineHeight="1.5">
 								{item.title}:
 							</Text>
-							{item.isurl ? (
-								<Link
-									href={item.url}
-									isExternal
-									color="#404040"
-									fontSize="16px"
-									fontWeight="400"
-									lineHeight="1.5"
-									ml="4px">
-									{item.value}
-								</Link>
+							{item.isurl && item.url ? (
+								<ClaimHyperlink linkHref={item.url} linkText={item.value} />
 							) : (
 								<Text color="#404040" fontSize="16px" fontWeight="400" lineHeight="1.5" ml="4px">
 									{item.value}

@@ -24,7 +24,8 @@ import { getClaimsList } from "../../utils/api/claims";
 import {
 	Claim as ApiClaim,
 	ClaimsListResponse,
-	PaginationResponse as ApiPaginationResponse
+	PaginationResponse as ApiPaginationResponse,
+	ClaimPerson
 } from "../../utils/api/protos/messages/claims.message_pb";
 
 interface ClaimsPageProps {}
@@ -63,7 +64,7 @@ const columns: Array<DataTableColumn> = [
 	},
 	{
 		header: "Attorney",
-		id: "attyId",
+		id: "atty",
 		filterable: true,
 		minWidth: "20ch",
 		isHidden: false,
@@ -71,7 +72,7 @@ const columns: Array<DataTableColumn> = [
 	},
 	{
 		header: "Member",
-		id: "memberId",
+		id: "member",
 		filterable: true,
 		minWidth: "20ch",
 		isHidden: false,
@@ -134,15 +135,25 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 					const returnedClaimsData: Array<{ [key: string]: string | number }> = response
 						.getClaimList()
 						.map((claim: ApiClaim) => {
-							const newClaim: { [key: string]: string | number } = {
-								id: claim.getId(),
-								caseId: claim.getCaseId(),
-								attyId: claim.getAttyId(),
-								memberId: claim.getMemberId(),
-								status: claim.getStatus()
-							};
+							const atty: ClaimPerson | undefined = claim.getAtty();
+							const member: ClaimPerson | undefined = claim.getMember();
+							if (atty && member) {
+								const newClaim: { [key: string]: string | number } = {
+									id: claim.getId(),
+									caseId: claim.getCaseId(),
+									atty: atty.getName(),
+									member: member.getName(),
+									status: claim.getStatus()
+								};
 
-							return newClaim;
+								return newClaim;
+							} else {
+								console.error(
+									"Encountered a problem wherein a call to fetch the Claim was emitted but the Atty/Member was not found!"
+								);
+								toast("Error", "There was a problem fetching the Claim", "error");
+								throw Error("attempted to process a claim with missing atty/member");
+							}
 						});
 					const foundPaginationData: ApiPaginationResponse | undefined = response.getPaginationResponse();
 					if (foundPaginationData) {

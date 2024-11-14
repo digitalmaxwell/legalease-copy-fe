@@ -1,5 +1,5 @@
-import { FunctionComponent, ReactElement } from "react";
-import { footerStyles } from "../../../utils/consts";
+import { FunctionComponent, ReactElement, useEffect, useState } from "react";
+import { EnvKeys, footerStyles } from "../../../utils/consts";
 import { Claim, ClaimDocument, FileIdentifier } from "../../../utils/types";
 import { Box, VStack } from "@chakra-ui/react";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
@@ -8,10 +8,19 @@ import DataCardDisplay from "../../../shared/DataDisplay";
 import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import SectionHeader from "../../../shared/DataCardHeader";
 import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
-import { categorizeDocuments, transformClaimToDisplayStatementData } from "../../../utils/helpers";
+import {
+	categorizeDocuments,
+	createExternalLinkFromEnv,
+	transformClaimToDisplayStatementData
+} from "../../../utils/helpers";
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
+import { Case, GetCaseResponse } from "../../../utils/api/protos/messages/cases.message_pb";
+import { getCase } from "../../../utils/api/cases";
+import { RpcError } from "grpc-web";
+import useClaimsToast from "../../../hooks/useToast";
+import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 
 interface ConfirmationProps {
 	/**
@@ -25,6 +34,29 @@ interface ConfirmationProps {
 
 const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationProps): ReactElement => {
 	const { handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
+	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const [foundCase, setFoundCase] = useState<Case | undefined>();
+	const toast = useClaimsToast();
+
+	const handleFetchCase = async (caseId: number): Promise<void> => {
+		setIsLoading(true);
+
+		return getCase(caseId)
+			.then((response: GetCaseResponse) => {
+				const foundCase: Case | undefined = response.getCase();
+				if (foundCase) setFoundCase(foundCase);
+				else toast("Error", "Unable to fetch Case associated to this Claim", "error");
+			})
+			.catch((err: RpcError) => {
+				console.error(err);
+				toast("Error", (err as RpcError).message, "error");
+
+				return undefined;
+			})
+			.finally(() => {
+				setIsLoading(false);
+			});
+	};
 
 	const { newClaim } = useClaim();
 
@@ -35,6 +67,15 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 
 	const categorizedDocs = categorizeDocuments(newClaim.documents);
 
+	useEffect(() => {
+		if (!foundCase && newClaim && newClaim.caseId) {
+			setIsLoading(true);
+			handleFetchCase(newClaim.caseId);
+		}
+	}, [foundCase, newClaim]);
+
+	if (isLoading) return <LoadingSpinner />;
+
 	return (
 		<>
 			<VStack width="100%" spacing={5} alignItems="flex-start">
@@ -43,8 +84,18 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 					<DataCardDisplay
 						isStatement={false}
 						data={[
-							{ title: "Attorney", value: newClaim.attyId?.toString() ?? "" },
-							{ title: "Member / Case", value: newClaim.memberId?.toString() ?? newClaim.caseId?.toString() ?? "" },
+							{
+								title: "Attorney",
+								value: `${newClaim.atty?.getName()} #${newClaim.atty?.getId()}`,
+								isurl: true,
+								url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, newClaim.atty?.getId() || "")
+							},
+							{
+								title: "Member / Case",
+								value: `${newClaim.member?.getName()} #${newClaim.member?.getId()} - PASS #${foundCase?.getCaseid()}, LAMP #${foundCase?.getLampcaseid()}`,
+								isurl: true,
+								url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, newClaim.member?.getId() || "")
+							},
 							{ title: "Date of Initial Consultation", value: dateFormatted(newClaim.dateOfInitialConsultation) },
 							{ title: "Final Date of Service", value: dateFormatted(newClaim.finalDateOfService) }
 						]}

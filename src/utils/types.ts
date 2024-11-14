@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition, DocumentCategory } from "./consts";
+import { ClaimPerson } from "./api/protos/messages/claims.message_pb";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -131,8 +132,8 @@ export interface ClaimDocument {
 export interface Claim {
 	claimId?: number;
 	caseId?: number;
-	attyId?: number;
-	memberId?: number;
+	atty?: ClaimPerson;
+	member?: ClaimPerson;
 	dateOfInitialConsultation: Date;
 	finalDateOfService: Date;
 	assignedAnalyst: number;

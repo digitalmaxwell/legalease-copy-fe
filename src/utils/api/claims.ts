@@ -76,8 +76,8 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 
 	if (claim.claimId) bffClaim.setId(claim.claimId);
 	if (claim.caseId) bffClaim.setCaseId(claim.caseId);
-	if (claim.attyId) bffClaim.setAttyId(claim.attyId);
-	if (claim.memberId) bffClaim.setMemberId(claim.memberId);
+	if (claim.atty) bffClaim.setAtty(claim.atty);
+	if (claim.member) bffClaim.setMember(claim.member);
 	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
 	bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
 

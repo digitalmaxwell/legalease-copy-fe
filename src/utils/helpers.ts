@@ -237,8 +237,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 	let convertedClaim: Partial<Claim> = {
 		claimId: bffClaim.getId(),
 		caseId: bffClaim.getCaseId(),
-		attyId: bffClaim.getAttyId(),
-		memberId: bffClaim.getMemberId(),
+		atty: bffClaim.getAtty(),
+		member: bffClaim.getMember(),
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
 		assignedAnalyst: bffClaim.getAssignedAnalystId(),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
@@ -395,9 +395,22 @@ export const getEnvValue = (key: EnvKeys): string => {
 			return process.env.REACT_APP_REFRESH_COOKIE_KEY ?? "";
 		case EnvKeys.UserCookieKey:
 			return process.env.REACT_APP_USER_COOKIE_KEY ?? "";
+		case EnvKeys.LampAttorneyUrl:
+			return process.env.REACT_APP_LAMP_ATTORNEY_URL ?? "";
+		case EnvKeys.PassUrl:
+			return process.env.REACT_APP_PASS_URL ?? "";
+		case EnvKeys.LampCaseUrl:
+			return process.env.REACT_APP_LAMP_CASE_URL ?? "";
+		case EnvKeys.MemberPassUrl:
+			return process.env.REACT_APP_MEMBER_PASS_URL ?? "";
 		default:
 			return "";
 	}
+};
+
+export const createExternalLinkFromEnv = (key: EnvKeys, id: number | string): string => {
+	const base_url: string = getEnvValue(key);
+	return `${base_url}${id.toString()}`;
 };
 
 /**

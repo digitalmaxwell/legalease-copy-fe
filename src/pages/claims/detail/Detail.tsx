@@ -21,7 +21,7 @@ import DataCardDisplay from "../../../shared/DataDisplay";
 import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
-import { ClaimStatus } from "../../../utils/consts";
+import { ClaimStatus, EnvKeys } from "../../../utils/consts";
 import { Claim } from "../../../utils/types";
 import {
 	getClaim,
@@ -38,13 +38,16 @@ import {
 	UncancelClaimResponse
 } from "../../../utils/api/protos/messages/claims.message_pb";
 import { Claim as BffClaim } from "../../../utils/api/protos/messages/claims.message_pb";
-import { categorizeDocuments, convertBffClaimToLocalClaim } from "../../../utils/helpers";
+import { categorizeDocuments, convertBffClaimToLocalClaim, createExternalLinkFromEnv } from "../../../utils/helpers";
 import useClaimsToast from "../../../hooks/useToast";
 import { transformClaimToDisplayStatementData } from "../../../utils/helpers";
 import SectionHeader from "../../../shared/SectionHeader";
 import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 import CustomModal from "../../../shared/Modals/CustomModal";
 import { StepPage } from "../NewClaim.styles";
+import { RpcError } from "grpc-web";
+import { getCase } from "../../../utils/api/cases";
+import { GetCaseResponse, Case } from "../../../utils/api/protos/messages/cases.message_pb";
 
 interface ClaimsDetailProps {}
 
@@ -54,6 +57,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const toast = useClaimsToast();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [foundClaim, setFoundClaim] = useState<Claim | undefined>();
+	const [foundCase, setFoundCase] = useState<Case | undefined>();
 	const [isApproveClaimModalOpen, setIsApproveClaimModalOpen] = useState<boolean>(false);
 	const [cancelReason, setCancelReason] = useState<string>("");
 	const [denyReason, setDenyReason] = useState<string>("");
@@ -71,13 +75,36 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		setIsLoading(false);
 	};
 
+	const handleFetchCase = async (caseId: number): Promise<void> => {
+		setIsLoading(true);
+
+		return getCase(caseId)
+			.then((response: GetCaseResponse) => {
+				const foundCase: Case | undefined = response.getCase();
+				if (foundCase) setFoundCase(foundCase);
+				else toast("Error", "Unable to fetch Case associated to this Claim", "error");
+			})
+			.catch((err: RpcError) => {
+				console.error(err);
+				toast("Error", (err as RpcError).message, "error");
+
+				return undefined;
+			})
+			.finally(() => {
+				setIsLoading(false);
+			});
+	};
+
 	const handleGetClaim = async (claimId: number): Promise<void> => {
 		setIsLoading(true);
 
 		getClaim(claimId)
-			.then((result: ClaimsGetClaimResponse) => {
+			.then(async (result: ClaimsGetClaimResponse) => {
 				const responseClaim: BffClaim | undefined = result.getClaim();
-				if (responseClaim) setFoundClaim(convertBffClaimToLocalClaim(responseClaim));
+				if (responseClaim) {
+					setFoundClaim(convertBffClaimToLocalClaim(responseClaim));
+					await handleFetchCase(responseClaim.getCaseId());
+				}
 			})
 			.catch((err) => {
 				console.error("There was a problem fetching the Claim\n", err);
@@ -332,8 +359,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 								<Heading fontSize="21px" fontWeight="700" color="#606060" flex={1} textAlign="center">
 									Claim {foundClaim.claimId ? "#" + foundClaim.claimId : ""}{" "}
 									{foundClaim.caseId ? "for Case #" + foundClaim.caseId : ""}
-									{foundClaim.attyId ? (foundClaim.caseId ? ", " : "for ") : ""}
-									{foundClaim.attyId ? "Attorney #" + foundClaim.attyId : ""}
+									{foundClaim.atty ? (foundClaim.caseId ? ", " : "for ") : ""}
+									{foundClaim.atty ? "Attorney #" + foundClaim.atty.getId() : ""}
 								</Heading>
 								<Box maxWidth="100px" display="flex" flexDirection="column">
 									<Badge
@@ -395,10 +422,17 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												<DataCardDisplay
 													isStatement={false}
 													data={[
-														{ title: "Attorney", value: foundClaim.attyId?.toString() ?? "" },
+														{
+															title: "Attorney",
+															value: `${foundClaim.atty?.getName()} #${foundClaim.atty?.getId()}`,
+															isurl: true,
+															url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, foundClaim.atty?.getId() || "")
+														},
 														{
 															title: "Member / Case",
-															value: foundClaim.memberId?.toString() ?? foundClaim.caseId?.toString() ?? ""
+															value: `${foundClaim.member?.getName()} #${foundClaim.member?.getId()} - PASS #${foundCase?.getCaseid()}, LAMP #${foundCase?.getLampcaseid()}`,
+															isurl: true,
+															url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, foundClaim.member?.getId() || "")
 														},
 														{
 															title: "Date of Initial Consultation",

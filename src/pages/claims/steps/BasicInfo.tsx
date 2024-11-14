@@ -30,6 +30,7 @@ import { getPolicyIdByMemberId } from "../../../utils/api/members";
 import { RpcError, StatusCode } from "grpc-web";
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
+import { ClaimPerson } from "../../../utils/api/protos/messages/claims.message_pb";
 
 interface BasicInfoProps {
 	handleStepClick: (index: number) => void;
@@ -105,8 +106,8 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 */
 	const isNextDisabled = (): boolean => {
 		return (
-			!workingCopy.attyId ||
-			!workingCopy.memberId ||
+			!workingCopy.atty ||
+			!workingCopy.member ||
 			isEmpty(workingCopy.finalDateOfService.toString()) ||
 			isEmpty(workingCopy.dateOfInitialConsultation.toString())
 		);
@@ -187,12 +188,12 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 
 	const handleNextClick = async () => {
 		// Should be non-null by next button disable logic
-		if (workingCopy?.memberId) {
+		if (workingCopy?.member) {
 			// Load the member's policy and save policy id, otherwise show an error
 			setIsLoadingPolicy(true);
 			try {
 				const result = await getPolicyIdByMemberId(
-					workingCopy.memberId,
+					workingCopy.member.getId(),
 					workingCopy.dateOfInitialConsultation,
 					workingCopy.finalDateOfService
 				);
@@ -238,7 +239,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 */
 	const handleCaseSearch = async (term: string): Promise<void> => {
 		setIsCaseSearchLoading(true);
-		await searchMatchedCases(term, workingCopy.attyId)
+		await searchMatchedCases(term, workingCopy.atty?.getId())
 			.then((response: CaseSearchResponse) => {
 				const caseList: Array<Case> = response.getCasesList();
 				// Process the Select list
@@ -344,7 +345,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			};
 			setSelectedCaseOption(selectedCase);
 
-			const claimAttyId: number | undefined = workingCopy.attyId;
+			const claimAttyId: number | undefined = workingCopy.atty?.getId();
 
 			if (claimAttyId) await handleFetchProviderAndEffects(claimAttyId);
 			else console.log("Somehow processed a Claim with no Provider!");
@@ -371,7 +372,11 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 				// If there was a match, there should only be one
 				if (foundCases.length > 0) {
 					// Set MemberID and CaseID
-					workingCopyClone.memberId = foundCases[0].getMemberid();
+					if (!workingCopyClone.member) {
+						workingCopyClone.member = new ClaimPerson();
+					}
+					workingCopyClone.member.setId(foundCases[0].getMemberid());
+					workingCopyClone.member.setName(`${foundCases[0].getClientnamefirst()} ${foundCases[0].getClientnamelast}`);
 					workingCopyClone.caseId = foundCases[0].getCaseid();
 
 					// Save the selected option so we can display it properly
@@ -382,16 +387,18 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					setSelectedCaseOption(selectedCase);
 
 					// if no attyid is set, also set that
-					if (!workingCopyClone.attyId) {
-						workingCopyClone.attyId = foundCases[0].getAttyid();
+					if (!workingCopyClone.atty) {
+						workingCopyClone.atty = new ClaimPerson();
+						workingCopyClone.atty.setId(foundCases[0].getAttyid());
+						workingCopyClone.atty.setName(foundCases[0].getProvidername());
 
-						await handleFetchProviderAndEffects(workingCopyClone.attyId);
+						await handleFetchProviderAndEffects(workingCopyClone.atty.getId());
 					}
 				}
 			} else {
 				// Clear data if empty
 				setSelectedCaseOption(undefined);
-				workingCopyClone.memberId = undefined;
+				workingCopyClone.member = undefined;
 				workingCopyClone.caseId = undefined;
 			}
 		} else if (propertyName.toLowerCase() === "attyid") {
@@ -401,7 +408,9 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 				});
 
 				if (foundProviders.length > 0) {
-					workingCopyClone.attyId = foundProviders[0].getAttyid();
+					if (!workingCopyClone.atty) workingCopyClone.atty = new ClaimPerson();
+					workingCopyClone.atty.setId(foundProviders[0].getAttyid());
+					workingCopyClone.atty.setName(`${foundProviders[0].getNamefirst()} ${foundProviders[0].getNamelast()}`);
 
 					const selectedProvider: ChakraSelectOption = {
 						label: formatProviderDisplay(foundProviders[0]),
@@ -411,7 +420,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 				}
 			} else {
 				setSelectedproviderOption(undefined);
-				workingCopyClone.attyId = undefined;
+				workingCopyClone.atty = undefined;
 			}
 		}
 
@@ -432,7 +441,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	useEffect(() => {
 		if (workingCopy.claimId) {
 			if (workingCopy.caseId) handleFetchCaseAndEffects(workingCopy.caseId);
-			else if (workingCopy.attyId) handleFetchProviderAndEffects(workingCopy.attyId);
+			else if (workingCopy.atty) handleFetchProviderAndEffects(workingCopy.atty.getId());
 		}
 	}, []);
 
@@ -450,7 +459,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					}
 					isLoading={isproviderSearchLoading}
 					options={providerSelectOptions}
-					displayValue={workingCopy?.attyId ?? ""}
+					displayValue={workingCopy?.atty?.getName() ?? ""}
 					onMultiChange={(event) => handleMultiChange(event, "attyId")}
 					onTextChange={(event) => setproviderSearchTerm(event.target.value)}
 					allowNew={false}

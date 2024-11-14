@@ -105,8 +105,8 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 								<Heading fontSize={20} flex={1} textAlign={"center"} paddingRight="100px">
 									New Claim {newClaim.claimId ? "#" + newClaim.claimId : ""}{" "}
 									{newClaim.caseId ? "for Case #" + newClaim.caseId : ""}
-									{newClaim.attyId ? (newClaim.caseId ? ", " : "for ") : ""}
-									{newClaim.attyId ? "Attorney #" + newClaim.attyId : ""}
+									{newClaim.atty ? (newClaim.caseId ? ", " : "for ") : ""}
+									{newClaim.atty ? "Attorney #" + newClaim.atty.getId() : ""}
 								</Heading>
 								<Badge fontSize="sm" variant="outline" fontWeight={500} textTransform="none" borderRadius="4px" mr={3}>
 									Draft
@@ -141,7 +141,7 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 											))}
 										</Stepper>
 									</Box>
-									<Box data-testid="new-claim-content-wrapper" margin="5px" flex={1} display="flex" flexDir="column">
+									<Box data-testid="new-claim-content-wrapper" margin="5px" flex={1}>
 										{activeStep === 0 && <BasicInfo handleStepClick={handleStepClick} currentStep={activeStep} />}
 										{activeStep === 1 && (
 											<Services

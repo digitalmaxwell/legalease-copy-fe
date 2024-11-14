@@ -186,6 +186,28 @@ export namespace ClaimsService {
   }
 }
 
+export class ClaimPerson extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimPerson;
+
+  getName(): string;
+  setName(value: string): ClaimPerson;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimPerson.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimPerson): ClaimPerson.AsObject;
+  static serializeBinaryToWriter(message: ClaimPerson, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimPerson;
+  static deserializeBinaryFromReader(message: ClaimPerson, reader: jspb.BinaryReader): ClaimPerson;
+}
+
+export namespace ClaimPerson {
+  export type AsObject = {
+    id: number,
+    name: string,
+  }
+}
+
 export class Claim extends jspb.Message {
   getId(): number;
   setId(value: number): Claim;
@@ -195,11 +217,15 @@ export class Claim extends jspb.Message {
   getCaseId(): number;
   setCaseId(value: number): Claim;
 
-  getAttyId(): number;
-  setAttyId(value: number): Claim;
+  getAtty(): ClaimPerson | undefined;
+  setAtty(value?: ClaimPerson): Claim;
+  hasAtty(): boolean;
+  clearAtty(): Claim;
 
-  getMemberId(): number;
-  setMemberId(value: number): Claim;
+  getMember(): ClaimPerson | undefined;
+  setMember(value?: ClaimPerson): Claim;
+  hasMember(): boolean;
+  clearMember(): Claim;
 
   getDateOfInitialConsultation(): number;
   setDateOfInitialConsultation(value: number): Claim;
@@ -274,8 +300,8 @@ export namespace Claim {
   export type AsObject = {
     id?: number,
     caseId: number,
-    attyId: number,
-    memberId: number,
+    atty?: ClaimPerson.AsObject,
+    member?: ClaimPerson.AsObject,
     dateOfInitialConsultation: number,
     finalDateOfService: number,
     assignedAnalystId?: number,

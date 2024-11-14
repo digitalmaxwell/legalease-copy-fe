@@ -7,7 +7,11 @@ import { PaginatedApiResponse, PaginationResponse } from "./types";
 export enum EnvKeys {
 	JwtCookieKey,
 	RefreshCookieKey,
-	UserCookieKey
+	UserCookieKey,
+	LampAttorneyUrl,
+	PassUrl,
+	LampCaseUrl,
+	MemberPassUrl
 }
 
 /**
