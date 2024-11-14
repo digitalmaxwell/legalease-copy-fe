@@ -60,7 +60,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 							type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
 							discountedRate: undefined,
 							standardRate: undefined,
-							hours: undefined,
+							hours: isHourly ? "" : undefined,
 							id: undefined,
 							serviceId: service.serviceId
 						}
@@ -81,9 +81,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const [totalStandardCost, setTotalStandardCost] = useState<string>("");
 	const [claimPlusNonCoveredItems, setClaimPlusNonCoveredItems] = useState<string>("");
 	const [marketValue, setMarketValue] = useState<string>("");
-	const [claimCharges, setClaimCharges] = useState<{ [serviceId: number]: Partial<ClaimServiceBilling>[] }>(
-		initializeCharges()
-	);
+	const [claimCharges, setClaimCharges] = useState<{ [serviceId: number]: Partial<ClaimServiceBilling>[] }>({});
 
 	const [otherNonCoveredFees, setOtherNonCoveredFees] = useState<string>(claimsData.otherNonCoveredFees ?? "");
 	const [otherNonCoveredServicesHours, setOtherNonCoveredServicesHours] = useState<string>(
@@ -278,6 +276,12 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		setTotalNetworkCost(networkCostTotal.format());
 		setTotalStandardCost(standardCostTotal.format());
 	}, [claimCharges]);
+
+	// useEffect to initialize claimCharges
+	// Automatically reset claimCharges whenever claimsData changes
+	useEffect(() => {
+		setClaimCharges(initializeCharges());
+	}, [claimsData, benefitsData]);
 
 	/** Recalculate total sums when totals change */
 	useEffect(() => {
