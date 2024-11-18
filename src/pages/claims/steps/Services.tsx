@@ -149,7 +149,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		});
 
 		return claimServices.length > 0 && !nonGroupedBenefitPresent;
-	}, [claimServices]);
+	}, [claimServices, masterLegalBenefitsList, legalBenefitsList]);
 
 	/**
 	 * Handles the logic when a Checkbox in the CheckboxGroup is checked
