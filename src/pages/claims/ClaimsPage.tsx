@@ -183,6 +183,10 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 		}
 	};
 
+	const handleManualRefetch = (): void => handleFetchClaimsData(localCacheKey);
+
+	const toggleLoading = (isPageLoading: boolean): void => setIsLoading(isPageLoading);
+
 	return (
 		<>
 			{isLoading && <LoadingSpinner />}
@@ -225,6 +229,8 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 											columns={columns}
 											searchParams={searchParams}
 											handleFetchClaims={handleFetchClaimsData}
+											handleManualRefetchTrigger={handleManualRefetch}
+											handleToggleLoading={toggleLoading}
 										/>
 									</>
 								)}

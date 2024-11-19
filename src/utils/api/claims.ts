@@ -36,11 +36,11 @@ import {
 	BillingProviderType,
 	DeleteServiceResponse,
 	DeleteServiceRequest,
-	DeleteBillingResponse,
-	DeleteBillingRequest,
 	DeleteBillingsResponse,
 	DeleteBillingsRequest,
-	DocumentCategory
+	DocumentCategory,
+	GetOldestClaimForAnalystResponse,
+	GetOldestClaimForAnalystRequest
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
@@ -223,6 +223,21 @@ export const getClaimsList = async (
 	return client
 		.list(request, {})
 		.then((response: ClaimsListResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const assignAnalystToClaim = async (): Promise<GetOldestClaimForAnalystResponse> => {
+	const token: string = getApiToken();
+
+	const request: GetOldestClaimForAnalystRequest = new GetOldestClaimForAnalystRequest();
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getOldestClaimForAnalyst(request, {})
+		.then((response: GetOldestClaimForAnalystResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

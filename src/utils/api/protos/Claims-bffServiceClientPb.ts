@@ -518,6 +518,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorUncancel);
   }
 
+  methodDescriptorGetOldestClaimForAnalyst = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetOldestClaimForAnalyst',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.GetOldestClaimForAnalystRequest,
+    messages_claims_message_pb.GetOldestClaimForAnalystResponse,
+    (request: messages_claims_message_pb.GetOldestClaimForAnalystRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.GetOldestClaimForAnalystResponse.deserializeBinary
+  );
+
+  getOldestClaimForAnalyst(
+    request: messages_claims_message_pb.GetOldestClaimForAnalystRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.GetOldestClaimForAnalystResponse>;
+
+  getOldestClaimForAnalyst(
+    request: messages_claims_message_pb.GetOldestClaimForAnalystRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetOldestClaimForAnalystResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.GetOldestClaimForAnalystResponse>;
+
+  getOldestClaimForAnalyst(
+    request: messages_claims_message_pb.GetOldestClaimForAnalystRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetOldestClaimForAnalystResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetOldestClaimForAnalyst',
+        request,
+        metadata || {},
+        this.methodDescriptorGetOldestClaimForAnalyst,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetOldestClaimForAnalyst',
+    request,
+    metadata || {},
+    this.methodDescriptorGetOldestClaimForAnalyst);
+  }
+
   methodDescriptorAssociateDocs = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/AssociateDocs',
     grpcWeb.MethodType.UNARY,

@@ -12,6 +12,10 @@ import { PaginatedApiResponse, DataTableColumn, SortDirection, KVP } from "../..
 import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
 import { ClaimStatus } from "../../../utils/consts";
 import { getClaimStatusFromString } from "../../../utils/helpers";
+import { assignAnalystToClaim } from "../../../utils/api/claims";
+import { Claim, GetOldestClaimForAnalystResponse } from "../../../utils/api/protos/messages/claims.message_pb";
+import useClaimsToast from "../../../hooks/useToast";
+import { RpcError } from "grpc-web";
 
 interface DueTodayProps {
 	claimsData: PaginatedApiResponse;
@@ -19,6 +23,8 @@ interface DueTodayProps {
 	searchParams: URLSearchParams;
 
 	handleFetchClaims: (cacheKey: string) => void;
+	handleManualRefetchTrigger: () => void;
+	handleToggleLoading: (isPageLoading: boolean) => void;
 }
 
 const defaultClaimsParams: Partial<IParams> = {
@@ -27,14 +33,45 @@ const defaultClaimsParams: Partial<IParams> = {
 };
 
 const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): ReactElement => {
-	const { claimsData, columns, searchParams, handleFetchClaims } = props;
+	const { claimsData, columns, searchParams, handleFetchClaims, handleManualRefetchTrigger, handleToggleLoading } =
+		props;
+	const toast = useClaimsToast();
 	const navigate = useNavigate();
+
+	const handleAssignToAnalyst = async (): Promise<void> => {
+		handleToggleLoading(true);
+
+		await assignAnalystToClaim()
+			.then((response: GetOldestClaimForAnalystResponse) => {
+				const assignedClaim: Claim | undefined = response.getClaim();
+				if (assignedClaim) {
+					const assignedClaimId: number = assignedClaim.getId();
+					toast(undefined, `You have been assigned Claim #${assignedClaimId}`, "success");
+				} else {
+					console.error("Successfully assigned Analyst to Claim but did not receive response!");
+					toast("error", "There was a problem assigning a Claim", "error");
+				}
+				handleManualRefetchTrigger();
+			})
+			.catch((err) => {
+				console.error((err as RpcError).message);
+				toast("Error", (err as RpcError).message, "error");
+			})
+			.finally(() => {
+				handleToggleLoading(false);
+			});
+	};
 
 	const getCustomHeader = (): ReactElement => {
 		return (
-			<Button marginRight={4} size="sm" onClick={() => navigate("/claim/new")} colorScheme="orange" padding={2}>
-				Add Claim
-			</Button>
+			<>
+				<Button marginRight={4} size="sm" onClick={() => navigate("/claim/new")} colorScheme="orange" padding={2}>
+					Add Claim
+				</Button>
+				<Button marginRight={4} size="sm" onClick={() => handleAssignToAnalyst()} colorScheme="orange" padding={2}>
+					Take a Claim
+				</Button>
+			</>
 		);
 	};
 

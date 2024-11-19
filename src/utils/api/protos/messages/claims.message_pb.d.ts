@@ -1181,6 +1181,40 @@ export namespace CoreClaimsGetDocsResponse {
   }
 }
 
+export class GetOldestClaimForAnalystRequest extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetOldestClaimForAnalystRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetOldestClaimForAnalystRequest): GetOldestClaimForAnalystRequest.AsObject;
+  static serializeBinaryToWriter(message: GetOldestClaimForAnalystRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetOldestClaimForAnalystRequest;
+  static deserializeBinaryFromReader(message: GetOldestClaimForAnalystRequest, reader: jspb.BinaryReader): GetOldestClaimForAnalystRequest;
+}
+
+export namespace GetOldestClaimForAnalystRequest {
+  export type AsObject = {
+  }
+}
+
+export class GetOldestClaimForAnalystResponse extends jspb.Message {
+  getClaim(): Claim | undefined;
+  setClaim(value?: Claim): GetOldestClaimForAnalystResponse;
+  hasClaim(): boolean;
+  clearClaim(): GetOldestClaimForAnalystResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetOldestClaimForAnalystResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetOldestClaimForAnalystResponse): GetOldestClaimForAnalystResponse.AsObject;
+  static serializeBinaryToWriter(message: GetOldestClaimForAnalystResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetOldestClaimForAnalystResponse;
+  static deserializeBinaryFromReader(message: GetOldestClaimForAnalystResponse, reader: jspb.BinaryReader): GetOldestClaimForAnalystResponse;
+}
+
+export namespace GetOldestClaimForAnalystResponse {
+  export type AsObject = {
+    claim?: Claim.AsObject,
+  }
+}
+
 export enum MemberType { 
   PRIMARY = 0,
   SPOUSE = 1,
