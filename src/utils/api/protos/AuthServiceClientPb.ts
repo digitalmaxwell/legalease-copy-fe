@@ -297,6 +297,49 @@ export class AuthServiceClient {
     this.methodDescriptorRevokeToken);
   }
 
+  methodDescriptorGetUserById = new grpcWeb.MethodDescriptor(
+    '/auth_api.AuthService/GetUserById',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.GetUserByIdRequest,
+    messages_auth_message_pb.GetUserByIdResponse,
+    (request: messages_auth_message_pb.GetUserByIdRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.GetUserByIdResponse.deserializeBinary
+  );
+
+  getUserById(
+    request: messages_auth_message_pb.GetUserByIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.GetUserByIdResponse>;
+
+  getUserById(
+    request: messages_auth_message_pb.GetUserByIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.GetUserByIdResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.GetUserByIdResponse>;
+
+  getUserById(
+    request: messages_auth_message_pb.GetUserByIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.GetUserByIdResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/auth_api.AuthService/GetUserById',
+        request,
+        metadata || {},
+        this.methodDescriptorGetUserById,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/auth_api.AuthService/GetUserById',
+    request,
+    metadata || {},
+    this.methodDescriptorGetUserById);
+  }
+
   methodDescriptorCreateUser = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/CreateUser',
     grpcWeb.MethodType.UNARY,

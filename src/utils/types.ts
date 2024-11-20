@@ -136,7 +136,7 @@ export interface Claim {
 	member?: ClaimPerson;
 	dateOfInitialConsultation: Date;
 	finalDateOfService: Date;
-	assignedAnalyst: number;
+	assignedAnalyst: ClaimPerson;
 	claimServices: Array<ClaimService>;
 	documents: Array<ClaimDocument>;
 	otherNonCoveredFees?: string;

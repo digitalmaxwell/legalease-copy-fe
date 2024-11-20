@@ -233,10 +233,10 @@ export class Claim extends jspb.Message {
   getFinalDateOfService(): number;
   setFinalDateOfService(value: number): Claim;
 
-  getAssignedAnalystId(): number;
-  setAssignedAnalystId(value: number): Claim;
-  hasAssignedAnalystId(): boolean;
-  clearAssignedAnalystId(): Claim;
+  getAssignedAnalyst(): ClaimPerson | undefined;
+  setAssignedAnalyst(value?: ClaimPerson): Claim;
+  hasAssignedAnalyst(): boolean;
+  clearAssignedAnalyst(): Claim;
 
   getServicesList(): Array<ClaimsService>;
   setServicesList(value: Array<ClaimsService>): Claim;
@@ -304,7 +304,7 @@ export namespace Claim {
     member?: ClaimPerson.AsObject,
     dateOfInitialConsultation: number,
     finalDateOfService: number,
-    assignedAnalystId?: number,
+    assignedAnalyst?: ClaimPerson.AsObject,
     servicesList: Array<ClaimsService.AsObject>,
     billingNonCoveredFees?: google_type_decimal_pb.Decimal.AsObject,
     billingNonCoveredServicesHours?: google_type_decimal_pb.Decimal.AsObject,
@@ -320,11 +320,6 @@ export namespace Claim {
   export enum IdCase { 
     _ID_NOT_SET = 0,
     ID = 1,
-  }
-
-  export enum AssignedAnalystIdCase { 
-    _ASSIGNED_ANALYST_ID_NOT_SET = 0,
-    ASSIGNED_ANALYST_ID = 7,
   }
 
   export enum BillingNonCoveredFeesCase { 

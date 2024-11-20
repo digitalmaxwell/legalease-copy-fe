@@ -1,4 +1,3 @@
-import dayjs, { Dayjs } from "dayjs";
 import { BillingType, ClaimServiceProvidedFor, ClaimStatus, EnvKeys, UsesPerYearDefinition } from "./consts";
 import {
 	Claim as BffClaim,
@@ -7,7 +6,8 @@ import {
 	BillingProviderType,
 	MemberType,
 	ClaimsDocument,
-	DocumentCategory
+	DocumentCategory,
+	ClaimPerson
 } from "./api/protos/messages/claims.message_pb";
 import {
 	Claim,
@@ -27,7 +27,6 @@ import {
 	BillingTypeEnum,
 	UsesPerYearDefinition as BffUsesPerYearDefinition
 } from "./api/protos/messages/benefits.message_pb";
-import { FileIdentifier } from "./api/protos/messages/file.message_pb";
 import { Decimal } from "./api/protos/google/type/decimal_pb";
 import { downloadDoc } from "./api/files";
 // import utc from "dayjs/plugin/utc";
@@ -85,7 +84,7 @@ export const initEmptyClaim = (): Claim => {
 	const newClaim: Claim = {
 		dateOfInitialConsultation: new Date(),
 		finalDateOfService: new Date(),
-		assignedAnalyst: 0,
+		assignedAnalyst: {} as ClaimPerson,
 		claimServices: [],
 		documents: [],
 		billingAdditionalFees: new Decimal().setValue("0").getValue(),
@@ -240,7 +239,7 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		atty: bffClaim.getAtty(),
 		member: bffClaim.getMember(),
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
-		assignedAnalyst: bffClaim.getAssignedAnalystId(),
+		assignedAnalyst: bffClaim.getAssignedAnalyst(),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
 		status: getClaimStatusFromString(bffClaim.getStatus()),
 		cancelReason: bffClaim.getCancelReason(),

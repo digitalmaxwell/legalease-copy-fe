@@ -2584,7 +2584,7 @@ proto.claims_messages.Claim.toObject = function(includeInstance, msg) {
     member: (f = msg.getMember()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
     dateOfInitialConsultation: jspb.Message.getFieldWithDefault(msg, 5, 0),
     finalDateOfService: jspb.Message.getFieldWithDefault(msg, 6, 0),
-    assignedAnalystId: jspb.Message.getFieldWithDefault(msg, 7, 0),
+    assignedAnalyst: (f = msg.getAssignedAnalyst()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
     servicesList: jspb.Message.toObjectList(msg.getServicesList(),
     proto.claims_messages.ClaimsService.toObject, includeInstance),
     billingNonCoveredFees: (f = msg.getBillingNonCoveredFees()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
@@ -2660,8 +2660,9 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
       msg.setFinalDateOfService(value);
       break;
     case 7:
-      var value = /** @type {number} */ (reader.readInt32());
-      msg.setAssignedAnalystId(value);
+      var value = new proto.claims_messages.ClaimPerson;
+      reader.readMessage(value,proto.claims_messages.ClaimPerson.deserializeBinaryFromReader);
+      msg.setAssignedAnalyst(value);
       break;
     case 8:
       var value = new proto.claims_messages.ClaimsService;
@@ -2782,11 +2783,12 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
       f
     );
   }
-  f = /** @type {number} */ (jspb.Message.getField(message, 7));
+  f = message.getAssignedAnalyst();
   if (f != null) {
-    writer.writeInt32(
+    writer.writeMessage(
       7,
-      f
+      f,
+      proto.claims_messages.ClaimPerson.serializeBinaryToWriter
     );
   }
   f = message.getServicesList();
@@ -3033,29 +3035,30 @@ proto.claims_messages.Claim.prototype.setFinalDateOfService = function(value) {
 
 
 /**
- * optional int32 assigned_analyst_id = 7;
- * @return {number}
+ * optional ClaimPerson assigned_analyst = 7;
+ * @return {?proto.claims_messages.ClaimPerson}
  */
-proto.claims_messages.Claim.prototype.getAssignedAnalystId = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 7, 0));
+proto.claims_messages.Claim.prototype.getAssignedAnalyst = function() {
+  return /** @type{?proto.claims_messages.ClaimPerson} */ (
+    jspb.Message.getWrapperField(this, proto.claims_messages.ClaimPerson, 7));
 };
 
 
 /**
- * @param {number} value
+ * @param {?proto.claims_messages.ClaimPerson|undefined} value
  * @return {!proto.claims_messages.Claim} returns this
- */
-proto.claims_messages.Claim.prototype.setAssignedAnalystId = function(value) {
-  return jspb.Message.setField(this, 7, value);
+*/
+proto.claims_messages.Claim.prototype.setAssignedAnalyst = function(value) {
+  return jspb.Message.setWrapperField(this, 7, value);
 };
 
 
 /**
- * Clears the field making it undefined.
+ * Clears the message field making it undefined.
  * @return {!proto.claims_messages.Claim} returns this
  */
-proto.claims_messages.Claim.prototype.clearAssignedAnalystId = function() {
-  return jspb.Message.setField(this, 7, undefined);
+proto.claims_messages.Claim.prototype.clearAssignedAnalyst = function() {
+  return this.setAssignedAnalyst(undefined);
 };
 
 
@@ -3063,7 +3066,7 @@ proto.claims_messages.Claim.prototype.clearAssignedAnalystId = function() {
  * Returns whether this field is set.
  * @return {boolean}
  */
-proto.claims_messages.Claim.prototype.hasAssignedAnalystId = function() {
+proto.claims_messages.Claim.prototype.hasAssignedAnalyst = function() {
   return jspb.Message.getField(this, 7) != null;
 };
 
