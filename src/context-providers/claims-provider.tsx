@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useRef, useEffect } from "react";
+import { RpcError, StatusCode } from "grpc-web";
 import { Claim, LegalBenefit } from "../utils/types";
 import useClaimsToast from "../hooks/useToast";
 import {
@@ -50,6 +51,47 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 	const toast = useClaimsToast();
 	const isFirstPass = useRef(true);
 
+	/**
+	 * A function to handle claim errors
+	 *
+	 * @param error the grpc error, if available
+	 * @param customError the custom error message to show the user about what action was attempted
+	 * @param consoleError the console error to log
+	 */
+	const handleError = (error: RpcError | undefined, customError: string, consoleError: string) => {
+		switch (error?.code) {
+			case StatusCode.UNAVAILABLE: {
+				toast("Error", "Server is not responding, please try again later", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.UNAUTHENTICATED: {
+				toast("Error", "Authentication failed, please log in again", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.INTERNAL: {
+				toast("Error", "The server encountered an error, please try again later", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.UNIMPLEMENTED: {
+				toast("Error", "This functionality has not been implemented, please try again later", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.PERMISSION_DENIED: {
+				toast("Error", "You are not authorized to modify this claim", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			default: {
+				toast("Error", customError, "error");
+				console.error(consoleError, error);
+			}
+		}
+	};
+
 	// when `newClaim` changes, if we have services; load legalBenefits.
 	useEffect(() => {
 		async function updateBenefits() {
@@ -71,8 +113,11 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 								}
 							})
 							.catch((err) => {
-								console.error(`There was a problem fetching the LegalBenefit: ${svc.legalBenefitId}\n`, err);
-								toast("Error", "There was a problem loading benefit data.", "error");
+								handleError(
+									err as RpcError,
+									"There was a problem loading benefit data",
+									`There was a problem fetching the LegalBenefit: ${svc.legalBenefitId}\n`
+								);
 							})
 							.finally(() => {
 								setIsLoading(false);
@@ -94,8 +139,7 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 			const responseClaim = result.getClaim();
 			if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
 		} catch (error) {
-			console.error("Error fetching claim", error);
-			toast("Error", "There was a problem processing the Claim", "error");
+			handleError(error as RpcError, "There was a problem processing the Claim", "Error fetching claim");
 		} finally {
 			setIsLoading(false);
 		}
@@ -108,8 +152,7 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 			const responseClaim = response.getClaim();
 			if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
 		} catch (error) {
-			console.error("Error upserting claim", error);
-			toast("Error", "Failed to update claim", "error");
+			handleError(error as RpcError, "Failed to update claim", "Error upserting claim");
 		} finally {
 			setIsLoading(false);
 		}
@@ -124,8 +167,7 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				claimServices: newClaim.claimServices.filter((service) => service.serviceId !== serviceId)
 			});
 		} catch (error) {
-			console.error("Error deleting service", error);
-			toast("Error", "Failed to delete service", "error");
+			handleError(error as RpcError, "Failed to delete service", "Error deleting service");
 		} finally {
 			setIsLoading(false);
 		}
@@ -138,13 +180,12 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				await postAssociateDocs(newClaim.claimId, bytes, newFile, category);
 				await handleFetchClaim(newClaim.claimId);
 			} catch (error) {
-				console.error("Error associating document", error);
-				toast("Error", "Failed to associate document", "error");
+				handleError(error as RpcError, "Failed to associate document", "Error associating document");
 			} finally {
 				setIsLoading(false);
 			}
 		} else {
-			toast("Error", "Claim ID is not set", "error");
+			handleError(undefined, "Claim ID is not set", "Error associating document because Claim ID is not set");
 			setIsLoading(false);
 		}
 	};
