@@ -7,7 +7,8 @@ import {
 	MemberType,
 	ClaimsDocument,
 	DocumentCategory,
-	ClaimPerson
+	ClaimPerson,
+	ClaimsStatus
 } from "./api/protos/messages/claims.message_pb";
 import {
 	Claim,
@@ -48,28 +49,56 @@ export const convertUnixTimestampToLocalDate = (timestamp: number): Date => {
  */
 export const utcNow = (): Date => new Date(`${new Date().toString()} UTC`);
 
+export const getClaimStatusFromProto = (protoStatus: ClaimsStatus): ClaimStatus => {
+	switch (protoStatus) {
+		case ClaimsStatus.DRAFT:
+			return ClaimStatus.Draft;
+		case ClaimsStatus.SUBMITTED:
+			return ClaimStatus.Submitted;
+		case ClaimsStatus.IN_REVIEW:
+			return ClaimStatus.InReview;
+		case ClaimsStatus.CANCELLED:
+			return ClaimStatus.Cancelled;
+		case ClaimsStatus.APPROVED:
+			return ClaimStatus.Approved;
+		case ClaimsStatus.DENIED:
+			return ClaimStatus.Denied;
+		case ClaimsStatus.QUEUED_FOR_PAYMENT:
+			return ClaimStatus.QueuedForPayment;
+		case ClaimsStatus.CLOSED_NOT_PAID:
+			return ClaimStatus.ClosedNotPaid;
+		case ClaimsStatus.CLOSED_PAID:
+			return ClaimStatus.ClosedPaid;
+		case ClaimsStatus.ARCHIVED:
+			return ClaimStatus.Archived;
+		default:
+			console.error(`Attempting to fetch Claim Status for unknown value => ${protoStatus}`);
+			return ClaimStatus.Draft;
+	}
+};
+
 export const getClaimStatusFromString = (stringStatus: string): ClaimStatus => {
 	switch (stringStatus.trim().toLowerCase()) {
 		case ClaimStatus.Draft.toString().toLowerCase():
 			return ClaimStatus.Draft;
-		case ClaimStatus.Substantiated.toString().toLowerCase():
-			return ClaimStatus.Substantiated;
 		case ClaimStatus.Submitted.toString().toLowerCase():
 			return ClaimStatus.Submitted;
 		case ClaimStatus.InReview.toString().toLowerCase():
 			return ClaimStatus.InReview;
+		case ClaimStatus.Cancelled.toString().toLowerCase():
+			return ClaimStatus.Cancelled;
 		case ClaimStatus.Approved.toString().toLowerCase():
 			return ClaimStatus.Approved;
 		case ClaimStatus.Denied.toString().toLowerCase():
 			return ClaimStatus.Denied;
-		case ClaimStatus.QueuedAtBilling.toString().toLowerCase():
-			return ClaimStatus.QueuedAtBilling;
-		case ClaimStatus.Completed.toString().toLowerCase():
-			return ClaimStatus.Completed;
+		case ClaimStatus.QueuedForPayment.toString().toLowerCase():
+			return ClaimStatus.QueuedForPayment;
+		case ClaimStatus.ClosedNotPaid.toString().toLowerCase():
+			return ClaimStatus.ClosedNotPaid;
+		case ClaimStatus.ClosedPaid.toString().toLowerCase():
+			return ClaimStatus.ClosedPaid;
 		case ClaimStatus.Archived.toString().toLowerCase():
 			return ClaimStatus.Archived;
-		case ClaimStatus.Cancelled.toString().toLowerCase():
-			return ClaimStatus.Cancelled;
 		default:
 			console.error(`Attempting to fetch Claim Status for unknown value => ${stringStatus}`);
 			return ClaimStatus.Draft;
@@ -241,7 +270,7 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
 		assignedAnalyst: bffClaim.getAssignedAnalyst(),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
-		status: getClaimStatusFromString(bffClaim.getStatus()),
+		status: getClaimStatusFromProto(bffClaim.getStatus()),
 		cancelReason: bffClaim.getCancelReason(),
 		denyReason: bffClaim.getDenyReason(),
 		claimServices: claimServices,

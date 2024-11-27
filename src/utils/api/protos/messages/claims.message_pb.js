@@ -13,12 +13,21 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
+var global =
+    (typeof globalThis !== 'undefined' && globalThis) ||
+    (typeof window !== 'undefined' && window) ||
+    (typeof global !== 'undefined' && global) ||
+    (typeof self !== 'undefined' && self) ||
+    (function () { return this; }).call(null) ||
+    Function('return this')();
 
 var messages_file_message_pb = require('../messages/file.message_pb.js');
 goog.object.extend(proto, messages_file_message_pb);
 var google_type_decimal_pb = require('../google/type/decimal_pb.js');
 goog.object.extend(proto, google_type_decimal_pb);
+goog.exportSymbol('proto.claims_messages.Activity', null, global);
+goog.exportSymbol('proto.claims_messages.ActivityType', null, global);
+goog.exportSymbol('proto.claims_messages.ActivityTypeName', null, global);
 goog.exportSymbol('proto.claims_messages.Billing', null, global);
 goog.exportSymbol('proto.claims_messages.Billing.BillingCase', null, global);
 goog.exportSymbol('proto.claims_messages.BillingFlat', null, global);
@@ -46,20 +55,41 @@ goog.exportSymbol('proto.claims_messages.ClaimsListResponse', null, global);
 goog.exportSymbol('proto.claims_messages.ClaimsSearchRequest', null, global);
 goog.exportSymbol('proto.claims_messages.ClaimsSearchResponse', null, global);
 goog.exportSymbol('proto.claims_messages.ClaimsService', null, global);
+goog.exportSymbol('proto.claims_messages.ClaimsStatus', null, global);
+goog.exportSymbol('proto.claims_messages.ClaimsSubmitRequest', null, global);
+goog.exportSymbol('proto.claims_messages.ClaimsSubmitResponse', null, global);
 goog.exportSymbol('proto.claims_messages.CoreClaimsAssociateDocsRequest', null, global);
 goog.exportSymbol('proto.claims_messages.CoreClaimsAssociateDocsResponse', null, global);
 goog.exportSymbol('proto.claims_messages.CoreClaimsGetDocsRequest', null, global);
 goog.exportSymbol('proto.claims_messages.CoreClaimsGetDocsResponse', null, global);
+goog.exportSymbol('proto.claims_messages.CreateActivityRequest', null, global);
+goog.exportSymbol('proto.claims_messages.CreateActivityResponse', null, global);
+goog.exportSymbol('proto.claims_messages.CreateNoteRequest', null, global);
+goog.exportSymbol('proto.claims_messages.CreateNoteResponse', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteBillingRequest', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteBillingResponse', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteBillingsRequest', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteBillingsResponse', null, global);
+goog.exportSymbol('proto.claims_messages.DeleteNoteRequest', null, global);
+goog.exportSymbol('proto.claims_messages.DeleteNoteResponse', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteServiceRequest', null, global);
 goog.exportSymbol('proto.claims_messages.DeleteServiceResponse', null, global);
 goog.exportSymbol('proto.claims_messages.DocumentCategory', null, global);
+goog.exportSymbol('proto.claims_messages.GetActivitiesByClaimIdRequest', null, global);
+goog.exportSymbol('proto.claims_messages.GetActivitiesByClaimIdResponse', null, global);
+goog.exportSymbol('proto.claims_messages.GetNoteByIdRequest', null, global);
+goog.exportSymbol('proto.claims_messages.GetNoteByIdResponse', null, global);
+goog.exportSymbol('proto.claims_messages.GetNotesByClaimRequest', null, global);
+goog.exportSymbol('proto.claims_messages.GetNotesByClaimResponse', null, global);
+goog.exportSymbol('proto.claims_messages.GetNotesByIdRequest', null, global);
+goog.exportSymbol('proto.claims_messages.GetNotesByIdResponse', null, global);
+goog.exportSymbol('proto.claims_messages.GetNotesByUserRequest', null, global);
+goog.exportSymbol('proto.claims_messages.GetNotesByUserResponse', null, global);
 goog.exportSymbol('proto.claims_messages.GetOldestClaimForAnalystRequest', null, global);
 goog.exportSymbol('proto.claims_messages.GetOldestClaimForAnalystResponse', null, global);
 goog.exportSymbol('proto.claims_messages.MemberType', null, global);
+goog.exportSymbol('proto.claims_messages.Note', null, global);
+goog.exportSymbol('proto.claims_messages.NoteType', null, global);
 goog.exportSymbol('proto.claims_messages.PaginationResponse', null, global);
 goog.exportSymbol('proto.claims_messages.RemoveAssociatedDocumentRequest', null, global);
 goog.exportSymbol('proto.claims_messages.RemoveAssociatedDocumentResponse', null, global);
@@ -1047,6 +1077,426 @@ if (goog.DEBUG && !COMPILED) {
  * @extends {jspb.Message}
  * @constructor
  */
+proto.claims_messages.Note = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.Note, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.Note.displayName = 'proto.claims_messages.Note';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.NoteType = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.NoteType, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.NoteType.displayName = 'proto.claims_messages.NoteType';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.CreateNoteRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.CreateNoteRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.CreateNoteRequest.displayName = 'proto.claims_messages.CreateNoteRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.CreateNoteResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.CreateNoteResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.CreateNoteResponse.displayName = 'proto.claims_messages.CreateNoteResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.DeleteNoteRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.DeleteNoteRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.DeleteNoteRequest.displayName = 'proto.claims_messages.DeleteNoteRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.DeleteNoteResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.DeleteNoteResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.DeleteNoteResponse.displayName = 'proto.claims_messages.DeleteNoteResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNoteByIdRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.GetNoteByIdRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNoteByIdRequest.displayName = 'proto.claims_messages.GetNoteByIdRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNoteByIdResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.GetNoteByIdResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNoteByIdResponse.displayName = 'proto.claims_messages.GetNoteByIdResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNotesByIdRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, proto.claims_messages.GetNotesByIdRequest.repeatedFields_, null);
+};
+goog.inherits(proto.claims_messages.GetNotesByIdRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNotesByIdRequest.displayName = 'proto.claims_messages.GetNotesByIdRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNotesByIdResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, proto.claims_messages.GetNotesByIdResponse.repeatedFields_, null);
+};
+goog.inherits(proto.claims_messages.GetNotesByIdResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNotesByIdResponse.displayName = 'proto.claims_messages.GetNotesByIdResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNotesByClaimRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.GetNotesByClaimRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNotesByClaimRequest.displayName = 'proto.claims_messages.GetNotesByClaimRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNotesByClaimResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, proto.claims_messages.GetNotesByClaimResponse.repeatedFields_, null);
+};
+goog.inherits(proto.claims_messages.GetNotesByClaimResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNotesByClaimResponse.displayName = 'proto.claims_messages.GetNotesByClaimResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNotesByUserRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.GetNotesByUserRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNotesByUserRequest.displayName = 'proto.claims_messages.GetNotesByUserRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetNotesByUserResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, proto.claims_messages.GetNotesByUserResponse.repeatedFields_, null);
+};
+goog.inherits(proto.claims_messages.GetNotesByUserResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetNotesByUserResponse.displayName = 'proto.claims_messages.GetNotesByUserResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.Activity = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.Activity, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.Activity.displayName = 'proto.claims_messages.Activity';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.ActivityType = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.ActivityType, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.ActivityType.displayName = 'proto.claims_messages.ActivityType';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.CreateActivityRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.CreateActivityRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.CreateActivityRequest.displayName = 'proto.claims_messages.CreateActivityRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.CreateActivityResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.CreateActivityResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.CreateActivityResponse.displayName = 'proto.claims_messages.CreateActivityResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.GetActivitiesByClaimIdRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetActivitiesByClaimIdRequest.displayName = 'proto.claims_messages.GetActivitiesByClaimIdRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, proto.claims_messages.GetActivitiesByClaimIdResponse.repeatedFields_, null);
+};
+goog.inherits(proto.claims_messages.GetActivitiesByClaimIdResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.GetActivitiesByClaimIdResponse.displayName = 'proto.claims_messages.GetActivitiesByClaimIdResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
 proto.claims_messages.GetOldestClaimForAnalystRequest = function(opt_data) {
   jspb.Message.initialize(this, opt_data, 0, -1, null, null);
 };
@@ -1078,6 +1528,48 @@ if (goog.DEBUG && !COMPILED) {
    * @override
    */
   proto.claims_messages.GetOldestClaimForAnalystResponse.displayName = 'proto.claims_messages.GetOldestClaimForAnalystResponse';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.ClaimsSubmitRequest = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.ClaimsSubmitRequest, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.ClaimsSubmitRequest.displayName = 'proto.claims_messages.ClaimsSubmitRequest';
+}
+/**
+ * Generated by JsPbCodeGenerator.
+ * @param {Array=} opt_data Optional initial data array, typically from a
+ * server response, or constructed directly in Javascript. The array is used
+ * in place and becomes part of the constructed object. It is not cloned.
+ * If no data is provided, the constructed object will be empty, but still
+ * valid.
+ * @extends {jspb.Message}
+ * @constructor
+ */
+proto.claims_messages.ClaimsSubmitResponse = function(opt_data) {
+  jspb.Message.initialize(this, opt_data, 0, -1, null, null);
+};
+goog.inherits(proto.claims_messages.ClaimsSubmitResponse, jspb.Message);
+if (goog.DEBUG && !COMPILED) {
+  /**
+   * @public
+   * @override
+   */
+  proto.claims_messages.ClaimsSubmitResponse.displayName = 'proto.claims_messages.ClaimsSubmitResponse';
 }
 
 
@@ -2592,7 +3084,7 @@ proto.claims_messages.Claim.toObject = function(includeInstance, msg) {
     claimAndNonCoveredItemsTotal: (f = msg.getClaimAndNonCoveredItemsTotal()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
     marketValueTotal: (f = msg.getMarketValueTotal()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
     dueInDays: jspb.Message.getFieldWithDefault(msg, 13, 0),
-    status: jspb.Message.getFieldWithDefault(msg, 14, ""),
+    status: jspb.Message.getFieldWithDefault(msg, 14, 0),
     cancelReason: jspb.Message.getFieldWithDefault(msg, 15, ""),
     denyReason: jspb.Message.getFieldWithDefault(msg, 16, ""),
     documentsList: jspb.Message.toObjectList(msg.getDocumentsList(),
@@ -2694,7 +3186,7 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
       msg.setDueInDays(value);
       break;
     case 14:
-      var value = /** @type {string} */ (reader.readString());
+      var value = /** @type {!proto.claims_messages.ClaimsStatus} */ (reader.readEnum());
       msg.setStatus(value);
       break;
     case 15:
@@ -2838,9 +3330,9 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
       f
     );
   }
-  f = /** @type {string} */ (jspb.Message.getField(message, 14));
+  f = /** @type {!proto.claims_messages.ClaimsStatus} */ (jspb.Message.getField(message, 14));
   if (f != null) {
-    writer.writeString(
+    writer.writeEnum(
       14,
       f
     );
@@ -3294,16 +3786,16 @@ proto.claims_messages.Claim.prototype.hasDueInDays = function() {
 
 
 /**
- * optional string status = 14;
- * @return {string}
+ * optional ClaimsStatus status = 14;
+ * @return {!proto.claims_messages.ClaimsStatus}
  */
 proto.claims_messages.Claim.prototype.getStatus = function() {
-  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 14, ""));
+  return /** @type {!proto.claims_messages.ClaimsStatus} */ (jspb.Message.getFieldWithDefault(this, 14, 0));
 };
 
 
 /**
- * @param {string} value
+ * @param {!proto.claims_messages.ClaimsStatus} value
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setStatus = function(value) {
@@ -9343,6 +9835,3716 @@ if (jspb.Message.GENERATE_TO_OBJECT) {
  *     http://goto/soy-param-migration
  * @return {!Object}
  */
+proto.claims_messages.Note.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.Note.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.Note} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.Note.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    note: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    noteType: (f = msg.getNoteType()) && proto.claims_messages.NoteType.toObject(includeInstance, f),
+    priority: jspb.Message.getFieldWithDefault(msg, 5, 0),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 6, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.Note}
+ */
+proto.claims_messages.Note.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.Note;
+  return proto.claims_messages.Note.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.Note} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.Note}
+ */
+proto.claims_messages.Note.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setId(value);
+      break;
+    case 2:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setClaimId(value);
+      break;
+    case 3:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setNote(value);
+      break;
+    case 4:
+      var value = new proto.claims_messages.NoteType;
+      reader.readMessage(value,proto.claims_messages.NoteType.deserializeBinaryFromReader);
+      msg.setNoteType(value);
+      break;
+    case 5:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setPriority(value);
+      break;
+    case 6:
+      var value = /** @type {number} */ (reader.readInt64());
+      msg.setCreatedAt(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.Note.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.Note.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.Note} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.Note.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+  f = message.getClaimId();
+  if (f !== 0) {
+    writer.writeInt32(
+      2,
+      f
+    );
+  }
+  f = message.getNote();
+  if (f.length > 0) {
+    writer.writeString(
+      3,
+      f
+    );
+  }
+  f = message.getNoteType();
+  if (f != null) {
+    writer.writeMessage(
+      4,
+      f,
+      proto.claims_messages.NoteType.serializeBinaryToWriter
+    );
+  }
+  f = message.getPriority();
+  if (f !== 0) {
+    writer.writeInt32(
+      5,
+      f
+    );
+  }
+  f = message.getCreatedAt();
+  if (f !== 0) {
+    writer.writeInt64(
+      6,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 id = 1;
+ * @return {number}
+ */
+proto.claims_messages.Note.prototype.getId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Note} returns this
+ */
+proto.claims_messages.Note.prototype.setId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+/**
+ * optional int32 claim_id = 2;
+ * @return {number}
+ */
+proto.claims_messages.Note.prototype.getClaimId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 2, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Note} returns this
+ */
+proto.claims_messages.Note.prototype.setClaimId = function(value) {
+  return jspb.Message.setProto3IntField(this, 2, value);
+};
+
+
+/**
+ * optional string note = 3;
+ * @return {string}
+ */
+proto.claims_messages.Note.prototype.getNote = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 3, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.Note} returns this
+ */
+proto.claims_messages.Note.prototype.setNote = function(value) {
+  return jspb.Message.setProto3StringField(this, 3, value);
+};
+
+
+/**
+ * optional NoteType note_type = 4;
+ * @return {?proto.claims_messages.NoteType}
+ */
+proto.claims_messages.Note.prototype.getNoteType = function() {
+  return /** @type{?proto.claims_messages.NoteType} */ (
+    jspb.Message.getWrapperField(this, proto.claims_messages.NoteType, 4));
+};
+
+
+/**
+ * @param {?proto.claims_messages.NoteType|undefined} value
+ * @return {!proto.claims_messages.Note} returns this
+*/
+proto.claims_messages.Note.prototype.setNoteType = function(value) {
+  return jspb.Message.setWrapperField(this, 4, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.Note} returns this
+ */
+proto.claims_messages.Note.prototype.clearNoteType = function() {
+  return this.setNoteType(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Note.prototype.hasNoteType = function() {
+  return jspb.Message.getField(this, 4) != null;
+};
+
+
+/**
+ * optional int32 priority = 5;
+ * @return {number}
+ */
+proto.claims_messages.Note.prototype.getPriority = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 5, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Note} returns this
+ */
+proto.claims_messages.Note.prototype.setPriority = function(value) {
+  return jspb.Message.setProto3IntField(this, 5, value);
+};
+
+
+/**
+ * optional int64 created_at = 6;
+ * @return {number}
+ */
+proto.claims_messages.Note.prototype.getCreatedAt = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 6, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Note} returns this
+ */
+proto.claims_messages.Note.prototype.setCreatedAt = function(value) {
+  return jspb.Message.setProto3IntField(this, 6, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.NoteType.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.NoteType.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.NoteType} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.NoteType.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    name: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    label: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    color: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    enabled: jspb.Message.getBooleanFieldWithDefault(msg, 4, false)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.NoteType}
+ */
+proto.claims_messages.NoteType.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.NoteType;
+  return proto.claims_messages.NoteType.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.NoteType} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.NoteType}
+ */
+proto.claims_messages.NoteType.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setName(value);
+      break;
+    case 2:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setLabel(value);
+      break;
+    case 3:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setColor(value);
+      break;
+    case 4:
+      var value = /** @type {boolean} */ (reader.readBool());
+      msg.setEnabled(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.NoteType.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.NoteType.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.NoteType} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.NoteType.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getName();
+  if (f.length > 0) {
+    writer.writeString(
+      1,
+      f
+    );
+  }
+  f = message.getLabel();
+  if (f.length > 0) {
+    writer.writeString(
+      2,
+      f
+    );
+  }
+  f = message.getColor();
+  if (f.length > 0) {
+    writer.writeString(
+      3,
+      f
+    );
+  }
+  f = message.getEnabled();
+  if (f) {
+    writer.writeBool(
+      4,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional string name = 1;
+ * @return {string}
+ */
+proto.claims_messages.NoteType.prototype.getName = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 1, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.NoteType} returns this
+ */
+proto.claims_messages.NoteType.prototype.setName = function(value) {
+  return jspb.Message.setProto3StringField(this, 1, value);
+};
+
+
+/**
+ * optional string label = 2;
+ * @return {string}
+ */
+proto.claims_messages.NoteType.prototype.getLabel = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 2, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.NoteType} returns this
+ */
+proto.claims_messages.NoteType.prototype.setLabel = function(value) {
+  return jspb.Message.setProto3StringField(this, 2, value);
+};
+
+
+/**
+ * optional string color = 3;
+ * @return {string}
+ */
+proto.claims_messages.NoteType.prototype.getColor = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 3, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.NoteType} returns this
+ */
+proto.claims_messages.NoteType.prototype.setColor = function(value) {
+  return jspb.Message.setProto3StringField(this, 3, value);
+};
+
+
+/**
+ * optional bool enabled = 4;
+ * @return {boolean}
+ */
+proto.claims_messages.NoteType.prototype.getEnabled = function() {
+  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 4, false));
+};
+
+
+/**
+ * @param {boolean} value
+ * @return {!proto.claims_messages.NoteType} returns this
+ */
+proto.claims_messages.NoteType.prototype.setEnabled = function(value) {
+  return jspb.Message.setProto3BooleanField(this, 4, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.CreateNoteRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.CreateNoteRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.CreateNoteRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateNoteRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    note: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    noteType: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    priority: jspb.Message.getFieldWithDefault(msg, 4, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.CreateNoteRequest}
+ */
+proto.claims_messages.CreateNoteRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.CreateNoteRequest;
+  return proto.claims_messages.CreateNoteRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.CreateNoteRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.CreateNoteRequest}
+ */
+proto.claims_messages.CreateNoteRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setClaimId(value);
+      break;
+    case 2:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setNote(value);
+      break;
+    case 3:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setNoteType(value);
+      break;
+    case 4:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setPriority(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.CreateNoteRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.CreateNoteRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.CreateNoteRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateNoteRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getClaimId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+  f = message.getNote();
+  if (f.length > 0) {
+    writer.writeString(
+      2,
+      f
+    );
+  }
+  f = message.getNoteType();
+  if (f.length > 0) {
+    writer.writeString(
+      3,
+      f
+    );
+  }
+  f = message.getPriority();
+  if (f !== 0) {
+    writer.writeInt32(
+      4,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 claim_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.CreateNoteRequest.prototype.getClaimId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.CreateNoteRequest} returns this
+ */
+proto.claims_messages.CreateNoteRequest.prototype.setClaimId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+/**
+ * optional string note = 2;
+ * @return {string}
+ */
+proto.claims_messages.CreateNoteRequest.prototype.getNote = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 2, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.CreateNoteRequest} returns this
+ */
+proto.claims_messages.CreateNoteRequest.prototype.setNote = function(value) {
+  return jspb.Message.setProto3StringField(this, 2, value);
+};
+
+
+/**
+ * optional string note_type = 3;
+ * @return {string}
+ */
+proto.claims_messages.CreateNoteRequest.prototype.getNoteType = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 3, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.CreateNoteRequest} returns this
+ */
+proto.claims_messages.CreateNoteRequest.prototype.setNoteType = function(value) {
+  return jspb.Message.setProto3StringField(this, 3, value);
+};
+
+
+/**
+ * optional int32 priority = 4;
+ * @return {number}
+ */
+proto.claims_messages.CreateNoteRequest.prototype.getPriority = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 4, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.CreateNoteRequest} returns this
+ */
+proto.claims_messages.CreateNoteRequest.prototype.setPriority = function(value) {
+  return jspb.Message.setProto3IntField(this, 4, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.CreateNoteResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.CreateNoteResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.CreateNoteResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateNoteResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    note: (f = msg.getNote()) && proto.claims_messages.Note.toObject(includeInstance, f)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.CreateNoteResponse}
+ */
+proto.claims_messages.CreateNoteResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.CreateNoteResponse;
+  return proto.claims_messages.CreateNoteResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.CreateNoteResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.CreateNoteResponse}
+ */
+proto.claims_messages.CreateNoteResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = new proto.claims_messages.Note;
+      reader.readMessage(value,proto.claims_messages.Note.deserializeBinaryFromReader);
+      msg.setNote(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.CreateNoteResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.CreateNoteResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.CreateNoteResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateNoteResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNote();
+  if (f != null) {
+    writer.writeMessage(
+      1,
+      f,
+      proto.claims_messages.Note.serializeBinaryToWriter
+    );
+  }
+};
+
+
+/**
+ * optional Note note = 1;
+ * @return {?proto.claims_messages.Note}
+ */
+proto.claims_messages.CreateNoteResponse.prototype.getNote = function() {
+  return /** @type{?proto.claims_messages.Note} */ (
+    jspb.Message.getWrapperField(this, proto.claims_messages.Note, 1));
+};
+
+
+/**
+ * @param {?proto.claims_messages.Note|undefined} value
+ * @return {!proto.claims_messages.CreateNoteResponse} returns this
+*/
+proto.claims_messages.CreateNoteResponse.prototype.setNote = function(value) {
+  return jspb.Message.setWrapperField(this, 1, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.CreateNoteResponse} returns this
+ */
+proto.claims_messages.CreateNoteResponse.prototype.clearNote = function() {
+  return this.setNote(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.CreateNoteResponse.prototype.hasNote = function() {
+  return jspb.Message.getField(this, 1) != null;
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.DeleteNoteRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.DeleteNoteRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.DeleteNoteRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.DeleteNoteRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    noteId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.DeleteNoteRequest}
+ */
+proto.claims_messages.DeleteNoteRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.DeleteNoteRequest;
+  return proto.claims_messages.DeleteNoteRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.DeleteNoteRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.DeleteNoteRequest}
+ */
+proto.claims_messages.DeleteNoteRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setNoteId(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.DeleteNoteRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.DeleteNoteRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.DeleteNoteRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.DeleteNoteRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNoteId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 note_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.DeleteNoteRequest.prototype.getNoteId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.DeleteNoteRequest} returns this
+ */
+proto.claims_messages.DeleteNoteRequest.prototype.setNoteId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.DeleteNoteResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.DeleteNoteResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.DeleteNoteResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.DeleteNoteResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.DeleteNoteResponse}
+ */
+proto.claims_messages.DeleteNoteResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.DeleteNoteResponse;
+  return proto.claims_messages.DeleteNoteResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.DeleteNoteResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.DeleteNoteResponse}
+ */
+proto.claims_messages.DeleteNoteResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.DeleteNoteResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.DeleteNoteResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.DeleteNoteResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.DeleteNoteResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNoteByIdRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNoteByIdRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNoteByIdRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNoteByIdRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    noteId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNoteByIdRequest}
+ */
+proto.claims_messages.GetNoteByIdRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNoteByIdRequest;
+  return proto.claims_messages.GetNoteByIdRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNoteByIdRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNoteByIdRequest}
+ */
+proto.claims_messages.GetNoteByIdRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setNoteId(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNoteByIdRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNoteByIdRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNoteByIdRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNoteByIdRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNoteId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 note_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.GetNoteByIdRequest.prototype.getNoteId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.GetNoteByIdRequest} returns this
+ */
+proto.claims_messages.GetNoteByIdRequest.prototype.setNoteId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNoteByIdResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNoteByIdResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNoteByIdResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNoteByIdResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    note: (f = msg.getNote()) && proto.claims_messages.Note.toObject(includeInstance, f)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNoteByIdResponse}
+ */
+proto.claims_messages.GetNoteByIdResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNoteByIdResponse;
+  return proto.claims_messages.GetNoteByIdResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNoteByIdResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNoteByIdResponse}
+ */
+proto.claims_messages.GetNoteByIdResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = new proto.claims_messages.Note;
+      reader.readMessage(value,proto.claims_messages.Note.deserializeBinaryFromReader);
+      msg.setNote(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNoteByIdResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNoteByIdResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNoteByIdResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNoteByIdResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNote();
+  if (f != null) {
+    writer.writeMessage(
+      1,
+      f,
+      proto.claims_messages.Note.serializeBinaryToWriter
+    );
+  }
+};
+
+
+/**
+ * optional Note note = 1;
+ * @return {?proto.claims_messages.Note}
+ */
+proto.claims_messages.GetNoteByIdResponse.prototype.getNote = function() {
+  return /** @type{?proto.claims_messages.Note} */ (
+    jspb.Message.getWrapperField(this, proto.claims_messages.Note, 1));
+};
+
+
+/**
+ * @param {?proto.claims_messages.Note|undefined} value
+ * @return {!proto.claims_messages.GetNoteByIdResponse} returns this
+*/
+proto.claims_messages.GetNoteByIdResponse.prototype.setNote = function(value) {
+  return jspb.Message.setWrapperField(this, 1, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.GetNoteByIdResponse} returns this
+ */
+proto.claims_messages.GetNoteByIdResponse.prototype.clearNote = function() {
+  return this.setNote(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.GetNoteByIdResponse.prototype.hasNote = function() {
+  return jspb.Message.getField(this, 1) != null;
+};
+
+
+
+/**
+ * List of repeated fields within this message type.
+ * @private {!Array<number>}
+ * @const
+ */
+proto.claims_messages.GetNotesByIdRequest.repeatedFields_ = [1];
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNotesByIdRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNotesByIdRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNotesByIdRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByIdRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    noteIdsList: (f = jspb.Message.getRepeatedField(msg, 1)) == null ? undefined : f
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNotesByIdRequest}
+ */
+proto.claims_messages.GetNotesByIdRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNotesByIdRequest;
+  return proto.claims_messages.GetNotesByIdRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNotesByIdRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNotesByIdRequest}
+ */
+proto.claims_messages.GetNotesByIdRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var values = /** @type {!Array<number>} */ (reader.isDelimited() ? reader.readPackedInt32() : [reader.readInt32()]);
+      for (var i = 0; i < values.length; i++) {
+        msg.addNoteIds(values[i]);
+      }
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNotesByIdRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNotesByIdRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNotesByIdRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByIdRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNoteIdsList();
+  if (f.length > 0) {
+    writer.writePackedInt32(
+      1,
+      f
+    );
+  }
+};
+
+
+/**
+ * repeated int32 note_ids = 1;
+ * @return {!Array<number>}
+ */
+proto.claims_messages.GetNotesByIdRequest.prototype.getNoteIdsList = function() {
+  return /** @type {!Array<number>} */ (jspb.Message.getRepeatedField(this, 1));
+};
+
+
+/**
+ * @param {!Array<number>} value
+ * @return {!proto.claims_messages.GetNotesByIdRequest} returns this
+ */
+proto.claims_messages.GetNotesByIdRequest.prototype.setNoteIdsList = function(value) {
+  return jspb.Message.setField(this, 1, value || []);
+};
+
+
+/**
+ * @param {number} value
+ * @param {number=} opt_index
+ * @return {!proto.claims_messages.GetNotesByIdRequest} returns this
+ */
+proto.claims_messages.GetNotesByIdRequest.prototype.addNoteIds = function(value, opt_index) {
+  return jspb.Message.addToRepeatedField(this, 1, value, opt_index);
+};
+
+
+/**
+ * Clears the list making it empty but non-null.
+ * @return {!proto.claims_messages.GetNotesByIdRequest} returns this
+ */
+proto.claims_messages.GetNotesByIdRequest.prototype.clearNoteIdsList = function() {
+  return this.setNoteIdsList([]);
+};
+
+
+
+/**
+ * List of repeated fields within this message type.
+ * @private {!Array<number>}
+ * @const
+ */
+proto.claims_messages.GetNotesByIdResponse.repeatedFields_ = [1];
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNotesByIdResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNotesByIdResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNotesByIdResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByIdResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    notesList: jspb.Message.toObjectList(msg.getNotesList(),
+    proto.claims_messages.Note.toObject, includeInstance)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNotesByIdResponse}
+ */
+proto.claims_messages.GetNotesByIdResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNotesByIdResponse;
+  return proto.claims_messages.GetNotesByIdResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNotesByIdResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNotesByIdResponse}
+ */
+proto.claims_messages.GetNotesByIdResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = new proto.claims_messages.Note;
+      reader.readMessage(value,proto.claims_messages.Note.deserializeBinaryFromReader);
+      msg.addNotes(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNotesByIdResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNotesByIdResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNotesByIdResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByIdResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNotesList();
+  if (f.length > 0) {
+    writer.writeRepeatedMessage(
+      1,
+      f,
+      proto.claims_messages.Note.serializeBinaryToWriter
+    );
+  }
+};
+
+
+/**
+ * repeated Note notes = 1;
+ * @return {!Array<!proto.claims_messages.Note>}
+ */
+proto.claims_messages.GetNotesByIdResponse.prototype.getNotesList = function() {
+  return /** @type{!Array<!proto.claims_messages.Note>} */ (
+    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.Note, 1));
+};
+
+
+/**
+ * @param {!Array<!proto.claims_messages.Note>} value
+ * @return {!proto.claims_messages.GetNotesByIdResponse} returns this
+*/
+proto.claims_messages.GetNotesByIdResponse.prototype.setNotesList = function(value) {
+  return jspb.Message.setRepeatedWrapperField(this, 1, value);
+};
+
+
+/**
+ * @param {!proto.claims_messages.Note=} opt_value
+ * @param {number=} opt_index
+ * @return {!proto.claims_messages.Note}
+ */
+proto.claims_messages.GetNotesByIdResponse.prototype.addNotes = function(opt_value, opt_index) {
+  return jspb.Message.addToRepeatedWrapperField(this, 1, opt_value, proto.claims_messages.Note, opt_index);
+};
+
+
+/**
+ * Clears the list making it empty but non-null.
+ * @return {!proto.claims_messages.GetNotesByIdResponse} returns this
+ */
+proto.claims_messages.GetNotesByIdResponse.prototype.clearNotesList = function() {
+  return this.setNotesList([]);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNotesByClaimRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNotesByClaimRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNotesByClaimRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByClaimRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNotesByClaimRequest}
+ */
+proto.claims_messages.GetNotesByClaimRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNotesByClaimRequest;
+  return proto.claims_messages.GetNotesByClaimRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNotesByClaimRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNotesByClaimRequest}
+ */
+proto.claims_messages.GetNotesByClaimRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setClaimId(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNotesByClaimRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNotesByClaimRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNotesByClaimRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByClaimRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getClaimId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 claim_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.GetNotesByClaimRequest.prototype.getClaimId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.GetNotesByClaimRequest} returns this
+ */
+proto.claims_messages.GetNotesByClaimRequest.prototype.setClaimId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+
+/**
+ * List of repeated fields within this message type.
+ * @private {!Array<number>}
+ * @const
+ */
+proto.claims_messages.GetNotesByClaimResponse.repeatedFields_ = [1];
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNotesByClaimResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNotesByClaimResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNotesByClaimResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByClaimResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    notesList: jspb.Message.toObjectList(msg.getNotesList(),
+    proto.claims_messages.Note.toObject, includeInstance)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNotesByClaimResponse}
+ */
+proto.claims_messages.GetNotesByClaimResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNotesByClaimResponse;
+  return proto.claims_messages.GetNotesByClaimResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNotesByClaimResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNotesByClaimResponse}
+ */
+proto.claims_messages.GetNotesByClaimResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = new proto.claims_messages.Note;
+      reader.readMessage(value,proto.claims_messages.Note.deserializeBinaryFromReader);
+      msg.addNotes(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNotesByClaimResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNotesByClaimResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNotesByClaimResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByClaimResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNotesList();
+  if (f.length > 0) {
+    writer.writeRepeatedMessage(
+      1,
+      f,
+      proto.claims_messages.Note.serializeBinaryToWriter
+    );
+  }
+};
+
+
+/**
+ * repeated Note notes = 1;
+ * @return {!Array<!proto.claims_messages.Note>}
+ */
+proto.claims_messages.GetNotesByClaimResponse.prototype.getNotesList = function() {
+  return /** @type{!Array<!proto.claims_messages.Note>} */ (
+    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.Note, 1));
+};
+
+
+/**
+ * @param {!Array<!proto.claims_messages.Note>} value
+ * @return {!proto.claims_messages.GetNotesByClaimResponse} returns this
+*/
+proto.claims_messages.GetNotesByClaimResponse.prototype.setNotesList = function(value) {
+  return jspb.Message.setRepeatedWrapperField(this, 1, value);
+};
+
+
+/**
+ * @param {!proto.claims_messages.Note=} opt_value
+ * @param {number=} opt_index
+ * @return {!proto.claims_messages.Note}
+ */
+proto.claims_messages.GetNotesByClaimResponse.prototype.addNotes = function(opt_value, opt_index) {
+  return jspb.Message.addToRepeatedWrapperField(this, 1, opt_value, proto.claims_messages.Note, opt_index);
+};
+
+
+/**
+ * Clears the list making it empty but non-null.
+ * @return {!proto.claims_messages.GetNotesByClaimResponse} returns this
+ */
+proto.claims_messages.GetNotesByClaimResponse.prototype.clearNotesList = function() {
+  return this.setNotesList([]);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNotesByUserRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNotesByUserRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNotesByUserRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByUserRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    userId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNotesByUserRequest}
+ */
+proto.claims_messages.GetNotesByUserRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNotesByUserRequest;
+  return proto.claims_messages.GetNotesByUserRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNotesByUserRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNotesByUserRequest}
+ */
+proto.claims_messages.GetNotesByUserRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setUserId(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNotesByUserRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNotesByUserRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNotesByUserRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByUserRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getUserId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 user_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.GetNotesByUserRequest.prototype.getUserId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.GetNotesByUserRequest} returns this
+ */
+proto.claims_messages.GetNotesByUserRequest.prototype.setUserId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+
+/**
+ * List of repeated fields within this message type.
+ * @private {!Array<number>}
+ * @const
+ */
+proto.claims_messages.GetNotesByUserResponse.repeatedFields_ = [1];
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetNotesByUserResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetNotesByUserResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetNotesByUserResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByUserResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    notesList: jspb.Message.toObjectList(msg.getNotesList(),
+    proto.claims_messages.Note.toObject, includeInstance)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetNotesByUserResponse}
+ */
+proto.claims_messages.GetNotesByUserResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetNotesByUserResponse;
+  return proto.claims_messages.GetNotesByUserResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetNotesByUserResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetNotesByUserResponse}
+ */
+proto.claims_messages.GetNotesByUserResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = new proto.claims_messages.Note;
+      reader.readMessage(value,proto.claims_messages.Note.deserializeBinaryFromReader);
+      msg.addNotes(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetNotesByUserResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetNotesByUserResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetNotesByUserResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetNotesByUserResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getNotesList();
+  if (f.length > 0) {
+    writer.writeRepeatedMessage(
+      1,
+      f,
+      proto.claims_messages.Note.serializeBinaryToWriter
+    );
+  }
+};
+
+
+/**
+ * repeated Note notes = 1;
+ * @return {!Array<!proto.claims_messages.Note>}
+ */
+proto.claims_messages.GetNotesByUserResponse.prototype.getNotesList = function() {
+  return /** @type{!Array<!proto.claims_messages.Note>} */ (
+    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.Note, 1));
+};
+
+
+/**
+ * @param {!Array<!proto.claims_messages.Note>} value
+ * @return {!proto.claims_messages.GetNotesByUserResponse} returns this
+*/
+proto.claims_messages.GetNotesByUserResponse.prototype.setNotesList = function(value) {
+  return jspb.Message.setRepeatedWrapperField(this, 1, value);
+};
+
+
+/**
+ * @param {!proto.claims_messages.Note=} opt_value
+ * @param {number=} opt_index
+ * @return {!proto.claims_messages.Note}
+ */
+proto.claims_messages.GetNotesByUserResponse.prototype.addNotes = function(opt_value, opt_index) {
+  return jspb.Message.addToRepeatedWrapperField(this, 1, opt_value, proto.claims_messages.Note, opt_index);
+};
+
+
+/**
+ * Clears the list making it empty but non-null.
+ * @return {!proto.claims_messages.GetNotesByUserResponse} returns this
+ */
+proto.claims_messages.GetNotesByUserResponse.prototype.clearNotesList = function() {
+  return this.setNotesList([]);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.Activity.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.Activity.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.Activity} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.Activity.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    userId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    userName: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    userRole: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    activityType: (f = msg.getActivityType()) && proto.claims_messages.ActivityType.toObject(includeInstance, f),
+    activityMessage: jspb.Message.getFieldWithDefault(msg, 7, ""),
+    activityLog: jspb.Message.getFieldWithDefault(msg, 8, ""),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 9, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.Activity}
+ */
+proto.claims_messages.Activity.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.Activity;
+  return proto.claims_messages.Activity.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.Activity} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.Activity}
+ */
+proto.claims_messages.Activity.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setId(value);
+      break;
+    case 2:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setClaimId(value);
+      break;
+    case 3:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setUserId(value);
+      break;
+    case 4:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setUserName(value);
+      break;
+    case 5:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setUserRole(value);
+      break;
+    case 6:
+      var value = new proto.claims_messages.ActivityType;
+      reader.readMessage(value,proto.claims_messages.ActivityType.deserializeBinaryFromReader);
+      msg.setActivityType(value);
+      break;
+    case 7:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setActivityMessage(value);
+      break;
+    case 8:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setActivityLog(value);
+      break;
+    case 9:
+      var value = /** @type {number} */ (reader.readInt64());
+      msg.setCreatedAt(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.Activity.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.Activity.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.Activity} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.Activity.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = /** @type {number} */ (jspb.Message.getField(message, 1));
+  if (f != null) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+  f = message.getClaimId();
+  if (f !== 0) {
+    writer.writeInt32(
+      2,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 3));
+  if (f != null) {
+    writer.writeInt32(
+      3,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 4));
+  if (f != null) {
+    writer.writeString(
+      4,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 5));
+  if (f != null) {
+    writer.writeString(
+      5,
+      f
+    );
+  }
+  f = message.getActivityType();
+  if (f != null) {
+    writer.writeMessage(
+      6,
+      f,
+      proto.claims_messages.ActivityType.serializeBinaryToWriter
+    );
+  }
+  f = message.getActivityMessage();
+  if (f.length > 0) {
+    writer.writeString(
+      7,
+      f
+    );
+  }
+  f = message.getActivityLog();
+  if (f.length > 0) {
+    writer.writeString(
+      8,
+      f
+    );
+  }
+  f = message.getCreatedAt();
+  if (f !== 0) {
+    writer.writeInt64(
+      9,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 id = 1;
+ * @return {number}
+ */
+proto.claims_messages.Activity.prototype.getId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setId = function(value) {
+  return jspb.Message.setField(this, 1, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.clearId = function() {
+  return jspb.Message.setField(this, 1, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Activity.prototype.hasId = function() {
+  return jspb.Message.getField(this, 1) != null;
+};
+
+
+/**
+ * optional int32 claim_id = 2;
+ * @return {number}
+ */
+proto.claims_messages.Activity.prototype.getClaimId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 2, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setClaimId = function(value) {
+  return jspb.Message.setProto3IntField(this, 2, value);
+};
+
+
+/**
+ * optional int32 user_id = 3;
+ * @return {number}
+ */
+proto.claims_messages.Activity.prototype.getUserId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 3, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setUserId = function(value) {
+  return jspb.Message.setField(this, 3, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.clearUserId = function() {
+  return jspb.Message.setField(this, 3, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Activity.prototype.hasUserId = function() {
+  return jspb.Message.getField(this, 3) != null;
+};
+
+
+/**
+ * optional string user_name = 4;
+ * @return {string}
+ */
+proto.claims_messages.Activity.prototype.getUserName = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 4, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setUserName = function(value) {
+  return jspb.Message.setField(this, 4, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.clearUserName = function() {
+  return jspb.Message.setField(this, 4, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Activity.prototype.hasUserName = function() {
+  return jspb.Message.getField(this, 4) != null;
+};
+
+
+/**
+ * optional string user_role = 5;
+ * @return {string}
+ */
+proto.claims_messages.Activity.prototype.getUserRole = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 5, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setUserRole = function(value) {
+  return jspb.Message.setField(this, 5, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.clearUserRole = function() {
+  return jspb.Message.setField(this, 5, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Activity.prototype.hasUserRole = function() {
+  return jspb.Message.getField(this, 5) != null;
+};
+
+
+/**
+ * optional ActivityType activity_type = 6;
+ * @return {?proto.claims_messages.ActivityType}
+ */
+proto.claims_messages.Activity.prototype.getActivityType = function() {
+  return /** @type{?proto.claims_messages.ActivityType} */ (
+    jspb.Message.getWrapperField(this, proto.claims_messages.ActivityType, 6));
+};
+
+
+/**
+ * @param {?proto.claims_messages.ActivityType|undefined} value
+ * @return {!proto.claims_messages.Activity} returns this
+*/
+proto.claims_messages.Activity.prototype.setActivityType = function(value) {
+  return jspb.Message.setWrapperField(this, 6, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.clearActivityType = function() {
+  return this.setActivityType(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Activity.prototype.hasActivityType = function() {
+  return jspb.Message.getField(this, 6) != null;
+};
+
+
+/**
+ * optional string activity_message = 7;
+ * @return {string}
+ */
+proto.claims_messages.Activity.prototype.getActivityMessage = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 7, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setActivityMessage = function(value) {
+  return jspb.Message.setProto3StringField(this, 7, value);
+};
+
+
+/**
+ * optional string activity_log = 8;
+ * @return {string}
+ */
+proto.claims_messages.Activity.prototype.getActivityLog = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 8, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setActivityLog = function(value) {
+  return jspb.Message.setProto3StringField(this, 8, value);
+};
+
+
+/**
+ * optional int64 created_at = 9;
+ * @return {number}
+ */
+proto.claims_messages.Activity.prototype.getCreatedAt = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 9, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Activity} returns this
+ */
+proto.claims_messages.Activity.prototype.setCreatedAt = function(value) {
+  return jspb.Message.setProto3IntField(this, 9, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.ActivityType.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.ActivityType.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.ActivityType} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.ActivityType.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    id: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    label: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    color: jspb.Message.getFieldWithDefault(msg, 3, "")
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.ActivityType}
+ */
+proto.claims_messages.ActivityType.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.ActivityType;
+  return proto.claims_messages.ActivityType.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.ActivityType} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.ActivityType}
+ */
+proto.claims_messages.ActivityType.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setId(value);
+      break;
+    case 2:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setLabel(value);
+      break;
+    case 3:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setColor(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.ActivityType.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.ActivityType.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.ActivityType} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.ActivityType.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getId();
+  if (f.length > 0) {
+    writer.writeString(
+      1,
+      f
+    );
+  }
+  f = message.getLabel();
+  if (f.length > 0) {
+    writer.writeString(
+      2,
+      f
+    );
+  }
+  f = message.getColor();
+  if (f.length > 0) {
+    writer.writeString(
+      3,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional string id = 1;
+ * @return {string}
+ */
+proto.claims_messages.ActivityType.prototype.getId = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 1, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ActivityType} returns this
+ */
+proto.claims_messages.ActivityType.prototype.setId = function(value) {
+  return jspb.Message.setProto3StringField(this, 1, value);
+};
+
+
+/**
+ * optional string label = 2;
+ * @return {string}
+ */
+proto.claims_messages.ActivityType.prototype.getLabel = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 2, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ActivityType} returns this
+ */
+proto.claims_messages.ActivityType.prototype.setLabel = function(value) {
+  return jspb.Message.setProto3StringField(this, 2, value);
+};
+
+
+/**
+ * optional string color = 3;
+ * @return {string}
+ */
+proto.claims_messages.ActivityType.prototype.getColor = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 3, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.ActivityType} returns this
+ */
+proto.claims_messages.ActivityType.prototype.setColor = function(value) {
+  return jspb.Message.setProto3StringField(this, 3, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.CreateActivityRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.CreateActivityRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateActivityRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    userId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    userName: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    userRole: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    activityType: jspb.Message.getFieldWithDefault(msg, 5, 0),
+    activityMessage: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    activityLog: jspb.Message.getFieldWithDefault(msg, 7, "")
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.CreateActivityRequest}
+ */
+proto.claims_messages.CreateActivityRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.CreateActivityRequest;
+  return proto.claims_messages.CreateActivityRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.CreateActivityRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.CreateActivityRequest}
+ */
+proto.claims_messages.CreateActivityRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setClaimId(value);
+      break;
+    case 2:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setUserId(value);
+      break;
+    case 3:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setUserName(value);
+      break;
+    case 4:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setUserRole(value);
+      break;
+    case 5:
+      var value = /** @type {!proto.claims_messages.ActivityTypeName} */ (reader.readEnum());
+      msg.setActivityType(value);
+      break;
+    case 6:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setActivityMessage(value);
+      break;
+    case 7:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setActivityLog(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.CreateActivityRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.CreateActivityRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateActivityRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getClaimId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 2));
+  if (f != null) {
+    writer.writeInt32(
+      2,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 3));
+  if (f != null) {
+    writer.writeString(
+      3,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 4));
+  if (f != null) {
+    writer.writeString(
+      4,
+      f
+    );
+  }
+  f = message.getActivityType();
+  if (f !== 0.0) {
+    writer.writeEnum(
+      5,
+      f
+    );
+  }
+  f = message.getActivityMessage();
+  if (f.length > 0) {
+    writer.writeString(
+      6,
+      f
+    );
+  }
+  f = message.getActivityLog();
+  if (f.length > 0) {
+    writer.writeString(
+      7,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 claim_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getClaimId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setClaimId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+/**
+ * optional int32 user_id = 2;
+ * @return {number}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getUserId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 2, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setUserId = function(value) {
+  return jspb.Message.setField(this, 2, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.clearUserId = function() {
+  return jspb.Message.setField(this, 2, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.hasUserId = function() {
+  return jspb.Message.getField(this, 2) != null;
+};
+
+
+/**
+ * optional string user_name = 3;
+ * @return {string}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getUserName = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 3, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setUserName = function(value) {
+  return jspb.Message.setField(this, 3, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.clearUserName = function() {
+  return jspb.Message.setField(this, 3, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.hasUserName = function() {
+  return jspb.Message.getField(this, 3) != null;
+};
+
+
+/**
+ * optional string user_role = 4;
+ * @return {string}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getUserRole = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 4, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setUserRole = function(value) {
+  return jspb.Message.setField(this, 4, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.clearUserRole = function() {
+  return jspb.Message.setField(this, 4, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.hasUserRole = function() {
+  return jspb.Message.getField(this, 4) != null;
+};
+
+
+/**
+ * optional ActivityTypeName activity_type = 5;
+ * @return {!proto.claims_messages.ActivityTypeName}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getActivityType = function() {
+  return /** @type {!proto.claims_messages.ActivityTypeName} */ (jspb.Message.getFieldWithDefault(this, 5, 0));
+};
+
+
+/**
+ * @param {!proto.claims_messages.ActivityTypeName} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setActivityType = function(value) {
+  return jspb.Message.setProto3EnumField(this, 5, value);
+};
+
+
+/**
+ * optional string activity_message = 6;
+ * @return {string}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getActivityMessage = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 6, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setActivityMessage = function(value) {
+  return jspb.Message.setProto3StringField(this, 6, value);
+};
+
+
+/**
+ * optional string activity_log = 7;
+ * @return {string}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getActivityLog = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 7, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setActivityLog = function(value) {
+  return jspb.Message.setProto3StringField(this, 7, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.CreateActivityResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.CreateActivityResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.CreateActivityResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateActivityResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.CreateActivityResponse}
+ */
+proto.claims_messages.CreateActivityResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.CreateActivityResponse;
+  return proto.claims_messages.CreateActivityResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.CreateActivityResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.CreateActivityResponse}
+ */
+proto.claims_messages.CreateActivityResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.CreateActivityResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.CreateActivityResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.CreateActivityResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.CreateActivityResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetActivitiesByClaimIdRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetActivitiesByClaimIdRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdRequest}
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetActivitiesByClaimIdRequest;
+  return proto.claims_messages.GetActivitiesByClaimIdRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetActivitiesByClaimIdRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdRequest}
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setClaimId(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetActivitiesByClaimIdRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetActivitiesByClaimIdRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getClaimId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 claim_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.getClaimId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdRequest} returns this
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.setClaimId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+
+/**
+ * List of repeated fields within this message type.
+ * @private {!Array<number>}
+ * @const
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.repeatedFields_ = [1];
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.GetActivitiesByClaimIdResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.GetActivitiesByClaimIdResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    activitiesList: jspb.Message.toObjectList(msg.getActivitiesList(),
+    proto.claims_messages.Activity.toObject, includeInstance)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdResponse}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.GetActivitiesByClaimIdResponse;
+  return proto.claims_messages.GetActivitiesByClaimIdResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.GetActivitiesByClaimIdResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdResponse}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = new proto.claims_messages.Activity;
+      reader.readMessage(value,proto.claims_messages.Activity.deserializeBinaryFromReader);
+      msg.addActivities(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.GetActivitiesByClaimIdResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.GetActivitiesByClaimIdResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getActivitiesList();
+  if (f.length > 0) {
+    writer.writeRepeatedMessage(
+      1,
+      f,
+      proto.claims_messages.Activity.serializeBinaryToWriter
+    );
+  }
+};
+
+
+/**
+ * repeated Activity activities = 1;
+ * @return {!Array<!proto.claims_messages.Activity>}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.getActivitiesList = function() {
+  return /** @type{!Array<!proto.claims_messages.Activity>} */ (
+    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.Activity, 1));
+};
+
+
+/**
+ * @param {!Array<!proto.claims_messages.Activity>} value
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdResponse} returns this
+*/
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.setActivitiesList = function(value) {
+  return jspb.Message.setRepeatedWrapperField(this, 1, value);
+};
+
+
+/**
+ * @param {!proto.claims_messages.Activity=} opt_value
+ * @param {number=} opt_index
+ * @return {!proto.claims_messages.Activity}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.addActivities = function(opt_value, opt_index) {
+  return jspb.Message.addToRepeatedWrapperField(this, 1, opt_value, proto.claims_messages.Activity, opt_index);
+};
+
+
+/**
+ * Clears the list making it empty but non-null.
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdResponse} returns this
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.clearActivitiesList = function() {
+  return this.setActivitiesList([]);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
 proto.claims_messages.GetOldestClaimForAnalystRequest.prototype.toObject = function(opt_includeInstance) {
   return proto.claims_messages.GetOldestClaimForAnalystRequest.toObject(opt_includeInstance, this);
 };
@@ -9579,6 +13781,237 @@ proto.claims_messages.GetOldestClaimForAnalystResponse.prototype.hasClaim = func
 };
 
 
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.ClaimsSubmitRequest.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.ClaimsSubmitRequest.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.ClaimsSubmitRequest} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.ClaimsSubmitRequest.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.ClaimsSubmitRequest}
+ */
+proto.claims_messages.ClaimsSubmitRequest.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.ClaimsSubmitRequest;
+  return proto.claims_messages.ClaimsSubmitRequest.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.ClaimsSubmitRequest} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.ClaimsSubmitRequest}
+ */
+proto.claims_messages.ClaimsSubmitRequest.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setClaimId(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.ClaimsSubmitRequest.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.ClaimsSubmitRequest.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.ClaimsSubmitRequest} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.ClaimsSubmitRequest.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getClaimId();
+  if (f !== 0) {
+    writer.writeInt32(
+      1,
+      f
+    );
+  }
+};
+
+
+/**
+ * optional int32 claim_id = 1;
+ * @return {number}
+ */
+proto.claims_messages.ClaimsSubmitRequest.prototype.getClaimId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 1, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.ClaimsSubmitRequest} returns this
+ */
+proto.claims_messages.ClaimsSubmitRequest.prototype.setClaimId = function(value) {
+  return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
+proto.claims_messages.ClaimsSubmitResponse.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.ClaimsSubmitResponse.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.ClaimsSubmitResponse} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.ClaimsSubmitResponse.toObject = function(includeInstance, msg) {
+  var f, obj = {
+
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.ClaimsSubmitResponse}
+ */
+proto.claims_messages.ClaimsSubmitResponse.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.ClaimsSubmitResponse;
+  return proto.claims_messages.ClaimsSubmitResponse.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.ClaimsSubmitResponse} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.ClaimsSubmitResponse}
+ */
+proto.claims_messages.ClaimsSubmitResponse.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.ClaimsSubmitResponse.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.ClaimsSubmitResponse.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.ClaimsSubmitResponse} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.ClaimsSubmitResponse.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+};
+
+
 /**
  * @enum {number}
  */
@@ -9605,6 +14038,36 @@ proto.claims_messages.DocumentCategory = {
   INVOICES: 0,
   SUPPORTING_DOCUMENTS: 1,
   PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT: 2
+};
+
+/**
+ * @enum {number}
+ */
+proto.claims_messages.ClaimsStatus = {
+  DRAFT: 0,
+  SUBMITTED: 1,
+  IN_REVIEW: 2,
+  CANCELLED: 3,
+  APPROVED: 4,
+  DENIED: 5,
+  QUEUED_FOR_PAYMENT: 6,
+  CLOSED_NOT_PAID: 7,
+  CLOSED_PAID: 8,
+  ARCHIVED: 9
+};
+
+/**
+ * @enum {number}
+ */
+proto.claims_messages.ActivityTypeName = {
+  ASSIGNMENT: 0,
+  BILLING: 1,
+  CHECKLIST: 2,
+  DOCUMENT: 3,
+  GENERAL: 4,
+  NOTE: 5,
+  SERVICE: 6,
+  STATUS: 7
 };
 
 goog.object.extend(exports, proto.claims_messages);

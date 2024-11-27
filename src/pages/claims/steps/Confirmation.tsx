@@ -1,6 +1,5 @@
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { EnvKeys, footerStyles } from "../../../utils/consts";
-import { Claim, ClaimDocument, FileIdentifier } from "../../../utils/types";
 import { Box, VStack } from "@chakra-ui/react";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
@@ -21,6 +20,8 @@ import { getCase } from "../../../utils/api/cases";
 import { RpcError } from "grpc-web";
 import useClaimsToast from "../../../hooks/useToast";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
+import { useNavigate, generatePath } from "react-router-dom";
+import { RouterPathMapping } from "../../../Router";
 
 interface ConfirmationProps {
 	/**
@@ -28,7 +29,7 @@ interface ConfirmationProps {
 	 * @returns void
 	 */
 	handleStepPrevious: () => void;
-	handleClaimSubmit: () => void;
+	handleClaimSubmit: () => Promise<void>;
 	handleEditStep: (index: number) => void;
 }
 
@@ -36,7 +37,9 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 	const { handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [foundCase, setFoundCase] = useState<Case | undefined>();
+	const { newClaim } = useClaim();
 	const toast = useClaimsToast();
+	const navigate = useNavigate();
 
 	const handleFetchCase = async (caseId: number): Promise<void> => {
 		setIsLoading(true);
@@ -58,7 +61,13 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 			});
 	};
 
-	const { newClaim } = useClaim();
+	const handleSubmitting = async (): Promise<void> => {
+		handleClaimSubmit().then(() => {
+			toast("Success", "Successfully submitted!", "success");
+			const claimsDetail = generatePath(RouterPathMapping.ClaimsDetail, { id: newClaim.claimId?.toString() ?? null });
+			navigate(claimsDetail);
+		});
+	};
 
 	const dateFormatted = (date: any) => {
 		const d = new Date(date);
@@ -122,7 +131,7 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 					hasNextStep={false}
 					isNextDisabled={false}
 					isSubmit={true}
-					onNext={() => handleClaimSubmit()}
+					onSubmit={() => handleSubmitting()}
 					onPrevious={() => handleStepPrevious()}
 				/>
 			</StickyFooter>

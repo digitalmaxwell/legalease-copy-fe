@@ -50,7 +50,7 @@ const steps = [
  * Subsequent "steps" are handled as child components.
  */
 const NewClaim: FunctionComponent = (): ReactElement => {
-	const { isLoading, newClaim, handleFetchClaim } = useClaim();
+	const { isLoading, newClaim, handleFetchClaim, handleSubmitClaim } = useClaim();
 	const { activeStep, setActiveStep } = useSteps({
 		index: -1,
 		count: steps.length
@@ -66,10 +66,6 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 	const handlePreviousClick = (): void => handleStepClick(activeStep - 1);
 
 	const handleEditStep = (index: number): void => setActiveStep(index);
-
-	const handleSubmitClaim = (): void => {
-		console.log("submitted");
-	};
 
 	useEffect(() => {
 		const existingClaimsCheck = async () => {

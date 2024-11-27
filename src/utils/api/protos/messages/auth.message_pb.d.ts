@@ -335,6 +335,46 @@ export namespace ChangePasswordResponse {
   }
 }
 
+export class GetUsersByRolesRequest extends jspb.Message {
+  getRolesList(): Array<string>;
+  setRolesList(value: Array<string>): GetUsersByRolesRequest;
+  clearRolesList(): GetUsersByRolesRequest;
+  addRoles(value: string, index?: number): GetUsersByRolesRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetUsersByRolesRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetUsersByRolesRequest): GetUsersByRolesRequest.AsObject;
+  static serializeBinaryToWriter(message: GetUsersByRolesRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetUsersByRolesRequest;
+  static deserializeBinaryFromReader(message: GetUsersByRolesRequest, reader: jspb.BinaryReader): GetUsersByRolesRequest;
+}
+
+export namespace GetUsersByRolesRequest {
+  export type AsObject = {
+    rolesList: Array<string>,
+  }
+}
+
+export class GetUsersByRolesResponse extends jspb.Message {
+  getUsersList(): Array<User>;
+  setUsersList(value: Array<User>): GetUsersByRolesResponse;
+  clearUsersList(): GetUsersByRolesResponse;
+  addUsers(value?: User, index?: number): User;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetUsersByRolesResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetUsersByRolesResponse): GetUsersByRolesResponse.AsObject;
+  static serializeBinaryToWriter(message: GetUsersByRolesResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetUsersByRolesResponse;
+  static deserializeBinaryFromReader(message: GetUsersByRolesResponse, reader: jspb.BinaryReader): GetUsersByRolesResponse;
+}
+
+export namespace GetUsersByRolesResponse {
+  export type AsObject = {
+    usersList: Array<User.AsObject>,
+  }
+}
+
 export class User extends jspb.Message {
   getId(): number;
   setId(value: number): User;

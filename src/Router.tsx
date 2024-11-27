@@ -14,7 +14,7 @@ import ClaimsDetail from "./pages/claims/detail/Detail";
 //providers
 import { ClaimProvider } from "./context-providers/claims-provider";
 
-enum RouterPathMapping {
+export enum RouterPathMapping {
 	Root = "/",
 	Index = "/index",
 	Login = "/login",

@@ -7,7 +7,7 @@ import {
 	convertBffLegalBenefitToLocalLegalBenefit,
 	initEmptyClaim
 } from "../utils/helpers";
-import { getClaim, upsertClaim, postAssociateDocs, deleteService } from "../utils/api/claims";
+import { getClaim, upsertClaim, postAssociateDocs, deleteService, postSubmitClaim } from "../utils/api/claims";
 import { cloneDeep, merge } from "lodash";
 import {
 	LegalBenefit as BffLegalBenefit,
@@ -32,7 +32,7 @@ interface ClaimContextType {
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
 	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
-	handleSubmitClaim: () => void;
+	handleSubmitClaim: () => Promise<void>;
 	handleServiceDelete: (claimId: number, serviceId: number) => Promise<void>;
 }
 
@@ -190,8 +190,21 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
-	const handleSubmitClaim = () => {
-		console.log("submitted");
+	const handleSubmitClaim = async () => {
+		setIsLoading(true);
+		if (newClaim.claimId) {
+			try {
+				await postSubmitClaim(newClaim.claimId);
+				await handleFetchClaim(newClaim.claimId);
+			} catch (error) {
+				handleError(error as RpcError, "Failed to submit claim", "Error submitting claim");
+			} finally {
+				setIsLoading(false);
+			}
+		} else {
+			handleError(undefined, "Claim ID is not set", "Error associating document because Claim ID is not set");
+			setIsLoading(false);
+		}
 	};
 
 	return (
