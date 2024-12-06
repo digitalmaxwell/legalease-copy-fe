@@ -2,6 +2,7 @@ import { BillingType, ClaimServiceProvidedFor, ClaimStatus, EnvKeys, UsesPerYear
 import {
 	Claim as BffClaim,
 	ClaimsService as BffClaimService,
+	ClaimsStatus as BffClaimsStatus,
 	Billing,
 	BillingProviderType,
 	MemberType,
@@ -30,7 +31,6 @@ import {
 } from "./api/protos/messages/benefits.message_pb";
 import { Decimal } from "./api/protos/google/type/decimal_pb";
 import { downloadDoc } from "./api/files";
-// import utc from "dayjs/plugin/utc";
 
 /**
  * Helper function to convert a unix timestamp to the local datetime
@@ -49,58 +49,30 @@ export const convertUnixTimestampToLocalDate = (timestamp: number): Date => {
  */
 export const utcNow = (): Date => new Date(`${new Date().toString()} UTC`);
 
-export const getClaimStatusFromProto = (protoStatus: ClaimsStatus): ClaimStatus => {
-	switch (protoStatus) {
-		case ClaimsStatus.DRAFT:
+export const getClaimStatusFromBffStatus = (bffClaimsStatus: BffClaimsStatus): ClaimStatus => {
+	switch (bffClaimsStatus) {
+		case BffClaimsStatus.DRAFT:
 			return ClaimStatus.Draft;
-		case ClaimsStatus.SUBMITTED:
+		case BffClaimsStatus.SUBMITTED:
 			return ClaimStatus.Submitted;
-		case ClaimsStatus.IN_REVIEW:
+		case BffClaimsStatus.IN_REVIEW:
 			return ClaimStatus.InReview;
-		case ClaimsStatus.CANCELLED:
-			return ClaimStatus.Cancelled;
-		case ClaimsStatus.APPROVED:
+		case BffClaimsStatus.APPROVED:
 			return ClaimStatus.Approved;
-		case ClaimsStatus.DENIED:
+		case BffClaimsStatus.DENIED:
 			return ClaimStatus.Denied;
-		case ClaimsStatus.QUEUED_FOR_PAYMENT:
-			return ClaimStatus.QueuedForPayment;
-		case ClaimsStatus.CLOSED_NOT_PAID:
-			return ClaimStatus.ClosedNotPaid;
-		case ClaimsStatus.CLOSED_PAID:
-			return ClaimStatus.ClosedPaid;
-		case ClaimsStatus.ARCHIVED:
+		case BffClaimsStatus.ARCHIVED:
 			return ClaimStatus.Archived;
-		default:
-			console.error(`Attempting to fetch Claim Status for unknown value => ${protoStatus}`);
-			return ClaimStatus.Draft;
-	}
-};
-
-export const getClaimStatusFromString = (stringStatus: string): ClaimStatus => {
-	switch (stringStatus.trim().toLowerCase()) {
-		case ClaimStatus.Draft.toString().toLowerCase():
-			return ClaimStatus.Draft;
-		case ClaimStatus.Submitted.toString().toLowerCase():
-			return ClaimStatus.Submitted;
-		case ClaimStatus.InReview.toString().toLowerCase():
-			return ClaimStatus.InReview;
-		case ClaimStatus.Cancelled.toString().toLowerCase():
+		case BffClaimsStatus.CANCELLED:
 			return ClaimStatus.Cancelled;
-		case ClaimStatus.Approved.toString().toLowerCase():
-			return ClaimStatus.Approved;
-		case ClaimStatus.Denied.toString().toLowerCase():
-			return ClaimStatus.Denied;
-		case ClaimStatus.QueuedForPayment.toString().toLowerCase():
-			return ClaimStatus.QueuedForPayment;
-		case ClaimStatus.ClosedNotPaid.toString().toLowerCase():
+		case BffClaimsStatus.CLOSED_NOT_PAID:
 			return ClaimStatus.ClosedNotPaid;
-		case ClaimStatus.ClosedPaid.toString().toLowerCase():
+		case BffClaimsStatus.CLOSED_PAID:
 			return ClaimStatus.ClosedPaid;
-		case ClaimStatus.Archived.toString().toLowerCase():
-			return ClaimStatus.Archived;
+		case BffClaimsStatus.QUEUED_FOR_PAYMENT:
+			return ClaimStatus.QueuedForPayment;
 		default:
-			console.error(`Attempting to fetch Claim Status for unknown value => ${stringStatus}`);
+			console.error(`Attempting to fetch Claim Status for unknown value => ${bffClaimsStatus}`);
 			return ClaimStatus.Draft;
 	}
 };
@@ -270,7 +242,7 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		finalDateOfService: convertUnixTimestampToLocalDate(bffClaim.getFinalDateOfService()),
 		assignedAnalyst: bffClaim.getAssignedAnalyst(),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
-		status: getClaimStatusFromProto(bffClaim.getStatus()),
+		status: getClaimStatusFromBffStatus(bffClaim.getStatus()),
 		cancelReason: bffClaim.getCancelReason(),
 		denyReason: bffClaim.getDenyReason(),
 		claimServices: claimServices,

@@ -5,12 +5,12 @@ import { RpcError } from "grpc-web";
 import { AuthServiceClient } from "../protos/AuthServiceClientPb";
 import { ClaimsBFFControllerClient } from "../protos/Claims-bffServiceClientPb";
 
-import { ClaimsCookies, JwtToken, RefreshToken, User } from "../../types";
+import { JwtToken, RefreshToken, User } from "../../types";
 import { EnvKeys } from "../../consts";
 import { getEnvValue } from "../../helpers";
 import { refreshToken } from "../../api/auth";
 
-import { User as MonoUser, RefreshTokenResponse } from "../../api/protos/messages/auth.message_pb";
+import { RefreshTokenResponse } from "../../api/protos/messages/auth.message_pb";
 import { RefreshToken as MonoRefreshToken } from "../../api/protos/messages/auth.message_pb";
 
 /**
@@ -100,6 +100,7 @@ class AuthInterceptor {
 						throw err;
 					}
 				} else {
+					// eslint-disable-next-line no-throw-literal
 					throw e as RpcError;
 				}
 			});

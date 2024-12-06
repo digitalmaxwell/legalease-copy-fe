@@ -11,9 +11,13 @@ import { PaginatedApiResponse, DataTableColumn, SortDirection, KVP } from "../..
 // Hooks
 import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
 import { ClaimStatus } from "../../../utils/consts";
-import { getClaimStatusFromString } from "../../../utils/helpers";
+import { getClaimStatusFromBffStatus } from "../../../utils/helpers";
 import { assignAnalystToClaim } from "../../../utils/api/claims";
-import { Claim, GetOldestClaimForAnalystResponse } from "../../../utils/api/protos/messages/claims.message_pb";
+import {
+	Claim,
+	ClaimsStatus as BffClaimsStatus,
+	GetOldestClaimForAnalystResponse
+} from "../../../utils/api/protos/messages/claims.message_pb";
 import useClaimsToast from "../../../hooks/useToast";
 import { RpcError } from "grpc-web";
 
@@ -78,7 +82,7 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 	const getCustomSelectedActions = (): ReactElement => <></>;
 
 	const getCustomActionMenuActions = (claimsRow: KVP): ReactElement | undefined => {
-		const claimsStatus: ClaimStatus = getClaimStatusFromString(claimsRow["status"].toString());
+		const claimsStatus: ClaimStatus = getClaimStatusFromBffStatus(claimsRow["status"] as BffClaimsStatus);
 		if (claimsStatus === ClaimStatus.Draft)
 			return (
 				<MenuList>

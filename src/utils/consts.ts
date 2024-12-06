@@ -28,14 +28,14 @@ export const dummyPaginatedApiResponse: PaginatedApiResponse = {
 export enum ClaimStatus {
 	Draft = "Draft",
 	Submitted = "Submitted",
-	InReview = "InReview",
-	Cancelled = "Cancelled",
+	InReview = "In Review",
 	Approved = "Approved",
 	Denied = "Denied",
-	QueuedForPayment = "QueuedForPayment",
-	ClosedNotPaid = "ClosedNotPaid",
-	ClosedPaid = "ClosedPaid",
-	Archived = "Archived"
+	Archived = "Archived",
+	Cancelled = "Cancelled",
+	ClosedNotPaid = "Closed Not Paid",
+	ClosedPaid = "Closed Paid",
+	QueuedForPayment = "Queued For Payment"
 }
 
 export enum ClaimServiceProvidedFor {

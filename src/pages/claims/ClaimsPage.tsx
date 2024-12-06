@@ -27,6 +27,7 @@ import {
 	PaginationResponse as ApiPaginationResponse,
 	ClaimPerson
 } from "../../utils/api/protos/messages/claims.message_pb";
+import { getClaimStatusFromBffStatus } from "../../utils/helpers";
 
 interface ClaimsPageProps {}
 
@@ -143,7 +144,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 									caseId: claim.getCaseId(),
 									atty: atty.getName(),
 									member: member.getName(),
-									status: claim.getStatus()
+									status: getClaimStatusFromBffStatus(claim.getStatus())
 								};
 
 								return newClaim;
