@@ -1,5 +1,12 @@
 import { ReactNode } from "react";
-import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition, DocumentCategory } from "./consts";
+import {
+	BillingType,
+	ClaimServiceProvidedFor,
+	ClaimStatus,
+	UsesPerYearDefinition,
+	DocumentCategory,
+	ChecklistStatus
+} from "./consts";
 import { ClaimPerson } from "./api/protos/messages/claims.message_pb";
 
 export type KVP = {
@@ -144,6 +151,7 @@ export interface Claim {
 	billingAdditionalFees?: string;
 	billingtotal?: string;
 	status: ClaimStatus;
+	checklistStatus?: ChecklistStatus;
 	cancelReason?: string;
 	denyReason?: string;
 	dueInDays: number;

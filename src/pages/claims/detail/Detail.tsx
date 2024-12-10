@@ -21,7 +21,7 @@ import DataCardDisplay from "../../../shared/DataDisplay";
 import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
-import { ClaimStatus, EnvKeys } from "../../../utils/consts";
+import { ChecklistStatus, ClaimStatus, EnvKeys } from "../../../utils/consts";
 import { Claim } from "../../../utils/types";
 import {
 	getClaim,
@@ -117,18 +117,31 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		setIsLoading(true);
 		try {
 			if (foundClaim && foundClaim.claimId) {
-				postApproveClaim(foundClaim.claimId)
-					.then((result: ClaimsApproveResponse) => {
-						if (foundClaim && foundClaim.claimId) {
-							toast("Success", "Successfully Approved Claim", "success");
-							handleGetClaim(foundClaim.claimId);
-						} else console.error("Somehow successfully Approved a Claim that no longer exists");
-					})
-					.catch((err) => {
-						console.error("There was a problem Approving the Claim\n", err);
-						toast("Error", "There was a problem approving the Claim", "error");
-					})
-					.finally(() => resetModals());
+				// if foundClaim. checklistStatus and checklistStatus is not  Confirmed throw error and display toast
+				// Check if checklistStatus exists and is not "Confirmed"
+				if (!foundClaim?.checklistStatus || foundClaim?.checklistStatus !== ChecklistStatus.Confirmed) {
+					// Throw an error
+					const errorMessage = "Checklist status is not confirmed.";
+					console.error(errorMessage);
+					// Display toast
+					toast("Error", errorMessage, "error");
+
+					// Optionally, you can throw an error to stop further execution
+					throw new Error(errorMessage);
+				} else {
+					postApproveClaim(foundClaim.claimId)
+						.then((result: ClaimsApproveResponse) => {
+							if (foundClaim && foundClaim.claimId) {
+								toast("Success", "Successfully Approved Claim", "success");
+								handleGetClaim(foundClaim.claimId);
+							} else console.error("Somehow successfully Approved a Claim that no longer exists");
+						})
+						.catch((err) => {
+							console.error("There was a problem Approving the Claim\n", err);
+							toast("Error", "There was a problem approving the Claim", "error");
+						})
+						.finally(() => resetModals());
+				}
 			} else {
 				console.error("Attempting to Approve a Claim that doesn't exist!");
 				toast("Error", "Unable to Approve Claim, please contact Support", "error");

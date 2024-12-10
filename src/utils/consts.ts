@@ -38,6 +38,13 @@ export enum ClaimStatus {
 	QueuedForPayment = "Queued For Payment"
 }
 
+export enum ChecklistStatus {
+	Eligibility = "Eligibility",
+	Invoice = "Invoice",
+	SupportingDocuments = "SupportingDocuments",
+	Confirmed = "Confirmed"
+}
+
 export enum ClaimServiceProvidedFor {
 	PrimaryMember = "Primary Member",
 	Spouse = "Spouse",
