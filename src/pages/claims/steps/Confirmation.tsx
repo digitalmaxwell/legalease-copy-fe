@@ -100,10 +100,22 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 								url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, newClaim.atty?.getId() || "")
 							},
 							{
-								title: "Member / Case",
-								value: `${newClaim.member?.getName()} #${newClaim.member?.getId()} - PASS #${foundCase?.getCaseid()}, LAMP #${foundCase?.getLampcaseid()}`,
+								title: "Member",
+								value: `${newClaim.member?.getName()} #${newClaim.member?.getId()}`,
 								isurl: true,
 								url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, newClaim.member?.getId() || "")
+							},
+							{
+								title: "PASS Case",
+								value: `#${foundCase?.getCaseid()}`,
+								isurl: true,
+								url: createExternalLinkFromEnv(EnvKeys.PassUrl, foundCase?.getCaseid() || "")
+							},
+							{
+								title: "LAMP Case",
+								value: `#${foundCase?.getLampcaseid()}`,
+								isurl: true,
+								url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, foundCase?.getLampcaseid() || "")
 							},
 							{ title: "Date of Initial Consultation", value: dateFormatted(newClaim.dateOfInitialConsultation) },
 							{ title: "Final Date of Service", value: dateFormatted(newClaim.finalDateOfService) }

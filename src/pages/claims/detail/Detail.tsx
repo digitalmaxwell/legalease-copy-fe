@@ -305,10 +305,22 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 															url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim.atty?.getId() || "")
 														},
 														{
-															title: "Member / Case",
-															value: `${claim.member?.getName()} #${claim.member?.getId()} - PASS #${claimCase?.getCaseid()}, LAMP #${claimCase?.getLampcaseid()}`,
+															title: "Member",
+															value: `${claim.member?.getName()} #${claim.member?.getId()}`,
 															isurl: true,
 															url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim.member?.getId() || "")
+														},
+														{
+															title: "PASS Case",
+															value: `#${claim?.caseId}`,
+															isurl: true,
+															url: createExternalLinkFromEnv(EnvKeys.PassUrl, claim?.caseId || "")
+														},
+														{
+															title: "LAMP Case",
+															value: `#${claimCase?.getLampcaseid()}`,
+															isurl: true,
+															url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
 														},
 														{
 															title: "Date of Initial Consultation",
