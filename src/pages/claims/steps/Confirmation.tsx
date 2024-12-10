@@ -1,5 +1,5 @@
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
-import { EnvKeys, footerStyles } from "../../../utils/consts";
+import { DocumentCategory, EnvKeys, footerStyles } from "../../../utils/consts";
 import { Box, VStack } from "@chakra-ui/react";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
@@ -131,9 +131,9 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 				<Box width="100%" mb={5}>
 					<SectionHeader title="Documents" onEdit={() => handleEditStep(3)} />
 					<DataCardDisplayDocs
-						invoices={categorizedDocs.Invoices || []}
-						supportingDocuments={categorizedDocs.SupportingDocuments || []}
-						additionalDocuments={categorizedDocs.additionalDocuments || []}
+						invoices={categorizedDocs[DocumentCategory.Invoices] || []}
+						supportingDocuments={categorizedDocs[DocumentCategory.SupportingDocuments] || []}
+						additionalDocuments={categorizedDocs[DocumentCategory.ProofOfFullTimeSchoolEnrollment] || []}
 					/>
 				</Box>
 			</VStack>

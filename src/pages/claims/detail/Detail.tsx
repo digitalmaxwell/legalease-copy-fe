@@ -33,7 +33,7 @@ import { StepPage } from "../NewClaim.styles";
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
 
 // Utils
-import { ClaimStatus, EnvKeys } from "../../../utils/consts";
+import { ClaimStatus, DocumentCategory, EnvKeys } from "../../../utils/consts";
 import {
 	categorizeDocuments,
 	createExternalLinkFromEnv,
@@ -348,9 +348,9 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 											<Box>
 												<SectionHeader title="Documents" width="100%" />
 												<DataCardDisplayDocs
-													invoices={categorizedDocs["Invoices"] || []}
-													supportingDocuments={categorizedDocs["SupportingDocuments"] || []}
-													additionalDocuments={categorizedDocs["AdditionalDocuments"] || []}
+													invoices={categorizedDocs[DocumentCategory.Invoices] || []}
+													supportingDocuments={categorizedDocs[DocumentCategory.SupportingDocuments] || []}
+													additionalDocuments={categorizedDocs[DocumentCategory.ProofOfFullTimeSchoolEnrollment] || []}
 													style={{ width: "100%", alignItems: "start", textAlign: "left" }}
 												/>
 											</Box>
