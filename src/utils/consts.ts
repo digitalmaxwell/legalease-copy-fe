@@ -72,6 +72,18 @@ export enum DocumentCategory {
 	ProofOfFullTimeSchoolEnrollment = "ProofOfFullTimeSchoolEnrollment"
 }
 
+export enum UserRole {
+	Admin = "Admin",
+	ClaimsAdministrator = "ClaimsAdministrator",
+	ClaimsAnalyst = "ClaimsAnalyst",
+	ClaimsManager = "ClaimsManager",
+	Developer = "Developer",
+	Member = "Member",
+	MembersServices = "MembersServices",
+	Provider = "Provider",
+	ProvidersServices = "ProvidersServices"
+}
+
 /**
  * Object to hold footer styles so we don't copy/paste the same thing 400 times
  */

@@ -13,6 +13,7 @@ import ClaimsDetail from "./pages/claims/detail/Detail";
 
 //providers
 import { ClaimProvider } from "./context-providers/claims-provider";
+import { ClaimDetailsProvider } from "./context-providers/claims-details-provider";
 
 export enum RouterPathMapping {
 	Root = "/",
@@ -62,7 +63,14 @@ function Router() {
 						</ClaimProvider>
 					}
 				/>
-				<Route path={RouterPathMapping.ClaimsDetail} element={<ClaimsDetail />} />
+				<Route
+					path={RouterPathMapping.ClaimsDetail}
+					element={
+						<ClaimDetailsProvider>
+							<ClaimsDetail />
+						</ClaimDetailsProvider>
+					}
+				/>
 			</Routes>
 		</BrowserRouter>
 	);

@@ -1,0 +1,332 @@
+import { RpcError, StatusCode } from "grpc-web";
+import React, { createContext, useContext, useEffect, useState } from "react";
+
+// Hooks
+import useClaimsToast from "../hooks/useToast";
+
+// Protos
+import { Case, GetCaseResponse } from "../utils/api/protos/messages/cases.message_pb";
+import {
+	ClaimPerson,
+	ClaimsCancelResponse,
+	ClaimsDenyResponse,
+	UncancelClaimResponse
+} from "../utils/api/protos/messages/claims.message_pb";
+
+// Types
+import { Claim } from "../utils/types";
+
+// Utils
+import { getCase } from "../utils/api/cases";
+import {
+	assignAnalyst,
+	getAnalystList,
+	getClaim,
+	postApproveClaim,
+	postCancelClaim,
+	postDenyClaim,
+	postUncancelClaim,
+	upsertClaim
+} from "../utils/api/claims";
+import { ChecklistStatus } from "../utils/consts";
+import { convertBffClaimToLocalClaim } from "../utils/helpers";
+
+interface ClaimDetailsContextType {
+	claim: Claim | undefined;
+	claimCase: Case | undefined;
+	isLoading: boolean;
+	analysts: ClaimPerson[] | undefined;
+	handleFetchClaim: (claimId: number) => Promise<void>;
+	handleApproveClaim: () => Promise<void>;
+	handleDenyClaim: (reason: string) => Promise<void>;
+	handleCancelClaim: (reason: string) => Promise<void>;
+	handleUncancelClaim: () => Promise<void>;
+	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
+	handleAssignAnalyst: (analystId: number) => Promise<void>;
+}
+
+interface ClaimDetailsProviderProps {
+	children: React.ReactNode;
+}
+
+const ClaimDetailsContext = createContext<ClaimDetailsContextType | undefined>(undefined);
+
+export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ children }) => {
+	const [claim, setClaim] = useState<Claim | undefined>();
+	const [claimCase, setCase] = useState<Case | undefined>();
+	const [analysts, setAnalysts] = useState<ClaimPerson[] | undefined>();
+	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const toast = useClaimsToast();
+
+	// Functions to run immediately
+	useEffect(() => {
+		handleFetchAnalysts();
+	}, []);
+
+	/**
+	 * A function to handle claim errors
+	 *
+	 * @param error the grpc error, if available
+	 * @param customError the custom error message to show the user about what action was attempted
+	 * @param consoleError the console error to log
+	 */
+	const handleError = (error: RpcError | undefined, customError: string, consoleError: string) => {
+		switch (error?.code) {
+			case StatusCode.UNAVAILABLE: {
+				toast("Error", "Server is not responding, please try again later", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.UNAUTHENTICATED: {
+				toast("Error", "Authentication failed, please log in again", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.INTERNAL: {
+				toast("Error", "The server encountered an error, please try again later", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.UNIMPLEMENTED: {
+				toast("Error", "This functionality has not been implemented, please try again later", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			case StatusCode.PERMISSION_DENIED: {
+				toast("Error", "You are not authorized", "error");
+				console.error(consoleError, error);
+				break;
+			}
+			default: {
+				toast("Error", customError, "error");
+				console.error(consoleError, error);
+			}
+		}
+	};
+
+	// Define the methods as functions within the provider
+
+	const handleFetchCase = async (caseId: number): Promise<void> => {
+		setIsLoading(true);
+
+		return getCase(caseId)
+			.then((response: GetCaseResponse) => {
+				const foundCase: Case | undefined = response.getCase();
+				if (foundCase) setCase(foundCase);
+				else toast("Error", "Unable to fetch Case associated to this Claim", "error");
+			})
+			.catch((err: RpcError) => {
+				console.error(err);
+				toast("Error", (err as RpcError).message, "error");
+
+				return undefined;
+			})
+			.finally(() => {
+				setIsLoading(false);
+			});
+	};
+
+	const handleFetchClaim = async (claimId: number) => {
+		setIsLoading(true);
+		try {
+			const result = await getClaim(claimId);
+			const responseClaim = result.getClaim();
+			if (responseClaim) {
+				setClaim(convertBffClaimToLocalClaim(responseClaim));
+				// Fetch the claim's case if not already
+				if (claimCase == null) {
+					await handleFetchCase(responseClaim.getCaseId());
+				}
+			}
+		} catch (error) {
+			handleError(error as RpcError, "There was a problem processing the Claim", "Error fetching claim");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleFetchAnalysts = async () => {
+		setIsLoading(true);
+		try {
+			const result = await getAnalystList();
+			const analystList = result.getAnalystsList();
+			if (analystList) {
+				setAnalysts(analystList.sort((a, b) => (a.getName() < b.getName() ? -1 : 1)));
+			}
+		} catch (error) {
+			handleError(error as RpcError, "There was a problem fetching analysts", "Error fetching claim");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleApproveClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				// if foundClaim. checklistStatus and checklistStatus is not  Confirmed throw error and display toast
+				// Check if checklistStatus exists and is not "Confirmed"
+				if (!claim?.checklistStatus || claim?.checklistStatus !== ChecklistStatus.Confirmed) {
+					// Throw an error
+					const errorMessage = "Checklist status is not confirmed.";
+					console.error(errorMessage);
+					// Display toast
+					toast("Error", errorMessage, "error");
+
+					// Optionally, you can throw an error to stop further execution
+					throw new Error(errorMessage);
+				} else {
+					postApproveClaim(claim.claimId)
+						.then((_) => {
+							if (claim && claim.claimId) {
+								toast("Success", "Successfully Approved Claim", "success");
+								handleFetchClaim(claim.claimId);
+							} else console.error("Somehow successfully Approved a Claim that no longer exists");
+						})
+						.catch((err) => {
+							console.error("There was a problem Approving the Claim\n", err);
+							toast("Error", "There was a problem approving the Claim", "error");
+						});
+				}
+			} else {
+				console.error("Attempting to Approve a Claim that doesn't exist!");
+				toast("Error", "Unable to Approve Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleDenyClaim = async (denyReason: string): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				postDenyClaim(claim.claimId, denyReason)
+					.then((result: ClaimsDenyResponse) => {
+						if (claim && claim.claimId) {
+							toast("Success", "Successfully Denied Claim", "success");
+							handleFetchClaim(claim.claimId);
+						} else console.error("Somehow successfully Denied a Claim that no longer exists");
+					})
+					.catch((err) => {
+						console.error("There was a problem Denying the Claim\n", err);
+						toast("Error", "There was a problem Denying the Claim", "error");
+					});
+			} else {
+				console.error("Attempting to Deny a Claim that doesn't exist!");
+				toast("Error", "Unable to Deny Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleCancelClaim = async (cancelReason: string): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				postCancelClaim(claim.claimId, cancelReason)
+					.then((result: ClaimsCancelResponse) => {
+						if (claim && claim.claimId) {
+							toast("Success", "Successfully Cancelled Claim", "success");
+							handleFetchClaim(claim.claimId);
+						} else console.error("Somehow successfully Cancelled a Claim that no longer exists");
+					})
+					.catch((err) => {
+						console.error("There was a problem Cancelling the Claim\n", err);
+						toast("Error", "There was a problem Cancelling the Claim", "error");
+					});
+			} else {
+				console.error("Attempting to Cancel a Claim that doesn't exist!");
+				toast("Error", "Unable to Cancel Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleUncancelClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				postUncancelClaim(claim.claimId)
+					.then((result: UncancelClaimResponse) => {
+						if (claim && claim.claimId) {
+							toast("Success", "Successfully Uncancelled Claim", "success");
+							handleFetchClaim(claim.claimId);
+						} else console.error("Somehow successfully Uncanceled a Claim that no longer exists");
+					})
+					.catch((err) => {
+						console.error("There was a problem Uncanceling the Claim\n", err);
+						toast("Error", "There was a problem Uncanceling the Claim", "error");
+					});
+			} else {
+				console.error("Attempting to Uncancel a Claim that doesn't exist!");
+				toast("Error", "Unable to Uncancel Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error(err);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleClaimUpsert = async (updatedClaim: Claim) => {
+		setIsLoading(true);
+		try {
+			const response = await upsertClaim(updatedClaim);
+			const responseClaim = response.getClaim();
+			if (responseClaim) setClaim(convertBffClaimToLocalClaim(responseClaim));
+		} catch (error) {
+			handleError(error as RpcError, "Failed to update claim", "Error upserting claim");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleAssignAnalyst = async (analystId: number) => {
+		try {
+			if (claim && claim.claimId) {
+				const response = await assignAnalyst(claim?.claimId, analystId);
+
+				const assignedAnalyst = response.getAssignedAnalyst();
+				toast("Success", "Successfully assigned analyst " + assignedAnalyst?.getName(), "success");
+
+				handleFetchClaim(claim.claimId);
+			}
+		} catch (error) {
+			handleError(error as RpcError, "Failed to assign analyst", "Error assigning analyst");
+		}
+	};
+
+	return (
+		<ClaimDetailsContext.Provider
+			value={{
+				claim,
+				claimCase,
+				analysts,
+				isLoading,
+				handleFetchClaim,
+				handleApproveClaim,
+				handleDenyClaim,
+				handleCancelClaim,
+				handleUncancelClaim,
+				handleClaimUpsert,
+				handleAssignAnalyst
+			}}>
+			{children}
+		</ClaimDetailsContext.Provider>
+	);
+};
+
+export const useClaimDetails = () => {
+	const context = useContext(ClaimDetailsContext);
+	if (!context) throw new Error("useClaimDetails must be used within a ClaimProvider");
+	return context;
+};

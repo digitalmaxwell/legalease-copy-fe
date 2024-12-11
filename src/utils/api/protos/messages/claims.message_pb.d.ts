@@ -1183,6 +1183,15 @@ export class Note extends jspb.Message {
   getClaimId(): number;
   setClaimId(value: number): Note;
 
+  getUserId(): number;
+  setUserId(value: number): Note;
+
+  getUserName(): string;
+  setUserName(value: string): Note;
+
+  getUserRole(): string;
+  setUserRole(value: string): Note;
+
   getNote(): string;
   setNote(value: string): Note;
 
@@ -1190,9 +1199,6 @@ export class Note extends jspb.Message {
   setNoteType(value?: NoteType): Note;
   hasNoteType(): boolean;
   clearNoteType(): Note;
-
-  getPriority(): number;
-  setPriority(value: number): Note;
 
   getCreatedAt(): number;
   setCreatedAt(value: number): Note;
@@ -1209,9 +1215,11 @@ export namespace Note {
   export type AsObject = {
     id: number,
     claimId: number,
+    userId: number,
+    userName: string,
+    userRole: string,
     note: string,
     noteType?: NoteType.AsObject,
-    priority: number,
     createdAt: number,
   }
 }
@@ -1226,9 +1234,6 @@ export class NoteType extends jspb.Message {
   getColor(): string;
   setColor(value: string): NoteType;
 
-  getEnabled(): boolean;
-  setEnabled(value: boolean): NoteType;
-
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): NoteType.AsObject;
   static toObject(includeInstance: boolean, msg: NoteType): NoteType.AsObject;
@@ -1242,7 +1247,6 @@ export namespace NoteType {
     name: string,
     label: string,
     color: string,
-    enabled: boolean,
   }
 }
 
@@ -1253,11 +1257,8 @@ export class CreateNoteRequest extends jspb.Message {
   getNote(): string;
   setNote(value: string): CreateNoteRequest;
 
-  getNoteType(): string;
-  setNoteType(value: string): CreateNoteRequest;
-
-  getPriority(): number;
-  setPriority(value: number): CreateNoteRequest;
+  getNoteType(): NoteTypeName;
+  setNoteType(value: NoteTypeName): CreateNoteRequest;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): CreateNoteRequest.AsObject;
@@ -1271,8 +1272,7 @@ export namespace CreateNoteRequest {
   export type AsObject = {
     claimId: number,
     note: string,
-    noteType: string,
-    priority: number,
+    noteType: NoteTypeName,
   }
 }
 
@@ -1769,6 +1769,82 @@ export namespace ClaimsSubmitResponse {
   }
 }
 
+export class ClaimsAssignAnalystRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): ClaimsAssignAnalystRequest;
+
+  getAssignedAnalystId(): number;
+  setAssignedAnalystId(value: number): ClaimsAssignAnalystRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsAssignAnalystRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsAssignAnalystRequest): ClaimsAssignAnalystRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsAssignAnalystRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsAssignAnalystRequest;
+  static deserializeBinaryFromReader(message: ClaimsAssignAnalystRequest, reader: jspb.BinaryReader): ClaimsAssignAnalystRequest;
+}
+
+export namespace ClaimsAssignAnalystRequest {
+  export type AsObject = {
+    claimId: number,
+    assignedAnalystId: number,
+  }
+}
+
+export class ClaimsAssignAnalystResponse extends jspb.Message {
+  getAssignedAnalyst(): ClaimPerson | undefined;
+  setAssignedAnalyst(value?: ClaimPerson): ClaimsAssignAnalystResponse;
+  hasAssignedAnalyst(): boolean;
+  clearAssignedAnalyst(): ClaimsAssignAnalystResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsAssignAnalystResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsAssignAnalystResponse): ClaimsAssignAnalystResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsAssignAnalystResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsAssignAnalystResponse;
+  static deserializeBinaryFromReader(message: ClaimsAssignAnalystResponse, reader: jspb.BinaryReader): ClaimsAssignAnalystResponse;
+}
+
+export namespace ClaimsAssignAnalystResponse {
+  export type AsObject = {
+    assignedAnalyst?: ClaimPerson.AsObject,
+  }
+}
+
+export class GetAnalystsRequest extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetAnalystsRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetAnalystsRequest): GetAnalystsRequest.AsObject;
+  static serializeBinaryToWriter(message: GetAnalystsRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetAnalystsRequest;
+  static deserializeBinaryFromReader(message: GetAnalystsRequest, reader: jspb.BinaryReader): GetAnalystsRequest;
+}
+
+export namespace GetAnalystsRequest {
+  export type AsObject = {
+  }
+}
+
+export class GetAnalystsResponse extends jspb.Message {
+  getAnalystsList(): Array<ClaimPerson>;
+  setAnalystsList(value: Array<ClaimPerson>): GetAnalystsResponse;
+  clearAnalystsList(): GetAnalystsResponse;
+  addAnalysts(value?: ClaimPerson, index?: number): ClaimPerson;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetAnalystsResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetAnalystsResponse): GetAnalystsResponse.AsObject;
+  static serializeBinaryToWriter(message: GetAnalystsResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetAnalystsResponse;
+  static deserializeBinaryFromReader(message: GetAnalystsResponse, reader: jspb.BinaryReader): GetAnalystsResponse;
+}
+
+export namespace GetAnalystsResponse {
+  export type AsObject = {
+    analystsList: Array<ClaimPerson.AsObject>,
+  }
+}
+
 export enum MemberType { 
   PRIMARY = 0,
   SPOUSE = 1,
@@ -1796,6 +1872,12 @@ export enum ClaimsStatus {
   CLOSED_NOT_PAID = 7,
   CLOSED_PAID = 8,
   ARCHIVED = 9,
+}
+export enum NoteTypeName { 
+  NOTE_TYPE_GENERAL = 0,
+  NOTE_TYPE_CASE_REVIEW = 1,
+  NOTE_TYPE_FOLLOW_UP = 2,
+  NOTE_TYPE_OTHER = 3,
 }
 export enum ActivityTypeName { 
   ASSIGNMENT = 0,

@@ -103,6 +103,7 @@ export interface User {
 	username: string;
 	email: string;
 	name: string;
+	role: string;
 }
 
 export interface RefreshToken {

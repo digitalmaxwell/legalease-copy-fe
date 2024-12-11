@@ -42,7 +42,11 @@ import {
 	GetOldestClaimForAnalystResponse,
 	GetOldestClaimForAnalystRequest,
 	ClaimsSubmitRequest,
-	ClaimsSubmitResponse
+	ClaimsSubmitResponse,
+	GetAnalystsRequest,
+	GetAnalystsResponse,
+	ClaimsAssignAnalystRequest,
+	ClaimsAssignAnalystResponse
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
@@ -225,6 +229,38 @@ export const getClaimsList = async (
 	return client
 		.list(request, {})
 		.then((response: ClaimsListResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const getAnalystList = async (): Promise<GetAnalystsResponse> => {
+	const token: string = getApiToken();
+
+	const request = new GetAnalystsRequest();
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getAnalysts(request, {})
+		.then((response: GetAnalystsResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const assignAnalyst = async (claimId: number, analystId: number): Promise<ClaimsAssignAnalystResponse> => {
+	const token: string = getApiToken();
+
+	const request = new ClaimsAssignAnalystRequest();
+	request.setClaimId(claimId);
+	request.setAssignedAnalystId(analystId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.assignAnalyst(request, {})
+		.then((response: ClaimsAssignAnalystResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

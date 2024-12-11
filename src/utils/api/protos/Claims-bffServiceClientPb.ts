@@ -604,6 +604,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorGetOldestClaimForAnalyst);
   }
 
+  methodDescriptorAssignAnalyst = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/AssignAnalyst',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.ClaimsAssignAnalystRequest,
+    messages_claims_message_pb.ClaimsAssignAnalystResponse,
+    (request: messages_claims_message_pb.ClaimsAssignAnalystRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.ClaimsAssignAnalystResponse.deserializeBinary
+  );
+
+  assignAnalyst(
+    request: messages_claims_message_pb.ClaimsAssignAnalystRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ClaimsAssignAnalystResponse>;
+
+  assignAnalyst(
+    request: messages_claims_message_pb.ClaimsAssignAnalystRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsAssignAnalystResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ClaimsAssignAnalystResponse>;
+
+  assignAnalyst(
+    request: messages_claims_message_pb.ClaimsAssignAnalystRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.ClaimsAssignAnalystResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/AssignAnalyst',
+        request,
+        metadata || {},
+        this.methodDescriptorAssignAnalyst,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/AssignAnalyst',
+    request,
+    metadata || {},
+    this.methodDescriptorAssignAnalyst);
+  }
+
   methodDescriptorAssociateDocs = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/AssociateDocs',
     grpcWeb.MethodType.UNARY,
@@ -1419,6 +1462,49 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorGetActivitiesByClaimId);
+  }
+
+  methodDescriptorGetAnalysts = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetAnalysts',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.GetAnalystsRequest,
+    messages_claims_message_pb.GetAnalystsResponse,
+    (request: messages_claims_message_pb.GetAnalystsRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.GetAnalystsResponse.deserializeBinary
+  );
+
+  getAnalysts(
+    request: messages_claims_message_pb.GetAnalystsRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.GetAnalystsResponse>;
+
+  getAnalysts(
+    request: messages_claims_message_pb.GetAnalystsRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetAnalystsResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.GetAnalystsResponse>;
+
+  getAnalysts(
+    request: messages_claims_message_pb.GetAnalystsRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetAnalystsResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetAnalysts',
+        request,
+        metadata || {},
+        this.methodDescriptorGetAnalysts,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetAnalysts',
+    request,
+    metadata || {},
+    this.methodDescriptorGetAnalysts);
   }
 
 }
