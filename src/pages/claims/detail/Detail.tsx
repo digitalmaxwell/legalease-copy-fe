@@ -28,6 +28,7 @@ import CustomModal from "../../../shared/Modals/CustomModal";
 import SectionHeader from "../../../shared/SectionHeader";
 import LayoutWrapper from "../../../shared/layout";
 import { StepPage } from "../NewClaim.styles";
+import ActivityPane from "./ActivityPane";
 
 // Providers
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
@@ -196,13 +197,13 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 
 	return (
 		<LayoutWrapper>
-			<>
+			<HStack height="100%" overflow="hidden" gap="0">
 				{isLoading && <LoadingSpinner />}
 				{isApproveClaimModalOpen && getApproveClaimModal()}
 				{isCancelClaimModalOpen && getCancelClaimModal()}
 				{isUncancelClaimModalOpen && getUncancelClaimModal()}
 				{isDenyClaimModalOpen && getDenyClaimModal()}
-				<Box width="100%" height="100%">
+				<Box width="100%" height="100%" overflow="auto">
 					<Box mx={8}>
 						<StepPage>
 							{/* Header Section */}
@@ -373,7 +374,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 						</StepPage>
 					</Box>
 				</Box>
-			</>
+				<ActivityPane />
+			</HStack>
 		</LayoutWrapper>
 	);
 };

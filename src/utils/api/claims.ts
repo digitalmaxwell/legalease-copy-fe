@@ -46,7 +46,9 @@ import {
 	GetAnalystsRequest,
 	GetAnalystsResponse,
 	ClaimsAssignAnalystRequest,
-	ClaimsAssignAnalystResponse
+	ClaimsAssignAnalystResponse,
+	GetActivitiesByClaimIdRequest,
+	GetActivitiesByClaimIdResponse
 } from "./protos/messages/claims.message_pb";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
@@ -244,6 +246,22 @@ export const getAnalystList = async (): Promise<GetAnalystsResponse> => {
 	return client
 		.getAnalysts(request, {})
 		.then((response: GetAnalystsResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const getActivityList = async (claimId: number): Promise<GetActivitiesByClaimIdResponse> => {
+	const token: string = getApiToken();
+
+	const request = new GetActivitiesByClaimIdRequest();
+	request.setClaimId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getActivitiesByClaimId(request, {})
+		.then((response: GetActivitiesByClaimIdResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

@@ -7,6 +7,7 @@ import useClaimsToast from "../hooks/useToast";
 // Protos
 import { Case, GetCaseResponse } from "../utils/api/protos/messages/cases.message_pb";
 import {
+	Activity,
 	ClaimPerson,
 	ClaimsCancelResponse,
 	ClaimsDenyResponse,
@@ -20,6 +21,7 @@ import { Claim } from "../utils/types";
 import { getCase } from "../utils/api/cases";
 import {
 	assignAnalyst,
+	getActivityList,
 	getAnalystList,
 	getClaim,
 	postApproveClaim,
@@ -36,12 +38,14 @@ interface ClaimDetailsContextType {
 	claimCase: Case | undefined;
 	isLoading: boolean;
 	analysts: ClaimPerson[] | undefined;
+	activities: Activity[] | undefined;
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleApproveClaim: () => Promise<void>;
 	handleDenyClaim: (reason: string) => Promise<void>;
 	handleCancelClaim: (reason: string) => Promise<void>;
 	handleUncancelClaim: () => Promise<void>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
+	handleFetchActivities: (claimId: number) => Promise<void>;
 	handleAssignAnalyst: (analystId: number) => Promise<void>;
 }
 
@@ -55,6 +59,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const [claim, setClaim] = useState<Claim | undefined>();
 	const [claimCase, setCase] = useState<Case | undefined>();
 	const [analysts, setAnalysts] = useState<ClaimPerson[] | undefined>();
+	const [activities, setActivities] = useState<Activity[] | undefined>();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const toast = useClaimsToast();
 
@@ -62,6 +67,13 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	useEffect(() => {
 		handleFetchAnalysts();
 	}, []);
+
+	// Functions to run on claim load
+	useEffect(() => {
+		if (claim && claim.claimId && activities == null) {
+			handleFetchActivities();
+		}
+	}, [claim]);
 
 	/**
 	 * A function to handle claim errors
@@ -154,9 +166,23 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				setAnalysts(analystList.sort((a, b) => (a.getName() < b.getName() ? -1 : 1)));
 			}
 		} catch (error) {
-			handleError(error as RpcError, "There was a problem fetching analysts", "Error fetching claim");
+			handleError(error as RpcError, "There was a problem fetching analysts", "Error fetching analysts");
 		} finally {
 			setIsLoading(false);
+		}
+	};
+
+	const handleFetchActivities = async () => {
+		try {
+			if (claim && claim.claimId) {
+				const result = await getActivityList(claim.claimId);
+				const activityList = result.getActivitiesList();
+				if (activityList) {
+					setActivities(activityList);
+				}
+			}
+		} catch (error) {
+			handleError(error as RpcError, "There was a problem fetching activities", "Error fetching activities");
 		}
 	};
 
@@ -311,6 +337,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				claim,
 				claimCase,
 				analysts,
+				activities,
 				isLoading,
 				handleFetchClaim,
 				handleApproveClaim,
@@ -318,6 +345,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleCancelClaim,
 				handleUncancelClaim,
 				handleClaimUpsert,
+				handleFetchActivities,
 				handleAssignAnalyst
 			}}>
 			{children}
