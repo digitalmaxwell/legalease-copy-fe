@@ -8,8 +8,7 @@ import {
 	MemberType,
 	ClaimsDocument,
 	DocumentCategory,
-	ClaimPerson,
-	ClaimsStatus
+	ClaimPerson
 } from "./api/protos/messages/claims.message_pb";
 import {
 	Claim,
@@ -562,4 +561,43 @@ export const categorizeDocuments = (documents: ClaimDocument[]) => {
 		},
 		{} as Record<string, LocalFileIdentifier[]>
 	);
+};
+
+/** A helper function that capitalizes the first letter of the string */
+export const capitalizeFirstLetter = (str: string | undefined) => {
+	return str && str.length ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : str;
+};
+
+/**
+ * A helper function that converts a mixed case name into a human readable label
+ *
+ * For example: `ProofOfFullTimeSchoolEnrollment` will become `Proof Of Full Time School Enrollment`
+ */
+export const formatMixedCaseName = (str: string) => {
+	let value = str;
+	if (value && value.length) {
+		value = value
+			.replaceAll(" ", "") // remove all space, if any exist
+			.split(/(?=[A-Z])/) // split by capital letters
+			.map((part) => capitalizeFirstLetter(part)) // capitalize each part
+			.join(" "); // combine back into a single string
+	}
+	return value;
+};
+
+/**
+ * A helper function that converts an upper snake case name into a human readable label
+ *
+ * For example: `QUEUED_FOR_PAYMENT` will become `Queued For Payment`
+ */
+export const formatUpperSnakeCaseName = (str: string) => {
+	let value = str;
+	if (value && value.length) {
+		value = value
+			.toLowerCase()
+			.split("_") // split the string up
+			.map((part) => capitalizeFirstLetter(part)) // capitalize each part
+			.join(" "); // combine back into a single string
+	}
+	return value;
 };

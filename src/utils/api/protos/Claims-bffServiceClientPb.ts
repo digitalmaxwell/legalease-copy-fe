@@ -1421,6 +1421,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorGetNotesByUser);
   }
 
+  methodDescriptorGetActivityTypes = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetActivityTypes',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.GetActivityTypesRequest,
+    messages_claims_message_pb.GetActivityTypesResponse,
+    (request: messages_claims_message_pb.GetActivityTypesRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.GetActivityTypesResponse.deserializeBinary
+  );
+
+  getActivityTypes(
+    request: messages_claims_message_pb.GetActivityTypesRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.GetActivityTypesResponse>;
+
+  getActivityTypes(
+    request: messages_claims_message_pb.GetActivityTypesRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetActivityTypesResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.GetActivityTypesResponse>;
+
+  getActivityTypes(
+    request: messages_claims_message_pb.GetActivityTypesRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetActivityTypesResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetActivityTypes',
+        request,
+        metadata || {},
+        this.methodDescriptorGetActivityTypes,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetActivityTypes',
+    request,
+    metadata || {},
+    this.methodDescriptorGetActivityTypes);
+  }
+
   methodDescriptorGetActivitiesByClaimId = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/GetActivitiesByClaimId',
     grpcWeb.MethodType.UNARY,

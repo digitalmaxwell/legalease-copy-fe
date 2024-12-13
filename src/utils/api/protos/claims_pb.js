@@ -23,5 +23,3 @@ var global =
 
 var messages_claims_message_pb = require('./messages/claims.message_pb.js');
 goog.object.extend(proto, messages_claims_message_pb);
-var messages_auth_message_pb = require('./messages/auth.message_pb.js');
-goog.object.extend(proto, messages_auth_message_pb);

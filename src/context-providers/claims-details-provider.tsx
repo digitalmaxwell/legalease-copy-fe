@@ -8,6 +8,7 @@ import useClaimsToast from "../hooks/useToast";
 import { Case, GetCaseResponse } from "../utils/api/protos/messages/cases.message_pb";
 import {
 	Activity,
+	ActivityType,
 	ClaimPerson,
 	ClaimsCancelResponse,
 	ClaimsDenyResponse,
@@ -22,6 +23,7 @@ import { getCase } from "../utils/api/cases";
 import {
 	assignAnalyst,
 	getActivityList,
+	getActivityTypesList,
 	getAnalystList,
 	getClaim,
 	postApproveClaim,
@@ -39,6 +41,7 @@ interface ClaimDetailsContextType {
 	isLoading: boolean;
 	analysts: ClaimPerson[] | undefined;
 	activities: Activity[] | undefined;
+	activityTypes: ActivityType[] | undefined;
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleApproveClaim: () => Promise<void>;
 	handleDenyClaim: (reason: string) => Promise<void>;
@@ -60,12 +63,14 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const [claimCase, setCase] = useState<Case | undefined>();
 	const [analysts, setAnalysts] = useState<ClaimPerson[] | undefined>();
 	const [activities, setActivities] = useState<Activity[] | undefined>();
+	const [activityTypes, setActivityTypes] = useState<ActivityType[] | undefined>();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const toast = useClaimsToast();
 
 	// Functions to run immediately
 	useEffect(() => {
 		handleFetchAnalysts();
+		handleFetchActivityTypes();
 	}, []);
 
 	// Functions to run on claim load
@@ -183,6 +188,18 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			}
 		} catch (error) {
 			handleError(error as RpcError, "There was a problem fetching activities", "Error fetching activities");
+		}
+	};
+
+	const handleFetchActivityTypes = async () => {
+		try {
+			const result = await getActivityTypesList();
+			const activityTypesList = result.getActivityTypesList();
+			if (activityTypesList) {
+				setActivityTypes(activityTypesList);
+			}
+		} catch (error) {
+			handleError(error as RpcError, "There was a problem fetching activity types", "Error fetching activity types");
 		}
 	};
 
@@ -338,6 +355,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				claimCase,
 				analysts,
 				activities,
+				activityTypes,
 				isLoading,
 				handleFetchClaim,
 				handleApproveClaim,

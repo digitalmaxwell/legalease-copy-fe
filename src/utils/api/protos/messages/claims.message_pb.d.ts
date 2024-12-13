@@ -1,17 +1,17 @@
 import * as jspb from 'google-protobuf'
 
 import * as messages_file_message_pb from '../messages/file.message_pb';
-import * as google_type_decimal_pb from '../google/type/decimal_pb';
+import * as messages_core_message_pb from '../messages/core.message_pb';
 
 
 export class BillingFlat extends jspb.Message {
-  getStandardRate(): google_type_decimal_pb.Decimal | undefined;
-  setStandardRate(value?: google_type_decimal_pb.Decimal): BillingFlat;
+  getStandardRate(): messages_core_message_pb.Decimal | undefined;
+  setStandardRate(value?: messages_core_message_pb.Decimal): BillingFlat;
   hasStandardRate(): boolean;
   clearStandardRate(): BillingFlat;
 
-  getDiscountedRate(): google_type_decimal_pb.Decimal | undefined;
-  setDiscountedRate(value?: google_type_decimal_pb.Decimal): BillingFlat;
+  getDiscountedRate(): messages_core_message_pb.Decimal | undefined;
+  setDiscountedRate(value?: messages_core_message_pb.Decimal): BillingFlat;
   hasDiscountedRate(): boolean;
   clearDiscountedRate(): BillingFlat;
 
@@ -25,8 +25,8 @@ export class BillingFlat extends jspb.Message {
 
 export namespace BillingFlat {
   export type AsObject = {
-    standardRate?: google_type_decimal_pb.Decimal.AsObject,
-    discountedRate?: google_type_decimal_pb.Decimal.AsObject,
+    standardRate?: messages_core_message_pb.Decimal.AsObject,
+    discountedRate?: messages_core_message_pb.Decimal.AsObject,
   }
 }
 
@@ -34,18 +34,18 @@ export class BillingHourly extends jspb.Message {
   getProvidertype(): BillingProviderType;
   setProvidertype(value: BillingProviderType): BillingHourly;
 
-  getStandardRate(): google_type_decimal_pb.Decimal | undefined;
-  setStandardRate(value?: google_type_decimal_pb.Decimal): BillingHourly;
+  getStandardRate(): messages_core_message_pb.Decimal | undefined;
+  setStandardRate(value?: messages_core_message_pb.Decimal): BillingHourly;
   hasStandardRate(): boolean;
   clearStandardRate(): BillingHourly;
 
-  getDiscountedRate(): google_type_decimal_pb.Decimal | undefined;
-  setDiscountedRate(value?: google_type_decimal_pb.Decimal): BillingHourly;
+  getDiscountedRate(): messages_core_message_pb.Decimal | undefined;
+  setDiscountedRate(value?: messages_core_message_pb.Decimal): BillingHourly;
   hasDiscountedRate(): boolean;
   clearDiscountedRate(): BillingHourly;
 
-  getHours(): google_type_decimal_pb.Decimal | undefined;
-  setHours(value?: google_type_decimal_pb.Decimal): BillingHourly;
+  getHours(): messages_core_message_pb.Decimal | undefined;
+  setHours(value?: messages_core_message_pb.Decimal): BillingHourly;
   hasHours(): boolean;
   clearHours(): BillingHourly;
 
@@ -60,9 +60,9 @@ export class BillingHourly extends jspb.Message {
 export namespace BillingHourly {
   export type AsObject = {
     providertype: BillingProviderType,
-    standardRate?: google_type_decimal_pb.Decimal.AsObject,
-    discountedRate?: google_type_decimal_pb.Decimal.AsObject,
-    hours?: google_type_decimal_pb.Decimal.AsObject,
+    standardRate?: messages_core_message_pb.Decimal.AsObject,
+    discountedRate?: messages_core_message_pb.Decimal.AsObject,
+    hours?: messages_core_message_pb.Decimal.AsObject,
   }
 }
 
@@ -243,23 +243,23 @@ export class Claim extends jspb.Message {
   clearServicesList(): Claim;
   addServices(value?: ClaimsService, index?: number): ClaimsService;
 
-  getBillingNonCoveredFees(): google_type_decimal_pb.Decimal | undefined;
-  setBillingNonCoveredFees(value?: google_type_decimal_pb.Decimal): Claim;
+  getBillingNonCoveredFees(): messages_core_message_pb.Decimal | undefined;
+  setBillingNonCoveredFees(value?: messages_core_message_pb.Decimal): Claim;
   hasBillingNonCoveredFees(): boolean;
   clearBillingNonCoveredFees(): Claim;
 
-  getBillingNonCoveredServicesHours(): google_type_decimal_pb.Decimal | undefined;
-  setBillingNonCoveredServicesHours(value?: google_type_decimal_pb.Decimal): Claim;
+  getBillingNonCoveredServicesHours(): messages_core_message_pb.Decimal | undefined;
+  setBillingNonCoveredServicesHours(value?: messages_core_message_pb.Decimal): Claim;
   hasBillingNonCoveredServicesHours(): boolean;
   clearBillingNonCoveredServicesHours(): Claim;
 
-  getClaimAndNonCoveredItemsTotal(): google_type_decimal_pb.Decimal | undefined;
-  setClaimAndNonCoveredItemsTotal(value?: google_type_decimal_pb.Decimal): Claim;
+  getClaimAndNonCoveredItemsTotal(): messages_core_message_pb.Decimal | undefined;
+  setClaimAndNonCoveredItemsTotal(value?: messages_core_message_pb.Decimal): Claim;
   hasClaimAndNonCoveredItemsTotal(): boolean;
   clearClaimAndNonCoveredItemsTotal(): Claim;
 
-  getMarketValueTotal(): google_type_decimal_pb.Decimal | undefined;
-  setMarketValueTotal(value?: google_type_decimal_pb.Decimal): Claim;
+  getMarketValueTotal(): messages_core_message_pb.Decimal | undefined;
+  setMarketValueTotal(value?: messages_core_message_pb.Decimal): Claim;
   hasMarketValueTotal(): boolean;
   clearMarketValueTotal(): Claim;
 
@@ -306,10 +306,10 @@ export namespace Claim {
     finalDateOfService: number,
     assignedAnalyst?: ClaimPerson.AsObject,
     servicesList: Array<ClaimsService.AsObject>,
-    billingNonCoveredFees?: google_type_decimal_pb.Decimal.AsObject,
-    billingNonCoveredServicesHours?: google_type_decimal_pb.Decimal.AsObject,
-    claimAndNonCoveredItemsTotal?: google_type_decimal_pb.Decimal.AsObject,
-    marketValueTotal?: google_type_decimal_pb.Decimal.AsObject,
+    billingNonCoveredFees?: messages_core_message_pb.Decimal.AsObject,
+    billingNonCoveredServicesHours?: messages_core_message_pb.Decimal.AsObject,
+    claimAndNonCoveredItemsTotal?: messages_core_message_pb.Decimal.AsObject,
+    marketValueTotal?: messages_core_message_pb.Decimal.AsObject,
     dueInDays?: number,
     status?: ClaimsStatus,
     cancelReason?: string,
@@ -1662,6 +1662,40 @@ export class CreateActivityResponse extends jspb.Message {
 
 export namespace CreateActivityResponse {
   export type AsObject = {
+  }
+}
+
+export class GetActivityTypesRequest extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetActivityTypesRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetActivityTypesRequest): GetActivityTypesRequest.AsObject;
+  static serializeBinaryToWriter(message: GetActivityTypesRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetActivityTypesRequest;
+  static deserializeBinaryFromReader(message: GetActivityTypesRequest, reader: jspb.BinaryReader): GetActivityTypesRequest;
+}
+
+export namespace GetActivityTypesRequest {
+  export type AsObject = {
+  }
+}
+
+export class GetActivityTypesResponse extends jspb.Message {
+  getActivityTypesList(): Array<ActivityType>;
+  setActivityTypesList(value: Array<ActivityType>): GetActivityTypesResponse;
+  clearActivityTypesList(): GetActivityTypesResponse;
+  addActivityTypes(value?: ActivityType, index?: number): ActivityType;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetActivityTypesResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetActivityTypesResponse): GetActivityTypesResponse.AsObject;
+  static serializeBinaryToWriter(message: GetActivityTypesResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetActivityTypesResponse;
+  static deserializeBinaryFromReader(message: GetActivityTypesResponse, reader: jspb.BinaryReader): GetActivityTypesResponse;
+}
+
+export namespace GetActivityTypesResponse {
+  export type AsObject = {
+    activityTypesList: Array<ActivityType.AsObject>,
   }
 }
 
