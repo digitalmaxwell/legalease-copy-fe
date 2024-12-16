@@ -288,6 +288,9 @@ export class Claim extends jspb.Message {
   clearDocumentsList(): Claim;
   addDocuments(value?: ClaimsDocument, index?: number): ClaimsDocument;
 
+  getChecklistStatus(): string;
+  setChecklistStatus(value: string): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -315,6 +318,7 @@ export namespace Claim {
     cancelReason?: string,
     denyReason?: string,
     documentsList: Array<ClaimsDocument.AsObject>,
+    checklistStatus: string,
   }
 
   export enum IdCase { 
@@ -360,6 +364,48 @@ export namespace Claim {
   export enum DenyReasonCase { 
     _DENY_REASON_NOT_SET = 0,
     DENY_REASON = 16,
+  }
+}
+
+export class UpdateChecklistStatusRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): UpdateChecklistStatusRequest;
+
+  getChecklistStatus(): string;
+  setChecklistStatus(value: string): UpdateChecklistStatusRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpdateChecklistStatusRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UpdateChecklistStatusRequest): UpdateChecklistStatusRequest.AsObject;
+  static serializeBinaryToWriter(message: UpdateChecklistStatusRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpdateChecklistStatusRequest;
+  static deserializeBinaryFromReader(message: UpdateChecklistStatusRequest, reader: jspb.BinaryReader): UpdateChecklistStatusRequest;
+}
+
+export namespace UpdateChecklistStatusRequest {
+  export type AsObject = {
+    claimId: number,
+    checklistStatus: string,
+  }
+}
+
+export class UpdateChecklistStatusResponse extends jspb.Message {
+  getClaim(): Claim | undefined;
+  setClaim(value?: Claim): UpdateChecklistStatusResponse;
+  hasClaim(): boolean;
+  clearClaim(): UpdateChecklistStatusResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpdateChecklistStatusResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: UpdateChecklistStatusResponse): UpdateChecklistStatusResponse.AsObject;
+  static serializeBinaryToWriter(message: UpdateChecklistStatusResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpdateChecklistStatusResponse;
+  static deserializeBinaryFromReader(message: UpdateChecklistStatusResponse, reader: jspb.BinaryReader): UpdateChecklistStatusResponse;
+}
+
+export namespace UpdateChecklistStatusResponse {
+  export type AsObject = {
+    claim?: Claim.AsObject,
   }
 }
 

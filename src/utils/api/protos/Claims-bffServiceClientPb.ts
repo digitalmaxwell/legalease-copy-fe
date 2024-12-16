@@ -647,6 +647,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorAssignAnalyst);
   }
 
+  methodDescriptorUpdateChecklistStatus = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/UpdateChecklistStatus',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.UpdateChecklistStatusRequest,
+    messages_claims_message_pb.UpdateChecklistStatusResponse,
+    (request: messages_claims_message_pb.UpdateChecklistStatusRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.UpdateChecklistStatusResponse.deserializeBinary
+  );
+
+  updateChecklistStatus(
+    request: messages_claims_message_pb.UpdateChecklistStatusRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UpdateChecklistStatusResponse>;
+
+  updateChecklistStatus(
+    request: messages_claims_message_pb.UpdateChecklistStatusRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpdateChecklistStatusResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UpdateChecklistStatusResponse>;
+
+  updateChecklistStatus(
+    request: messages_claims_message_pb.UpdateChecklistStatusRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpdateChecklistStatusResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/UpdateChecklistStatus',
+        request,
+        metadata || {},
+        this.methodDescriptorUpdateChecklistStatus,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/UpdateChecklistStatus',
+    request,
+    metadata || {},
+    this.methodDescriptorUpdateChecklistStatus);
+  }
+
   methodDescriptorAssociateDocs = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/AssociateDocs',
     grpcWeb.MethodType.UNARY,

@@ -1,6 +1,7 @@
 import { getBffRequest } from "./base/api";
 
 // Types
+import { ChecklistStatus, ClaimServiceProvidedFor } from "../consts";
 import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../types";
 
 // Helpers
@@ -10,10 +11,19 @@ import { dateToInt64UTC, getApiToken } from "../helpers";
 import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
 
 // Protos
+import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
+import { Decimal } from "./protos/google/type/decimal_pb";
 import {
 	Claim as BffClaim,
+	ClaimsService as BffClaimService,
+	Billing,
+	BillingFlat,
+	BillingHourly,
+	BillingProviderType,
 	ClaimsApproveRequest,
 	ClaimsApproveResponse,
+	ClaimsAssignAnalystRequest,
+	ClaimsAssignAnalystResponse,
 	ClaimsAssociateDocsRequest,
 	ClaimsAssociateDocsResponse,
 	ClaimsCancelRequest,
@@ -24,38 +34,30 @@ import {
 	ClaimsGetClaimResponse,
 	ClaimsListRequest,
 	ClaimsListResponse,
-	ClaimsService as BffClaimService,
-	UncancelClaimRequest,
-	UncancelClaimResponse,
-	UpsertClaimRequest,
-	UpsertClaimResponse,
-	MemberType,
-	Billing,
-	BillingFlat,
-	BillingHourly,
-	BillingProviderType,
-	DeleteServiceResponse,
-	DeleteServiceRequest,
-	DeleteBillingsResponse,
-	DeleteBillingsRequest,
-	DocumentCategory,
-	GetOldestClaimForAnalystResponse,
-	GetOldestClaimForAnalystRequest,
 	ClaimsSubmitRequest,
 	ClaimsSubmitResponse,
-	GetAnalystsRequest,
-	GetAnalystsResponse,
-	ClaimsAssignAnalystRequest,
-	ClaimsAssignAnalystResponse,
+	DeleteBillingsRequest,
+	DeleteBillingsResponse,
+	DeleteServiceRequest,
+	DeleteServiceResponse,
+	DocumentCategory,
 	GetActivitiesByClaimIdRequest,
 	GetActivitiesByClaimIdResponse,
+	GetActivityTypesRequest,
 	GetActivityTypesResponse,
-	GetActivityTypesRequest
+	GetAnalystsRequest,
+	GetAnalystsResponse,
+	GetOldestClaimForAnalystRequest,
+	GetOldestClaimForAnalystResponse,
+	MemberType,
+	UncancelClaimRequest,
+	UncancelClaimResponse,
+	UpdateChecklistStatusRequest,
+	UpdateChecklistStatusResponse,
+	UpsertClaimRequest,
+	UpsertClaimResponse
 } from "./protos/messages/claims.message_pb";
-import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
-import { Decimal } from "./protos/google/type/decimal_pb";
-import { ClaimServiceProvidedFor } from "../consts";
 
 export const getClaim = async (claimId: number): Promise<ClaimsGetClaimResponse> => {
 	const token: string = getApiToken();
@@ -208,6 +210,26 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	return client
 		.upsertClaim(request, {})
 		.then((response: UpsertClaimResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const updateChecklistStatus = async (
+	claimId: number,
+	checklistStatus: ChecklistStatus
+): Promise<UpdateChecklistStatusResponse> => {
+	const token: string = getApiToken();
+
+	const request = new UpdateChecklistStatusRequest();
+	request.setClaimId(claimId);
+	request.setChecklistStatus(checklistStatus);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.updateChecklistStatus(request, {})
+		.then((response: UpdateChecklistStatusResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

@@ -30,6 +30,7 @@ import {
 	postCancelClaim,
 	postDenyClaim,
 	postUncancelClaim,
+	updateChecklistStatus,
 	upsertClaim
 } from "../utils/api/claims";
 import { ChecklistStatus } from "../utils/consts";
@@ -48,8 +49,9 @@ interface ClaimDetailsContextType {
 	handleCancelClaim: (reason: string) => Promise<void>;
 	handleUncancelClaim: () => Promise<void>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
-	handleFetchActivities: (claimId: number) => Promise<void>;
+	handleFetchActivities: () => Promise<void>;
 	handleAssignAnalyst: (analystId: number) => Promise<void>;
+	handleUpdateChecklistStatus: (checklistStatus: ChecklistStatus) => Promise<void>;
 }
 
 interface ClaimDetailsProviderProps {
@@ -333,6 +335,18 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	};
 
+	const handleUpdateChecklistStatus = async (newStatus: ChecklistStatus) => {
+		try {
+			if (claim && claim.claimId) {
+				const response = await updateChecklistStatus(claim.claimId, newStatus);
+				const responseClaim = response.getClaim();
+				if (responseClaim) setClaim(convertBffClaimToLocalClaim(responseClaim));
+			}
+		} catch (error) {
+			handleError(error as RpcError, "Failed to update claim checklist", "Error updating claim checklist");
+		}
+	};
+
 	const handleAssignAnalyst = async (analystId: number) => {
 		try {
 			if (claim && claim.claimId) {
@@ -364,7 +378,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleUncancelClaim,
 				handleClaimUpsert,
 				handleFetchActivities,
-				handleAssignAnalyst
+				handleAssignAnalyst,
+				handleUpdateChecklistStatus
 			}}>
 			{children}
 		</ClaimDetailsContext.Provider>

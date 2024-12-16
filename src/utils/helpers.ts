@@ -1,4 +1,11 @@
-import { BillingType, ClaimServiceProvidedFor, ClaimStatus, EnvKeys, UsesPerYearDefinition } from "./consts";
+import {
+	BillingType,
+	ChecklistStatus,
+	ClaimServiceProvidedFor,
+	ClaimStatus,
+	EnvKeys,
+	UsesPerYearDefinition
+} from "./consts";
 import {
 	Claim as BffClaim,
 	ClaimsService as BffClaimService,
@@ -73,6 +80,22 @@ export const getClaimStatusFromBffStatus = (bffClaimsStatus: BffClaimsStatus): C
 		default:
 			console.error(`Attempting to fetch Claim Status for unknown value => ${bffClaimsStatus}`);
 			return ClaimStatus.Draft;
+	}
+};
+
+export const getChecklistStatusFromBffChecklistStatus = (bffChecklistStatus: string): ChecklistStatus => {
+	switch (bffChecklistStatus) {
+		case ChecklistStatus.Eligibility:
+			return ChecklistStatus.Eligibility;
+		case ChecklistStatus.Invoice:
+			return ChecklistStatus.Invoice;
+		case ChecklistStatus.SupportingDocuments:
+			return ChecklistStatus.SupportingDocuments;
+		case ChecklistStatus.Confirmed:
+			return ChecklistStatus.Confirmed;
+		default:
+			console.error(`Attempting to fetch Checklist Status for unknown value => ${bffChecklistStatus}`);
+			return ChecklistStatus.Eligibility;
 	}
 };
 
@@ -242,6 +265,7 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		assignedAnalyst: bffClaim.getAssignedAnalyst(),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
 		status: getClaimStatusFromBffStatus(bffClaim.getStatus()),
+		checklistStatus: getChecklistStatusFromBffChecklistStatus(bffClaim.getChecklistStatus()),
 		cancelReason: bffClaim.getCancelReason(),
 		denyReason: bffClaim.getDenyReason(),
 		claimServices: claimServices,

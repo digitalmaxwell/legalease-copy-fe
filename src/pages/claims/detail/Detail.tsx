@@ -1,10 +1,13 @@
+import { ChevronDownIcon } from "@chakra-ui/icons";
 import {
-	Badge,
 	Box,
 	Button,
 	HStack,
 	Heading,
+	Menu,
+	MenuButton,
 	MenuItem,
+	MenuList,
 	Select,
 	Tab,
 	TabList,
@@ -12,6 +15,7 @@ import {
 	TabPanels,
 	Tabs,
 	Textarea,
+	Tooltip,
 	VStack
 } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
@@ -29,12 +33,13 @@ import SectionHeader from "../../../shared/SectionHeader";
 import LayoutWrapper from "../../../shared/layout";
 import { StepPage } from "../NewClaim.styles";
 import ActivityPane from "./ActivityPane";
+import Checklist from "./Checklist";
 
 // Providers
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
 
 // Utils
-import { ClaimStatus, DocumentCategory, EnvKeys } from "../../../utils/consts";
+import { ChecklistStatus, ClaimStatus, DocumentCategory, EnvKeys } from "../../../utils/consts";
 import {
 	categorizeDocuments,
 	createExternalLinkFromEnv,
@@ -84,7 +89,18 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 			) {
 				return (
 					<>
-						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)}>Approve</MenuItem>
+						<Tooltip
+							label={
+								claim.checklistStatus !== ChecklistStatus.Confirmed
+									? "The checklist must be completed before approving this claim"
+									: ""
+							}>
+							<MenuItem
+								onClick={() => setIsApproveClaimModalOpen(true)}
+								isDisabled={claim.checklistStatus !== ChecklistStatus.Confirmed}>
+								Approve
+							</MenuItem>
+						</Tooltip>
 						<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>Deny</MenuItem>
 						<MenuItem onClick={() => setIsCancelClaimModalOpen(true)}>Cancel</MenuItem>
 					</>
@@ -217,23 +233,22 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 									{claim.atty ? "Attorney #" + claim.atty.getId() : ""}
 								</Heading>
 								<Box maxWidth="200px" display="flex" flexDirection="column" alignItems="flex-end">
-									<Badge
-										fontSize="sm"
-										variant="outline"
-										fontWeight={500}
-										textTransform="none"
-										borderRadius="4px"
-										mb="2">
-										{claim.status}
-									</Badge>
-									{/* <Box display="flex" justifyContent="right">
-										<Menu>
-											<MenuButton as={Button} rightIcon={<ChevronDownIcon />}>
-												Actions
+									<Box display="flex" justifyContent="right" mb="2">
+										<Menu variant="outline">
+											<MenuButton
+												as={Button}
+												rightIcon={<ChevronDownIcon />}
+												variant="outline"
+												borderColor={"gray.500"}
+												size="xs"
+												fontSize="sm"
+												fontWeight={500}
+												borderRadius="3px">
+												{claim.status}
 											</MenuButton>
-											<MenuList>{getMenuList()}</MenuList>
+											<MenuList zIndex="1000">{getMenuList()}</MenuList>
 										</Menu>
-									</Box> */}
+									</Box>
 									<Select
 										size="xs"
 										borderColor={"gray.500"}
@@ -293,6 +308,15 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 								<TabPanels>
 									<TabPanel p={0} pt={4}>
 										<VStack spacing={5} align="stretch">
+											{/* Checklist Section */}
+											{claim.status === ClaimStatus.InReview && (
+												<Box>
+													<SectionHeader title="Checklist" width="100%" />
+													<Box bg="#F5F5F5" borderRadius="5px" px={4} py={2}>
+														<Checklist />
+													</Box>
+												</Box>
+											)}
 											{/* Claim Information Section */}
 											<Box>
 												<SectionHeader title="Claim Information" width="100%" />
