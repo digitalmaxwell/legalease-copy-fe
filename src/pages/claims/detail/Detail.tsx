@@ -34,6 +34,7 @@ import LayoutWrapper from "../../../shared/layout";
 import { StepPage } from "../NewClaim.styles";
 import ActivityPane from "./ActivityPane";
 import Checklist from "./Checklist";
+import Notes from "../../../shared/Notes";
 
 // Providers
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
@@ -390,8 +391,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 										<Box>Payments content goes here...</Box>
 									</TabPanel>
 									<TabPanel>
-										{/* Notes Content */}
-										<Box>Notes content goes here...</Box>
+										{/* Notes Content-> pass claimID for  */}
+										<Notes />
 									</TabPanel>
 								</TabPanels>
 							</Tabs>

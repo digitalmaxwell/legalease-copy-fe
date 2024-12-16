@@ -16,7 +16,7 @@ import {
 } from "../utils/api/protos/messages/claims.message_pb";
 
 // Types
-import { Claim } from "../utils/types";
+import { Claim, NotesActivitiesDisplay } from "../utils/types";
 
 // Utils
 import { getCase } from "../utils/api/cases";
@@ -26,6 +26,7 @@ import {
 	getActivityTypesList,
 	getAnalystList,
 	getClaim,
+	getNotesByClaim,
 	postApproveClaim,
 	postCancelClaim,
 	postDenyClaim,
@@ -43,6 +44,7 @@ interface ClaimDetailsContextType {
 	analysts: ClaimPerson[] | undefined;
 	activities: Activity[] | undefined;
 	activityTypes: ActivityType[] | undefined;
+	notes: NotesActivitiesDisplay[];
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleApproveClaim: () => Promise<void>;
 	handleDenyClaim: (reason: string) => Promise<void>;
@@ -52,6 +54,7 @@ interface ClaimDetailsContextType {
 	handleFetchActivities: () => Promise<void>;
 	handleAssignAnalyst: (analystId: number) => Promise<void>;
 	handleUpdateChecklistStatus: (checklistStatus: ChecklistStatus) => Promise<void>;
+	handleFetchNotes: (claimId: any) => Promise<void>;
 }
 
 interface ClaimDetailsProviderProps {
@@ -65,6 +68,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const [claimCase, setCase] = useState<Case | undefined>();
 	const [analysts, setAnalysts] = useState<ClaimPerson[] | undefined>();
 	const [activities, setActivities] = useState<Activity[] | undefined>();
+	const [notes, setNotes] = useState<NotesActivitiesDisplay[]>([]);
 	const [activityTypes, setActivityTypes] = useState<ActivityType[] | undefined>();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const toast = useClaimsToast();
@@ -190,6 +194,34 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			}
 		} catch (error) {
 			handleError(error as RpcError, "There was a problem fetching activities", "Error fetching activities");
+		}
+	};
+
+	const handleFetchNotes = async (claimId: any) => {
+		try {
+			const fetchedNotes = await getNotesByClaim(claimId);
+
+			const notesArray = fetchedNotes.getNotesList().map((note) => {
+				const noteType = note.getNoteType();
+				return {
+					id: note.getId(),
+					claimId: note.getClaimId(),
+					userId: note.getUserId(),
+					userName: note.getUserName(),
+					userRole: note.getUserRole(),
+					type: {
+						noteType: noteType?.getName(),
+						label: noteType?.getLabel(),
+						color: noteType?.getColor()
+					},
+					message: note.getNote(),
+					createdAt: note.getCreatedAt()
+				};
+			});
+
+			setNotes(notesArray ?? []);
+		} catch (error) {
+			console.error("Error fetching notes:", error);
 		}
 	};
 
@@ -369,6 +401,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				claimCase,
 				analysts,
 				activities,
+				notes,
 				activityTypes,
 				isLoading,
 				handleFetchClaim,
@@ -379,7 +412,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleClaimUpsert,
 				handleFetchActivities,
 				handleAssignAnalyst,
-				handleUpdateChecklistStatus
+				handleUpdateChecklistStatus,
+				handleFetchNotes
 			}}>
 			{children}
 		</ClaimDetailsContext.Provider>

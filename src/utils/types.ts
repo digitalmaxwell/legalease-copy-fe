@@ -254,3 +254,14 @@ export interface DisplayCardStatementProps {
 		};
 	};
 }
+
+export interface NotesActivitiesDisplay {
+	id: number;
+	claimId: number;
+	userId: number;
+	userName: string;
+	userRole: string;
+	type?: { noteType?: string; label?: string; color?: string };
+	message: string;
+	createdAt: number;
+}

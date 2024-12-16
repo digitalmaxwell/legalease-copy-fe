@@ -55,7 +55,9 @@ import {
 	UpdateChecklistStatusRequest,
 	UpdateChecklistStatusResponse,
 	UpsertClaimRequest,
-	UpsertClaimResponse
+	UpsertClaimResponse,
+	GetNotesByClaimRequest,
+	GetNotesByClaimResponse
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -476,6 +478,22 @@ export const deleteBillings = async (claim_id: number, billing_ids: Array<number
 	return client
 		.deleteBillings(request, {})
 		.then((response: DeleteBillingsResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const getNotesByClaim = async (claimId: number): Promise<GetNotesByClaimResponse> => {
+	const token: string = getApiToken();
+
+	const request: GetNotesByClaimRequest = new GetNotesByClaimRequest();
+	request.setClaimId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getNotesByClaim(request, {})
+		.then((response: GetNotesByClaimResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;
