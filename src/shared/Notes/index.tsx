@@ -1,34 +1,38 @@
-// getNotesByClaim
+import { FunctionComponent, ReactElement, useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 
-import React, { FunctionComponent, ReactElement, useEffect, useState } from "react";
-import { getNotesByClaim } from "../../utils/api/claims";
+// Components
 import NotesAndActivities from "../NotesActivityTile";
-import { useNavigate, useParams } from "react-router-dom";
+import NoteInput from "./AddNotesInput";
+
+// Protos
+import { NoteTypeName } from "../../utils/api/protos/messages/claims.message_pb";
 
 // Providers
 import { useClaimDetails } from "../../context-providers/claims-details-provider";
-import NoteInput from "./AddNotesInput";
+import useClaimsToast from "../../hooks/useToast";
 
 const NoteDetails: FunctionComponent = (): ReactElement => {
 	const { id } = useParams();
 
-	const { isLoading, notes, handleFetchNotes } = useClaimDetails();
+	const { notes, handleFetchNotes, handleCreateNote, handleFetchActivities } = useClaimDetails();
 	const [newNote, setNewNote] = useState<string>("");
-	const [noteType, setNoteType] = useState<string>("General");
+	const [noteType, setNoteType] = useState<NoteTypeName>(NoteTypeName.NOTE_TYPE_GENERAL);
+	const toast = useClaimsToast();
 
 	useEffect(() => {
 		handleFetchNotes(id);
 	}, [id]); // Add claimId as dependency
 
-	// Handle adding a new note
-	const handleAddNote = () => {
-		//TODO IMPLEMENT
-	};
-
-	// Format timestamp to readable date
-	const formatTimestamp = (timestamp: number) => {
-		const date = new Date(timestamp * 1000);
-		return date.toLocaleString();
+	// Handle adding a new note and refetching activities
+	const handleAddNote = async () => {
+		try {
+			await handleCreateNote(id, newNote, noteType).finally(() => handleFetchActivities());
+			setNewNote("");
+		} catch (e) {
+			console.log(e);
+			toast("Error", "Unable to create Note", "error");
+		}
 	};
 
 	return (
@@ -36,13 +40,13 @@ const NoteDetails: FunctionComponent = (): ReactElement => {
 			{/* Input Section */}
 			<div style={{ marginBottom: "24px" }}>
 				{/* Input Section */}
-				{/* <NoteInput
+				<NoteInput
 					noteType={noteType}
 					setNoteType={setNoteType}
 					newNote={newNote}
 					setNewNote={setNewNote}
 					handleAddNote={handleAddNote}
-				/> */}
+				/>
 			</div>
 
 			{/* Notes List */}

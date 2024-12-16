@@ -44,7 +44,7 @@ const NotesAndActivities: FunctionComponent<NotesAndActivitiesProps> = ({ data, 
 
 						{/* Message */}
 						{item.message && (
-							<Text fontSize="1rem" textAlign="left">
+							<Text fontSize="1rem" textAlign="left" whiteSpace="pre-line">
 								{item.message}
 							</Text>
 						)}

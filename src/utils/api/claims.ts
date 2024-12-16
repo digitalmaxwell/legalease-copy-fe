@@ -57,7 +57,10 @@ import {
 	UpsertClaimRequest,
 	UpsertClaimResponse,
 	GetNotesByClaimRequest,
-	GetNotesByClaimResponse
+	GetNotesByClaimResponse,
+	CreateNoteRequest,
+	CreateNoteResponse,
+	NoteTypeName
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -494,6 +497,28 @@ export const getNotesByClaim = async (claimId: number): Promise<GetNotesByClaimR
 	return client
 		.getNotesByClaim(request, {})
 		.then((response: GetNotesByClaimResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const createNote = async (
+	claimId: number,
+	note: string,
+	noteTypeName: NoteTypeName
+): Promise<CreateNoteResponse> => {
+	const token: string = getApiToken();
+
+	const request: CreateNoteRequest = new CreateNoteRequest();
+	request.setClaimId(claimId);
+	request.setNoteType(noteTypeName);
+	request.setNote(note);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.createNote(request, {})
+		.then((response: CreateNoteResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

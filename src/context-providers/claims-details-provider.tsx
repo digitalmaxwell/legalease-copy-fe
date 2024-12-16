@@ -12,6 +12,7 @@ import {
 	ClaimPerson,
 	ClaimsCancelResponse,
 	ClaimsDenyResponse,
+	NoteTypeName,
 	UncancelClaimResponse
 } from "../utils/api/protos/messages/claims.message_pb";
 
@@ -27,6 +28,7 @@ import {
 	getAnalystList,
 	getClaim,
 	getNotesByClaim,
+	createNote,
 	postApproveClaim,
 	postCancelClaim,
 	postDenyClaim,
@@ -55,6 +57,7 @@ interface ClaimDetailsContextType {
 	handleAssignAnalyst: (analystId: number) => Promise<void>;
 	handleUpdateChecklistStatus: (checklistStatus: ChecklistStatus) => Promise<void>;
 	handleFetchNotes: (claimId: any) => Promise<void>;
+	handleCreateNote: (claimId: any, note: string, noteTypeName: NoteTypeName) => Promise<void>;
 }
 
 interface ClaimDetailsProviderProps {
@@ -222,6 +225,34 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			setNotes(notesArray ?? []);
 		} catch (error) {
 			console.error("Error fetching notes:", error);
+		}
+	};
+
+	const handleCreateNote = async (claimId: any, note: string, noteTypeName: NoteTypeName) => {
+		try {
+			const response = await createNote(claimId, note, noteTypeName);
+			const newNote = response.getNote();
+			if (newNote) {
+				const newNoteDisplay = {
+					id: newNote.getId(),
+					claimId: newNote.getClaimId(),
+					userId: newNote.getUserId(),
+					userName: newNote.getUserName(),
+					userRole: newNote.getUserRole(),
+					type: {
+						noteType: newNote.getNoteType()?.getName(),
+						label: newNote.getNoteType()?.getLabel(),
+						color: newNote.getNoteType()?.getColor()
+					},
+					message: newNote.getNote(),
+					createdAt: newNote.getCreatedAt()
+				};
+
+				// Add new note to the front of the notes list
+				setNotes([newNoteDisplay, ...notes]);
+			}
+		} catch (error) {
+			console.error("Error creating note:", error);
 		}
 	};
 
@@ -413,7 +444,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleFetchActivities,
 				handleAssignAnalyst,
 				handleUpdateChecklistStatus,
-				handleFetchNotes
+				handleFetchNotes,
+				handleCreateNote
 			}}>
 			{children}
 		</ClaimDetailsContext.Provider>
