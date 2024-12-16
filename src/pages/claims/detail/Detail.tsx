@@ -247,7 +247,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												borderRadius="3px">
 												{claim.status}
 											</MenuButton>
-											<MenuList zIndex="1000">{getMenuList()}</MenuList>
+											<MenuList>{getMenuList()}</MenuList>
 										</Menu>
 									</Box>
 									<Select

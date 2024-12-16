@@ -49,14 +49,7 @@ export default function ActivityPane() {
 	}, [activities, appliedFilterRole, appliedFilterActivityType]);
 
 	return (
-		<VStack
-			height="100%"
-			minW="340px"
-			bg="white"
-			gap="0"
-			display={"flex"}
-			boxShadow="2px 5px 7px 3px rgb(0 0 0 / 5%)"
-			zIndex="1">
+		<VStack height="100%" minW="340px" bg="white" gap="0" display={"flex"} boxShadow="2px 5px 7px 3px rgb(0 0 0 / 5%)">
 			<HStack width="100%" gap="0" py="5px" pl="3" pr="1" backgroundColor="#818181">
 				<Heading width="100%" size="sm" color="white" textAlign="left">
 					Activity
