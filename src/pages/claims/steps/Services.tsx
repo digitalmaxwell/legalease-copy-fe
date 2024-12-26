@@ -188,8 +188,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 				setWorkingCopy(workingCopyClone);
 			}
-			await handleClaimUpdate(workingCopyClone);
-			handleStepClick(currentStep + 1);
+			let isSuccess = await handleClaimUpdate(workingCopyClone);
+			if (isSuccess) handleStepClick(currentStep + 1);
 		} catch (e) {
 			console.log("error in next click", e);
 		}

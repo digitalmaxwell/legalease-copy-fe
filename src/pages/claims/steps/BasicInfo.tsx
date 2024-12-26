@@ -198,9 +198,9 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					workingCopy.finalDateOfService
 				);
 				handleSetLgPolicyId(result.getLgPolicyId());
-				await handleClaimUpdate(workingCopy);
+				let isSuccess = await handleClaimUpdate(workingCopy);
 				setIsLoadingPolicy(false);
-				handleStepClick(currentStep + 1);
+				if (isSuccess) handleStepClick(currentStep + 1);
 			} catch (err) {
 				const rpcErr: RpcError = err as RpcError;
 				toast("Error", rpcErr.message, "error");

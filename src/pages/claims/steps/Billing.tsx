@@ -124,8 +124,8 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			}
 		});
 
-		await handleClaimUpdate(workingCopyClone);
-		handleStepClick(currentStep + 1);
+		let isSuccess = await handleClaimUpdate(workingCopyClone);
+		if (isSuccess) handleStepClick(currentStep + 1);
 	};
 
 	const onDeleteRow = (serviceId: number, chargeIndex: number) => {

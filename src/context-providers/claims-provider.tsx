@@ -30,7 +30,7 @@ interface ClaimContextType {
 	setIsLoading: (loading: boolean) => void;
 	setLgPolicyId: (policyId: number) => void;
 	handleFetchClaim: (claimId: number) => Promise<void>;
-	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
+	handleClaimUpsert: (updatedClaim: Claim) => Promise<boolean>;
 	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
 	handleSubmitClaim: () => Promise<void>;
 	handleServiceDelete: (claimId: number, serviceId: number) => Promise<void>;
@@ -151,8 +151,10 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 			const response = await upsertClaim(updatedClaim);
 			const responseClaim = response.getClaim();
 			if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
+			return true;
 		} catch (error) {
 			handleError(error as RpcError, "Failed to update claim", "Error upserting claim");
+			return false;
 		} finally {
 			setIsLoading(false);
 		}
