@@ -403,9 +403,10 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												fontSize="1rem"
 												maxW="100px"
 												minW="80px"
-												value={formatMoney(charge.discountedRate ?? "")}
-												onDecimalChange={(v) => onNetworkChange(service.serviceId!, chargeIndex, v)}
+												value={formatMoney(charge.discountedRate ?? "70")}
+												// onDecimalChange={(v) => onNetworkChange(service.serviceId!, chargeIndex, v)}
 												precision={2}
+												isDisabled={true}
 											/>
 										</Td>
 										<Td style={styles.tableBodyCell}>
