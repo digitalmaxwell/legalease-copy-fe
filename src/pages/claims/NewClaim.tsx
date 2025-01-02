@@ -31,7 +31,8 @@ import Services from "./steps/Services";
 import { useClaim } from "../../context-providers/claims-provider";
 
 // Styles
-import { SpecialStep, StepInfoDescription, StepInfoTitle, StepInfoWrapper, StepPage } from "./NewClaim.styles";
+import { Page } from "../../shared/layout/index.styles";
+import { SpecialStep, StepInfoDescription, StepInfoTitle, StepInfoWrapper } from "./NewClaim.styles";
 
 /**
  * Defined Steps mapper for the Chakra Stepper
@@ -93,7 +94,7 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 			<LayoutWrapper>
 				<Box width="100%" height="100%">
 					<Box mx={8}>
-						<StepPage>
+						<Page>
 							<HStack borderBottom="2px solid" borderColor="chakra-border-color" pb="3">
 								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate(state?.from ?? "/claims")}>
 									Back
@@ -170,7 +171,7 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 									</Box>
 								</Box>
 							</Box>
-						</StepPage>
+						</Page>
 					</Box>
 				</Box>
 			</LayoutWrapper>

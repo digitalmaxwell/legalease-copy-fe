@@ -1,6 +1,7 @@
 import { Button, Flex, Grid, HStack, Heading, Tooltip, VStack } from "@chakra-ui/react";
-import { HiBriefcase, HiChevronDoubleLeft, HiChevronDoubleRight, HiHome } from "react-icons/hi";
 import { FunctionComponent, ReactElement } from "react";
+import { FaMoneyCheckAlt } from "react-icons/fa";
+import { HiBriefcase, HiChevronDoubleLeft, HiChevronDoubleRight, HiHome } from "react-icons/hi";
 
 // Components
 import NavItem from "./NavItem";
@@ -45,8 +46,20 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 							</HStack>
 						</Button>
 					</Tooltip>
-					<NavItem label="Home" icon={<HiHome fontSize="25px" />} path={"/"} sidebarOpen={sidebarOpen} firstElement />
+					<NavItem
+						label="Home"
+						icon={<HiHome fontSize="25px" />}
+						path={"/index"}
+						sidebarOpen={sidebarOpen}
+						firstElement
+					/>
 					<NavItem label="Claims" icon={<HiBriefcase fontSize="25px" />} path={"/claims"} sidebarOpen={sidebarOpen} />
+					<NavItem
+						label="Payments"
+						icon={<FaMoneyCheckAlt fontSize="25px" />}
+						path={"/payments"}
+						sidebarOpen={sidebarOpen}
+					/>
 				</Flex>
 			</Grid>
 		</VStack>

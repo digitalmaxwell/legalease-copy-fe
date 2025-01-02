@@ -29,12 +29,12 @@ import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 import CustomModal from "../../../shared/Modals/CustomModal";
+import Notes from "../../../shared/Notes";
 import SectionHeader from "../../../shared/SectionHeader";
 import LayoutWrapper from "../../../shared/layout";
-import { StepPage } from "../NewClaim.styles";
+import { Page } from "../../../shared/layout/index.styles";
 import ActivityPane from "./ActivityPane";
 import Checklist from "./Checklist";
-import Notes from "../../../shared/Notes";
 
 // Providers
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
@@ -222,7 +222,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 				{isDenyClaimModalOpen && getDenyClaimModal()}
 				<Box width="100%" height="100%" overflow="auto">
 					<Box mx={8}>
-						<StepPage>
+						<Page>
 							{/* Header Section */}
 							<HStack alignItems="center" width="99%" margin="0 auto">
 								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/claims")} mr="80px">
@@ -396,7 +396,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 									</TabPanel>
 								</TabPanels>
 							</Tabs>
-						</StepPage>
+						</Page>
 					</Box>
 				</Box>
 				<ActivityPane />

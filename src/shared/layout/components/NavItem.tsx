@@ -1,6 +1,6 @@
 import { Button, Flex, Heading, HStack, Tooltip } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
 interface NavItemProps {
 	label: string;
@@ -16,6 +16,15 @@ interface NavItemProps {
 const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactElement => {
 	// Props
 	const { label, icon, path, sidebarOpen, firstElement } = props;
+	const location = useLocation();
+
+	const isInnerActiveTab = () => {
+		const { pathname } = location;
+		const currentPath = path.replace("/", "").split("/")[0];
+		const innerPath = pathname.replace("/", "").split("/")[0];
+		const isActive = innerPath !== "" && currentPath !== "" && currentPath.includes(innerPath);
+		return isActive;
+	};
 
 	return (
 		<Tooltip hasArrow label={label} bg="gray.200" w="100%" color="black" isDisabled={sidebarOpen}>
@@ -23,7 +32,7 @@ const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactEle
 				<NavLink
 					to={path}
 					style={({ isActive }) => ({
-						color: isActive ? "#dd6b20" : "#606060",
+						color: isActive || isInnerActiveTab() ? "#dd6b20" : "#606060",
 						width: "100%",
 						padding: "10px 15px"
 					})}>
