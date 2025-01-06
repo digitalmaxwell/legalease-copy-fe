@@ -259,9 +259,11 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 										fontSize="sm"
 										fontWeight={500}
 										onChange={(event) => handleAssignAnalyst(+event.target.value)}
-										value={claim.assignedAnalyst.getId().toString() ?? ""}>
-										{claim.assignedAnalyst == null && (
-											<option key={""} value={"None"} disabled>
+										value={
+											Object.keys(claim.assignedAnalyst).length ? claim.assignedAnalyst.getId().toString() ?? "" : ""
+										}>
+										{(claim.assignedAnalyst == null || Object.keys(claim.assignedAnalyst).length === 0) && (
+											<option key={""} value={"None"} selected>
 												None
 											</option>
 										)}
@@ -270,7 +272,10 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												<option
 													key={key.getId()}
 													value={key.getId()}
-													disabled={key.getId() === claim.assignedAnalyst.getId()}>
+													disabled={
+														Object.keys(claim.assignedAnalyst).length > 0 &&
+														key.getId() === claim.assignedAnalyst?.getId()
+													}>
 													{key.getName()}
 												</option>
 											))}
