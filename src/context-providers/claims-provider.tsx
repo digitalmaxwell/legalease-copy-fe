@@ -182,7 +182,15 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				await postAssociateDocs(newClaim.claimId, bytes, newFile, category);
 				await handleFetchClaim(newClaim.claimId);
 			} catch (error) {
-				handleError(error as RpcError, "Failed to associate document", "Error associating document");
+				if ((error as RpcError)?.code === StatusCode.ALREADY_EXISTS) {
+					handleError(
+						error as RpcError,
+						"A document has already been uploaded with that same name",
+						"Error associating document"
+					);
+				} else {
+					handleError(error as RpcError, "Failed to associate document", "Error associating document");
+				}
 			} finally {
 				setIsLoading(false);
 			}
