@@ -1,27 +1,30 @@
-import { FunctionComponent, ReactElement, useEffect, useState } from "react";
-import { DocumentCategory, EnvKeys, footerStyles } from "../../../utils/consts";
 import { Box, VStack } from "@chakra-ui/react";
+import { FunctionComponent, ReactElement, useEffect, useState } from "react";
+import { generatePath, useNavigate } from "react-router-dom";
+
+// Components
+import { RouterPathMapping } from "../../../Router";
+import SectionHeader from "../../../shared/DataCardHeader";
+import DataCardDisplay from "../../../shared/DataDisplay";
+import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
+import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
-import DataCardDisplay from "../../../shared/DataDisplay";
-import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
-import SectionHeader from "../../../shared/DataCardHeader";
-import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
+
+// Context
+import { useClaim } from "../../../context-providers/claims-provider";
+import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
+
+// Hooks
+import useClaimsToast from "../../../hooks/useToast";
+
+// Utils
+import { DocumentCategory, EnvKeys, footerStyles } from "../../../utils/consts";
 import {
 	categorizeDocuments,
 	createExternalLinkFromEnv,
 	transformClaimToDisplayStatementData
 } from "../../../utils/helpers";
-
-// Context
-import { useClaim } from "../../../context-providers/claims-provider";
-import { Case, GetCaseResponse } from "../../../utils/api/protos/messages/cases.message_pb";
-import { getCase } from "../../../utils/api/cases";
-import { RpcError } from "grpc-web";
-import useClaimsToast from "../../../hooks/useToast";
-import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
-import { useNavigate, generatePath } from "react-router-dom";
-import { RouterPathMapping } from "../../../Router";
 
 interface ConfirmationProps {
 	/**
@@ -35,36 +38,14 @@ interface ConfirmationProps {
 
 const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationProps): ReactElement => {
 	const { handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
-	const [isLoading, setIsLoading] = useState<boolean>(false);
-	const [foundCase, setFoundCase] = useState<Case | undefined>();
-	const { newClaim } = useClaim();
+	const { claim, claimCase, handleFetchCase } = useClaim();
 	const toast = useClaimsToast();
 	const navigate = useNavigate();
-
-	const handleFetchCase = async (caseId: number): Promise<void> => {
-		setIsLoading(true);
-
-		return getCase(caseId)
-			.then((response: GetCaseResponse) => {
-				const foundCase: Case | undefined = response.getCase();
-				if (foundCase) setFoundCase(foundCase);
-				else toast("Error", "Unable to fetch Case associated to this Claim", "error");
-			})
-			.catch((err: RpcError) => {
-				console.error(err);
-				toast("Error", (err as RpcError).message, "error");
-
-				return undefined;
-			})
-			.finally(() => {
-				setIsLoading(false);
-			});
-	};
 
 	const handleSubmitting = async (): Promise<void> => {
 		handleClaimSubmit().then(() => {
 			toast("Success", "Successfully submitted!", "success");
-			const claimsDetail = generatePath(RouterPathMapping.ClaimsDetail, { id: newClaim.claimId?.toString() ?? null });
+			const claimsDetail = generatePath(RouterPathMapping.ClaimsDetail, { id: claim.claimId?.toString() ?? null });
 			navigate(claimsDetail);
 		});
 	};
@@ -74,16 +55,13 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 		return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
 	};
 
-	const categorizedDocs = categorizeDocuments(newClaim.documents);
+	const categorizedDocs = categorizeDocuments(claim.documents);
 
 	useEffect(() => {
-		if (!foundCase && newClaim && newClaim.caseId) {
-			setIsLoading(true);
-			handleFetchCase(newClaim.caseId);
+		if (!claimCase && claim && claim.caseId) {
+			handleFetchCase(claim.caseId);
 		}
-	}, [foundCase, newClaim]);
-
-	if (isLoading) return <LoadingSpinner />;
+	}, [claimCase, claim]);
 
 	return (
 		<>
@@ -95,37 +73,37 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 						data={[
 							{
 								title: "Attorney",
-								value: `${newClaim.atty?.getName()} #${newClaim.atty?.getId()}`,
+								value: `${claim.atty?.getName()} #${claim.atty?.getId()}`,
 								isurl: true,
-								url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, newClaim.atty?.getId() || "")
+								url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim.atty?.getId() || "")
 							},
 							{
 								title: "Member",
-								value: `${newClaim.member?.getName()} #${newClaim.member?.getId()}`,
+								value: `${claim.member?.getName()} #${claim.member?.getId()}`,
 								isurl: true,
-								url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, newClaim.member?.getId() || "")
+								url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim.member?.getId() || "")
 							},
 							{
 								title: "PASS Case",
-								value: `#${foundCase?.getCaseid()}`,
+								value: `#${claimCase?.getCaseid()}`,
 								isurl: true,
-								url: createExternalLinkFromEnv(EnvKeys.PassUrl, foundCase?.getCaseid() || "")
+								url: createExternalLinkFromEnv(EnvKeys.PassUrl, claimCase?.getCaseid() || "")
 							},
 							{
 								title: "LAMP Case",
-								value: `#${foundCase?.getLampcaseid()}`,
+								value: `#${claimCase?.getLampcaseid()}`,
 								isurl: true,
-								url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, foundCase?.getLampcaseid() || "")
+								url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
 							},
-							{ title: "Date of Initial Consultation", value: dateFormatted(newClaim.dateOfInitialConsultation) },
-							{ title: "Final Date of Service", value: dateFormatted(newClaim.finalDateOfService) }
+							{ title: "Date of Initial Consultation", value: dateFormatted(claim.dateOfInitialConsultation) },
+							{ title: "Final Date of Service", value: dateFormatted(claim.finalDateOfService) }
 						]}
 					/>
 				</Box>
 
 				<Box width="100%">
 					<SectionHeader title="Services & Billing" onEdit={() => handleEditStep(1)} />
-					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(newClaim)} />
+					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(claim)} />
 				</Box>
 
 				<Box width="100%" mb={5}>

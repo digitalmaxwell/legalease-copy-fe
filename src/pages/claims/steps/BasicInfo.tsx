@@ -49,18 +49,17 @@ enum DatePickerIdentifier {
  */
 const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): ReactElement => {
 	const { handleStepClick, currentStep } = props;
-	const { newClaim: claimsData, setLgPolicyId: handleSetLgPolicyId, handleClaimUpsert: handleClaimUpdate } = useClaim();
+	const { claim, localClaim, setLocalClaim, setLgPolicyId, handleClaimUpsert, handleFetchCase } = useClaim();
 
 	// Refs
 	const firstRender = useRef(true);
 
 	// State
-	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
 	const [dateOfInitialConsultation, setDateOfInitialConsultation] = useState<string>(
-		claimsData.dateOfInitialConsultation.toISOString().split("T")[0]
+		claim.dateOfInitialConsultation.toISOString().split("T")[0]
 	);
 	const [finalDateOfService, setFinalDateOfService] = useState<string>(
-		claimsData.finalDateOfService.toISOString().split("T")[0]
+		claim.finalDateOfService.toISOString().split("T")[0]
 	);
 	const [isLoadingPolicy, setIsLoadingPolicy] = useState(false);
 
@@ -71,11 +70,11 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	const [caseSearchTerm, setCaseSearchTerm] = useState<string>("");
 	const [isCaseSearchLoading, setIsCaseSearchLoading] = useState<boolean>(false);
 	// Provider State
-	const [providerSelectOptions, setproviderSelectOptions] = useState<Array<GroupSelectOption>>([]);
-	const [providerSearchResults, setproviderSearchResults] = useState<Array<Provider>>([]);
-	const [selectedproviderOption, setSelectedproviderOption] = useState<ChakraSelectOption>();
-	const [providerSearchTerm, setproviderSearchTerm] = useState<string>("");
-	const [isproviderSearchLoading, setIsproviderSearchLoading] = useState<boolean>(false);
+	const [providerSelectOptions, setProviderSelectOptions] = useState<Array<GroupSelectOption>>([]);
+	const [providerSearchResults, setProviderSearchResults] = useState<Array<Provider>>([]);
+	const [selectedProviderOption, setSelectedProviderOption] = useState<ChakraSelectOption>();
+	const [providerSearchTerm, setProviderSearchTerm] = useState<string>("");
+	const [isProviderSearchLoading, setIsProviderSearchLoading] = useState<boolean>(false);
 
 	// Hooks
 	const toast = useClaimsToast();
@@ -106,10 +105,10 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 */
 	const isNextDisabled = (): boolean => {
 		return (
-			!workingCopy.atty ||
-			!workingCopy.member ||
-			isEmpty(workingCopy.finalDateOfService.toString()) ||
-			isEmpty(workingCopy.dateOfInitialConsultation.toString())
+			!localClaim.atty ||
+			!localClaim.member ||
+			isEmpty(localClaim.finalDateOfService.toString()) ||
+			isEmpty(localClaim.dateOfInitialConsultation.toString())
 		);
 	};
 
@@ -183,22 +182,22 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			});
 		}
 
-		setproviderSelectOptions(selectOptionList);
+		setProviderSelectOptions(selectOptionList);
 	};
 
 	const handleNextClick = async () => {
 		// Should be non-null by next button disable logic
-		if (workingCopy?.member) {
+		if (localClaim?.member) {
 			// Load the member's policy and save policy id, otherwise show an error
 			setIsLoadingPolicy(true);
 			try {
 				const result = await getPolicyIdByMemberId(
-					workingCopy.member.getId(),
-					workingCopy.dateOfInitialConsultation,
-					workingCopy.finalDateOfService
+					localClaim.member.getId(),
+					localClaim.dateOfInitialConsultation,
+					localClaim.finalDateOfService
 				);
-				handleSetLgPolicyId(result.getLgPolicyId());
-				let isSuccess = await handleClaimUpdate(workingCopy);
+				setLgPolicyId(result.getLgPolicyId());
+				let isSuccess = await handleClaimUpsert(localClaim);
 				setIsLoadingPolicy(false);
 				if (isSuccess) handleStepClick(currentStep + 1);
 			} catch (err) {
@@ -221,15 +220,15 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 				console.log(`Attempting to parse date for unknown property: ${propName}`);
 			}
 
-			let workingCopyClone: Claim = cloneDeep(workingCopy);
+			let workingCopyClone: Claim = cloneDeep(localClaim);
 			workingCopyClone = set(workingCopyClone, propName, adjustDatePickerOffset(newDate));
-			setWorkingCopy(workingCopyClone);
+			setLocalClaim(workingCopyClone);
 		} catch (err) {
 			console.error(err);
 			toast("Error", "date parsing failed", "error");
 
-			setDateOfInitialConsultation(workingCopy.dateOfInitialConsultation.toISOString().split("T")[0]);
-			setFinalDateOfService(workingCopy.finalDateOfService.toISOString().split("T")[0]);
+			setDateOfInitialConsultation(localClaim.dateOfInitialConsultation.toISOString().split("T")[0]);
+			setFinalDateOfService(localClaim.finalDateOfService.toISOString().split("T")[0]);
 		}
 	};
 
@@ -239,7 +238,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 */
 	const handleCaseSearch = async (term: string): Promise<void> => {
 		setIsCaseSearchLoading(true);
-		await searchMatchedCases(term, workingCopy.atty?.getId())
+		await searchMatchedCases(term, localClaim.atty?.getId())
 			.then((response: CaseSearchResponse) => {
 				const caseList: Array<Case> = response.getCasesList();
 				// Process the Select list
@@ -255,24 +254,12 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			});
 	};
 
-	const handleFetchCase = async (caseId: number): Promise<Case | undefined> => {
+	const handleFetchClaimCase = async (caseId: number): Promise<Case | undefined> => {
 		setIsCaseSearchLoading(true);
 
-		return getCase(caseId)
-			.then((response: GetCaseResponse) => {
-				const foundCase: Case | undefined = response.getCase();
-
-				return foundCase;
-			})
-			.catch((err: RpcError) => {
-				console.error(err);
-				toast("Error", (err as RpcError).message, "error");
-
-				return undefined;
-			})
-			.finally(() => {
-				setIsCaseSearchLoading(false);
-			});
+		return handleFetchCase(caseId).finally(() => {
+			setIsCaseSearchLoading(false);
+		});
 	};
 
 	/**
@@ -280,23 +267,23 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 * @param term Search term with which the User is searching
 	 */
 	const handleProviderSearch = async (term: string): Promise<void> => {
-		setIsproviderSearchLoading(true);
+		setIsProviderSearchLoading(true);
 		await searchProviders(term)
 			.then((response: ProvidersSearchResponse) => {
 				const providerList: Array<Provider> = response.getProvidersList();
 				processProvidersForSelect(providerList);
-				setproviderSearchResults(providerList);
+				setProviderSearchResults(providerList);
 			})
 			.catch((err) => {
 				toast("Error", err.message, "error");
 			})
 			.finally(() => {
-				setIsproviderSearchLoading(false);
+				setIsProviderSearchLoading(false);
 			});
 	};
 
 	const handleFetchProvider = async (providerId: number): Promise<Provider | undefined> => {
-		setIsproviderSearchLoading(true);
+		setIsProviderSearchLoading(true);
 
 		return getProvider(providerId)
 			.then((response: ProvidersGetResponse) => {
@@ -317,7 +304,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 				return undefined;
 			})
 			.finally(() => {
-				setIsproviderSearchLoading(false);
+				setIsProviderSearchLoading(false);
 			});
 	};
 
@@ -325,17 +312,17 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 		const foundAttorney: Provider | undefined = await handleFetchProvider(attyId);
 		if (foundAttorney) {
 			processProvidersForSelect([foundAttorney]);
-			setproviderSearchResults([foundAttorney]);
+			setProviderSearchResults([foundAttorney]);
 			const selectedProvider: ChakraSelectOption = {
 				label: formatProviderDisplay(foundAttorney),
 				value: foundAttorney.getAttyid().toString()
 			};
-			setSelectedproviderOption(selectedProvider);
+			setSelectedProviderOption(selectedProvider);
 		}
 	};
 
 	const handleFetchCaseAndEffects = async (caseId: number): Promise<void> => {
-		const foundCase: Case | undefined = await handleFetchCase(caseId);
+		const foundCase: Case | undefined = await handleFetchClaimCase(caseId);
 		if (foundCase) {
 			processCasesForSelect([foundCase]);
 			setCaseSearchResults([foundCase]);
@@ -345,7 +332,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			};
 			setSelectedCaseOption(selectedCase);
 
-			const claimAttyId: number | undefined = workingCopy.atty?.getId();
+			const claimAttyId: number | undefined = localClaim.atty?.getId();
 
 			if (claimAttyId) await handleFetchProviderAndEffects(claimAttyId);
 			else console.log("Somehow processed a Claim with no Provider!");
@@ -358,7 +345,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 * @param propertyName Which element is this relevant to?
 	 */
 	const handleMultiChange = async (event: MultiValue<ChakraSelectOption>, propertyName: string): Promise<void> => {
-		const workingCopyClone: Claim = cloneDeep(workingCopy);
+		const workingCopyClone: Claim = cloneDeep(localClaim);
 		if (propertyName.toLowerCase() === "caseid") {
 			// Check if the event is null
 			// This happens when an option is removed
@@ -416,15 +403,15 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 						label: formatProviderDisplay(foundProviders[0]),
 						value: foundProviders[0].getAttyid().toString()
 					};
-					setSelectedproviderOption(selectedProvider);
+					setSelectedProviderOption(selectedProvider);
 				}
 			} else {
-				setSelectedproviderOption(undefined);
+				setSelectedProviderOption(undefined);
 				workingCopyClone.atty = undefined;
 			}
 		}
 
-		setWorkingCopy(workingCopyClone);
+		setLocalClaim(workingCopyClone);
 		setCaseSelectOptions([]);
 	};
 
@@ -439,9 +426,9 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	}, [providerSearchTerm]);
 
 	useEffect(() => {
-		if (workingCopy.claimId) {
-			if (workingCopy.caseId) handleFetchCaseAndEffects(workingCopy.caseId);
-			else if (workingCopy.atty) handleFetchProviderAndEffects(workingCopy.atty.getId());
+		if (localClaim.claimId) {
+			if (localClaim.caseId) handleFetchCaseAndEffects(localClaim.caseId);
+			else if (localClaim.atty) handleFetchProviderAndEffects(localClaim.atty.getId());
 		}
 	}, []);
 
@@ -453,15 +440,15 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					isDeleteable={true}
 					isEdit={true}
 					selectedOptions={
-						selectedproviderOption != null
-							? [{ label: selectedproviderOption?.label ?? "", value: selectedproviderOption?.value ?? "" }]
+						selectedProviderOption != null
+							? [{ label: selectedProviderOption?.label ?? "", value: selectedProviderOption?.value ?? "" }]
 							: []
 					}
-					isLoading={isproviderSearchLoading}
+					isLoading={isProviderSearchLoading}
 					options={providerSelectOptions}
-					displayValue={workingCopy?.atty?.getName() ?? ""}
+					displayValue={localClaim?.atty?.getName() ?? ""}
 					onMultiChange={(event) => handleMultiChange(event, "attyId")}
-					onTextChange={(event) => setproviderSearchTerm(event.target.value)}
+					onTextChange={(event) => setProviderSearchTerm(event.target.value)}
 					allowNew={false}
 					isDisabled={false}
 					placeholder=""
@@ -479,7 +466,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					}
 					isLoading={isCaseSearchLoading}
 					options={caseSelectOptions}
-					displayValue={workingCopy?.caseId ?? ""}
+					displayValue={localClaim?.caseId ?? ""}
 					onMultiChange={(event) => handleMultiChange(event, "caseId")}
 					onTextChange={(event) => setCaseSearchTerm(event.target.value)}
 					allowNew={false}

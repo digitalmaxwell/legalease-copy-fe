@@ -1,35 +1,45 @@
-import React, { createContext, useContext, useState, useRef, useEffect } from "react";
 import { RpcError, StatusCode } from "grpc-web";
-import { Claim, LegalBenefit } from "../utils/types";
+import { cloneDeep } from "lodash";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+
+// Hooks
 import useClaimsToast from "../hooks/useToast";
+
+// Protos
+import {
+	LegalBenefit as BffLegalBenefit,
+	GetLegalBenefitByIdResponse
+} from "../utils/api/protos/messages/benefits.message_pb";
+import { DocumentCategory } from "../utils/api/protos/messages/claims.message_pb";
+
+// Utils
+import { getLegalBenefitById, listLegalBenefits } from "../utils/api/benefits";
+import { deleteService, getClaim, postAssociateDocs, postSubmitClaim, upsertClaim } from "../utils/api/claims";
+import { getPolicyIdByMemberId } from "../utils/api/members";
 import {
 	convertBffClaimToLocalClaim,
 	convertBffLegalBenefitToLocalLegalBenefit,
 	initEmptyClaim
 } from "../utils/helpers";
-import { getClaim, upsertClaim, postAssociateDocs, deleteService, postSubmitClaim } from "../utils/api/claims";
-import { cloneDeep, merge } from "lodash";
-import {
-	LegalBenefit as BffLegalBenefit,
-	GetLegalBenefitByIdResponse
-} from "../utils/api/protos/messages/benefits.message_pb";
-
-// Protos
-import {
-	Claim as BffClaim,
-	DocumentCategory,
-	UpsertClaimResponse
-} from "../utils/api/protos/messages/claims.message_pb";
-import { getLegalBenefitById } from "../utils/api/benefits";
+import { Claim, LegalBenefit } from "../utils/types";
+import { getCase } from "../utils/api/cases";
+import { Case } from "../utils/api/protos/messages/cases.message_pb";
 
 interface ClaimContextType {
-	newClaim: Claim;
+	/** The current claim saved to the server, other than initial value */
+	claim: Claim;
+	/** The local working copy of the claim that will be submitted to the server */
+	localClaim: Claim;
 	benefits: LegalBenefit[];
+	benefitsList: BffLegalBenefit[];
 	isLoading: boolean;
 	lgPolicyId?: number;
+	claimCase: Case | undefined;
 	setIsLoading: (loading: boolean) => void;
 	setLgPolicyId: (policyId: number) => void;
-	handleFetchClaim: (claimId: number) => Promise<void>;
+	setLocalClaim: (claim: Claim) => void;
+	handleFetchClaim: (claimId: number) => Promise<Claim | undefined>;
+	handleFetchCase: (caseId: number) => Promise<Case | undefined>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<boolean>;
 	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
 	handleSubmitClaim: () => Promise<void>;
@@ -43,13 +53,14 @@ interface ClaimProviderProps {
 const ClaimContext = createContext<ClaimContextType | undefined>(undefined);
 
 export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
-	const [newClaim, setNewClaim] = useState<Claim>(initEmptyClaim());
+	const [claim, setClaim] = useState<Claim>(initEmptyClaim());
+	const [localClaim, setLocalClaim] = useState<Claim>(claim);
+	const [claimCase, setClaimCase] = useState<Case | undefined>();
 	const [benefits, setBenefits] = useState<LegalBenefit[]>([]);
+	const [benefitsList, setBenefitsList] = useState<BffLegalBenefit[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [lgPolicyId, setLgPolicyId] = useState<number>();
-	const [activeStep, setActiveStep] = useState<number>(0);
 	const toast = useClaimsToast();
-	const isFirstPass = useRef(true);
 
 	/**
 	 * A function to handle claim errors
@@ -92,13 +103,13 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
-	// when `newClaim` changes, if we have services; load legalBenefits.
+	/** When `claim` changes, if we have services; load legalBenefits */
 	useEffect(() => {
 		async function updateBenefits() {
-			if (newClaim.claimId && newClaim.claimServices.length > 0) {
+			if (claim.claimId && claim.claimServices.length > 0) {
 				const workingBenefits = cloneDeep(benefits);
 				const newBenefits: LegalBenefit[] = [];
-				for (const svc of newClaim.claimServices) {
+				for (const svc of claim.claimServices) {
 					// check if we have benefit, if not -- load
 					const svcBenefit: LegalBenefit | undefined = workingBenefits.find(
 						(benefitItem: LegalBenefit) => benefitItem.id === svc.legalBenefitId
@@ -129,7 +140,15 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 
 		updateBenefits();
-	}, [newClaim]);
+
+		// Fetch policy and benefits if possible
+		if (claim && claim.member && !lgPolicyId) {
+			handleFetchPolicyId(claim);
+		}
+		if (lgPolicyId && !benefitsList.length) {
+			handleFetchBenefitsList(lgPolicyId);
+		}
+	}, [claim]);
 
 	// Define the methods as functions within the provider
 	const handleFetchClaim = async (claimId: number) => {
@@ -137,9 +156,50 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		try {
 			const result = await getClaim(claimId);
 			const responseClaim = result.getClaim();
-			if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
+
+			if (responseClaim) {
+				const submittedClaim = convertBffClaimToLocalClaim(responseClaim);
+				setClaim(submittedClaim);
+				setLocalClaim(submittedClaim);
+				return submittedClaim;
+			}
 		} catch (error) {
 			handleError(error as RpcError, "There was a problem processing the Claim", "Error fetching claim");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleFetchPolicyId = async (claim: Claim) => {
+		setIsLoading(true);
+		try {
+			if (claim.member) {
+				const result = await getPolicyIdByMemberId(
+					claim.member?.getId(),
+					claim.dateOfInitialConsultation,
+					claim.finalDateOfService
+				);
+				setLgPolicyId(result.getLgPolicyId());
+
+				if (!benefitsList.length) {
+					handleFetchBenefitsList(result.getLgPolicyId());
+				}
+			}
+		} catch (error) {
+			handleError(error as RpcError, "There was a problem fetching the member's policy", "Error fetching policy");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleFetchBenefitsList = async (lgPolicyId: number) => {
+		setIsLoading(true);
+		try {
+			const result = await listLegalBenefits(lgPolicyId);
+			const masterList = result.getBenefitsList();
+			setBenefitsList(masterList);
+		} catch (error) {
+			handleError(error as RpcError, "There was a problem fetching the benefits list", "Error fetching benefits");
 		} finally {
 			setIsLoading(false);
 		}
@@ -150,7 +210,12 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		try {
 			const response = await upsertClaim(updatedClaim);
 			const responseClaim = response.getClaim();
-			if (responseClaim) setNewClaim(convertBffClaimToLocalClaim(responseClaim));
+
+			if (responseClaim) {
+				const submittedClaim = convertBffClaimToLocalClaim(responseClaim);
+				setClaim(submittedClaim);
+				setLocalClaim(submittedClaim);
+			}
 			return true;
 		} catch (error) {
 			handleError(error as RpcError, "Failed to update claim", "Error upserting claim");
@@ -164,10 +229,12 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		setIsLoading(true);
 		try {
 			await deleteService(claimId, serviceId);
-			setNewClaim({
-				...newClaim,
-				claimServices: newClaim.claimServices.filter((service) => service.serviceId !== serviceId)
-			});
+			const updatedClaim = {
+				...claim,
+				claimServices: claim.claimServices.filter((service) => service.serviceId !== serviceId)
+			};
+			setClaim(updatedClaim);
+			setLocalClaim(updatedClaim);
 		} catch (error) {
 			handleError(error as RpcError, "Failed to delete service", "Error deleting service");
 		} finally {
@@ -177,10 +244,10 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 
 	const handleDocumentAssociation = async (bytes: Uint8Array, newFile: File, category: DocumentCategory) => {
 		setIsLoading(true);
-		if (newClaim.claimId) {
+		if (claim.claimId) {
 			try {
-				await postAssociateDocs(newClaim.claimId, bytes, newFile, category);
-				await handleFetchClaim(newClaim.claimId);
+				await postAssociateDocs(claim.claimId, bytes, newFile, category);
+				await handleFetchClaim(claim.claimId);
 			} catch (error) {
 				if ((error as RpcError)?.code === StatusCode.ALREADY_EXISTS) {
 					handleError(
@@ -202,10 +269,10 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 
 	const handleSubmitClaim = async () => {
 		setIsLoading(true);
-		if (newClaim.claimId) {
+		if (claim.claimId) {
 			try {
-				await postSubmitClaim(newClaim.claimId);
-				await handleFetchClaim(newClaim.claimId);
+				await postSubmitClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
 			} catch (error) {
 				handleError(error as RpcError, "Failed to submit claim", "Error submitting claim");
 			} finally {
@@ -217,20 +284,46 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
+	const handleFetchCase = async (caseId: number): Promise<Case | undefined> => {
+		setIsLoading(true);
+
+		return getCase(caseId)
+			.then((response) => {
+				const foundCase: Case | undefined = response.getCase();
+				if (foundCase) setClaimCase(foundCase);
+				else toast("Error", "Unable to fetch Case associated to this Claim", "error");
+				return foundCase;
+			})
+			.catch((err: RpcError) => {
+				console.error(err);
+				toast("Error", (err as RpcError).message, "error");
+
+				return undefined;
+			})
+			.finally(() => {
+				setIsLoading(false);
+			});
+	};
+
 	return (
 		<ClaimContext.Provider
 			value={{
-				newClaim,
+				claim,
+				localClaim,
+				claimCase,
 				benefits,
+				benefitsList,
 				isLoading,
+				lgPolicyId,
 				setIsLoading,
+				setLgPolicyId,
+				setLocalClaim,
 				handleFetchClaim,
 				handleClaimUpsert,
 				handleDocumentAssociation,
-				lgPolicyId,
-				setLgPolicyId,
 				handleSubmitClaim,
-				handleServiceDelete
+				handleServiceDelete,
+				handleFetchCase
 			}}>
 			{children}
 		</ClaimContext.Provider>

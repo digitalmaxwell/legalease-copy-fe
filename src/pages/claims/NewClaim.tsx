@@ -12,7 +12,7 @@ import {
 	StepStatus,
 	useSteps
 } from "@chakra-ui/react";
-import { FunctionComponent, ReactElement, useEffect, useRef } from "react";
+import { FunctionComponent, ReactElement, useEffect, useMemo, useRef } from "react";
 import { HiChevronLeft } from "react-icons/hi";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -32,7 +32,10 @@ import { useClaim } from "../../context-providers/claims-provider";
 
 // Styles
 import { Page } from "../../shared/layout/index.styles";
+import { BillingType, DocumentCategory } from "../../utils/consts";
+import { Claim, ClaimServiceBillingType } from "../../utils/types";
 import { SpecialStep, StepInfoDescription, StepInfoTitle, StepInfoWrapper } from "./NewClaim.styles";
+import { cloneDeep } from "lodash";
 
 /**
  * Defined Steps mapper for the Chakra Stepper
@@ -51,7 +54,7 @@ const steps = [
  * Subsequent "steps" are handled as child components.
  */
 const NewClaim: FunctionComponent = (): ReactElement => {
-	const { isLoading, newClaim, handleFetchClaim, handleSubmitClaim } = useClaim();
+	const { isLoading, claim, localClaim, handleFetchClaim, handleSubmitClaim, handleClaimUpsert } = useClaim();
 	const { activeStep, setActiveStep } = useSteps({
 		index: -1,
 		count: steps.length
@@ -64,20 +67,97 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 
 	const handleStepClick = (index: number): void => setActiveStep(index);
 
+	/** Navigate to a step and save as well */
+	const handleSaveStepClick = async (index: number) => {
+		// Handle invalid local claim data so that the server doesn't error
+		const toSubmitClaim = cloneDeep(localClaim);
+
+		// Inject any missing billing values with 0
+		for (const service of toSubmitClaim.claimServices) {
+			if (service.billing) {
+				for (const billingItem of service.billing) {
+					if (!billingItem.discountedRate) {
+						billingItem.discountedRate = "0.00";
+					}
+					if (!billingItem.standardRate) {
+						billingItem.standardRate = "0.00";
+					}
+					if (billingItem.type !== ClaimServiceBillingType.Flat && !billingItem.hours) {
+						billingItem.hours = "0.00";
+					}
+				}
+			}
+		}
+		await handleClaimUpsert(localClaim);
+		setActiveStep(index);
+	};
+
 	const handlePreviousClick = (): void => handleStepClick(activeStep - 1);
 
 	const handleEditStep = (index: number): void => setActiveStep(index);
 
+	/** This function determines which step should be shown initially when opening a claim */
+	const firstInvalidStep = (claim: Claim | undefined): number => {
+		// Step 1 validation, ensure there is basic info, like an id, attorney, case, and first & last dates
+		if (
+			!claim ||
+			!claim.claimId ||
+			!claim.atty ||
+			!claim.caseId ||
+			!claim.dateOfInitialConsultation ||
+			!claim.finalDateOfService
+		) {
+			return 0;
+		}
+		// Step 2 validation, ensure there is at least one service and that all services have the required fields
+		else if (
+			!claim.claimServices.length ||
+			claim.claimServices.some((service) => !service.serviceId || !service.serviceProvidedFor)
+		) {
+			return 1;
+		}
+		// Step 3 validation, ensure that each service has at least one billing item and that all billing items have the required fields
+		else if (
+			claim.claimServices.some(
+				(service) =>
+					!service.billing?.length ||
+					!service.billing.some(
+						(billing) =>
+							billing.discountedRate ||
+							!billing.standardRate ||
+							(billing.type !== ClaimServiceBillingType.Flat && !billing.hours)
+					)
+			)
+		) {
+			return 2;
+		}
+		// Step 4 validation, ensure that documents for each required category have been uploaded
+		else if (
+			!claim.documents.length ||
+			!(
+				claim.documents.some((document) => document.category === DocumentCategory.Invoices) &&
+				claim.documents.some((document) => document.category === DocumentCategory.SupportingDocuments)
+			)
+		) {
+			return 3;
+		}
+		// Otherwise return confirmation step 5
+		else {
+			return 4;
+		}
+	};
+
 	useEffect(() => {
+		// On first load of an existing claim, fetch the claim and set the active step
 		const existingClaimsCheck = async () => {
 			isFirstPass.current = false;
 			if (id)
-				await handleFetchClaim(parseInt(id)).finally(() => {
-					setActiveStep(0);
+				await handleFetchClaim(parseInt(id)).then((claim) => {
+					setActiveStep(firstInvalidStep(claim));
 				});
 		};
 
-		if (id && !newClaim.claimId?.toString()) {
+		if (id && !claim.claimId?.toString()) {
 			if (isFirstPass.current) {
 				existingClaimsCheck();
 			}
@@ -87,6 +167,11 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 
 		existingClaimsCheck();
 	}, []);
+
+	/** The index of the first invalid step */
+	const firstInvalidStepIndex = useMemo(() => {
+		return firstInvalidStep(claim);
+	}, [claim]);
 
 	return (
 		<>
@@ -100,10 +185,9 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 									Back
 								</Button>
 								<Heading fontSize={20} flex={1} textAlign={"center"} paddingRight="100px">
-									New Claim {newClaim.claimId ? "#" + newClaim.claimId : ""}{" "}
-									{newClaim.caseId ? "for Case #" + newClaim.caseId : ""}
-									{newClaim.atty ? (newClaim.caseId ? ", " : "for ") : ""}
-									{newClaim.atty ? "Attorney #" + newClaim.atty.getId() : ""}
+									New Claim {claim.claimId ? "#" + claim.claimId : ""} {claim.caseId ? "for Case #" + claim.caseId : ""}
+									{claim.atty ? (claim.caseId ? ", " : "for ") : ""}
+									{claim.atty ? "Attorney #" + claim.atty.getId() : ""}
 								</Heading>
 								<Badge fontSize="sm" variant="outline" fontWeight={500} textTransform="none" borderRadius="4px" mr={3}>
 									Draft
@@ -123,7 +207,9 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 											{steps.map((step, index) => (
 												<SpecialStep
 													key={index}
-													onClick={() => handleStepClick(index)}
+													opacity={index <= firstInvalidStepIndex ? "1" : "0.6"}
+													cursor={index <= firstInvalidStepIndex ? "pointer" : "auto"}
+													onClick={() => index <= firstInvalidStepIndex && handleSaveStepClick(index)}
 													aria-label={step.label}
 													className="step">
 													<StepIndicator>

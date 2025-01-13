@@ -44,11 +44,11 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const { handleStepPrevious, handleStepClick, currentStep } = props;
 
 	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
-		return benefitsData.find((benefitItem: LegalBenefit) => benefitItem.id === id);
+		return benefits.find((benefitItem: LegalBenefit) => benefitItem.id === id);
 	};
 
 	const initializeCharges = () => {
-		return claimsData.claimServices.reduce(
+		return claim.claimServices.reduce(
 			(obj, service) => {
 				if (service.serviceId && service.billing?.length) {
 					obj[service.serviceId] = service.billing;
@@ -72,9 +72,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		);
 	};
 
-	const { newClaim: claimsData, benefits: benefitsData, handleClaimUpsert: handleClaimUpdate } = useClaim();
-
-	const [workingCopy, setWorkingCopy] = useState<Claim>(claimsData);
+	const { claim, localClaim, benefits, setLocalClaim, handleClaimUpsert } = useClaim();
 
 	const [totalHours, setTotalHours] = useState<string>("");
 	const [totalNetworkCost, setTotalNetworkCost] = useState<string>("");
@@ -83,9 +81,9 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const [marketValue, setMarketValue] = useState<string>("");
 	const [claimCharges, setClaimCharges] = useState<{ [serviceId: number]: Partial<ClaimServiceBilling>[] }>({});
 
-	const [otherNonCoveredFees, setOtherNonCoveredFees] = useState<string>(claimsData.otherNonCoveredFees ?? "");
+	const [otherNonCoveredFees, setOtherNonCoveredFees] = useState<string>(claim.otherNonCoveredFees ?? "");
 	const [otherNonCoveredServicesHours, setOtherNonCoveredServicesHours] = useState<string>(
-		claimsData.otherNonCoveredHours ?? ""
+		claim.otherNonCoveredHours ?? ""
 	);
 
 	const formatDecimal = (val: string) => {
@@ -115,7 +113,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	 * Upserts Claim and proceeds to next step
 	 */
 	const handleNextClick = async () => {
-		const workingCopyClone = cloneDeep(workingCopy);
+		const workingCopyClone = cloneDeep(localClaim);
 		const claimChargesClone = cloneDeep(claimCharges);
 
 		workingCopyClone.claimServices?.forEach((service) => {
@@ -124,7 +122,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			}
 		});
 
-		let isSuccess = await handleClaimUpdate(workingCopyClone);
+		let isSuccess = await handleClaimUpsert(workingCopyClone);
 		if (isSuccess) handleStepClick(currentStep + 1);
 	};
 
@@ -208,23 +206,23 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	};
 
 	const onOtherNonCoveredFees = (value: string) => {
-		const workingCopyClone: Claim = cloneDeep(workingCopy);
+		const workingCopyClone: Claim = cloneDeep(localClaim);
 		workingCopyClone.otherNonCoveredFees = value;
-		setWorkingCopy(workingCopyClone);
+		setLocalClaim(workingCopyClone);
 		setOtherNonCoveredFees(value);
 	};
 
 	const onOtherNonCoveredServicesHours = (value: string) => {
-		const workingCopyClone: Claim = cloneDeep(workingCopy);
+		const workingCopyClone: Claim = cloneDeep(localClaim);
 		workingCopyClone.otherNonCoveredHours = value;
-		setWorkingCopy(workingCopyClone);
+		setLocalClaim(workingCopyClone);
 		setOtherNonCoveredServicesHours(value);
 	};
 
 	/** Initial list of services and if any are hourly */
 	const [serviceOptions, hasHourlyService] = useMemo(() => {
 		let hasHourly = false;
-		const options = workingCopy.claimServices.reduce(
+		const options = localClaim.claimServices.reduce(
 			(obj, item) => {
 				const benefit = getLegalBenefit(item.legalBenefitId);
 				const isHourly = benefit?.billingType === BillingType.Hourly;
@@ -242,10 +240,19 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			{ "": "" } as Record<string, string>
 		);
 		return [options, hasHourly];
-	}, [benefitsData]);
+	}, [benefits]);
 
-	/** Recalculate total costs when charges change */
+	/** Update local claim and recalculate total costs when charges change */
 	useEffect(() => {
+		const workingCopyClone = cloneDeep(localClaim);
+		const claimChargesClone = cloneDeep(claimCharges);
+		workingCopyClone.claimServices?.forEach((service) => {
+			if (service.serviceId) {
+				service.billing = claimChargesClone[service.serviceId] as ClaimServiceBilling[];
+			}
+		});
+		setLocalClaim(workingCopyClone);
+
 		let hoursTotal = currency(0);
 		let networkCostTotal = currency(0);
 		let standardCostTotal = currency(0);
@@ -278,10 +285,10 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	}, [claimCharges]);
 
 	// useEffect to initialize claimCharges
-	// Automatically reset claimCharges whenever claimsData changes
+	// Automatically reset claimCharges whenever claim changes
 	useEffect(() => {
 		setClaimCharges(initializeCharges());
-	}, [claimsData, benefitsData]);
+	}, [claim, benefits]);
 
 	/** Recalculate total sums when totals change */
 	useEffect(() => {
@@ -336,7 +343,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 						</Tr>
 					</Thead>
 					<Tbody>
-						{workingCopy.claimServices.map((service) =>
+						{localClaim.claimServices.map((service) =>
 							claimCharges[service.serviceId!]?.map((charge, chargeIndex, charges) => (
 								<>
 									<Tr>

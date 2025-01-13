@@ -29,13 +29,9 @@ interface AssociateDocsProps {
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
 	const { handleStepPrevious, handleStepClick, currentStep } = props;
 
-	const {
-		newClaim: claimsData,
-		handleClaimUpsert: handleClaimUpdate,
-		handleDocumentAssociation: handleDocAssociation
-	} = useClaim();
+	const { claim, handleClaimUpsert, handleDocumentAssociation } = useClaim();
 
-	const showProofOfSchool = claimsData.claimServices.find(
+	const showProofOfSchool = claim.claimServices.find(
 		(s) => s.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild
 	);
 	const toast = useClaimsToast();
@@ -53,8 +49,8 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						const bytes = new Uint8Array(newbuffer);
 						// console.log(bytes);
 
-						handleDocAssociation(bytes, result, category);
-						console.log("after handleDocAssociation");
+						handleDocumentAssociation(bytes, result, category);
+						console.log("after handleDocumentAssociation");
 					} else {
 						toast("Error", "An error was encountered when trying to read the file", "error");
 					}
@@ -108,15 +104,13 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 	// };
 
 	const handleNextClick = async () => {
-		const workingCopyClone: Claim = cloneDeep(claimsData);
-		let isSuccess = await handleClaimUpdate(workingCopyClone);
-		if (isSuccess) handleStepClick(currentStep + 1);
+		handleStepClick(currentStep + 1);
 	};
 
 	const isNextDisabled = (): boolean => {
 		let checkCategories = [DocumentCategory.INVOICES, DocumentCategory.SUPPORTING_DOCUMENTS];
 		const categoriesFilled = checkCategories.filter((category) => {
-			return claimsData.documents.find((doc) => doc.category === documentCategoryTypeToLocal(category));
+			return claim.documents.find((doc) => doc.category === documentCategoryTypeToLocal(category));
 		});
 		return categoriesFilled.length !== checkCategories.length;
 	};
@@ -175,7 +169,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						borderStyle="dashed"
 						display="flex">
 						<Stack rowGap={4}>
-							{renderDocuments(claimsData.documents, DocumentCategory.INVOICES)}
+							{renderDocuments(claim.documents, DocumentCategory.INVOICES)}
 							<input {...getInputPropsInvoices()} />
 							<HStack>
 								<SecondaryButton colorScheme="blackAlpha" size={"sm"} onClick={openInvoices}>
@@ -201,7 +195,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						borderStyle="dashed"
 						display="flex">
 						<Stack rowGap={4}>
-							{renderDocuments(claimsData.documents, DocumentCategory.SUPPORTING_DOCUMENTS)}
+							{renderDocuments(claim.documents, DocumentCategory.SUPPORTING_DOCUMENTS)}
 							<input {...getInputPropsSupportingDocuments()} />
 							<HStack>
 								<SecondaryButton colorScheme="blackAlpha" size={"sm"} onClick={openSupportingDocuments}>
@@ -237,7 +231,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 							borderStyle="dashed"
 							display="flex">
 							<Stack rowGap={4}>
-								{renderDocuments(claimsData.documents, DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT)}
+								{renderDocuments(claim.documents, DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT)}
 								<input {...getInputPropsProofOfFullTimeSchool()} />
 								<HStack>
 									<SecondaryButton colorScheme="blackAlpha" size={"sm"} onClick={openProofOfFullTimeSchool}>
