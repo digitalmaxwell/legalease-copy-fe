@@ -60,7 +60,11 @@ import {
 	GetNotesByClaimResponse,
 	CreateNoteRequest,
 	CreateNoteResponse,
-	NoteTypeName
+	NoteTypeName,
+	ExportClaimsToCsvResponse,
+	ExportClaimsToCsvRequest,
+	GetApprovedCountForAnalystResponse,
+	GetApprovedCountForAnalystRequest
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -329,7 +333,7 @@ export const assignAnalyst = async (claimId: number, analystId: number): Promise
 		});
 };
 
-export const assignAnalystToClaim = async (): Promise<GetOldestClaimForAnalystResponse> => {
+export const getOldestClaimForAnalyst = async (): Promise<GetOldestClaimForAnalystResponse> => {
 	const token: string = getApiToken();
 
 	const request: GetOldestClaimForAnalystRequest = new GetOldestClaimForAnalystRequest();
@@ -518,6 +522,36 @@ export const createNote = async (
 	return client
 		.createNote(request, {})
 		.then((response: CreateNoteResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const getApprovedClaimCountForAnalyst = async (): Promise<GetApprovedCountForAnalystResponse> => {
+	const token: string = getApiToken();
+
+	const request: GetApprovedCountForAnalystRequest = new GetApprovedCountForAnalystRequest();
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getApprovedCountForAnalyst(request, {})
+		.then((response: GetApprovedCountForAnalystResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const exportClaimsToCsv = async (): Promise<ExportClaimsToCsvResponse> => {
+	const token: string = getApiToken();
+
+	const request: ExportClaimsToCsvRequest = new ExportClaimsToCsvRequest();
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.exportClaimsToCsv(request, {})
+		.then((response: ExportClaimsToCsvResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

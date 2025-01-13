@@ -291,6 +291,11 @@ export class Claim extends jspb.Message {
   getChecklistStatus(): string;
   setChecklistStatus(value: string): Claim;
 
+  getPassGroupId(): string;
+  setPassGroupId(value: string): Claim;
+  hasPassGroupId(): boolean;
+  clearPassGroupId(): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -319,6 +324,7 @@ export namespace Claim {
     denyReason?: string,
     documentsList: Array<ClaimsDocument.AsObject>,
     checklistStatus: string,
+    passGroupId?: string,
   }
 
   export enum IdCase { 
@@ -364,6 +370,11 @@ export namespace Claim {
   export enum DenyReasonCase { 
     _DENY_REASON_NOT_SET = 0,
     DENY_REASON = 16,
+  }
+
+  export enum PassGroupIdCase { 
+    _PASS_GROUP_ID_NOT_SET = 0,
+    PASS_GROUP_ID = 19,
   }
 }
 
@@ -1922,6 +1933,106 @@ export class GetAnalystsResponse extends jspb.Message {
 export namespace GetAnalystsResponse {
   export type AsObject = {
     analystsList: Array<ClaimPerson.AsObject>,
+  }
+}
+
+export class ExportClaimsToCsvRequest extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ExportClaimsToCsvRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ExportClaimsToCsvRequest): ExportClaimsToCsvRequest.AsObject;
+  static serializeBinaryToWriter(message: ExportClaimsToCsvRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ExportClaimsToCsvRequest;
+  static deserializeBinaryFromReader(message: ExportClaimsToCsvRequest, reader: jspb.BinaryReader): ExportClaimsToCsvRequest;
+}
+
+export namespace ExportClaimsToCsvRequest {
+  export type AsObject = {
+  }
+}
+
+export class ExportClaimsToCsvResponse extends jspb.Message {
+  getFileId(): string;
+  setFileId(value: string): ExportClaimsToCsvResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ExportClaimsToCsvResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ExportClaimsToCsvResponse): ExportClaimsToCsvResponse.AsObject;
+  static serializeBinaryToWriter(message: ExportClaimsToCsvResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ExportClaimsToCsvResponse;
+  static deserializeBinaryFromReader(message: ExportClaimsToCsvResponse, reader: jspb.BinaryReader): ExportClaimsToCsvResponse;
+}
+
+export namespace ExportClaimsToCsvResponse {
+  export type AsObject = {
+    fileId: string,
+  }
+}
+
+export class CreateFileExportRequest extends jspb.Message {
+  getFileId(): string;
+  setFileId(value: string): CreateFileExportRequest;
+
+  getClaimId(): number;
+  setClaimId(value: number): CreateFileExportRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CreateFileExportRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: CreateFileExportRequest): CreateFileExportRequest.AsObject;
+  static serializeBinaryToWriter(message: CreateFileExportRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CreateFileExportRequest;
+  static deserializeBinaryFromReader(message: CreateFileExportRequest, reader: jspb.BinaryReader): CreateFileExportRequest;
+}
+
+export namespace CreateFileExportRequest {
+  export type AsObject = {
+    fileId: string,
+    claimId: number,
+  }
+}
+
+export class CreateFileExportResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CreateFileExportResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: CreateFileExportResponse): CreateFileExportResponse.AsObject;
+  static serializeBinaryToWriter(message: CreateFileExportResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CreateFileExportResponse;
+  static deserializeBinaryFromReader(message: CreateFileExportResponse, reader: jspb.BinaryReader): CreateFileExportResponse;
+}
+
+export namespace CreateFileExportResponse {
+  export type AsObject = {
+  }
+}
+
+export class GetApprovedCountForAnalystRequest extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetApprovedCountForAnalystRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetApprovedCountForAnalystRequest): GetApprovedCountForAnalystRequest.AsObject;
+  static serializeBinaryToWriter(message: GetApprovedCountForAnalystRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetApprovedCountForAnalystRequest;
+  static deserializeBinaryFromReader(message: GetApprovedCountForAnalystRequest, reader: jspb.BinaryReader): GetApprovedCountForAnalystRequest;
+}
+
+export namespace GetApprovedCountForAnalystRequest {
+  export type AsObject = {
+  }
+}
+
+export class GetApprovedCountForAnalystResponse extends jspb.Message {
+  getCount(): number;
+  setCount(value: number): GetApprovedCountForAnalystResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetApprovedCountForAnalystResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetApprovedCountForAnalystResponse): GetApprovedCountForAnalystResponse.AsObject;
+  static serializeBinaryToWriter(message: GetApprovedCountForAnalystResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetApprovedCountForAnalystResponse;
+  static deserializeBinaryFromReader(message: GetApprovedCountForAnalystResponse, reader: jspb.BinaryReader): GetApprovedCountForAnalystResponse;
+}
+
+export namespace GetApprovedCountForAnalystResponse {
+  export type AsObject = {
+    count: number,
   }
 }
 

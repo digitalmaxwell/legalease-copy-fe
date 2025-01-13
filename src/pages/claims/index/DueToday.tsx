@@ -12,7 +12,7 @@ import { PaginatedApiResponse, DataTableColumn, SortDirection, KVP } from "../..
 import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
 import { ClaimStatus } from "../../../utils/consts";
 import { getClaimStatusFromBffStatus } from "../../../utils/helpers";
-import { assignAnalystToClaim } from "../../../utils/api/claims";
+import { getOldestClaimForAnalyst } from "../../../utils/api/claims";
 import {
 	Claim,
 	ClaimsStatus as BffClaimsStatus,
@@ -45,7 +45,7 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 	const handleAssignToAnalyst = async (): Promise<void> => {
 		handleToggleLoading(true);
 
-		await assignAnalystToClaim()
+		await getOldestClaimForAnalyst()
 			.then((response: GetOldestClaimForAnalystResponse) => {
 				const assignedClaim: Claim | undefined = response.getClaim();
 				if (assignedClaim) {
@@ -93,19 +93,20 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 	};
 
 	return (
-		<DataTable
-			data={claimsData}
-			columns={columns}
-			// exportHandler={attorneyIndexExport}
-			refetchTrigger={handleFetchClaims}
-			customHeaderActions={getCustomHeader()}
-			customSelectedActions={getCustomSelectedActions}
-			customActionsMenuContents={getCustomActionMenuActions}
-			defaultParams={defaultClaimsParams}
-			existingParams={searchParams}
-			shouldUpdateUrl={true}
-			shouldShowActionsMenu={true}
-		/>
+		<>
+			<DataTable
+				data={claimsData}
+				columns={columns}
+				refetchTrigger={handleFetchClaims}
+				customHeaderActions={getCustomHeader()}
+				customSelectedActions={getCustomSelectedActions}
+				customActionsMenuContents={getCustomActionMenuActions}
+				defaultParams={defaultClaimsParams}
+				existingParams={searchParams}
+				shouldUpdateUrl={true}
+				shouldShowActionsMenu={true}
+			/>
+		</>
 	);
 };
 
