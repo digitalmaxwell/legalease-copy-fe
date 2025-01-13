@@ -427,6 +427,8 @@ export const getEnvValue = (key: EnvKeys): string => {
 			return process.env.REACT_APP_LAMP_CASE_URL ?? "";
 		case EnvKeys.MemberPassUrl:
 			return process.env.REACT_APP_MEMBER_PASS_URL ?? "";
+		case EnvKeys.NetworkRate:
+			return process.env.REACT_APP_NETWORK_RATE ?? "";
 		default:
 			return "";
 	}

@@ -11,7 +11,8 @@ export enum EnvKeys {
 	LampAttorneyUrl,
 	PassUrl,
 	LampCaseUrl,
-	MemberPassUrl
+	MemberPassUrl,
+	NetworkRate
 }
 
 /**

@@ -22,7 +22,8 @@ import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
 // Utils
 import currency from "currency.js";
-import { BillingType } from "../../../utils/consts";
+import { BillingType, EnvKeys } from "../../../utils/consts";
+import { getEnvValue } from "../../../utils/helpers";
 
 // Types
 import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, LegalBenefit } from "../../../utils/types";
@@ -43,6 +44,16 @@ interface BillingProps {
 const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactElement => {
 	const { handleStepPrevious, handleStepClick, currentStep } = props;
 
+	const formatDecimal = (val: string) => {
+		return val !== "0" && val.length ? val : "";
+	};
+
+	const formatMoney = (val: string) => {
+		return val !== "0" && val.length ? `$` + val : "";
+	};
+
+	const networkRate = formatDecimal(getEnvValue(EnvKeys.NetworkRate));
+
 	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
 		return benefits.find((benefitItem: LegalBenefit) => benefitItem.id === id);
 	};
@@ -51,14 +62,18 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		return claim.claimServices.reduce(
 			(obj, service) => {
 				if (service.serviceId && service.billing?.length) {
-					obj[service.serviceId] = service.billing;
+					// Ensure discounted rates are initialized
+					obj[service.serviceId] = service.billing.map((billing) => ({
+						...billing,
+						discountedRate: billing.discountedRate ?? networkRate
+					}));
 				} else if (service.serviceId) {
 					const benefit = getLegalBenefit(service.legalBenefitId);
 					const isHourly = benefit?.billingType === BillingType.Hourly;
 					obj[service.serviceId] = [
 						{
 							type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
-							discountedRate: undefined,
+							discountedRate: networkRate,
 							standardRate: undefined,
 							hours: isHourly ? "" : undefined,
 							id: undefined,
@@ -85,14 +100,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const [otherNonCoveredServicesHours, setOtherNonCoveredServicesHours] = useState<string>(
 		claim.otherNonCoveredHours ?? ""
 	);
-
-	const formatDecimal = (val: string) => {
-		return val !== "0" && val.length ? val : "";
-	};
-
-	const formatMoney = (val: string) => {
-		return val !== "0" && val.length ? `$` + val : "";
-	};
 
 	/**
 	 * Determines whether the "Next" button is disabled
@@ -140,7 +147,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			...claimCharges,
 			[service.serviceId!]: claimCharges[service.serviceId!]?.concat({
 				type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
-				discountedRate: undefined,
+				discountedRate: networkRate,
 				standardRate: undefined,
 				hours: undefined,
 				serviceId: service.serviceId
@@ -171,20 +178,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 					? {
 							...item,
 							hours: value
-						}
-					: item
-			)
-		});
-	};
-
-	const onNetworkChange = (serviceId: number, index: number, value: string) => {
-		setClaimCharges({
-			...claimCharges,
-			[serviceId]: claimCharges[serviceId].map((item, i) =>
-				i === index
-					? {
-							...item,
-							discountedRate: value
 						}
 					: item
 			)
@@ -410,7 +403,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												fontSize="1rem"
 												maxW="100px"
 												minW="80px"
-												value={formatMoney(charge.discountedRate ?? "70")}
+												value={formatMoney(charge.discountedRate ?? "")}
 												// onDecimalChange={(v) => onNetworkChange(service.serviceId!, chargeIndex, v)}
 												precision={2}
 												isDisabled={true}
