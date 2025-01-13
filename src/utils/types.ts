@@ -265,3 +265,8 @@ export interface NotesActivitiesDisplay {
 	message: string;
 	createdAt: number;
 }
+
+export interface ErrorResponse {
+	errorCode: string;
+	errorMessage: string;
+}

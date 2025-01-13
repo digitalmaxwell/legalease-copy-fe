@@ -26,7 +26,8 @@ import {
 	JwtToken,
 	LegalBenefit,
 	DisplayCardStatementProps,
-	ClaimServiceBillingType
+	ClaimServiceBillingType,
+	ErrorResponse
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
@@ -624,4 +625,20 @@ export const formatUpperSnakeCaseName = (str: string) => {
 			.join(" "); // combine back into a single string
 	}
 	return value;
+};
+
+export const parseRpcError = (errorMessage: string): ErrorResponse => {
+	try {
+		// Attempt to parse the JSON string
+		const parsedError = JSON.parse(errorMessage);
+
+		// Convert snake_case to camelCase
+		return {
+			errorCode: parsedError.error_code,
+			errorMessage: parsedError.error_message
+		};
+	} catch (err) {
+		console.error("Failed to parse error message:", err);
+		throw new Error("Failed to parse error message");
+	}
 };

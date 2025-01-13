@@ -58,8 +58,8 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 				handleManualRefetchTrigger();
 			})
 			.catch((err) => {
-				console.error((err as RpcError).message);
-				toast("Error", (err as RpcError).message, "error");
+				console.error(err);
+				toast("Error", err, "error");
 			})
 			.finally(() => {
 				handleToggleLoading(false);

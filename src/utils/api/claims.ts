@@ -5,7 +5,7 @@ import { ChecklistStatus, ClaimServiceProvidedFor } from "../consts";
 import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../types";
 
 // Helpers
-import { dateToInt64UTC, getApiToken } from "../helpers";
+import { dateToInt64UTC, getApiToken, parseRpcError } from "../helpers";
 
 // Hooks
 import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
@@ -339,8 +339,7 @@ export const assignAnalystToClaim = async (): Promise<GetOldestClaimForAnalystRe
 		.getOldestClaimForAnalyst(request, {})
 		.then((response: GetOldestClaimForAnalystResponse) => response)
 		.catch((err) => {
-			console.error(err);
-			throw err;
+			throw parseRpcError(err.message).errorMessage;
 		});
 };
 
