@@ -1007,6 +1007,102 @@ export namespace ClaimsDenyResponse {
   }
 }
 
+export class ClaimsQueueForPaymentRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsQueueForPaymentRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsQueueForPaymentRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsQueueForPaymentRequest): ClaimsQueueForPaymentRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsQueueForPaymentRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsQueueForPaymentRequest;
+  static deserializeBinaryFromReader(message: ClaimsQueueForPaymentRequest, reader: jspb.BinaryReader): ClaimsQueueForPaymentRequest;
+}
+
+export namespace ClaimsQueueForPaymentRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsQueueForPaymentResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsQueueForPaymentResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsQueueForPaymentResponse): ClaimsQueueForPaymentResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsQueueForPaymentResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsQueueForPaymentResponse;
+  static deserializeBinaryFromReader(message: ClaimsQueueForPaymentResponse, reader: jspb.BinaryReader): ClaimsQueueForPaymentResponse;
+}
+
+export namespace ClaimsQueueForPaymentResponse {
+  export type AsObject = {
+  }
+}
+
+export class ClaimsClosePaidRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsClosePaidRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsClosePaidRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsClosePaidRequest): ClaimsClosePaidRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsClosePaidRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsClosePaidRequest;
+  static deserializeBinaryFromReader(message: ClaimsClosePaidRequest, reader: jspb.BinaryReader): ClaimsClosePaidRequest;
+}
+
+export namespace ClaimsClosePaidRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsClosePaidResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsClosePaidResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsClosePaidResponse): ClaimsClosePaidResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsClosePaidResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsClosePaidResponse;
+  static deserializeBinaryFromReader(message: ClaimsClosePaidResponse, reader: jspb.BinaryReader): ClaimsClosePaidResponse;
+}
+
+export namespace ClaimsClosePaidResponse {
+  export type AsObject = {
+  }
+}
+
+export class ClaimsCloseNotPaidRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsCloseNotPaidRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsCloseNotPaidRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsCloseNotPaidRequest): ClaimsCloseNotPaidRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsCloseNotPaidRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsCloseNotPaidRequest;
+  static deserializeBinaryFromReader(message: ClaimsCloseNotPaidRequest, reader: jspb.BinaryReader): ClaimsCloseNotPaidRequest;
+}
+
+export namespace ClaimsCloseNotPaidRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsCloseNotPaidResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsCloseNotPaidResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsCloseNotPaidResponse): ClaimsCloseNotPaidResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsCloseNotPaidResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsCloseNotPaidResponse;
+  static deserializeBinaryFromReader(message: ClaimsCloseNotPaidResponse, reader: jspb.BinaryReader): ClaimsCloseNotPaidResponse;
+}
+
+export namespace ClaimsCloseNotPaidResponse {
+  export type AsObject = {
+  }
+}
+
 export class ClaimsAssociateDocsRequest extends jspb.Message {
   getClaimId(): number;
   setClaimId(value: number): ClaimsAssociateDocsRequest;

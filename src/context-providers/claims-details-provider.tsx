@@ -34,7 +34,10 @@ import {
 	postDenyClaim,
 	postUncancelClaim,
 	updateChecklistStatus,
-	upsertClaim
+	upsertClaim,
+	postQueueClaimForPayment,
+	postClosePaidClaim,
+	postCloseNotPaidClaim
 } from "../utils/api/claims";
 import { ChecklistStatus } from "../utils/consts";
 import { convertBffClaimToLocalClaim } from "../utils/helpers";
@@ -52,6 +55,9 @@ interface ClaimDetailsContextType {
 	handleDenyClaim: (reason: string) => Promise<void>;
 	handleCancelClaim: (reason: string) => Promise<void>;
 	handleUncancelClaim: () => Promise<void>;
+	handleQueueClaimForPayment: () => Promise<void>;
+	handleClosePaidClaim: () => Promise<void>;
+	handleCloseNotPaidClaim: () => Promise<void>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
 	handleFetchActivities: () => Promise<void>;
 	handleAssignAnalyst: (analystId: number) => Promise<void>;
@@ -284,24 +290,18 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 					// Optionally, you can throw an error to stop further execution
 					throw new Error(errorMessage);
 				} else {
-					postApproveClaim(claim.claimId)
-						.then((_) => {
-							if (claim && claim.claimId) {
-								toast("Success", "Successfully Approved Claim", "success");
-								handleFetchClaim(claim.claimId);
-							} else console.error("Somehow successfully Approved a Claim that no longer exists");
-						})
-						.catch((err) => {
-							console.error("There was a problem Approving the Claim\n", err);
-							toast("Error", "There was a problem approving the Claim", "error");
-						});
+					await postApproveClaim(claim.claimId);
+					await handleFetchClaim(claim.claimId);
+					await handleFetchActivities();
+					toast("Success", "Successfully Approved Claim", "success");
 				}
 			} else {
 				console.error("Attempting to Approve a Claim that doesn't exist!");
 				toast("Error", "Unable to Approve Claim, please contact Support", "error");
 			}
 		} catch (err) {
-			console.error(err);
+			console.error("There was a problem Approving the Claim\n", err);
+			toast("Error", "There was a problem approving the Claim", "error");
 		} finally {
 			setIsLoading(false);
 		}
@@ -311,23 +311,17 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		setIsLoading(true);
 		try {
 			if (claim && claim.claimId) {
-				postDenyClaim(claim.claimId, denyReason)
-					.then((result: ClaimsDenyResponse) => {
-						if (claim && claim.claimId) {
-							toast("Success", "Successfully Denied Claim", "success");
-							handleFetchClaim(claim.claimId);
-						} else console.error("Somehow successfully Denied a Claim that no longer exists");
-					})
-					.catch((err) => {
-						console.error("There was a problem Denying the Claim\n", err);
-						toast("Error", "There was a problem Denying the Claim", "error");
-					});
+				await postDenyClaim(claim.claimId, denyReason);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully Denied Claim", "success");
 			} else {
 				console.error("Attempting to Deny a Claim that doesn't exist!");
 				toast("Error", "Unable to Deny Claim, please contact Support", "error");
 			}
 		} catch (err) {
-			console.error(err);
+			console.error("There was a problem Denying the Claim\n", err);
+			toast("Error", "There was a problem Denying the Claim", "error");
 		} finally {
 			setIsLoading(false);
 		}
@@ -337,23 +331,17 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		setIsLoading(true);
 		try {
 			if (claim && claim.claimId) {
-				postCancelClaim(claim.claimId, cancelReason)
-					.then((result: ClaimsCancelResponse) => {
-						if (claim && claim.claimId) {
-							toast("Success", "Successfully Cancelled Claim", "success");
-							handleFetchClaim(claim.claimId);
-						} else console.error("Somehow successfully Cancelled a Claim that no longer exists");
-					})
-					.catch((err) => {
-						console.error("There was a problem Cancelling the Claim\n", err);
-						toast("Error", "There was a problem Cancelling the Claim", "error");
-					});
+				await postCancelClaim(claim.claimId, cancelReason);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully Cancelled Claim", "success");
 			} else {
 				console.error("Attempting to Cancel a Claim that doesn't exist!");
 				toast("Error", "Unable to Cancel Claim, please contact Support", "error");
 			}
 		} catch (err) {
-			console.error(err);
+			console.error("There was a problem Cancelling the Claim\n", err);
+			toast("Error", "There was a problem Cancelling the Claim", "error");
 		} finally {
 			setIsLoading(false);
 		}
@@ -363,23 +351,77 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		setIsLoading(true);
 		try {
 			if (claim && claim.claimId) {
-				postUncancelClaim(claim.claimId)
-					.then((result: UncancelClaimResponse) => {
-						if (claim && claim.claimId) {
-							toast("Success", "Successfully Uncancelled Claim", "success");
-							handleFetchClaim(claim.claimId);
-						} else console.error("Somehow successfully Uncanceled a Claim that no longer exists");
-					})
-					.catch((err) => {
-						console.error("There was a problem Uncanceling the Claim\n", err);
-						toast("Error", "There was a problem Uncanceling the Claim", "error");
-					});
+				await postUncancelClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully Uncancelled Claim", "success");
 			} else {
 				console.error("Attempting to Uncancel a Claim that doesn't exist!");
 				toast("Error", "Unable to Uncancel Claim, please contact Support", "error");
 			}
 		} catch (err) {
-			console.error(err);
+			console.error("There was a problem Uncanceling the Claim\n", err);
+			toast("Error", "There was a problem Uncanceling the Claim", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleQueueClaimForPayment = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				await postQueueClaimForPayment(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully Queued Claim For Payment", "success");
+			} else {
+				console.error("Attempting to Queue For Payment a Claim that doesn't exist!");
+				toast("Error", "Unable to Queue Claim For Payment, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error("There was a problem Queueing the Claim For Payment\n", err);
+			toast("Error", "There was a problem Queueing the Claim For Payment", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleClosePaidClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				await postClosePaidClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully Closed Paid Claim", "success");
+			} else {
+				console.error("Attempting to Close Paid Claim that doesn't exist!");
+				toast("Error", "Unable to Close Paid Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error("There was a problem Closing Paid Claim\n", err);
+			toast("Error", "There was a problem Closing Paid Claim", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleCloseNotPaidClaim = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				await postCloseNotPaidClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully Closed Not-Paid Claim", "success");
+			} else {
+				console.error("Attempting to Close Not-Paid Claim that doesn't exist!");
+				toast("Error", "Unable to Close Not-Paid Claim, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error("There was a problem Closing Not-Paid Claim\n", err);
+			toast("Error", "There was a problem Closing Not-Paid Claim", "error");
 		} finally {
 			setIsLoading(false);
 		}
@@ -440,6 +482,9 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleDenyClaim,
 				handleCancelClaim,
 				handleUncancelClaim,
+				handleQueueClaimForPayment,
+				handleClosePaidClaim,
+				handleCloseNotPaidClaim,
 				handleClaimUpsert,
 				handleFetchActivities,
 				handleAssignAnalyst,

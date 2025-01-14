@@ -64,7 +64,13 @@ import {
 	ExportClaimsToCsvResponse,
 	ExportClaimsToCsvRequest,
 	GetApprovedCountForAnalystResponse,
-	GetApprovedCountForAnalystRequest
+	GetApprovedCountForAnalystRequest,
+	ClaimsQueueForPaymentResponse,
+	ClaimsQueueForPaymentRequest,
+	ClaimsClosePaidRequest,
+	ClaimsClosePaidResponse,
+	ClaimsCloseNotPaidRequest,
+	ClaimsCloseNotPaidResponse
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -450,6 +456,54 @@ export const postUncancelClaim = async (claimId: number): Promise<UncancelClaimR
 	return client
 		.uncancel(request, {})
 		.then((response: UncancelClaimResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postQueueClaimForPayment = async (claimId: number): Promise<ClaimsQueueForPaymentResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsQueueForPaymentRequest = new ClaimsQueueForPaymentRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.queueForPayment(request, {})
+		.then((response: ClaimsQueueForPaymentResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postClosePaidClaim = async (claimId: number): Promise<ClaimsClosePaidResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsClosePaidRequest = new ClaimsClosePaidRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.closePaid(request, {})
+		.then((response: ClaimsClosePaidResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postCloseNotPaidClaim = async (claimId: number): Promise<ClaimsCloseNotPaidResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsCloseNotPaidRequest = new ClaimsCloseNotPaidRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.closeNotPaid(request, {})
+		.then((response: ClaimsCloseNotPaidResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

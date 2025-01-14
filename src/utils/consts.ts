@@ -34,8 +34,8 @@ export enum ClaimStatus {
 	Denied = "Denied",
 	Archived = "Archived",
 	Cancelled = "Cancelled",
-	ClosedNotPaid = "Closed Not Paid",
-	ClosedPaid = "Closed Paid",
+	ClosedNotPaid = "Closed - Not Paid",
+	ClosedPaid = "Closed - Paid",
 	QueuedForPayment = "Queued For Payment"
 }
 

@@ -62,7 +62,10 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		handleApproveClaim,
 		handleDenyClaim,
 		handleCancelClaim,
-		handleUncancelClaim
+		handleUncancelClaim,
+		handleQueueClaimForPayment,
+		handleClosePaidClaim,
+		handleCloseNotPaidClaim
 	} = useClaimDetails();
 	const navigate = useNavigate();
 	const [isApproveClaimModalOpen, setIsApproveClaimModalOpen] = useState<boolean>(false);
@@ -71,130 +74,64 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const [isCancelClaimModalOpen, setIsCancelClaimModalOpen] = useState<boolean>(false);
 	const [isUncancelClaimModalOpen, setIsUncancelClaimModalOpen] = useState<boolean>(false);
 	const [isDenyClaimModalOpen, setIsDenyClaimModalOpen] = useState<boolean>(false);
+	const [isQueueClaimForPaymentModalOpen, setIsQueueClaimForPaymentModalOpen] = useState<boolean>(false);
+	const [isClosePaidClaimModalOpen, setIsClosePaidClaimModalOpen] = useState<boolean>(false);
+	const [isCloseNotPaidClaimModalOpen, setIsCloseNotPaidClaimModalOpen] = useState<boolean>(false);
 
 	const resetModals = (): void => {
 		setIsApproveClaimModalOpen(false);
 		setIsCancelClaimModalOpen(false);
 		setIsUncancelClaimModalOpen(false);
 		setIsDenyClaimModalOpen(false);
+		setIsQueueClaimForPaymentModalOpen(false);
+		setIsClosePaidClaimModalOpen(false);
+		setIsCloseNotPaidClaimModalOpen(false);
 		setCancelReason("");
 		setDenyReason("");
 	};
 
-	const getMenuList = (): ReactElement => {
+	const getMenuList = (): ReactElement[] => {
+		const menuItems: ReactElement[] = [];
 		if (claim) {
-			if (
-				claim.status !== ClaimStatus.Approved &&
-				claim.status !== ClaimStatus.Cancelled &&
-				claim.status !== ClaimStatus.Denied
-			) {
-				return (
-					<>
-						<Tooltip
-							label={
-								claim.checklistStatus !== ChecklistStatus.Confirmed
-									? "The checklist must be completed before approving this claim"
-									: ""
-							}>
-							<MenuItem
-								onClick={() => setIsApproveClaimModalOpen(true)}
-								isDisabled={claim.checklistStatus !== ChecklistStatus.Confirmed}>
-								Approve
-							</MenuItem>
-						</Tooltip>
-						<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>Deny</MenuItem>
-						<MenuItem onClick={() => setIsCancelClaimModalOpen(true)}>Cancel</MenuItem>
-					</>
+			if (claim.status === ClaimStatus.InReview) {
+				menuItems.push(
+					<Tooltip
+						label={
+							claim.checklistStatus !== ChecklistStatus.Confirmed
+								? "The checklist must be completed before approving this claim"
+								: ""
+						}>
+						<MenuItem
+							onClick={() => setIsApproveClaimModalOpen(true)}
+							isDisabled={claim.checklistStatus !== ChecklistStatus.Confirmed}>
+							Approve
+						</MenuItem>
+					</Tooltip>
 				);
-			} else if (claim.status === ClaimStatus.Approved || claim.status === ClaimStatus.Denied) {
-				return <Box paddingLeft="8px">No Actions available...</Box>;
-			} else if (claim.status === ClaimStatus.Cancelled) {
-				return (
-					<>
-						<MenuItem onClick={() => setIsUncancelClaimModalOpen(true)}>Un-Cancel</MenuItem>
-					</>
-				);
-			} else return <></>;
-		} else return <></>;
+				menuItems.push(<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>Deny</MenuItem>);
+			}
+			if (claim.status === ClaimStatus.Approved) {
+				menuItems.push(<MenuItem onClick={() => setIsQueueClaimForPaymentModalOpen(true)}>Queue For Payment</MenuItem>);
+			}
+			if (claim.status === ClaimStatus.QueuedForPayment) {
+				menuItems.push(<MenuItem onClick={() => setIsClosePaidClaimModalOpen(true)}>Close As Paid</MenuItem>);
+			}
+			if (claim.status === ClaimStatus.InReview) {
+				menuItems.push(<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>Close As Not Paid</MenuItem>);
+			}
+			if ([ClaimStatus.Draft, ClaimStatus.Submitted, ClaimStatus.InReview].includes(claim.status)) {
+				menuItems.push(<MenuItem onClick={() => setIsCancelClaimModalOpen(true)}>Cancel</MenuItem>);
+			}
+			if (claim.status === ClaimStatus.Cancelled) {
+				menuItems.push(<MenuItem onClick={() => setIsUncancelClaimModalOpen(true)}>Un-Cancel</MenuItem>);
+			}
+			if (menuItems.length === 0) {
+				menuItems.push(<Box padding="6px 8px">No actions available</Box>);
+			}
+		}
+		return menuItems;
 	};
 
-	const getApproveClaimModal = (): ReactElement => {
-		return (
-			<>
-				<ConfirmationModal
-					isOpen={isApproveClaimModalOpen}
-					size="3xl"
-					message="Are you sure you want to Approve this Claim?"
-					continueText="Confirm"
-					onContinue={() => handleApproveClaim().then(() => resetModals())}
-					onCancel={() => resetModals()}
-				/>
-			</>
-		);
-	};
-
-	const getCancelClaimModal = (): ReactElement => {
-		const modalContents = (
-			<Textarea
-				placeholder="Cancellation Reason..."
-				value={cancelReason}
-				onChange={(event) => setCancelReason(event.target.value)}
-			/>
-		);
-
-		return (
-			<>
-				<CustomModal
-					isOpen={isCancelClaimModalOpen}
-					size="3xl"
-					content={modalContents}
-					continueText="Submit"
-					onContinue={() => handleCancelClaim(cancelReason.trim()).then(() => resetModals())}
-					continueDisabled={cancelReason.trim().length === 0}
-					onCancel={() => resetModals()}
-				/>
-			</>
-		);
-	};
-
-	const getUncancelClaimModal = (): ReactElement => {
-		return (
-			<>
-				<ConfirmationModal
-					isOpen={isUncancelClaimModalOpen}
-					size="3xl"
-					message="Are you sure you want to Uncancel this Claim?"
-					continueText="Confirm"
-					onContinue={() => handleUncancelClaim().then(() => resetModals())}
-					onCancel={() => resetModals()}
-				/>
-			</>
-		);
-	};
-
-	const getDenyClaimModal = (): ReactElement => {
-		const modalContents = (
-			<Textarea
-				placeholder="Deny Reason..."
-				value={denyReason}
-				onChange={(event) => setDenyReason(event.target.value)}
-			/>
-		);
-
-		return (
-			<>
-				<CustomModal
-					isOpen={isDenyClaimModalOpen}
-					size="3xl"
-					content={modalContents}
-					continueText="Submit"
-					onContinue={() => handleDenyClaim(denyReason.trim()).then(() => resetModals())}
-					continueDisabled={denyReason.trim().length === 0}
-					onCancel={() => resetModals()}
-				/>
-			</>
-		);
-	};
 	useEffect(() => {
 		if (id) {
 			const parsedId = parseInt(id);
@@ -216,10 +153,77 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		<LayoutWrapper>
 			<HStack height="100%" overflow="hidden" gap="0">
 				{isLoading && <LoadingSpinner />}
-				{isApproveClaimModalOpen && getApproveClaimModal()}
-				{isCancelClaimModalOpen && getCancelClaimModal()}
-				{isUncancelClaimModalOpen && getUncancelClaimModal()}
-				{isDenyClaimModalOpen && getDenyClaimModal()}
+				<ConfirmationModal
+					isOpen={isApproveClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to approve this claim?"
+					continueText="Confirm"
+					onContinue={() => handleApproveClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<CustomModal
+					isOpen={isDenyClaimModalOpen}
+					size="3xl"
+					content={
+						<Textarea
+							placeholder="Deny Reason..."
+							value={denyReason}
+							onChange={(event) => setDenyReason(event.target.value)}
+						/>
+					}
+					continueText="Deny"
+					onContinue={() => handleDenyClaim(denyReason.trim()).then(() => resetModals())}
+					continueDisabled={denyReason.trim().length === 0}
+					onCancel={() => resetModals()}
+				/>
+				<CustomModal
+					isOpen={isCancelClaimModalOpen}
+					size="3xl"
+					content={
+						<Textarea
+							placeholder="Cancellation Reason..."
+							value={cancelReason}
+							onChange={(event) => setCancelReason(event.target.value)}
+							borderColor="gray.200"
+						/>
+					}
+					continueText="Cancel"
+					onContinue={() => handleCancelClaim(cancelReason.trim()).then(() => resetModals())}
+					continueDisabled={cancelReason.trim().length === 0}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isUncancelClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to un-cancel this claim?"
+					continueText="Confirm"
+					onContinue={() => handleUncancelClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isQueueClaimForPaymentModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim for payment?"
+					continueText="Confirm"
+					onContinue={() => handleQueueClaimForPayment().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isClosePaidClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to close this claim as paid?"
+					continueText="Confirm"
+					onContinue={() => handleClosePaidClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isCloseNotPaidClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to close this claim as not paid?"
+					continueText="Confirm"
+					onContinue={() => handleCloseNotPaidClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
 				<Box width="100%" height="100%" overflow="auto">
 					<Box mx={8}>
 						<Page>
@@ -235,19 +239,22 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 								</Heading>
 								<Box maxWidth="200px" display="flex" flexDirection="column" alignItems="flex-end">
 									<Box display="flex" justifyContent="right" mb="2">
-										<Menu variant="outline">
+										<Menu variant="outline" gutter={0}>
 											<MenuButton
 												as={Button}
-												rightIcon={<ChevronDownIcon />}
+												rightIcon={<ChevronDownIcon fontSize="xl" marginRight="0" />}
 												variant="outline"
 												borderColor={"gray.500"}
 												size="xs"
 												fontSize="sm"
 												fontWeight={500}
+												paddingRight="5px"
 												borderRadius="3px">
 												{claim.status}
 											</MenuButton>
-											<MenuList>{getMenuList()}</MenuList>
+											<MenuList fontSize="14px" padding="0" borderRadius="2px" minWidth="120px">
+												{getMenuList()}
+											</MenuList>
 										</Menu>
 									</Box>
 									<Select
