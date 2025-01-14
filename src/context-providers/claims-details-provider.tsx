@@ -135,21 +135,22 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleError(error as RpcError, "There was a problem fetching activities", "Error fetching activities");
 			}
 		},
-		[claim?.claimId, currentActivityPage, ACTIVITIES_PER_PAGE]
+		[claim?.claimId, currentActivityPage]
 	);
 
 	// Reset and fetch activities when claim ID changes
 	useEffect(() => {
 		if (claim?.claimId) {
 			// Only reset state if this is a new claim
-			if (!activities.length || activities[0]?.getClaimId() !== claim.claimId) {
+			const currentClaimId = activities[0]?.getClaimId();
+			if (!activities.length || currentClaimId !== claim.claimId) {
 				setActivities([]);
 				setCurrentActivityPage(1);
 				setHasMoreActivities(true);
 				handleFetchActivities(1);
 			}
 		}
-	}, [claim?.claimId, activities, handleFetchActivities]);
+	}, [claim?.claimId, handleFetchActivities]);
 
 	const handleLoadMoreActivities = useCallback(async () => {
 		if (!hasMoreActivities) return;
