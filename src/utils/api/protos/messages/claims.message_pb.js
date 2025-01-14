@@ -15055,7 +15055,9 @@ proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.toObject = functio
  */
 proto.claims_messages.GetActivitiesByClaimIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    page: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -15096,6 +15098,14 @@ proto.claims_messages.GetActivitiesByClaimIdRequest.deserializeBinaryFromReader 
       var value = /** @type {number} */ (reader.readInt32());
       msg.setClaimId(value);
       break;
+    case 2:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setPage(value);
+      break;
+    case 3:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setLimit(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -15132,6 +15142,20 @@ proto.claims_messages.GetActivitiesByClaimIdRequest.serializeBinaryToWriter = fu
       f
     );
   }
+  f = message.getPage();
+  if (f !== 0) {
+    writer.writeInt32(
+      2,
+      f
+    );
+  }
+  f = message.getLimit();
+  if (f !== 0) {
+    writer.writeInt32(
+      3,
+      f
+    );
+  }
 };
 
 
@@ -15150,6 +15174,42 @@ proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.getClaimId = funct
  */
 proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.setClaimId = function(value) {
   return jspb.Message.setProto3IntField(this, 1, value);
+};
+
+
+/**
+ * optional int32 page = 2;
+ * @return {number}
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.getPage = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 2, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdRequest} returns this
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.setPage = function(value) {
+  return jspb.Message.setProto3IntField(this, 2, value);
+};
+
+
+/**
+ * optional int32 limit = 3;
+ * @return {number}
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.getLimit = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 3, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdRequest} returns this
+ */
+proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.setLimit = function(value) {
+  return jspb.Message.setProto3IntField(this, 3, value);
 };
 
 
@@ -15193,7 +15253,8 @@ proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.toObject = functi
 proto.claims_messages.GetActivitiesByClaimIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
     activitiesList: jspb.Message.toObjectList(msg.getActivitiesList(),
-    proto.claims_messages.Activity.toObject, includeInstance)
+    proto.claims_messages.Activity.toObject, includeInstance),
+    paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -15235,6 +15296,11 @@ proto.claims_messages.GetActivitiesByClaimIdResponse.deserializeBinaryFromReader
       reader.readMessage(value,proto.claims_messages.Activity.deserializeBinaryFromReader);
       msg.addActivities(value);
       break;
+    case 2:
+      var value = new proto.claims_messages.PaginationResponse;
+      reader.readMessage(value,proto.claims_messages.PaginationResponse.deserializeBinaryFromReader);
+      msg.setPaginationResponse(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -15270,6 +15336,14 @@ proto.claims_messages.GetActivitiesByClaimIdResponse.serializeBinaryToWriter = f
       1,
       f,
       proto.claims_messages.Activity.serializeBinaryToWriter
+    );
+  }
+  f = message.getPaginationResponse();
+  if (f != null) {
+    writer.writeMessage(
+      2,
+      f,
+      proto.claims_messages.PaginationResponse.serializeBinaryToWriter
     );
   }
 };
@@ -15310,6 +15384,43 @@ proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.addActivities = f
  */
 proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.clearActivitiesList = function() {
   return this.setActivitiesList([]);
+};
+
+
+/**
+ * optional PaginationResponse pagination_response = 2;
+ * @return {?proto.claims_messages.PaginationResponse}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.getPaginationResponse = function() {
+  return /** @type{?proto.claims_messages.PaginationResponse} */ (
+    jspb.Message.getWrapperField(this, proto.claims_messages.PaginationResponse, 2));
+};
+
+
+/**
+ * @param {?proto.claims_messages.PaginationResponse|undefined} value
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdResponse} returns this
+*/
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.setPaginationResponse = function(value) {
+  return jspb.Message.setWrapperField(this, 2, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.GetActivitiesByClaimIdResponse} returns this
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.clearPaginationResponse = function() {
+  return this.setPaginationResponse(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.hasPaginationResponse = function() {
+  return jspb.Message.getField(this, 2) != null;
 };
 
 

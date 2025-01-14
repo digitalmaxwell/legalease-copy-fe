@@ -1,5 +1,5 @@
 import { RpcError, StatusCode } from "grpc-web";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 // Hooks
 import useClaimsToast from "../hooks/useToast";
@@ -42,29 +42,31 @@ import {
 import { ChecklistStatus } from "../utils/consts";
 import { convertBffClaimToLocalClaim } from "../utils/helpers";
 
-interface ClaimDetailsContextType {
+export type ClaimDetailsContextType = {
 	claim: Claim | undefined;
 	claimCase: Case | undefined;
-	isLoading: boolean;
 	analysts: ClaimPerson[] | undefined;
 	activities: Activity[] | undefined;
-	activityTypes: ActivityType[] | undefined;
 	notes: NotesActivitiesDisplay[];
+	activityTypes: ActivityType[] | undefined;
+	isLoading: boolean;
+	hasMoreActivities: boolean;
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleApproveClaim: () => Promise<void>;
-	handleDenyClaim: (reason: string) => Promise<void>;
-	handleCancelClaim: (reason: string) => Promise<void>;
+	handleDenyClaim: (denyReason: string) => Promise<void>;
+	handleCancelClaim: (cancelReason: string) => Promise<void>;
 	handleUncancelClaim: () => Promise<void>;
 	handleQueueClaimForPayment: () => Promise<void>;
 	handleClosePaidClaim: () => Promise<void>;
 	handleCloseNotPaidClaim: () => Promise<void>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
 	handleFetchActivities: () => Promise<void>;
+	handleLoadMoreActivities: () => void;
 	handleAssignAnalyst: (analystId: number) => Promise<void>;
 	handleUpdateChecklistStatus: (checklistStatus: ChecklistStatus) => Promise<void>;
-	handleFetchNotes: (claimId: any) => Promise<void>;
-	handleCreateNote: (claimId: any, note: string, noteTypeName: NoteTypeName) => Promise<void>;
-}
+	handleFetchNotes: (claimId: number) => Promise<void>;
+	handleCreateNote: (claimId: number, note: string, noteTypeName: NoteTypeName) => Promise<void>;
+};
 
 interface ClaimDetailsProviderProps {
 	children: React.ReactNode;
@@ -76,10 +78,13 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const [claim, setClaim] = useState<Claim | undefined>();
 	const [claimCase, setCase] = useState<Case | undefined>();
 	const [analysts, setAnalysts] = useState<ClaimPerson[] | undefined>();
-	const [activities, setActivities] = useState<Activity[] | undefined>();
+	const [activities, setActivities] = useState<Activity[]>([]);
 	const [notes, setNotes] = useState<NotesActivitiesDisplay[]>([]);
 	const [activityTypes, setActivityTypes] = useState<ActivityType[] | undefined>();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const [hasMoreActivities, setHasMoreActivities] = useState<boolean>(true);
+	const [currentActivityPage, setCurrentActivityPage] = useState<number>(1);
+	const ACTIVITIES_PER_PAGE = 10;
 	const toast = useClaimsToast();
 
 	// Functions to run immediately
@@ -88,12 +93,68 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		handleFetchActivityTypes();
 	}, []);
 
-	// Functions to run on claim load
+	const handleFetchActivities = useCallback(
+		async (page?: number) => {
+			try {
+				if (!claim?.claimId) return;
+
+				const currentPage = page || currentActivityPage;
+				const result = await getActivityList(claim.claimId, currentPage, ACTIVITIES_PER_PAGE);
+				const activityList = result.getActivitiesList();
+				const paginationResponse = result.getPaginationResponse();
+
+				if (activityList) {
+					// Sort activities by created_at in descending order (newest first)
+					const sortedActivities = [...activityList].sort((a, b) => b.getCreatedAt() - a.getCreatedAt());
+
+					// Update activities list
+					if (currentPage === 1) {
+						setActivities(sortedActivities);
+					} else {
+						setActivities((prev) => [...prev, ...sortedActivities]);
+					}
+
+					// Check if there are more pages based on pagination response
+					let hasMore = false;
+					if (paginationResponse) {
+						const totalItems = paginationResponse.getTotal();
+						const totalPages = Math.ceil(totalItems / ACTIVITIES_PER_PAGE);
+						hasMore = currentPage < totalPages;
+					} else {
+						// Fallback to checking if we got a full page
+						hasMore = sortedActivities.length === ACTIVITIES_PER_PAGE;
+					}
+
+					// Update pagination state
+					setHasMoreActivities(hasMore);
+					if (hasMore) {
+						setCurrentActivityPage(currentPage + 1);
+					}
+				}
+			} catch (error) {
+				handleError(error as RpcError, "There was a problem fetching activities", "Error fetching activities");
+			}
+		},
+		[claim?.claimId, currentActivityPage, ACTIVITIES_PER_PAGE]
+	);
+
+	// Reset and fetch activities when claim ID changes
 	useEffect(() => {
-		if (claim && claim.claimId && activities == null) {
-			handleFetchActivities();
+		if (claim?.claimId) {
+			// Only reset state if this is a new claim
+			if (!activities.length || activities[0]?.getClaimId() !== claim.claimId) {
+				setActivities([]);
+				setCurrentActivityPage(1);
+				setHasMoreActivities(true);
+				handleFetchActivities(1);
+			}
 		}
-	}, [claim]);
+	}, [claim?.claimId, activities, handleFetchActivities]);
+
+	const handleLoadMoreActivities = useCallback(async () => {
+		if (!hasMoreActivities) return;
+		await handleFetchActivities();
+	}, [hasMoreActivities, handleFetchActivities]);
 
 	/**
 	 * A function to handle claim errors
@@ -189,20 +250,6 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			handleError(error as RpcError, "There was a problem fetching analysts", "Error fetching analysts");
 		} finally {
 			setIsLoading(false);
-		}
-	};
-
-	const handleFetchActivities = async () => {
-		try {
-			if (claim && claim.claimId) {
-				const result = await getActivityList(claim.claimId);
-				const activityList = result.getActivitiesList();
-				if (activityList) {
-					setActivities(activityList);
-				}
-			}
-		} catch (error) {
-			handleError(error as RpcError, "There was a problem fetching activities", "Error fetching activities");
 		}
 	};
 
@@ -477,6 +524,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				notes,
 				activityTypes,
 				isLoading,
+				hasMoreActivities,
 				handleFetchClaim,
 				handleApproveClaim,
 				handleDenyClaim,
@@ -487,6 +535,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleCloseNotPaidClaim,
 				handleClaimUpsert,
 				handleFetchActivities,
+				handleLoadMoreActivities,
 				handleAssignAnalyst,
 				handleUpdateChecklistStatus,
 				handleFetchNotes,

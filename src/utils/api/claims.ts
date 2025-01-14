@@ -291,18 +291,24 @@ export const getAnalystList = async (): Promise<GetAnalystsResponse> => {
 		});
 };
 
-export const getActivityList = async (claimId: number): Promise<GetActivitiesByClaimIdResponse> => {
+export const getActivityList = async (
+	claimId: number,
+	page: number = 1,
+	limit: number = 20
+): Promise<GetActivitiesByClaimIdResponse> => {
 	const token: string = getApiToken();
 
 	const request = new GetActivitiesByClaimIdRequest();
 	request.setClaimId(claimId);
+	request.setPage(page);
+	request.setLimit(limit);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.getActivitiesByClaimId(request, {})
 		.then((response: GetActivitiesByClaimIdResponse) => response)
 		.catch((err) => {
-			console.error(err);
+			console.error("Error fetching activities:", err);
 			throw err;
 		});
 };

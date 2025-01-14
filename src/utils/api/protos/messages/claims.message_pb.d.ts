@@ -1856,6 +1856,12 @@ export class GetActivitiesByClaimIdRequest extends jspb.Message {
   getClaimId(): number;
   setClaimId(value: number): GetActivitiesByClaimIdRequest;
 
+  getPage(): number;
+  setPage(value: number): GetActivitiesByClaimIdRequest;
+
+  getLimit(): number;
+  setLimit(value: number): GetActivitiesByClaimIdRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): GetActivitiesByClaimIdRequest.AsObject;
   static toObject(includeInstance: boolean, msg: GetActivitiesByClaimIdRequest): GetActivitiesByClaimIdRequest.AsObject;
@@ -1867,6 +1873,8 @@ export class GetActivitiesByClaimIdRequest extends jspb.Message {
 export namespace GetActivitiesByClaimIdRequest {
   export type AsObject = {
     claimId: number,
+    page: number,
+    limit: number,
   }
 }
 
@@ -1875,6 +1883,11 @@ export class GetActivitiesByClaimIdResponse extends jspb.Message {
   setActivitiesList(value: Array<Activity>): GetActivitiesByClaimIdResponse;
   clearActivitiesList(): GetActivitiesByClaimIdResponse;
   addActivities(value?: Activity, index?: number): Activity;
+
+  getPaginationResponse(): PaginationResponse | undefined;
+  setPaginationResponse(value?: PaginationResponse): GetActivitiesByClaimIdResponse;
+  hasPaginationResponse(): boolean;
+  clearPaginationResponse(): GetActivitiesByClaimIdResponse;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): GetActivitiesByClaimIdResponse.AsObject;
@@ -1887,6 +1900,7 @@ export class GetActivitiesByClaimIdResponse extends jspb.Message {
 export namespace GetActivitiesByClaimIdResponse {
   export type AsObject = {
     activitiesList: Array<Activity.AsObject>,
+    paginationResponse?: PaginationResponse.AsObject,
   }
 }
 

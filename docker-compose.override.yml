@@ -1,9 +1,9 @@
-version: '3.8'
+version: "3.8"
 
 services:
   claims-fe:
     extends:
-        file: docker-compose.yml
-        service: claims-fe
+      file: docker-compose.yml
+      service: claims-fe
     ports: !override
       - "3000:80"

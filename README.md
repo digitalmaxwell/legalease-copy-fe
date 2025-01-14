@@ -10,6 +10,7 @@ Run the following:
 https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script
 
 // on windows
+
 ```bash
 nvm use `cat .nvmrc`
 ```

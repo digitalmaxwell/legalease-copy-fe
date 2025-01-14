@@ -21,13 +21,13 @@ const NoteDetails: FunctionComponent = (): ReactElement => {
 	const toast = useClaimsToast();
 
 	useEffect(() => {
-		handleFetchNotes(id);
+		handleFetchNotes(Number(id));
 	}, [id]); // Add claimId as dependency
 
 	// Handle adding a new note and refetching activities
 	const handleAddNote = async () => {
 		try {
-			await handleCreateNote(id, newNote, noteType).finally(() => handleFetchActivities());
+			await handleCreateNote(Number(id), newNote, noteType).finally(() => handleFetchActivities());
 			setNewNote("");
 		} catch (e) {
 			console.log(e);

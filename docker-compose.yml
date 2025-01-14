@@ -1,9 +1,9 @@
-version: '3.8'
+version: "3.8"
 
 services:
   claims-fe:
     container_name: claims-fe
-    build: 
+    build:
       context: .
     image: repo.lglpln.com:5050/internal/claims-fe/claims-fe-image:${TAG}
     env_file:

@@ -1,7 +1,8 @@
 import { CloseIcon } from "@chakra-ui/icons";
-import { Box, Button, Collapse, HStack, Heading, IconButton, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Collapse, HStack, Heading, IconButton, Spinner, Text, VStack } from "@chakra-ui/react";
 import { useMemo, useState } from "react";
 import { MdFilterList } from "react-icons/md";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 // Components
 import DetailField from "../../../shared/DetailElement/DetailField";
@@ -14,7 +15,7 @@ import { UserRole } from "../../../utils/consts";
 import { convertUnixTimestampToLocalDate, formatMixedCaseName, formatUpperSnakeCaseName } from "../../../utils/helpers";
 
 export default function ActivityPane() {
-	const { activities, activityTypes, handleFetchActivities } = useClaimDetails();
+	const { activities, activityTypes, hasMoreActivities, handleLoadMoreActivities } = useClaimDetails();
 	const [filterActivityType, setFilterActivityType] = useState<string>("");
 	const [appliedFilterActivityType, setAppliedFilterActivityType] = useState<string>("");
 	const [filterRole, setFilterRole] = useState<string>("");
@@ -168,54 +169,50 @@ export default function ActivityPane() {
 					</HStack>
 				</Box>
 			</Collapse>
-			<Box overflowY="auto" pb="4" pt="2" px="2" mb="10px" width="100%">
-				{filteredActivities &&
-					filteredActivities.map((activity, index) => (
-						<>
-							<Box
-								padding="6px 8px"
-								key={index}
-								borderRadius="5px"
-								mt={1}
-								mb={4}
-								backgroundColor="#F5F5F5"
-								whiteSpace="pre-line">
-								<HStack alignItems="flex-start">
-									<Box flex="1">
-										<Text fontSize="12px">{activity.getUserName() ?? "Claim System"} &nbsp;</Text>
-										<Text fontSize="12px" mb="1">
-											{convertUnixTimestampToLocalDate(activity.getCreatedAt()).toLocaleString()}
-										</Text>
-									</Box>
-									<Text
-										fontSize="xs"
-										px="4px"
-										py="1px"
-										mt="2px"
-										backgroundColor={activity.getActivityType()?.getColor() ?? "lightgray"}
-										borderRadius="4px"
-										textTransform="none">
-										{activity.getActivityType()?.getLabel()}
+			<Box id="scrollableDiv" overflowY="auto" pb="4" pt="2" px="2" mb="10px" width="100%" height="100%">
+				<InfiniteScroll
+					dataLength={filteredActivities.length}
+					next={handleLoadMoreActivities}
+					hasMore={hasMoreActivities}
+					loader={
+						<Box display="flex" justifyContent="center" py={2}>
+							<Spinner size="sm" color="orange.500" />
+						</Box>
+					}
+					scrollableTarget="scrollableDiv">
+					{filteredActivities.map((activity) => (
+						<Box
+							key={activity.getId()}
+							padding="6px 8px"
+							borderRadius="5px"
+							mt={1}
+							mb={4}
+							backgroundColor="#F5F5F5"
+							whiteSpace="pre-line">
+							<HStack alignItems="flex-start">
+								<Box flex="1">
+									<Text fontSize="12px">{activity.getUserName() ?? "Claim System"} &nbsp;</Text>
+									<Text fontSize="12px" mb="1">
+										{convertUnixTimestampToLocalDate(activity.getCreatedAt()).toLocaleString()}
 									</Text>
-								</HStack>
-								<Text opacity="100%" fontStyle="italic">
-									{activity.getActivityMessage()}
+								</Box>
+								<Text
+									fontSize="xs"
+									px="4px"
+									py="1px"
+									mt="2px"
+									backgroundColor={activity.getActivityType()?.getColor() ?? "lightgray"}
+									borderRadius="4px"
+									textTransform="none">
+									{activity.getActivityType()?.getLabel()}
 								</Text>
-							</Box>
-						</>
+							</HStack>
+							<Text opacity="100%" fontStyle="italic">
+								{activity.getActivityMessage()}
+							</Text>
+						</Box>
 					))}
-				{activities?.length === 0 && (
-					<Text fontSize="0.9rem" textAlign="center" mt="3">
-						There is no activity on this claim
-					</Text>
-				)}
-				{(activities?.length ?? 0) > 0 &&
-					(appliedFilterActivityType !== "" || appliedFilterRole !== "") &&
-					filteredActivities.length === 0 && (
-						<Text fontSize="0.9rem" textAlign="center" mt="3">
-							There is no activity matching this filter
-						</Text>
-					)}
+				</InfiniteScroll>
 			</Box>
 		</VStack>
 	);

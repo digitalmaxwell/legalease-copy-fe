@@ -74,7 +74,6 @@ export default function Checklist() {
 			setIsConfirmLoading(true);
 			handleUpdateChecklistStatus(checklistStatuses[checklistIndex + 1]).finally(() => {
 				setIsConfirmLoading(false);
-				handleFetchActivities();
 			});
 		}
 	};
@@ -84,7 +83,6 @@ export default function Checklist() {
 			setIsBackLoading(true);
 			handleUpdateChecklistStatus(checklistStatuses[checklistIndex - 1]).finally(() => {
 				setIsBackLoading(false);
-				handleFetchActivities();
 			});
 		}
 	};
