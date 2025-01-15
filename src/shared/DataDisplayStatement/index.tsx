@@ -2,7 +2,7 @@ import { Box, Flex, Text, Divider, VStack, Table, Thead, Tbody, Tr, Th, Td, BoxP
 import { DisplayCardStatementProps } from "../../utils/types";
 
 interface DataCardDisplayStatementProps {
-	data: DisplayCardStatementProps;
+	data?: DisplayCardStatementProps;
 	style?: BoxProps;
 }
 
@@ -38,28 +38,29 @@ const DataCardDisplayStatement = ({
 						</Tr>
 					</Thead>
 					<Tbody>
-						{data.data.billingItems.map((item, index) => (
-							<Tr key={index}>
-								<Td color="#404040" fontSize="16px" fontWeight="400">
-									{item.service}
-								</Td>
-								<Td color="#404040" fontSize="16px" fontWeight="400">
-									{item.recipient}
-								</Td>
-								<Td color="#404040" fontSize="16px" fontWeight="400">
-									{item.providerType}
-								</Td>
-								<Td color="#404040" fontSize="16px" fontWeight="400">
-									{item.hours}
-								</Td>
-								<Td color="#404040" fontSize="16px" fontWeight="400">
-									${item.networkRate}
-								</Td>
-								<Td color="#404040" fontSize="16px" fontWeight="400">
-									${item.standardRate}
-								</Td>
-							</Tr>
-						))}
+						{data &&
+							data.data.billingItems.map((item, index) => (
+								<Tr key={index}>
+									<Td color="#404040" fontSize="16px" fontWeight="400">
+										{item.service}
+									</Td>
+									<Td color="#404040" fontSize="16px" fontWeight="400">
+										{item.recipient}
+									</Td>
+									<Td color="#404040" fontSize="16px" fontWeight="400">
+										{item.providerType}
+									</Td>
+									<Td color="#404040" fontSize="16px" fontWeight="400">
+										{item.hours}
+									</Td>
+									<Td color="#404040" fontSize="16px" fontWeight="400">
+										${item.networkRate}
+									</Td>
+									<Td color="#404040" fontSize="16px" fontWeight="400">
+										${item.standardRate}
+									</Td>
+								</Tr>
+							))}
 					</Tbody>
 				</Table>
 
@@ -75,7 +76,7 @@ const DataCardDisplayStatement = ({
 								Other Non-Covered Charges:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								${data.data.summary.otherNonCoveredFees}
+								${data?.data.summary.otherNonCoveredFees}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -83,7 +84,7 @@ const DataCardDisplayStatement = ({
 								Non-Covered Services/Hours Shown on Invoice:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								${data.data.summary.otherNonCoveredHours}
+								${data?.data.summary.otherNonCoveredHours}
 							</Text>
 						</Flex>
 					</VStack>
@@ -95,7 +96,7 @@ const DataCardDisplayStatement = ({
 								Total Hours:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								{data.data.summary.totalHours}
+								{data?.data.summary.totalHours}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -103,7 +104,7 @@ const DataCardDisplayStatement = ({
 								Total Network Cost:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								${data.data.summary.totalNetworkCost}
+								${data?.data.summary.totalNetworkCost}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -111,7 +112,7 @@ const DataCardDisplayStatement = ({
 								Total Standard Cost:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								${data.data.summary.totalStandardCost}
+								${data?.data.summary.totalStandardCost}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -119,7 +120,7 @@ const DataCardDisplayStatement = ({
 								Claim + Non-Covered Items:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								${data.data.summary.claimAndNonCoveredItems}
+								${data?.data.summary.claimAndNonCoveredItems}
 							</Text>
 						</Flex>
 						<Flex justify="space-between" width="100%">
@@ -127,7 +128,7 @@ const DataCardDisplayStatement = ({
 								Market Value:
 							</Text>
 							<Text fontWeight="400" color="#404040" fontSize="16px">
-								${data.data.summary.marketValue}
+								${data?.data.summary.marketValue}
 							</Text>
 						</Flex>
 					</VStack>

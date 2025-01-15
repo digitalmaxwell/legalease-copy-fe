@@ -52,8 +52,6 @@ import {
 	MemberType,
 	UncancelClaimRequest,
 	UncancelClaimResponse,
-	UpdateChecklistStatusRequest,
-	UpdateChecklistStatusResponse,
 	UpsertClaimRequest,
 	UpsertClaimResponse,
 	GetNotesByClaimRequest,
@@ -70,7 +68,10 @@ import {
 	ClaimsClosePaidRequest,
 	ClaimsClosePaidResponse,
 	ClaimsCloseNotPaidRequest,
-	ClaimsCloseNotPaidResponse
+	ClaimsCloseNotPaidResponse,
+	UpsertChecklistItemResponse,
+	UpsertChecklistItemRequest,
+	ChecklistType
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -231,20 +232,28 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 		});
 };
 
-export const updateChecklistStatus = async (
+export const upsertChecklistItem = async (
 	claimId: number,
-	checklistStatus: ChecklistStatus
-): Promise<UpdateChecklistStatusResponse> => {
+	id: number | undefined,
+	label: string,
+	checklistType: ChecklistType,
+	value: boolean
+): Promise<UpsertChecklistItemResponse> => {
 	const token: string = getApiToken();
 
-	const request = new UpdateChecklistStatusRequest();
+	const request = new UpsertChecklistItemRequest();
+	if (id != null) {
+		request.setId(id);
+	}
 	request.setClaimId(claimId);
-	request.setChecklistStatus(checklistStatus);
+	request.setLabel(label);
+	request.setChecklistType(checklistType);
+	request.setValue(value);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
-		.updateChecklistStatus(request, {})
-		.then((response: UpdateChecklistStatusResponse) => response)
+		.upsertChecklistItem(request, {})
+		.then((response: UpsertChecklistItemResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

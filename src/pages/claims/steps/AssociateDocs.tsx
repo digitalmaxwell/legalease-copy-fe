@@ -47,7 +47,6 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 					if (buffer) {
 						const newbuffer = buffer as ArrayBuffer;
 						const bytes = new Uint8Array(newbuffer);
-						// console.log(bytes);
 
 						handleDocumentAssociation(bytes, result, category);
 						console.log("after handleDocumentAssociation");

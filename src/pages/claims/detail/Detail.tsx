@@ -9,6 +9,7 @@ import {
 	MenuItem,
 	MenuList,
 	Select,
+	Skeleton,
 	Tab,
 	TabList,
 	TabPanel,
@@ -40,7 +41,7 @@ import Checklist from "./Checklist";
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
 
 // Utils
-import { ChecklistStatus, ClaimStatus, DocumentCategory, EnvKeys } from "../../../utils/consts";
+import { ClaimStatus, DocumentCategory, EnvKeys } from "../../../utils/consts";
 import {
 	categorizeDocuments,
 	createExternalLinkFromEnv,
@@ -52,12 +53,10 @@ interface ClaimsDetailProps {}
 const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const { id } = useParams();
 	const {
-		isLoading,
 		claim,
 		claimCase,
 		analysts,
 		handleFetchClaim,
-		handleClaimUpsert,
 		handleAssignAnalyst,
 		handleApproveClaim,
 		handleDenyClaim,
@@ -68,6 +67,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		handleCloseNotPaidClaim
 	} = useClaimDetails();
 	const navigate = useNavigate();
+	const [isInitialLoading, setInitialLoading] = useState(true);
 	const [isApproveClaimModalOpen, setIsApproveClaimModalOpen] = useState<boolean>(false);
 	const [cancelReason, setCancelReason] = useState<string>("");
 	const [denyReason, setDenyReason] = useState<string>("");
@@ -96,14 +96,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 			if (claim.status === ClaimStatus.InReview) {
 				menuItems.push(
 					<Tooltip
-						label={
-							claim.checklistStatus !== ChecklistStatus.Confirmed
-								? "The checklist must be completed before approving this claim"
-								: ""
-						}>
-						<MenuItem
-							onClick={() => setIsApproveClaimModalOpen(true)}
-							isDisabled={claim.checklistStatus !== ChecklistStatus.Confirmed}>
+						label={!claim.checklistComplete ? "The checklist must be completed before approving this claim" : ""}>
+						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)} isDisabled={!claim.checklistComplete}>
 							Approve
 						</MenuItem>
 					</Tooltip>
@@ -135,24 +129,16 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	useEffect(() => {
 		if (id) {
 			const parsedId = parseInt(id);
-			handleFetchClaim(parsedId);
+			handleFetchClaim(parsedId).finally(() => setInitialLoading(false));
 		}
 	}, [id]);
 
-	if (isLoading) {
-		return <LoadingSpinner />;
-	}
-
-	if (!claim) {
-		return <Box>No claim data available.</Box>;
-	}
-
-	const categorizedDocs = categorizeDocuments(claim.documents);
+	const categorizedDocs = categorizeDocuments(claim?.documents ?? []);
 
 	return (
 		<LayoutWrapper>
 			<HStack height="100%" overflow="hidden" gap="0">
-				{isLoading && <LoadingSpinner />}
+				{isInitialLoading && <LoadingSpinner />}
 				<ConfirmationModal
 					isOpen={isApproveClaimModalOpen}
 					size="3xl"
@@ -233,9 +219,9 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 									Back
 								</Button>
 								<Heading fontSize="21px" fontWeight="700" color="#606060" flex={1} textAlign="center">
-									Claim {claim.claimId ? "#" + claim.claimId : ""} {claim.caseId ? "for Case #" + claim.caseId : ""}
-									{claim.atty ? (claim.caseId ? ", " : "for ") : ""}
-									{claim.atty ? "Attorney #" + claim.atty.getId() : ""}
+									Claim {id ? "#" + id : ""} {claim?.caseId ? "for Case #" + claim?.caseId : ""}
+									{claim?.atty ? (claim?.caseId ? ", " : "for ") : ""}
+									{claim?.atty ? "Attorney #" + claim?.atty.getId() : ""}
 								</Heading>
 								<Box maxWidth="200px" display="flex" flexDirection="column" alignItems="flex-end">
 									<Box display="flex" justifyContent="right" mb="2">
@@ -250,7 +236,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												fontWeight={500}
 												paddingRight="5px"
 												borderRadius="3px">
-												{claim.status}
+												{claim?.status}
 											</MenuButton>
 											<MenuList fontSize="14px" padding="0" borderRadius="2px" minWidth="120px">
 												{getMenuList()}
@@ -267,9 +253,11 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 										fontWeight={500}
 										onChange={(event) => handleAssignAnalyst(+event.target.value)}
 										value={
-											Object.keys(claim.assignedAnalyst).length ? claim.assignedAnalyst.getId().toString() ?? "" : ""
+											Object.keys(claim?.assignedAnalyst ?? {}).length
+												? claim?.assignedAnalyst.getId().toString() ?? ""
+												: ""
 										}>
-										{(claim.assignedAnalyst == null || Object.keys(claim.assignedAnalyst).length === 0) && (
+										{(claim?.assignedAnalyst == null || Object.keys(claim?.assignedAnalyst).length === 0) && (
 											<option key={""} value={"None"} selected>
 												None
 											</option>
@@ -280,8 +268,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 													key={key.getId()}
 													value={key.getId()}
 													disabled={
-														Object.keys(claim.assignedAnalyst).length > 0 &&
-														key.getId() === claim.assignedAnalyst?.getId()
+														Object.keys(claim?.assignedAnalyst ?? {}).length > 0 &&
+														key.getId() === claim?.assignedAnalyst?.getId()
 													}>
 													{key.getName()}
 												</option>
@@ -322,7 +310,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 									<TabPanel p={0} pt={4}>
 										<VStack spacing={5} align="stretch">
 											{/* Checklist Section */}
-											{claim.status === ClaimStatus.InReview && (
+											{claim?.status === ClaimStatus.InReview && (
 												<Box>
 													<SectionHeader title="Checklist" width="100%" />
 													<Box bg="#F5F5F5" borderRadius="5px" px={4} py={2}>
@@ -333,64 +321,72 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 											{/* Claim Information Section */}
 											<Box>
 												<SectionHeader title="Claim Information" width="100%" />
-												<DataCardDisplay
-													isStatement={false}
-													data={[
-														{
-															title: "Attorney",
-															value: `${claim.atty?.getName()} #${claim.atty?.getId()}`,
-															isurl: true,
-															url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim.atty?.getId() || "")
-														},
-														{
-															title: "Member",
-															value: `${claim.member?.getName()} #${claim.member?.getId()}`,
-															isurl: true,
-															url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim.member?.getId() || "")
-														},
-														{
-															title: "PASS Case",
-															value: `#${claim?.caseId}`,
-															isurl: true,
-															url: createExternalLinkFromEnv(EnvKeys.PassUrl, claim?.caseId || "")
-														},
-														{
-															title: "LAMP Case",
-															value: `#${claimCase?.getLampcaseid()}`,
-															isurl: true,
-															url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
-														},
-														{
-															title: "Date of Initial Consultation",
-															value: new Date(claim.dateOfInitialConsultation).toLocaleDateString()
-														},
-														{
-															title: "Final Date of Service",
-															value: new Date(claim.finalDateOfService).toLocaleDateString()
-														}
-													]}
-													style={{ width: "100%" }}
-												/>
+												<Skeleton isLoaded={!!claim} endColor="gray.200">
+													<DataCardDisplay
+														isStatement={false}
+														data={[
+															{
+																title: "Attorney",
+																value: `${claim?.atty?.getName()} #${claim?.atty?.getId()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim?.atty?.getId() || "")
+															},
+															{
+																title: "Member",
+																value: `${claim?.member?.getName()} #${claim?.member?.getId()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim?.member?.getId() || "")
+															},
+															{
+																title: "PASS Case",
+																value: `#${claim?.caseId}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.PassUrl, claim?.caseId || "")
+															},
+															{
+																title: "LAMP Case",
+																value: `#${claimCase?.getLampcaseid()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
+															},
+															{
+																title: "Date of Initial Consultation",
+																value: claim ? new Date(claim.dateOfInitialConsultation).toLocaleDateString() : ""
+															},
+															{
+																title: "Final Date of Service",
+																value: claim ? new Date(claim.finalDateOfService).toLocaleDateString() : ""
+															}
+														]}
+														style={{ width: "100%" }}
+													/>
+												</Skeleton>
 											</Box>
 
 											{/* Services & Billing Section */}
 											<Box>
 												<SectionHeader title="Services & Billing" width="100%" />
-												<DataCardDisplayStatement
-													data={transformClaimToDisplayStatementData(claim)}
-													style={{ width: "100%" }}
-												/>
+												<Skeleton isLoaded={!!claim} endColor="gray.200">
+													<DataCardDisplayStatement
+														data={claim ? transformClaimToDisplayStatementData(claim) : undefined}
+														style={{ width: "100%" }}
+													/>
+												</Skeleton>
 											</Box>
 
 											{/* Documents Section */}
 											<Box>
 												<SectionHeader title="Documents" width="100%" />
-												<DataCardDisplayDocs
-													invoices={categorizedDocs[DocumentCategory.Invoices] || []}
-													supportingDocuments={categorizedDocs[DocumentCategory.SupportingDocuments] || []}
-													additionalDocuments={categorizedDocs[DocumentCategory.ProofOfFullTimeSchoolEnrollment] || []}
-													style={{ width: "100%", alignItems: "start", textAlign: "left" }}
-												/>
+												<Skeleton isLoaded={!!claim} endColor="gray.200">
+													<DataCardDisplayDocs
+														invoices={categorizedDocs[DocumentCategory.Invoices] || []}
+														supportingDocuments={categorizedDocs[DocumentCategory.SupportingDocuments] || []}
+														additionalDocuments={
+															categorizedDocs[DocumentCategory.ProofOfFullTimeSchoolEnrollment] || []
+														}
+														style={{ width: "100%", alignItems: "start", textAlign: "left" }}
+													/>
+												</Skeleton>
 											</Box>
 										</VStack>
 									</TabPanel>

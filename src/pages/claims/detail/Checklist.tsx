@@ -1,133 +1,180 @@
-import {
-	Box,
-	Button,
-	ListItem,
-	OrderedList,
-	StepIcon,
-	StepIndicator,
-	StepNumber,
-	StepStatus,
-	Stepper
-} from "@chakra-ui/react";
-import { useMemo, useState } from "react";
-
-// Components
-import { SpecialStep, StepInfoTitle, StepInfoWrapper } from "../NewClaim.styles";
+import { Checkbox, Flex, ListItem, OrderedList } from "@chakra-ui/react";
+import { Step, Steps } from "chakra-ui-steps";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 // Providers
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
 
+// Protos
+import { ChecklistType } from "../../../utils/api/protos/messages/claims.message_pb";
+
 // Utils
-import { ChecklistStatus } from "../../../utils/consts";
+import { ChecklistItem } from "../../../utils/types";
 
-// List all checklist statuses in order
-const checklistStatuses = [
-	ChecklistStatus.Eligibility,
-	ChecklistStatus.Invoice,
-	ChecklistStatus.SupportingDocuments,
-	ChecklistStatus.Confirmed
-];
-
-const checklistSteps = [
+/** Initial steps to later inject values from the server */
+type ChecklistStepType = { label: string; items: { type: ChecklistType; label: string }[] };
+const checklistSteps: ChecklistStepType[] = [
 	{
 		label: "Eligibility",
 		items: [
-			"Verify Coverage was active before the services were received.",
-			"Verify Single or Family Coverage applies.",
-			"Verify the person receiving the services is an eligible for coverages.",
-			"Verify Eligibility of Dependent Children.",
-			"Verify we have the needed premium/s.",
-			"Verify Previous Payment on Similar Claims for this member."
+			{
+				type: ChecklistType.ELIGIBILITY_ACTIVE,
+				label: "Verify Coverage was active before the services were received."
+			},
+			{ type: ChecklistType.ELIGIBILITY_SINGLE_OR_FAMILY, label: "Verify Single or Family Coverage applies." },
+			{
+				type: ChecklistType.ELIGIBILITY_ELIGIBLE,
+				label: "Verify the person receiving the services is an eligible for coverages."
+			},
+			{ type: ChecklistType.ELIGIBILITY_DEPENDENT, label: "Verify Eligibility of Dependent Children." },
+			{ type: ChecklistType.ELIGIBILITY_PREMIUMS, label: "Verify we have the needed premium/s." },
+			{
+				type: ChecklistType.ELIGIBILITY_PREVIOUS_PAYMENT,
+				label: "Verify Previous Payment on Similar Claims for this member."
+			}
 		]
 	},
 	{
 		label: "Invoices",
 		items: [
-			"Meets substantive requirements.",
-			"Review Dates for Eligibility.",
-			"Double check hours billed (drafted documents) are accurate and meet claim coverage.",
-			"Check non-allowable charges (Initial Consultation, Atty/Paralegal Fees over $70/$50 hr., Mileage etc.)",
-			"Compare against any plan maximum."
+			{ type: ChecklistType.INVOICES_REQUIREMENTS, label: "Meets substantive requirements." },
+			{ type: ChecklistType.INVOICES_ELIGIBLE_DATES, label: "Review Dates for Eligibility." },
+			{
+				type: ChecklistType.INVOICES_HOURS_BILLED,
+				label: "Double check hours billed (drafted documents) are accurate and meet claim coverage."
+			},
+			{
+				type: ChecklistType.INVOICES_NON_ALLOWABLE_CHARGES,
+				label: "Check non-allowable charges (Initial Consultation, Atty/Paralegal Fees over $70/$50 hr., Mileage etc.)"
+			},
+			{ type: ChecklistType.INVOICES_PLAN_MAXIMUM, label: "Compare against any plan maximum." }
 		]
 	},
 	{
 		label: "Supporting Documents",
 		items: [
-			"Ensure that services were performed for Eligible Member/Family Member.",
-			"Ensure that backup meets “Best Evidence” standard and supports the invoiced services.",
-			"Check for any dates that do not match up with Invoiced Services and may affect eligibility."
+			{
+				type: ChecklistType.DOCS_SERVICES_FOR_ELIGIBLE,
+				label: "Ensure that services were performed for Eligible Member/Family Member."
+			},
+			{
+				type: ChecklistType.DOCS_BEST_EVIDENCE_BACKUP,
+				label: "Ensure that backup meets “Best Evidence” standard and supports the invoiced services."
+			},
+			{
+				type: ChecklistType.DOCS_INVOICE_DATE_CHECK,
+				label: "Check for any dates that do not match up with Invoiced Services and may affect eligibility."
+			}
 		]
 	}
 ];
 
 export default function Checklist() {
-	const { claim, handleUpdateChecklistStatus, handleFetchActivities } = useClaimDetails();
-	const [isConfirmLoading, setIsConfirmLoading] = useState(false);
-	const [isBackLoading, setIsBackLoading] = useState(false);
+	const { claim, handleUpsertChecklistItem } = useClaimDetails();
+	const [checklistIndex, setChecklistIndex] = useState<number | undefined>();
+	const latestUpdateTime = useRef<number | undefined>();
+	const latestUpdateTimeCompleted = useRef<number | undefined>();
 
-	const checklistIndex = useMemo(() => {
-		return claim?.checklistStatus ? checklistStatuses.indexOf(claim?.checklistStatus) : 0;
+	/** Local list of checklist values to be synced with the server */
+	const [localChecklist, setLocalChecklist] = useState<{ [type: string]: ChecklistItem }>({});
+
+	/** When the claim from the server changes, update the local checklist */
+	useEffect(() => {
+		if (latestUpdateTime.current === latestUpdateTimeCompleted.current) {
+			const claimChecklistItems: { [type: string]: ChecklistItem } = {};
+			claim?.checklistItems?.forEach((item) => (claimChecklistItems[item.type] = item));
+
+			setLocalChecklist(claimChecklistItems);
+		}
+
+		if (claim?.checklistItems?.length === 0) {
+			// If checklist is empty, set to the first step
+			setChecklistIndex(0);
+		}
 	}, [claim]);
 
-	const handleConfirm = () => {
-		if (checklistIndex < checklistStatuses.length - 1) {
-			setIsConfirmLoading(true);
-			handleUpdateChecklistStatus(checklistStatuses[checklistIndex + 1]).finally(() => {
-				setIsConfirmLoading(false);
-			});
-		}
-	};
+	/** When the claim from the server changes, update the local checklist */
+	const stepsCompletion = useMemo(() => {
+		// Calculate steps completion
+		const localStepsCompletion = checklistSteps.map((step, index) => {
+			return step.items.every((item) => localChecklist[item.type]?.value);
+		});
 
-	const handleBack = () => {
-		if (checklistIndex > 0) {
-			setIsBackLoading(true);
-			handleUpdateChecklistStatus(checklistStatuses[checklistIndex - 1]).finally(() => {
-				setIsBackLoading(false);
+		// If the first load of the checklist, set index of first invalid step
+		if (checklistIndex === undefined && localChecklist && Object.keys(localChecklist).length) {
+			let firstInvalidStep: number | undefined = undefined;
+			localStepsCompletion.forEach((stepComplete, index) => {
+				if (firstInvalidStep === undefined && !stepComplete) {
+					firstInvalidStep = index;
+				}
 			});
+			// If all steps are valid, just show last step
+			if (firstInvalidStep === undefined) {
+				firstInvalidStep = localStepsCompletion.length - 1;
+			}
+
+			setChecklistIndex(firstInvalidStep);
 		}
+		return localStepsCompletion;
+	}, [localChecklist]);
+
+	const handleUpsertChecklist = async (id: number | undefined, type: ChecklistType, label: string, value: boolean) => {
+		// Immediately update local value
+		setLocalChecklist({ ...localChecklist, [type]: { id, claimId: claim?.claimId, type, label, value } });
+		// Update async with the server
+		const currentTime = Date.now().valueOf();
+		latestUpdateTime.current = currentTime;
+		await handleUpsertChecklistItem(id, label, type, value);
+		latestUpdateTimeCompleted.current = currentTime;
 	};
 
 	return (
 		<>
-			<Stepper index={checklistIndex} colorScheme="orange" gap="2" m="3px" flexWrap="wrap" justifyContent="flex-start">
-				{checklistSteps.map((step, index) => (
-					<SpecialStep key={index} aria-label={step.label} className="step" flex="0" minW="unset" mr="5">
-						<StepIndicator>
-							<StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
-						</StepIndicator>
-						<StepInfoWrapper mt="4px">
-							<StepInfoTitle>{step.label}</StepInfoTitle>
-						</StepInfoWrapper>
-					</SpecialStep>
-				))}
-				<Box flex="1" />
-				{claim?.checklistStatus !== ChecklistStatus.Eligibility && (
-					<Button
-						width="80px"
-						size="sm"
-						colorScheme="blackAlpha"
-						backgroundColor="gray.500"
-						onClick={handleBack}
-						isLoading={isBackLoading}>
-						Back
-					</Button>
-				)}
-				{claim?.checklistStatus !== ChecklistStatus.Confirmed && (
-					<Button
-						width="80px"
-						size="sm"
-						ml="2"
-						colorScheme="orange"
-						onClick={handleConfirm}
-						isLoading={isConfirmLoading}>
-						Confirm
-					</Button>
-				)}
-			</Stepper>
+			<Flex>
+				<Steps
+					activeStep={checklistIndex ?? 0}
+					colorScheme="orange"
+					onClickStep={setChecklistIndex}
+					sx={{
+						"& .cui-steps__horizontal-step-container span": {
+							opacity: "1",
+							color: "gray.800"
+						},
+						"& .cui-steps__horizontal-step-container [aria-current=step] span": {
+							opacity: "1",
+							color: "orange.600"
+						}
+					}}>
+					{checklistSteps.map((step, index) => (
+						<Step
+							opacity={index === checklistIndex ? 1 : 0.8}
+							key={index}
+							label={step.label}
+							isCompletedStep={stepsCompletion[index]}></Step>
+					))}
+				</Steps>
+			</Flex>
 			<OrderedList style={{ columnCount: 2 }} mt="3" mb="3" pl="3" textAlign="left" lineHeight="1.4rem">
-				{/* On final status (index 3), still show Supporting Documents (index 2) */}
 				{checklistIndex != null &&
-					checklistSteps[Math.min(checklistIndex, 2)].items.map((item) => <ListItem mr="5">{item}</ListItem>)}
+					checklistSteps[checklistIndex].items.map((item) => (
+						<ListItem key={item.type} mr="5" ml="4">
+							<Checkbox
+								left="-39px"
+								top="4px"
+								w="0px"
+								isChecked={localChecklist[item.type]?.value ?? false}
+								colorScheme="orange"
+								onChange={() => {
+									handleUpsertChecklist(
+										localChecklist[item.type]?.id,
+										item.type,
+										item.label,
+										localChecklist[item.type] ? !localChecklist[item.type].value : true
+									);
+								}}></Checkbox>
+							{item.label}
+						</ListItem>
+					))}
 			</OrderedList>
 		</>
 	);

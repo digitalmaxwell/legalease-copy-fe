@@ -288,13 +288,18 @@ export class Claim extends jspb.Message {
   clearDocumentsList(): Claim;
   addDocuments(value?: ClaimsDocument, index?: number): ClaimsDocument;
 
-  getChecklistStatus(): string;
-  setChecklistStatus(value: string): Claim;
-
   getPassGroupId(): string;
   setPassGroupId(value: string): Claim;
   hasPassGroupId(): boolean;
   clearPassGroupId(): Claim;
+
+  getChecklistItemsList(): Array<Checklist>;
+  setChecklistItemsList(value: Array<Checklist>): Claim;
+  clearChecklistItemsList(): Claim;
+  addChecklistItems(value?: Checklist, index?: number): Checklist;
+
+  getChecklistComplete(): boolean;
+  setChecklistComplete(value: boolean): Claim;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
@@ -323,8 +328,9 @@ export namespace Claim {
     cancelReason?: string,
     denyReason?: string,
     documentsList: Array<ClaimsDocument.AsObject>,
-    checklistStatus: string,
     passGroupId?: string,
+    checklistItemsList: Array<Checklist.AsObject>,
+    checklistComplete: boolean,
   }
 
   export enum IdCase { 
@@ -374,49 +380,7 @@ export namespace Claim {
 
   export enum PassGroupIdCase { 
     _PASS_GROUP_ID_NOT_SET = 0,
-    PASS_GROUP_ID = 19,
-  }
-}
-
-export class UpdateChecklistStatusRequest extends jspb.Message {
-  getClaimId(): number;
-  setClaimId(value: number): UpdateChecklistStatusRequest;
-
-  getChecklistStatus(): string;
-  setChecklistStatus(value: string): UpdateChecklistStatusRequest;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): UpdateChecklistStatusRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: UpdateChecklistStatusRequest): UpdateChecklistStatusRequest.AsObject;
-  static serializeBinaryToWriter(message: UpdateChecklistStatusRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): UpdateChecklistStatusRequest;
-  static deserializeBinaryFromReader(message: UpdateChecklistStatusRequest, reader: jspb.BinaryReader): UpdateChecklistStatusRequest;
-}
-
-export namespace UpdateChecklistStatusRequest {
-  export type AsObject = {
-    claimId: number,
-    checklistStatus: string,
-  }
-}
-
-export class UpdateChecklistStatusResponse extends jspb.Message {
-  getClaim(): Claim | undefined;
-  setClaim(value?: Claim): UpdateChecklistStatusResponse;
-  hasClaim(): boolean;
-  clearClaim(): UpdateChecklistStatusResponse;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): UpdateChecklistStatusResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: UpdateChecklistStatusResponse): UpdateChecklistStatusResponse.AsObject;
-  static serializeBinaryToWriter(message: UpdateChecklistStatusResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): UpdateChecklistStatusResponse;
-  static deserializeBinaryFromReader(message: UpdateChecklistStatusResponse, reader: jspb.BinaryReader): UpdateChecklistStatusResponse;
-}
-
-export namespace UpdateChecklistStatusResponse {
-  export type AsObject = {
-    claim?: Claim.AsObject,
+    PASS_GROUP_ID = 18,
   }
 }
 
@@ -2146,6 +2110,167 @@ export namespace GetApprovedCountForAnalystResponse {
   }
 }
 
+export class Checklist extends jspb.Message {
+  getId(): number;
+  setId(value: number): Checklist;
+
+  getClaimId(): number;
+  setClaimId(value: number): Checklist;
+
+  getLabel(): string;
+  setLabel(value: string): Checklist;
+
+  getChecklistType(): ChecklistType;
+  setChecklistType(value: ChecklistType): Checklist;
+
+  getValue(): boolean;
+  setValue(value: boolean): Checklist;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): Checklist.AsObject;
+  static toObject(includeInstance: boolean, msg: Checklist): Checklist.AsObject;
+  static serializeBinaryToWriter(message: Checklist, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): Checklist;
+  static deserializeBinaryFromReader(message: Checklist, reader: jspb.BinaryReader): Checklist;
+}
+
+export namespace Checklist {
+  export type AsObject = {
+    id: number,
+    claimId: number,
+    label: string,
+    checklistType: ChecklistType,
+    value: boolean,
+  }
+}
+
+export class UpsertChecklistItemRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): UpsertChecklistItemRequest;
+  hasId(): boolean;
+  clearId(): UpsertChecklistItemRequest;
+
+  getClaimId(): number;
+  setClaimId(value: number): UpsertChecklistItemRequest;
+
+  getLabel(): string;
+  setLabel(value: string): UpsertChecklistItemRequest;
+
+  getChecklistType(): ChecklistType;
+  setChecklistType(value: ChecklistType): UpsertChecklistItemRequest;
+
+  getValue(): boolean;
+  setValue(value: boolean): UpsertChecklistItemRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpsertChecklistItemRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UpsertChecklistItemRequest): UpsertChecklistItemRequest.AsObject;
+  static serializeBinaryToWriter(message: UpsertChecklistItemRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpsertChecklistItemRequest;
+  static deserializeBinaryFromReader(message: UpsertChecklistItemRequest, reader: jspb.BinaryReader): UpsertChecklistItemRequest;
+}
+
+export namespace UpsertChecklistItemRequest {
+  export type AsObject = {
+    id?: number,
+    claimId: number,
+    label: string,
+    checklistType: ChecklistType,
+    value: boolean,
+  }
+
+  export enum IdCase { 
+    _ID_NOT_SET = 0,
+    ID = 1,
+  }
+}
+
+export class UpsertChecklistItemResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpsertChecklistItemResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: UpsertChecklistItemResponse): UpsertChecklistItemResponse.AsObject;
+  static serializeBinaryToWriter(message: UpsertChecklistItemResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpsertChecklistItemResponse;
+  static deserializeBinaryFromReader(message: UpsertChecklistItemResponse, reader: jspb.BinaryReader): UpsertChecklistItemResponse;
+}
+
+export namespace UpsertChecklistItemResponse {
+  export type AsObject = {
+  }
+}
+
+export class GetChecklistItemsByClaimIdRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): GetChecklistItemsByClaimIdRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetChecklistItemsByClaimIdRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetChecklistItemsByClaimIdRequest): GetChecklistItemsByClaimIdRequest.AsObject;
+  static serializeBinaryToWriter(message: GetChecklistItemsByClaimIdRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetChecklistItemsByClaimIdRequest;
+  static deserializeBinaryFromReader(message: GetChecklistItemsByClaimIdRequest, reader: jspb.BinaryReader): GetChecklistItemsByClaimIdRequest;
+}
+
+export namespace GetChecklistItemsByClaimIdRequest {
+  export type AsObject = {
+    claimId: number,
+  }
+}
+
+export class GetChecklistItemsByClaimIdResponse extends jspb.Message {
+  getChecklistItemsList(): Array<Checklist>;
+  setChecklistItemsList(value: Array<Checklist>): GetChecklistItemsByClaimIdResponse;
+  clearChecklistItemsList(): GetChecklistItemsByClaimIdResponse;
+  addChecklistItems(value?: Checklist, index?: number): Checklist;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetChecklistItemsByClaimIdResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetChecklistItemsByClaimIdResponse): GetChecklistItemsByClaimIdResponse.AsObject;
+  static serializeBinaryToWriter(message: GetChecklistItemsByClaimIdResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetChecklistItemsByClaimIdResponse;
+  static deserializeBinaryFromReader(message: GetChecklistItemsByClaimIdResponse, reader: jspb.BinaryReader): GetChecklistItemsByClaimIdResponse;
+}
+
+export namespace GetChecklistItemsByClaimIdResponse {
+  export type AsObject = {
+    checklistItemsList: Array<Checklist.AsObject>,
+  }
+}
+
+export class GetChecklistTemplateRequest extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetChecklistTemplateRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetChecklistTemplateRequest): GetChecklistTemplateRequest.AsObject;
+  static serializeBinaryToWriter(message: GetChecklistTemplateRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetChecklistTemplateRequest;
+  static deserializeBinaryFromReader(message: GetChecklistTemplateRequest, reader: jspb.BinaryReader): GetChecklistTemplateRequest;
+}
+
+export namespace GetChecklistTemplateRequest {
+  export type AsObject = {
+  }
+}
+
+export class GetChecklistTemplateResponse extends jspb.Message {
+  getChecklistItemsList(): Array<Checklist>;
+  setChecklistItemsList(value: Array<Checklist>): GetChecklistTemplateResponse;
+  clearChecklistItemsList(): GetChecklistTemplateResponse;
+  addChecklistItems(value?: Checklist, index?: number): Checklist;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetChecklistTemplateResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetChecklistTemplateResponse): GetChecklistTemplateResponse.AsObject;
+  static serializeBinaryToWriter(message: GetChecklistTemplateResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetChecklistTemplateResponse;
+  static deserializeBinaryFromReader(message: GetChecklistTemplateResponse, reader: jspb.BinaryReader): GetChecklistTemplateResponse;
+}
+
+export namespace GetChecklistTemplateResponse {
+  export type AsObject = {
+    checklistItemsList: Array<Checklist.AsObject>,
+  }
+}
+
 export enum MemberType { 
   PRIMARY = 0,
   SPOUSE = 1,
@@ -2189,4 +2314,20 @@ export enum ActivityTypeName {
   NOTE = 5,
   SERVICE = 6,
   STATUS = 7,
+}
+export enum ChecklistType { 
+  ELIGIBILITY_ACTIVE = 0,
+  ELIGIBILITY_SINGLE_OR_FAMILY = 1,
+  ELIGIBILITY_ELIGIBLE = 2,
+  ELIGIBILITY_DEPENDENT = 3,
+  ELIGIBILITY_PREMIUMS = 4,
+  ELIGIBILITY_PREVIOUS_PAYMENT = 5,
+  INVOICES_REQUIREMENTS = 6,
+  INVOICES_ELIGIBLE_DATES = 7,
+  INVOICES_HOURS_BILLED = 8,
+  INVOICES_NON_ALLOWABLE_CHARGES = 9,
+  INVOICES_PLAN_MAXIMUM = 10,
+  DOCS_SERVICES_FOR_ELIGIBLE = 11,
+  DOCS_BEST_EVIDENCE_BACKUP = 12,
+  DOCS_INVOICE_DATE_CHECK = 13,
 }

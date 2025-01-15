@@ -9,11 +9,9 @@ import { Case, GetCaseResponse } from "../utils/api/protos/messages/cases.messag
 import {
 	Activity,
 	ActivityType,
+	ChecklistType,
 	ClaimPerson,
-	ClaimsCancelResponse,
-	ClaimsDenyResponse,
-	NoteTypeName,
-	UncancelClaimResponse
+	NoteTypeName
 } from "../utils/api/protos/messages/claims.message_pb";
 
 // Types
@@ -33,13 +31,12 @@ import {
 	postCancelClaim,
 	postDenyClaim,
 	postUncancelClaim,
-	updateChecklistStatus,
 	upsertClaim,
 	postQueueClaimForPayment,
 	postClosePaidClaim,
-	postCloseNotPaidClaim
+	postCloseNotPaidClaim,
+	upsertChecklistItem
 } from "../utils/api/claims";
-import { ChecklistStatus } from "../utils/consts";
 import { convertBffClaimToLocalClaim } from "../utils/helpers";
 
 export type ClaimDetailsContextType = {
@@ -63,7 +60,12 @@ export type ClaimDetailsContextType = {
 	handleFetchActivities: () => Promise<void>;
 	handleLoadMoreActivities: () => void;
 	handleAssignAnalyst: (analystId: number) => Promise<void>;
-	handleUpdateChecklistStatus: (checklistStatus: ChecklistStatus) => Promise<void>;
+	handleUpsertChecklistItem: (
+		id: number | undefined,
+		label: string,
+		checklistType: ChecklistType,
+		value: boolean
+	) => Promise<void>;
 	handleFetchNotes: (claimId: number) => Promise<void>;
 	handleCreateNote: (claimId: number, note: string, noteTypeName: NoteTypeName) => Promise<void>;
 };
@@ -326,11 +328,10 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		setIsLoading(true);
 		try {
 			if (claim && claim.claimId) {
-				// if foundClaim. checklistStatus and checklistStatus is not  Confirmed throw error and display toast
-				// Check if checklistStatus exists and is not "Confirmed"
-				if (!claim?.checklistStatus || claim?.checklistStatus !== ChecklistStatus.Confirmed) {
+				// Check if the checklist is complete
+				if (!claim?.checklistComplete) {
 					// Throw an error
-					const errorMessage = "Checklist status is not confirmed.";
+					const errorMessage = "Checklist is not complete.";
 					console.error(errorMessage);
 					// Display toast
 					toast("Error", errorMessage, "error");
@@ -488,12 +489,16 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	};
 
-	const handleUpdateChecklistStatus = async (newStatus: ChecklistStatus) => {
+	const handleUpsertChecklistItem = async (
+		id: number | undefined,
+		label: string,
+		checklistType: ChecklistType,
+		value: boolean
+	) => {
 		try {
 			if (claim && claim.claimId) {
-				const response = await updateChecklistStatus(claim.claimId, newStatus);
-				const responseClaim = response.getClaim();
-				if (responseClaim) setClaim(convertBffClaimToLocalClaim(responseClaim));
+				await upsertChecklistItem(claim.claimId, id, label, checklistType, value);
+				await handleFetchClaim(claim.claimId);
 			}
 		} catch (error) {
 			handleError(error as RpcError, "Failed to update claim checklist", "Error updating claim checklist");
@@ -538,7 +543,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleFetchActivities,
 				handleLoadMoreActivities,
 				handleAssignAnalyst,
-				handleUpdateChecklistStatus,
+				handleUpsertChecklistItem,
 				handleFetchNotes,
 				handleCreateNote
 			}}>

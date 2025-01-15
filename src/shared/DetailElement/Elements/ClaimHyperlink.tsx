@@ -12,7 +12,7 @@ const ClaimHyperlink: FunctionComponent<ClaimHyperlinkProps> = (props: ClaimHype
 	return (
 		<Link
 			isExternal
-			color="orange.500"
+			color="orange.600"
 			fontSize="16px"
 			fontWeight="400"
 			lineHeight="1.5"

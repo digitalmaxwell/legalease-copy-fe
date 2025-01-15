@@ -776,49 +776,6 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorAssignAnalyst);
   }
 
-  methodDescriptorUpdateChecklistStatus = new grpcWeb.MethodDescriptor(
-    '/claims_bff_api.ClaimsBFFController/UpdateChecklistStatus',
-    grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.UpdateChecklistStatusRequest,
-    messages_claims_message_pb.UpdateChecklistStatusResponse,
-    (request: messages_claims_message_pb.UpdateChecklistStatusRequest) => {
-      return request.serializeBinary();
-    },
-    messages_claims_message_pb.UpdateChecklistStatusResponse.deserializeBinary
-  );
-
-  updateChecklistStatus(
-    request: messages_claims_message_pb.UpdateChecklistStatusRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UpdateChecklistStatusResponse>;
-
-  updateChecklistStatus(
-    request: messages_claims_message_pb.UpdateChecklistStatusRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.UpdateChecklistStatusResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UpdateChecklistStatusResponse>;
-
-  updateChecklistStatus(
-    request: messages_claims_message_pb.UpdateChecklistStatusRequest,
-    metadata: grpcWeb.Metadata | null,
-    callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.UpdateChecklistStatusResponse) => void) {
-    if (callback !== undefined) {
-      return this.client_.rpcCall(
-        this.hostname_ +
-          '/claims_bff_api.ClaimsBFFController/UpdateChecklistStatus',
-        request,
-        metadata || {},
-        this.methodDescriptorUpdateChecklistStatus,
-        callback);
-    }
-    return this.client_.unaryCall(
-    this.hostname_ +
-      '/claims_bff_api.ClaimsBFFController/UpdateChecklistStatus',
-    request,
-    metadata || {},
-    this.methodDescriptorUpdateChecklistStatus);
-  }
-
   methodDescriptorGetApprovedCountForAnalyst = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/GetApprovedCountForAnalyst',
     grpcWeb.MethodType.UNARY,
@@ -860,6 +817,92 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorGetApprovedCountForAnalyst);
+  }
+
+  methodDescriptorUpsertChecklistItem = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/UpsertChecklistItem',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.UpsertChecklistItemRequest,
+    messages_claims_message_pb.UpsertChecklistItemResponse,
+    (request: messages_claims_message_pb.UpsertChecklistItemRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.UpsertChecklistItemResponse.deserializeBinary
+  );
+
+  upsertChecklistItem(
+    request: messages_claims_message_pb.UpsertChecklistItemRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UpsertChecklistItemResponse>;
+
+  upsertChecklistItem(
+    request: messages_claims_message_pb.UpsertChecklistItemRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpsertChecklistItemResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UpsertChecklistItemResponse>;
+
+  upsertChecklistItem(
+    request: messages_claims_message_pb.UpsertChecklistItemRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpsertChecklistItemResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/UpsertChecklistItem',
+        request,
+        metadata || {},
+        this.methodDescriptorUpsertChecklistItem,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/UpsertChecklistItem',
+    request,
+    metadata || {},
+    this.methodDescriptorUpsertChecklistItem);
+  }
+
+  methodDescriptorGetChecklistTemplate = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetChecklistTemplate',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.GetChecklistTemplateRequest,
+    messages_claims_message_pb.GetChecklistTemplateResponse,
+    (request: messages_claims_message_pb.GetChecklistTemplateRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.GetChecklistTemplateResponse.deserializeBinary
+  );
+
+  getChecklistTemplate(
+    request: messages_claims_message_pb.GetChecklistTemplateRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.GetChecklistTemplateResponse>;
+
+  getChecklistTemplate(
+    request: messages_claims_message_pb.GetChecklistTemplateRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetChecklistTemplateResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.GetChecklistTemplateResponse>;
+
+  getChecklistTemplate(
+    request: messages_claims_message_pb.GetChecklistTemplateRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetChecklistTemplateResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetChecklistTemplate',
+        request,
+        metadata || {},
+        this.methodDescriptorGetChecklistTemplate,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetChecklistTemplate',
+    request,
+    metadata || {},
+    this.methodDescriptorGetChecklistTemplate);
   }
 
   methodDescriptorAssociateDocs = new grpcWeb.MethodDescriptor(

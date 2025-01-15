@@ -7,7 +7,7 @@ import {
 	DocumentCategory,
 	ChecklistStatus
 } from "./consts";
-import { ClaimPerson } from "./api/protos/messages/claims.message_pb";
+import { ChecklistType, ClaimPerson } from "./api/protos/messages/claims.message_pb";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -137,6 +137,14 @@ export interface ClaimDocument {
 	category: DocumentCategory;
 }
 
+export interface ChecklistItem {
+	id: number | undefined;
+	claimId: number;
+	type: ChecklistType;
+	label: string;
+	value: boolean;
+}
+
 export interface Claim {
 	claimId?: number;
 	caseId?: number;
@@ -152,7 +160,8 @@ export interface Claim {
 	billingAdditionalFees?: string;
 	billingtotal?: string;
 	status: ClaimStatus;
-	checklistStatus?: ChecklistStatus;
+	checklistItems?: ChecklistItem[];
+	checklistComplete: boolean;
 	cancelReason?: string;
 	denyReason?: string;
 	dueInDays: number;

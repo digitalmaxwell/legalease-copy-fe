@@ -15,7 +15,8 @@ import {
 	MemberType,
 	ClaimsDocument,
 	DocumentCategory,
-	ClaimPerson
+	ClaimPerson,
+	Checklist
 } from "./api/protos/messages/claims.message_pb";
 import {
 	Claim,
@@ -27,7 +28,8 @@ import {
 	LegalBenefit,
 	DisplayCardStatementProps,
 	ClaimServiceBillingType,
-	ErrorResponse
+	ErrorResponse,
+	ChecklistItem
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
@@ -84,20 +86,14 @@ export const getClaimStatusFromBffStatus = (bffClaimsStatus: BffClaimsStatus): C
 	}
 };
 
-export const getChecklistStatusFromBffChecklistStatus = (bffChecklistStatus: string): ChecklistStatus => {
-	switch (bffChecklistStatus) {
-		case ChecklistStatus.Eligibility:
-			return ChecklistStatus.Eligibility;
-		case ChecklistStatus.Invoice:
-			return ChecklistStatus.Invoice;
-		case ChecklistStatus.SupportingDocuments:
-			return ChecklistStatus.SupportingDocuments;
-		case ChecklistStatus.Confirmed:
-			return ChecklistStatus.Confirmed;
-		default:
-			console.error(`Attempting to fetch Checklist Status for unknown value => ${bffChecklistStatus}`);
-			return ChecklistStatus.Eligibility;
-	}
+export const getChecklistFromBffChecklist = (checklistItems: Checklist[]): ChecklistItem[] => {
+	return checklistItems.map((item) => ({
+		id: item.getId(),
+		type: item.getChecklistType(),
+		claimId: item.getClaimId(),
+		label: item.getLabel(),
+		value: item.getValue()
+	}));
 };
 
 /**
@@ -113,6 +109,8 @@ export const initEmptyClaim = (): Claim => {
 		documents: [],
 		billingAdditionalFees: new Decimal().setValue("0").getValue(),
 		billingtotal: new Decimal().setValue("0").getValue(),
+		checklistItems: [],
+		checklistComplete: false,
 		status: ClaimStatus.Draft,
 		dueInDays: 0
 	};
@@ -266,7 +264,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		assignedAnalyst: bffClaim.getAssignedAnalyst(),
 		dateOfInitialConsultation: convertUnixTimestampToLocalDate(bffClaim.getDateOfInitialConsultation()),
 		status: getClaimStatusFromBffStatus(bffClaim.getStatus()),
-		checklistStatus: getChecklistStatusFromBffChecklistStatus(bffClaim.getChecklistStatus()),
+		checklistItems: getChecklistFromBffChecklist(bffClaim.getChecklistItemsList()),
+		checklistComplete: bffClaim.getChecklistComplete(),
 		cancelReason: bffClaim.getCancelReason(),
 		denyReason: bffClaim.getDenyReason(),
 		claimServices: claimServices,
@@ -552,7 +551,7 @@ export function transformClaimToDisplayStatementData(claim: Claim): DisplayCardS
 export const handleDocClick = async (file_id: string, toast: any) => {
 	try {
 		const doc = await downloadDoc(file_id);
-		console.log(doc);
+
 		const file = doc.getFile();
 		if (file) {
 			const mimeType = file.getMimeType();

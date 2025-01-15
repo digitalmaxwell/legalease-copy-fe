@@ -1028,5 +1028,91 @@ export class ClaimsControllerServiceClient {
     this.methodDescriptorCreateFileExport);
   }
 
+  methodDescriptorUpsertChecklistItem = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/UpsertChecklistItem',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.UpsertChecklistItemRequest,
+    messages_claims_message_pb.UpsertChecklistItemResponse,
+    (request: messages_claims_message_pb.UpsertChecklistItemRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.UpsertChecklistItemResponse.deserializeBinary
+  );
+
+  upsertChecklistItem(
+    request: messages_claims_message_pb.UpsertChecklistItemRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UpsertChecklistItemResponse>;
+
+  upsertChecklistItem(
+    request: messages_claims_message_pb.UpsertChecklistItemRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpsertChecklistItemResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UpsertChecklistItemResponse>;
+
+  upsertChecklistItem(
+    request: messages_claims_message_pb.UpsertChecklistItemRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UpsertChecklistItemResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_api.ClaimsControllerService/UpsertChecklistItem',
+        request,
+        metadata || {},
+        this.methodDescriptorUpsertChecklistItem,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_api.ClaimsControllerService/UpsertChecklistItem',
+    request,
+    metadata || {},
+    this.methodDescriptorUpsertChecklistItem);
+  }
+
+  methodDescriptorGetChecklistItemsByClaimId = new grpcWeb.MethodDescriptor(
+    '/claims_api.ClaimsControllerService/GetChecklistItemsByClaimId',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.GetChecklistItemsByClaimIdRequest,
+    messages_claims_message_pb.GetChecklistItemsByClaimIdResponse,
+    (request: messages_claims_message_pb.GetChecklistItemsByClaimIdRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.GetChecklistItemsByClaimIdResponse.deserializeBinary
+  );
+
+  getChecklistItemsByClaimId(
+    request: messages_claims_message_pb.GetChecklistItemsByClaimIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.GetChecklistItemsByClaimIdResponse>;
+
+  getChecklistItemsByClaimId(
+    request: messages_claims_message_pb.GetChecklistItemsByClaimIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetChecklistItemsByClaimIdResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.GetChecklistItemsByClaimIdResponse>;
+
+  getChecklistItemsByClaimId(
+    request: messages_claims_message_pb.GetChecklistItemsByClaimIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetChecklistItemsByClaimIdResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_api.ClaimsControllerService/GetChecklistItemsByClaimId',
+        request,
+        metadata || {},
+        this.methodDescriptorGetChecklistItemsByClaimId,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_api.ClaimsControllerService/GetChecklistItemsByClaimId',
+    request,
+    metadata || {},
+    this.methodDescriptorGetChecklistItemsByClaimId);
+  }
+
 }
 

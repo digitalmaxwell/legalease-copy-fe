@@ -1,4 +1,5 @@
 import { extendTheme } from "@chakra-ui/react";
+import { StepsTheme as Steps } from "chakra-ui-steps";
 
 const LegalTheme = extendTheme({
 	styles: {
@@ -45,6 +46,9 @@ const LegalTheme = extendTheme({
 			700: "#606060",
 			800: "#404040"
 		}
+	},
+	components: {
+		Steps
 	}
 });
 
