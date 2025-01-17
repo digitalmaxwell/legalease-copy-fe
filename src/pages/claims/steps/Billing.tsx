@@ -30,6 +30,7 @@ import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, Lega
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
+import { deleteBillings } from "../../../utils/api/claims";
 
 interface BillingProps {
 	/**
@@ -133,11 +134,68 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		if (isSuccess) handleStepClick(currentStep + 1);
 	};
 
-	const onDeleteRow = (serviceId: number, chargeIndex: number) => {
-		setClaimCharges({
-			...claimCharges,
-			[serviceId]: claimCharges[serviceId]?.filter((_, index) => index !== chargeIndex)
-		});
+	/**
+	 * Handles the logic when the "Previous" button is clicked
+	 * saves the current working copy and decrements the current step
+	 * Calls delegate to decrement current step
+	 * @returns void
+	 */
+	const handlePreviousClick = async (): Promise<void> => {
+		try {
+			const workingCopyClone = cloneDeep(localClaim);
+			const claimChargesClone = cloneDeep(claimCharges);
+
+			workingCopyClone.claimServices?.forEach((service) => {
+				if (service.serviceId) {
+					service.billing = claimChargesClone[service.serviceId] as ClaimServiceBilling[];
+					// Inject any missing billing values with 0
+					if (service.billing) {
+						for (const billingItem of service.billing) {
+							if (!billingItem.discountedRate) {
+								billingItem.discountedRate = "0.00";
+							}
+							if (!billingItem.standardRate) {
+								billingItem.standardRate = "0.00";
+							}
+							if (billingItem.type !== ClaimServiceBillingType.Flat && !billingItem.hours) {
+								billingItem.hours = "0.00";
+							}
+						}
+					}
+				}
+			});
+
+			let isSuccess = await handleClaimUpsert(workingCopyClone);
+			handleStepPrevious();
+		} catch (e) {
+			console.log("error in previous click", e);
+		}
+	};
+
+	const onDeleteRow = async (serviceId: number, chargeIndex: number) => {
+		try {
+			// Extract the charge to be deleted before updating state
+			const charge = claimCharges[serviceId]?.[chargeIndex];
+			if (!charge) {
+				console.warn(`Charge not found for serviceId ${serviceId} and index ${chargeIndex}`);
+				return;
+			}
+
+			const { claimId, id: billingId } = charge;
+
+			// Update state to remove the deleted charge
+			setClaimCharges((prevCharges) => ({
+				...prevCharges,
+				[serviceId]: prevCharges[serviceId]?.filter((_, index) => index !== chargeIndex)
+			}));
+
+			// Perform the delete operation
+			if (claimId && billingId) {
+				await deleteBillings(claimId, [billingId]);
+			}
+		} catch (error) {
+			console.error("Error deleting billing:", error);
+		}
 	};
 
 	const onAddRow = (service: ClaimService) => {
@@ -615,7 +673,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 				isNextDisabled={isNextDisabled()}
 				isSubmit={false}
 				onNext={() => handleNextClick()}
-				onPrevious={() => handleStepPrevious()}
+				onPrevious={() => handlePreviousClick()}
 			/>
 		</>
 	);

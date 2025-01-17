@@ -88,7 +88,7 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 				}
 			}
 		}
-		await handleClaimUpsert(localClaim);
+		await handleClaimUpsert(toSubmitClaim);
 		setActiveStep(index);
 	};
 

@@ -214,10 +214,28 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 	/**
 	 * Handles the logic when the "Previous" button is clicked
+	 * saves the current working copy and decrements the current step
 	 * Calls delegate to decrement current step
 	 * @returns void
 	 */
-	const handlePreviousClick = (): void => handleStepPrevious();
+	const handlePreviousClick = async (): Promise<void> => {
+		try {
+			const workingCopyClone: Claim = cloneDeep(claim);
+			// Ensure every service has the required fields so you can cast to ClaimService
+			if (
+				claimServices.length &&
+				claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
+				localClaim.claimId
+			) {
+				workingCopyClone.claimServices = cloneDeep(claimServices as ClaimService[]);
+				setLocalClaim(workingCopyClone);
+			}
+			let isSuccess = await handleClaimUpsert(workingCopyClone);
+			if (isSuccess) handleStepPrevious();
+		} catch (e) {
+			console.log("error in previous click", e);
+		}
+	};
 
 	/**
 	 * Handles the logic when the User removes an added Service
