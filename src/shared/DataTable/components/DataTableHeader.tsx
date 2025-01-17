@@ -126,6 +126,7 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 				<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
 					<Checkbox
 						key="checkbox"
+						colorScheme="orange"
 						maxWidth="20px"
 						onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleBulkSelect(event.target.checked)}
 					/>

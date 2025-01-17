@@ -1,4 +1,4 @@
-import { Box, styled } from "@chakra-ui/react";
+import { Box, Link, styled } from "@chakra-ui/react";
 
 export const Page = styled(Box, {
 	baseStyle: {
@@ -15,5 +15,13 @@ export const Page = styled(Box, {
 		overflow: "hidden",
 		borderRadius: "4px",
 		boxShadow: "1px 2px 9px 1px gainsboro"
+	}
+});
+
+export const TableLink = styled(Link, {
+	baseStyle: {
+		textDecoration: "underline",
+		lineHeight: "17px",
+		color: "#C05621"
 	}
 });

@@ -548,7 +548,14 @@ export function transformClaimToDisplayStatementData(claim: Claim): DisplayCardS
 	};
 }
 
-export const handleDocClick = async (file_id: string, toast: any) => {
+/**
+ * Handle clicking a document link
+ * @param file_id The file id
+ * @param toast Toast reference
+ * @param openNewTab Whether or not to open a new tab. Defaults to `true`
+ * @param downloadFileName Attempt to download the file with this name
+ */
+export const handleDocClick = async (file_id: string, toast: any, openNewTab = true, downloadFileName?: string) => {
 	try {
 		const doc = await downloadDoc(file_id);
 
@@ -558,9 +565,29 @@ export const handleDocClick = async (file_id: string, toast: any) => {
 			const data = file.getContent();
 			const blob = new Blob([data], { type: mimeType });
 			const fileURL = window.URL.createObjectURL(blob);
-			let tab = window.open();
-			if (tab) {
-				tab.location.href = fileURL;
+
+			// If open in a new tab
+			if (openNewTab) {
+				let tab = window.open();
+				if (tab) {
+					tab.location.href = fileURL;
+				}
+			} else {
+				// Else allow download in the same tab
+				if (downloadFileName) {
+					// Create an anonymous anchor link, if a custom download file name is requested
+					const link = document.createElement("a");
+					link.setAttribute("href", URL.createObjectURL(blob));
+					link.setAttribute("download", downloadFileName);
+					link.style.visibility = "hidden";
+
+					// Append the anchor, click it, and remove it
+					document.body.appendChild(link);
+					link.click();
+					document.body.removeChild(link);
+				} else {
+					window.open(fileURL);
+				}
 			}
 		} else {
 			console.error("Attempted to open an uploaded file but no file was found");

@@ -2010,71 +2010,157 @@ export namespace GetAnalystsResponse {
   }
 }
 
-export class ExportClaimsToCsvRequest extends jspb.Message {
+export class ExportPaymentsToCsvRequest extends jspb.Message {
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): ExportClaimsToCsvRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: ExportClaimsToCsvRequest): ExportClaimsToCsvRequest.AsObject;
-  static serializeBinaryToWriter(message: ExportClaimsToCsvRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): ExportClaimsToCsvRequest;
-  static deserializeBinaryFromReader(message: ExportClaimsToCsvRequest, reader: jspb.BinaryReader): ExportClaimsToCsvRequest;
+  toObject(includeInstance?: boolean): ExportPaymentsToCsvRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ExportPaymentsToCsvRequest): ExportPaymentsToCsvRequest.AsObject;
+  static serializeBinaryToWriter(message: ExportPaymentsToCsvRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ExportPaymentsToCsvRequest;
+  static deserializeBinaryFromReader(message: ExportPaymentsToCsvRequest, reader: jspb.BinaryReader): ExportPaymentsToCsvRequest;
 }
 
-export namespace ExportClaimsToCsvRequest {
+export namespace ExportPaymentsToCsvRequest {
   export type AsObject = {
   }
 }
 
-export class ExportClaimsToCsvResponse extends jspb.Message {
+export class ExportPaymentsToCsvResponse extends jspb.Message {
   getFileId(): string;
-  setFileId(value: string): ExportClaimsToCsvResponse;
+  setFileId(value: string): ExportPaymentsToCsvResponse;
+
+  getFileName(): string;
+  setFileName(value: string): ExportPaymentsToCsvResponse;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): ExportClaimsToCsvResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: ExportClaimsToCsvResponse): ExportClaimsToCsvResponse.AsObject;
-  static serializeBinaryToWriter(message: ExportClaimsToCsvResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): ExportClaimsToCsvResponse;
-  static deserializeBinaryFromReader(message: ExportClaimsToCsvResponse, reader: jspb.BinaryReader): ExportClaimsToCsvResponse;
+  toObject(includeInstance?: boolean): ExportPaymentsToCsvResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ExportPaymentsToCsvResponse): ExportPaymentsToCsvResponse.AsObject;
+  static serializeBinaryToWriter(message: ExportPaymentsToCsvResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ExportPaymentsToCsvResponse;
+  static deserializeBinaryFromReader(message: ExportPaymentsToCsvResponse, reader: jspb.BinaryReader): ExportPaymentsToCsvResponse;
 }
 
-export namespace ExportClaimsToCsvResponse {
+export namespace ExportPaymentsToCsvResponse {
   export type AsObject = {
     fileId: string,
+    fileName: string,
   }
 }
 
-export class CreateFileExportRequest extends jspb.Message {
+export class CreatePaymentExportRequest extends jspb.Message {
   getFileId(): string;
-  setFileId(value: string): CreateFileExportRequest;
+  setFileId(value: string): CreatePaymentExportRequest;
 
   getClaimId(): number;
-  setClaimId(value: number): CreateFileExportRequest;
+  setClaimId(value: number): CreatePaymentExportRequest;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): CreateFileExportRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: CreateFileExportRequest): CreateFileExportRequest.AsObject;
-  static serializeBinaryToWriter(message: CreateFileExportRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): CreateFileExportRequest;
-  static deserializeBinaryFromReader(message: CreateFileExportRequest, reader: jspb.BinaryReader): CreateFileExportRequest;
+  toObject(includeInstance?: boolean): CreatePaymentExportRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: CreatePaymentExportRequest): CreatePaymentExportRequest.AsObject;
+  static serializeBinaryToWriter(message: CreatePaymentExportRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CreatePaymentExportRequest;
+  static deserializeBinaryFromReader(message: CreatePaymentExportRequest, reader: jspb.BinaryReader): CreatePaymentExportRequest;
 }
 
-export namespace CreateFileExportRequest {
+export namespace CreatePaymentExportRequest {
   export type AsObject = {
     fileId: string,
     claimId: number,
   }
 }
 
-export class CreateFileExportResponse extends jspb.Message {
+export class CreatePaymentExportResponse extends jspb.Message {
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): CreateFileExportResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: CreateFileExportResponse): CreateFileExportResponse.AsObject;
-  static serializeBinaryToWriter(message: CreateFileExportResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): CreateFileExportResponse;
-  static deserializeBinaryFromReader(message: CreateFileExportResponse, reader: jspb.BinaryReader): CreateFileExportResponse;
+  toObject(includeInstance?: boolean): CreatePaymentExportResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: CreatePaymentExportResponse): CreatePaymentExportResponse.AsObject;
+  static serializeBinaryToWriter(message: CreatePaymentExportResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CreatePaymentExportResponse;
+  static deserializeBinaryFromReader(message: CreatePaymentExportResponse, reader: jspb.BinaryReader): CreatePaymentExportResponse;
 }
 
-export namespace CreateFileExportResponse {
+export namespace CreatePaymentExportResponse {
   export type AsObject = {
+  }
+}
+
+export class PaymentExport extends jspb.Message {
+  getFileId(): string;
+  setFileId(value: string): PaymentExport;
+
+  getFileName(): string;
+  setFileName(value: string): PaymentExport;
+
+  getCreatedByUserId(): number;
+  setCreatedByUserId(value: number): PaymentExport;
+
+  getCreatedByUserName(): string;
+  setCreatedByUserName(value: string): PaymentExport;
+
+  getCreatedAt(): number;
+  setCreatedAt(value: number): PaymentExport;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PaymentExport.AsObject;
+  static toObject(includeInstance: boolean, msg: PaymentExport): PaymentExport.AsObject;
+  static serializeBinaryToWriter(message: PaymentExport, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PaymentExport;
+  static deserializeBinaryFromReader(message: PaymentExport, reader: jspb.BinaryReader): PaymentExport;
+}
+
+export namespace PaymentExport {
+  export type AsObject = {
+    fileId: string,
+    fileName: string,
+    createdByUserId: number,
+    createdByUserName: string,
+    createdAt: number,
+  }
+}
+
+export class PaymentExportListRequest extends jspb.Message {
+  getPage(): number;
+  setPage(value: number): PaymentExportListRequest;
+
+  getLimit(): number;
+  setLimit(value: number): PaymentExportListRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PaymentExportListRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: PaymentExportListRequest): PaymentExportListRequest.AsObject;
+  static serializeBinaryToWriter(message: PaymentExportListRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PaymentExportListRequest;
+  static deserializeBinaryFromReader(message: PaymentExportListRequest, reader: jspb.BinaryReader): PaymentExportListRequest;
+}
+
+export namespace PaymentExportListRequest {
+  export type AsObject = {
+    page: number,
+    limit: number,
+  }
+}
+
+export class PaymentExportListResponse extends jspb.Message {
+  getPaymentExportsList(): Array<PaymentExport>;
+  setPaymentExportsList(value: Array<PaymentExport>): PaymentExportListResponse;
+  clearPaymentExportsList(): PaymentExportListResponse;
+  addPaymentExports(value?: PaymentExport, index?: number): PaymentExport;
+
+  getPaginationResponse(): PaginationResponse | undefined;
+  setPaginationResponse(value?: PaginationResponse): PaymentExportListResponse;
+  hasPaginationResponse(): boolean;
+  clearPaginationResponse(): PaymentExportListResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PaymentExportListResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: PaymentExportListResponse): PaymentExportListResponse.AsObject;
+  static serializeBinaryToWriter(message: PaymentExportListResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PaymentExportListResponse;
+  static deserializeBinaryFromReader(message: PaymentExportListResponse, reader: jspb.BinaryReader): PaymentExportListResponse;
+}
+
+export namespace PaymentExportListResponse {
+  export type AsObject = {
+    paymentExportsList: Array<PaymentExport.AsObject>,
+    paginationResponse?: PaginationResponse.AsObject,
   }
 }
 

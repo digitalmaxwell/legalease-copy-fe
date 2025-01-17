@@ -1,7 +1,7 @@
 import { getBffRequest } from "./base/api";
 
 // Types
-import { ChecklistStatus, ClaimServiceProvidedFor } from "../consts";
+import { ClaimServiceProvidedFor } from "../consts";
 import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../types";
 
 // Helpers
@@ -20,6 +20,7 @@ import {
 	BillingFlat,
 	BillingHourly,
 	BillingProviderType,
+	ChecklistType,
 	ClaimsApproveRequest,
 	ClaimsApproveResponse,
 	ClaimsAssignAnalystRequest,
@@ -28,50 +29,51 @@ import {
 	ClaimsAssociateDocsResponse,
 	ClaimsCancelRequest,
 	ClaimsCancelResponse,
+	ClaimsCloseNotPaidRequest,
+	ClaimsCloseNotPaidResponse,
+	ClaimsClosePaidRequest,
+	ClaimsClosePaidResponse,
 	ClaimsDenyRequest,
 	ClaimsDenyResponse,
 	ClaimsGetClaimRequest,
 	ClaimsGetClaimResponse,
 	ClaimsListRequest,
 	ClaimsListResponse,
+	ClaimsQueueForPaymentRequest,
+	ClaimsQueueForPaymentResponse,
 	ClaimsSubmitRequest,
 	ClaimsSubmitResponse,
+	CreateNoteRequest,
+	CreateNoteResponse,
 	DeleteBillingsRequest,
 	DeleteBillingsResponse,
 	DeleteServiceRequest,
 	DeleteServiceResponse,
 	DocumentCategory,
+	ExportPaymentsToCsvRequest,
+	ExportPaymentsToCsvResponse,
 	GetActivitiesByClaimIdRequest,
 	GetActivitiesByClaimIdResponse,
 	GetActivityTypesRequest,
 	GetActivityTypesResponse,
 	GetAnalystsRequest,
 	GetAnalystsResponse,
+	GetApprovedCountForAnalystRequest,
+	GetApprovedCountForAnalystResponse,
+	GetNotesByClaimRequest,
+	GetNotesByClaimResponse,
 	GetOldestClaimForAnalystRequest,
 	GetOldestClaimForAnalystResponse,
 	MemberType,
+	NoteTypeName,
+	PaymentExportListRequest,
+	PaymentExportListResponse,
 	UncancelClaimRequest,
 	UncancelClaimResponse,
-	UpsertClaimRequest,
-	UpsertClaimResponse,
-	GetNotesByClaimRequest,
-	GetNotesByClaimResponse,
-	CreateNoteRequest,
-	CreateNoteResponse,
-	NoteTypeName,
-	ExportClaimsToCsvResponse,
-	ExportClaimsToCsvRequest,
-	GetApprovedCountForAnalystResponse,
-	GetApprovedCountForAnalystRequest,
-	ClaimsQueueForPaymentResponse,
-	ClaimsQueueForPaymentRequest,
-	ClaimsClosePaidRequest,
-	ClaimsClosePaidResponse,
-	ClaimsCloseNotPaidRequest,
-	ClaimsCloseNotPaidResponse,
-	UpsertChecklistItemResponse,
 	UpsertChecklistItemRequest,
-	ChecklistType
+	UpsertChecklistItemResponse,
+	UpsertClaimRequest,
+	UpsertClaimResponse
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -279,6 +281,23 @@ export const getClaimsList = async (
 	return client
 		.list(request, {})
 		.then((response: ClaimsListResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const getClaimExportsList = async (cacheKeyObject: IParams): Promise<PaymentExportListResponse> => {
+	const token: string = getApiToken();
+
+	const request = new PaymentExportListRequest();
+	request.setPage(cacheKeyObject.page);
+	request.setLimit(cacheKeyObject.limit);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.listPaymentExports(request, {})
+		.then((response: PaymentExportListResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;
@@ -612,15 +631,15 @@ export const getApprovedClaimCountForAnalyst = async (): Promise<GetApprovedCoun
 		});
 };
 
-export const exportClaimsToCsv = async (): Promise<ExportClaimsToCsvResponse> => {
+export const exportPaymentsToCsv = async (): Promise<ExportPaymentsToCsvResponse> => {
 	const token: string = getApiToken();
 
-	const request: ExportClaimsToCsvRequest = new ExportClaimsToCsvRequest();
+	const request = new ExportPaymentsToCsvRequest();
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
-		.exportClaimsToCsv(request, {})
-		.then((response: ExportClaimsToCsvResponse) => response)
+		.exportPaymentsToCsv(request, {})
+		.then((response: ExportPaymentsToCsvResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

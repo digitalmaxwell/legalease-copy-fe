@@ -1077,47 +1077,90 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorDeleteBillings);
   }
 
-  methodDescriptorExportClaimsToCsv = new grpcWeb.MethodDescriptor(
-    '/claims_bff_api.ClaimsBFFController/ExportClaimsToCsv',
+  methodDescriptorExportPaymentsToCsv = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/ExportPaymentsToCsv',
     grpcWeb.MethodType.UNARY,
-    messages_claims_message_pb.ExportClaimsToCsvRequest,
-    messages_claims_message_pb.ExportClaimsToCsvResponse,
-    (request: messages_claims_message_pb.ExportClaimsToCsvRequest) => {
+    messages_claims_message_pb.ExportPaymentsToCsvRequest,
+    messages_claims_message_pb.ExportPaymentsToCsvResponse,
+    (request: messages_claims_message_pb.ExportPaymentsToCsvRequest) => {
       return request.serializeBinary();
     },
-    messages_claims_message_pb.ExportClaimsToCsvResponse.deserializeBinary
+    messages_claims_message_pb.ExportPaymentsToCsvResponse.deserializeBinary
   );
 
-  exportClaimsToCsv(
-    request: messages_claims_message_pb.ExportClaimsToCsvRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ExportClaimsToCsvResponse>;
+  exportPaymentsToCsv(
+    request: messages_claims_message_pb.ExportPaymentsToCsvRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.ExportPaymentsToCsvResponse>;
 
-  exportClaimsToCsv(
-    request: messages_claims_message_pb.ExportClaimsToCsvRequest,
+  exportPaymentsToCsv(
+    request: messages_claims_message_pb.ExportPaymentsToCsvRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ExportClaimsToCsvResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ExportClaimsToCsvResponse>;
+               response: messages_claims_message_pb.ExportPaymentsToCsvResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.ExportPaymentsToCsvResponse>;
 
-  exportClaimsToCsv(
-    request: messages_claims_message_pb.ExportClaimsToCsvRequest,
+  exportPaymentsToCsv(
+    request: messages_claims_message_pb.ExportPaymentsToCsvRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_claims_message_pb.ExportClaimsToCsvResponse) => void) {
+               response: messages_claims_message_pb.ExportPaymentsToCsvResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/claims_bff_api.ClaimsBFFController/ExportClaimsToCsv',
+          '/claims_bff_api.ClaimsBFFController/ExportPaymentsToCsv',
         request,
         metadata || {},
-        this.methodDescriptorExportClaimsToCsv,
+        this.methodDescriptorExportPaymentsToCsv,
         callback);
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/claims_bff_api.ClaimsBFFController/ExportClaimsToCsv',
+      '/claims_bff_api.ClaimsBFFController/ExportPaymentsToCsv',
     request,
     metadata || {},
-    this.methodDescriptorExportClaimsToCsv);
+    this.methodDescriptorExportPaymentsToCsv);
+  }
+
+  methodDescriptorListPaymentExports = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/ListPaymentExports',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.PaymentExportListRequest,
+    messages_claims_message_pb.PaymentExportListResponse,
+    (request: messages_claims_message_pb.PaymentExportListRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.PaymentExportListResponse.deserializeBinary
+  );
+
+  listPaymentExports(
+    request: messages_claims_message_pb.PaymentExportListRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.PaymentExportListResponse>;
+
+  listPaymentExports(
+    request: messages_claims_message_pb.PaymentExportListRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.PaymentExportListResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.PaymentExportListResponse>;
+
+  listPaymentExports(
+    request: messages_claims_message_pb.PaymentExportListRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.PaymentExportListResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/ListPaymentExports',
+        request,
+        metadata || {},
+        this.methodDescriptorListPaymentExports,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/ListPaymentExports',
+    request,
+    metadata || {},
+    this.methodDescriptorListPaymentExports);
   }
 
   methodDescriptorgetPolicyIdByMemberId = new grpcWeb.MethodDescriptor(

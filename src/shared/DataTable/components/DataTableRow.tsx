@@ -51,7 +51,7 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 	 * Helper function to handle row background color CSS
 	 * @returns backgroundColor CSS Value
 	 */
-	const getRowBackground = (): string => (isSelected ? "#f5904e64 !important" : "inherit");
+	const getRowBackground = (): string => (isSelected ? "#ffb88964 !important" : "inherit");
 
 	/**
 	 * Maps row data to a generic cell, if a more specified cell type is not provided
@@ -144,13 +144,18 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 	};
 
 	return (
-		<Tr key={row["id"]} backgroundColor={getRowBackground()}>
+		<Tr key={row["id"]}>
 			<Td
 				paddingInlineStart={2}
 				paddingInlineEnd={2}
 				style={{ maxWidth: "20px !important" }}
 				backgroundColor={getRowBackground()}>
-				<Checkbox maxWidth="20px" isChecked={isSelected} onChange={(event) => handleRowChecked(event)} />
+				<Checkbox
+					maxWidth="20px"
+					colorScheme="orange"
+					isChecked={isSelected}
+					onChange={(event) => handleRowChecked(event)}
+				/>
 			</Td>
 			<Td
 				paddingInlineStart={2}
