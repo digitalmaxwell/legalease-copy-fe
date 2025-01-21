@@ -71,9 +71,7 @@ const config: Config = {
 	// maxWorkers: "50%",
 
 	// An array of directory names to be searched recursively up from the requiring module's location
-	// moduleDirectories: [
-	//   "node_modules"
-	// ],
+	moduleDirectories: ["node_modules"],
 
 	// An array of file extensions your modules use
 	// moduleFileExtensions: [
@@ -91,8 +89,7 @@ const config: Config = {
 	moduleNameMapper: {
 		"\\.(jpg|ico|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$":
 			"<rootDir>/mocks/fileMock.js",
-		"\\.(css|less)$": "<rootDir>/mocks/fileMock.js",
-		"chakra-ui-steps$": "<rootDir>/mocks/fileMock.js"
+		"\\.(css|less)$": "<rootDir>/mocks/fileMock.js"
 	},
 
 	// An array of regexp pattern strings, matched against all module paths before considered 'visible' to the module loader
