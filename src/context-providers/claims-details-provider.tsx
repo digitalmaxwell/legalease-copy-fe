@@ -48,6 +48,7 @@ export type ClaimDetailsContextType = {
 	activityTypes: ActivityType[] | undefined;
 	isLoading: boolean;
 	hasMoreActivities: boolean;
+	hasMoreNotes: boolean;
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleApproveClaim: () => Promise<void>;
 	handleDenyClaim: (denyReason: string) => Promise<void>;
@@ -68,6 +69,7 @@ export type ClaimDetailsContextType = {
 	) => Promise<void>;
 	handleFetchNotes: (claimId: number) => Promise<void>;
 	handleCreateNote: (claimId: number, note: string, noteTypeName: NoteTypeName) => Promise<void>;
+	handleLoadMoreNotes: () => void;
 };
 
 interface ClaimDetailsProviderProps {
@@ -86,7 +88,10 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [hasMoreActivities, setHasMoreActivities] = useState<boolean>(true);
 	const [currentActivityPage, setCurrentActivityPage] = useState<number>(1);
+	const [hasMoreNotes, setHasMoreNotes] = useState<boolean>(true);
+	const [currentNotePage, setCurrentNotePage] = useState<number>(1);
 	const ACTIVITIES_PER_PAGE = 10;
+	const NOTES_PER_PAGE = 10;
 	const toast = useClaimsToast();
 
 	// Functions to run immediately
@@ -258,9 +263,15 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 
 	const handleFetchNotes = async (claimId: any) => {
 		try {
-			const fetchedNotes = await getNotesByClaim(claimId);
+			if (!claimId) {
+				console.error("No claim ID provided to handleFetchNotes");
+				return;
+			}
+			const response = await getNotesByClaim(claimId, 1, NOTES_PER_PAGE);
+			const notesList = response.getNotesList();
+			const paginationResponse = response.getPaginationResponse();
 
-			const notesArray = fetchedNotes.getNotesList().map((note) => {
+			const notesArray = notesList.map((note) => {
 				const noteType = note.getNoteType();
 				return {
 					id: note.getId(),
@@ -278,9 +289,21 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				};
 			});
 
-			setNotes(notesArray ?? []);
+			setNotes(notesArray);
+
+			if (paginationResponse) {
+				const totalItems = paginationResponse.getTotal();
+				const totalPages = Math.ceil(totalItems / NOTES_PER_PAGE);
+				setHasMoreNotes(totalItems > NOTES_PER_PAGE);
+				setCurrentNotePage(2);
+			} else {
+				setHasMoreNotes(notesArray.length === NOTES_PER_PAGE);
+				setCurrentNotePage(2);
+			}
 		} catch (error) {
-			console.error("Error fetching notes:", error);
+			handleError(error as RpcError, "Unable to load notes. Please try again later.", "Error fetching notes");
+			setNotes([]);
+			setHasMoreNotes(false);
 		}
 	};
 
@@ -520,6 +543,64 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	};
 
+	const handleLoadMoreNotes = useCallback(async () => {
+		if (!hasMoreNotes || !claim?.claimId) return;
+
+		try {
+			const response = await getNotesByClaim(claim.claimId, currentNotePage, NOTES_PER_PAGE);
+			const notesList = response.getNotesList();
+			const paginationResponse = response.getPaginationResponse();
+
+			const notesArray = notesList.map((note) => {
+				const noteType = note.getNoteType();
+				return {
+					id: note.getId(),
+					claimId: note.getClaimId(),
+					userId: note.getUserId(),
+					userName: note.getUserName(),
+					userRole: note.getUserRole(),
+					type: {
+						noteType: noteType?.getName(),
+						label: noteType?.getLabel(),
+						color: noteType?.getColor()
+					},
+					message: note.getNote(),
+					createdAt: note.getCreatedAt()
+				};
+			});
+
+			if (notesArray.length > 0) {
+				setNotes((prev) => [...prev, ...notesArray]);
+			}
+
+			if (paginationResponse) {
+				const totalItems = paginationResponse.getTotal();
+				const totalPages = Math.ceil(totalItems / NOTES_PER_PAGE);
+				setHasMoreNotes(currentNotePage < totalPages);
+				setCurrentNotePage((prev) => prev + 1);
+			} else {
+				setHasMoreNotes(notesArray.length === NOTES_PER_PAGE);
+				if (notesArray.length === NOTES_PER_PAGE) {
+					setCurrentNotePage((prev) => prev + 1);
+				}
+			}
+		} catch (error) {
+			console.error("Error loading more notes:", error);
+			setHasMoreNotes(false);
+		}
+	}, [hasMoreNotes, claim?.claimId, currentNotePage]);
+
+	// Reset pagination when claim changes
+	useEffect(() => {
+		if (claim?.claimId) {
+			// Reset state and fetch notes for new claim
+			setNotes([]);
+			setCurrentNotePage(1);
+			setHasMoreNotes(true);
+			handleFetchNotes(claim.claimId);
+		}
+	}, [claim?.claimId]);
+
 	return (
 		<ClaimDetailsContext.Provider
 			value={{
@@ -531,6 +612,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				activityTypes,
 				isLoading,
 				hasMoreActivities,
+				hasMoreNotes,
 				handleFetchClaim,
 				handleApproveClaim,
 				handleDenyClaim,
@@ -545,7 +627,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleAssignAnalyst,
 				handleUpsertChecklistItem,
 				handleFetchNotes,
-				handleCreateNote
+				handleCreateNote,
+				handleLoadMoreNotes
 			}}>
 			{children}
 		</ClaimDetailsContext.Provider>

@@ -75,7 +75,7 @@ proto.core_messages.Decimal.prototype.toObject = function(opt_includeInstance) {
  */
 proto.core_messages.Decimal.toObject = function(includeInstance, msg) {
   var f, obj = {
-    value: jspb.Message.getFieldWithDefault(msg, 1, "")
+value: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {

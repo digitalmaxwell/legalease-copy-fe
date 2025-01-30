@@ -73,9 +73,11 @@ import {
 	UpsertChecklistItemRequest,
 	UpsertChecklistItemResponse,
 	UpsertClaimRequest,
-	UpsertClaimResponse
+	UpsertClaimResponse,
+	NoteType
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
+import { ClaimsControllerServiceClient } from "./protos/ClaimsServiceClientPb";
 
 export const getClaim = async (claimId: number): Promise<ClaimsGetClaimResponse> => {
 	const token: string = getApiToken();
@@ -578,18 +580,38 @@ export const deleteBillings = async (claim_id: number, billing_ids: Array<number
 		});
 };
 
-export const getNotesByClaim = async (claimId: number): Promise<GetNotesByClaimResponse> => {
+export const getNotesByClaim = async (
+	claimId: number,
+	page: number = 1,
+	limit: number = 10
+): Promise<GetNotesByClaimResponse> => {
 	const token: string = getApiToken();
 
+	if (!claimId) {
+		throw new Error("Claim ID is required");
+	}
+
+	// Ensure values are numbers
 	const request: GetNotesByClaimRequest = new GetNotesByClaimRequest();
-	request.setClaimId(claimId);
+	request.setClaimId(Number(claimId));
+	request.setPage(Number(page));
+	request.setLimit(Number(limit));
+
+	console.log("Sending request with:", {
+		claimId: request.getClaimId(),
+		page: request.getPage(),
+		limit: request.getLimit()
+	});
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.getNotesByClaim(request, {})
-		.then((response: GetNotesByClaimResponse) => response)
+		.then((response: GetNotesByClaimResponse) => {
+			console.log("Raw response:", response);
+			return response;
+		})
 		.catch((err) => {
-			console.error(err);
+			console.error("Error in getNotesByClaim:", err);
 			throw err;
 		});
 };

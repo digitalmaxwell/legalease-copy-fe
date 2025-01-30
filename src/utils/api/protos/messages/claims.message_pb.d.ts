@@ -1527,6 +1527,12 @@ export class GetNotesByClaimRequest extends jspb.Message {
   getClaimId(): number;
   setClaimId(value: number): GetNotesByClaimRequest;
 
+  getPage(): number;
+  setPage(value: number): GetNotesByClaimRequest;
+
+  getLimit(): number;
+  setLimit(value: number): GetNotesByClaimRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): GetNotesByClaimRequest.AsObject;
   static toObject(includeInstance: boolean, msg: GetNotesByClaimRequest): GetNotesByClaimRequest.AsObject;
@@ -1538,6 +1544,8 @@ export class GetNotesByClaimRequest extends jspb.Message {
 export namespace GetNotesByClaimRequest {
   export type AsObject = {
     claimId: number,
+    page: number,
+    limit: number,
   }
 }
 
@@ -1546,6 +1554,11 @@ export class GetNotesByClaimResponse extends jspb.Message {
   setNotesList(value: Array<Note>): GetNotesByClaimResponse;
   clearNotesList(): GetNotesByClaimResponse;
   addNotes(value?: Note, index?: number): Note;
+
+  getPaginationResponse(): PaginationResponse | undefined;
+  setPaginationResponse(value?: PaginationResponse): GetNotesByClaimResponse;
+  hasPaginationResponse(): boolean;
+  clearPaginationResponse(): GetNotesByClaimResponse;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): GetNotesByClaimResponse.AsObject;
@@ -1558,6 +1571,7 @@ export class GetNotesByClaimResponse extends jspb.Message {
 export namespace GetNotesByClaimResponse {
   export type AsObject = {
     notesList: Array<Note.AsObject>,
+    paginationResponse?: PaginationResponse.AsObject,
   }
 }
 
