@@ -32,7 +32,7 @@ import { useClaim } from "../../context-providers/claims-provider";
 
 // Styles
 import { Page } from "../../shared/layout/index.styles";
-import { BillingType, DocumentCategory } from "../../utils/consts";
+import { BillingType, ClaimStatus, DocumentCategory } from "../../utils/consts";
 import { Claim, ClaimServiceBillingType } from "../../utils/types";
 import { SpecialStep, StepInfoDescription, StepInfoTitle, StepInfoWrapper } from "./NewClaim.styles";
 import { cloneDeep } from "lodash";
@@ -64,6 +64,12 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 	const isFirstPass = useRef(true);
 	const navigate = useNavigate();
 	const { state } = useLocation() as { state: { from: string } };
+
+	useEffect(() => {
+		if (claim?.status !== ClaimStatus.Draft) {
+			navigate(`/claim/${claim.claimId}/detail`);
+		}
+	}, [claim?.status, claim?.claimId, navigate]);
 
 	const handleStepClick = (index: number): void => setActiveStep(index);
 

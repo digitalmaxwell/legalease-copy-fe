@@ -87,7 +87,9 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 			return (
 				<MenuList>
 					<MenuItem onClick={() => navigate(`/claim/${claimsRow["id"]}/detail`)}>View</MenuItem>
-					<MenuItem onClick={() => navigate(`/claim/new/${claimsRow["id"]}`)}>Resume</MenuItem>
+					{claimsRow["status"] === ClaimStatus.Draft && (
+						<MenuItem onClick={() => navigate(`/claim/new/${claimsRow["id"]}`)}>Resume</MenuItem>
+					)}
 				</MenuList>
 			);
 	};
