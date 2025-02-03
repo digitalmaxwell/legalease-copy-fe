@@ -96,6 +96,11 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				console.error(consoleError, error);
 				break;
 			}
+			case StatusCode.OUT_OF_RANGE: {
+				toast("Error", error.message, "error");
+				console.error(consoleError, error);
+				break;
+			}
 			default: {
 				toast("Error", customError, "error");
 				console.error(consoleError, error);
