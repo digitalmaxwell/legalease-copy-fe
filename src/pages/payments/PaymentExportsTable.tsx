@@ -49,19 +49,19 @@ const PaymentExportsTable: FunctionComponent<PaymentExportsTableProps> = (
 		{
 			header: "Id",
 			id: "id",
-			filterable: false,
+			filterable: true,
 			minWidth: "10ch",
 			isHidden: false,
 			isSelectable: true,
-			isSortable: false
+			isSortable: true
 		},
 		{
 			header: "Name",
 			id: "file_name",
-			filterable: false,
+			filterable: true,
 			minWidth: "20ch",
 			isHidden: false,
-			isSortable: false,
+			isSortable: true,
 			allData: true,
 			valueMap: (paymentExport: KVP) => (
 				<TableLink
@@ -73,10 +73,10 @@ const PaymentExportsTable: FunctionComponent<PaymentExportsTableProps> = (
 		{
 			header: "Created By",
 			id: "created_by_user_name",
-			filterable: false,
+			filterable: true,
 			minWidth: "20ch",
 			isHidden: false,
-			isSortable: false
+			isSortable: true
 		},
 		{
 			header: "Created At",
@@ -85,7 +85,7 @@ const PaymentExportsTable: FunctionComponent<PaymentExportsTableProps> = (
 			isDateTime: true,
 			minWidth: "10ch",
 			isHidden: false,
-			isSortable: false
+			isSortable: true
 		}
 	];
 

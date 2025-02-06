@@ -2137,6 +2137,26 @@ export class PaymentExportListRequest extends jspb.Message {
   getLimit(): number;
   setLimit(value: number): PaymentExportListRequest;
 
+  getSortField(): string;
+  setSortField(value: string): PaymentExportListRequest;
+  hasSortField(): boolean;
+  clearSortField(): PaymentExportListRequest;
+
+  getSortDir(): string;
+  setSortDir(value: string): PaymentExportListRequest;
+  hasSortDir(): boolean;
+  clearSortDir(): PaymentExportListRequest;
+
+  getSearchField(): string;
+  setSearchField(value: string): PaymentExportListRequest;
+  hasSearchField(): boolean;
+  clearSearchField(): PaymentExportListRequest;
+
+  getSearchString(): string;
+  setSearchString(value: string): PaymentExportListRequest;
+  hasSearchString(): boolean;
+  clearSearchString(): PaymentExportListRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): PaymentExportListRequest.AsObject;
   static toObject(includeInstance: boolean, msg: PaymentExportListRequest): PaymentExportListRequest.AsObject;
@@ -2149,6 +2169,30 @@ export namespace PaymentExportListRequest {
   export type AsObject = {
     page: number,
     limit: number,
+    sortField?: string,
+    sortDir?: string,
+    searchField?: string,
+    searchString?: string,
+  }
+
+  export enum SortFieldCase { 
+    _SORT_FIELD_NOT_SET = 0,
+    SORT_FIELD = 3,
+  }
+
+  export enum SortDirCase { 
+    _SORT_DIR_NOT_SET = 0,
+    SORT_DIR = 4,
+  }
+
+  export enum SearchFieldCase { 
+    _SEARCH_FIELD_NOT_SET = 0,
+    SEARCH_FIELD = 5,
+  }
+
+  export enum SearchStringCase { 
+    _SEARCH_STRING_NOT_SET = 0,
+    SEARCH_STRING = 6,
   }
 }
 

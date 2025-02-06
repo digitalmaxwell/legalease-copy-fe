@@ -13,13 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global =
-    (typeof globalThis !== 'undefined' && globalThis) ||
-    (typeof window !== 'undefined' && window) ||
-    (typeof global !== 'undefined' && global) ||
-    (typeof self !== 'undefined' && self) ||
-    (function () { return this; }).call(null) ||
-    Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var messages_file_message_pb = require('../messages/file.message_pb.js');
 goog.object.extend(proto, messages_file_message_pb);
@@ -17314,7 +17308,11 @@ proto.claims_messages.PaymentExportListRequest.prototype.toObject = function(opt
 proto.claims_messages.PaymentExportListRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
     page: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    limit: jspb.Message.getFieldWithDefault(msg, 2, 0)
+    limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    sortField: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    sortDir: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    searchField: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    searchString: jspb.Message.getFieldWithDefault(msg, 6, "")
   };
 
   if (includeInstance) {
@@ -17359,6 +17357,22 @@ proto.claims_messages.PaymentExportListRequest.deserializeBinaryFromReader = fun
       var value = /** @type {number} */ (reader.readInt32());
       msg.setLimit(value);
       break;
+    case 3:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSortField(value);
+      break;
+    case 4:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSortDir(value);
+      break;
+    case 5:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSearchField(value);
+      break;
+    case 6:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setSearchString(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -17402,6 +17416,34 @@ proto.claims_messages.PaymentExportListRequest.serializeBinaryToWriter = functio
       f
     );
   }
+  f = /** @type {string} */ (jspb.Message.getField(message, 3));
+  if (f != null) {
+    writer.writeString(
+      3,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 4));
+  if (f != null) {
+    writer.writeString(
+      4,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 5));
+  if (f != null) {
+    writer.writeString(
+      5,
+      f
+    );
+  }
+  f = /** @type {string} */ (jspb.Message.getField(message, 6));
+  if (f != null) {
+    writer.writeString(
+      6,
+      f
+    );
+  }
 };
 
 
@@ -17438,6 +17480,150 @@ proto.claims_messages.PaymentExportListRequest.prototype.getLimit = function() {
  */
 proto.claims_messages.PaymentExportListRequest.prototype.setLimit = function(value) {
   return jspb.Message.setProto3IntField(this, 2, value);
+};
+
+
+/**
+ * optional string sort_field = 3;
+ * @return {string}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.getSortField = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 3, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.setSortField = function(value) {
+  return jspb.Message.setField(this, 3, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.clearSortField = function() {
+  return jspb.Message.setField(this, 3, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.hasSortField = function() {
+  return jspb.Message.getField(this, 3) != null;
+};
+
+
+/**
+ * optional string sort_dir = 4;
+ * @return {string}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.getSortDir = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 4, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.setSortDir = function(value) {
+  return jspb.Message.setField(this, 4, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.clearSortDir = function() {
+  return jspb.Message.setField(this, 4, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.hasSortDir = function() {
+  return jspb.Message.getField(this, 4) != null;
+};
+
+
+/**
+ * optional string search_field = 5;
+ * @return {string}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.getSearchField = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 5, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.setSearchField = function(value) {
+  return jspb.Message.setField(this, 5, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.clearSearchField = function() {
+  return jspb.Message.setField(this, 5, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.hasSearchField = function() {
+  return jspb.Message.getField(this, 5) != null;
+};
+
+
+/**
+ * optional string search_string = 6;
+ * @return {string}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.getSearchString = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 6, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.setSearchString = function(value) {
+  return jspb.Message.setField(this, 6, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.PaymentExportListRequest} returns this
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.clearSearchString = function() {
+  return jspb.Message.setField(this, 6, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.PaymentExportListRequest.prototype.hasSearchString = function() {
+  return jspb.Message.getField(this, 6) != null;
 };
 
 

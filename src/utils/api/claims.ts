@@ -295,6 +295,10 @@ export const getClaimExportsList = async (cacheKeyObject: IParams): Promise<Paym
 	const request = new PaymentExportListRequest();
 	request.setPage(cacheKeyObject.page);
 	request.setLimit(cacheKeyObject.limit);
+	request.setSearchField(cacheKeyObject.searchField);
+	request.setSearchString(cacheKeyObject.searchString);
+	request.setSortDir(cacheKeyObject.sortDirection);
+	request.setSortField(cacheKeyObject.sortField);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
