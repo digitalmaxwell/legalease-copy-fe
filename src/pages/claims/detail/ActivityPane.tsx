@@ -51,7 +51,7 @@ export default function ActivityPane() {
 
 	return (
 		<VStack height="100%" minW="340px" bg="white" gap="0" display={"flex"} boxShadow="2px 5px 7px 3px rgb(0 0 0 / 5%)">
-			<HStack width="100%" gap="0" py="5px" pl="3" pr="1" backgroundColor="#818181">
+			<HStack width="100%" gap="0" py="5px" pl="3" pr="1" backgroundColor="gray.600">
 				<Heading width="100%" size="sm" color="white" textAlign="left">
 					Activity
 				</Heading>
@@ -187,7 +187,7 @@ export default function ActivityPane() {
 							borderRadius="5px"
 							mt={1}
 							mb={4}
-							backgroundColor="#F5F5F5"
+							backgroundColor="offWhite"
 							whiteSpace="pre-line">
 							<HStack alignItems="flex-start">
 								<Box flex="1">

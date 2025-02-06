@@ -159,10 +159,10 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 					</Text>
 					<Box
 						{...getRootPropsInvoices()}
-						backgroundColor={isDragActiveInvoices ? "#e9e9e9" : "#f5f5f5"}
-						color="#b4b4b4"
+						backgroundColor={isDragActiveInvoices ? "gray.900" : "offWhite"}
+						color="gray.1700"
 						padding="16px"
-						borderColor={isDragActiveInvoices ? "gray.800" : "#b4b4b4"}
+						borderColor={isDragActiveInvoices ? "gray.800" : "gray.400"}
 						borderWidth="1px"
 						borderRadius="5px"
 						borderStyle="dashed"
@@ -185,10 +185,10 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 					</Text>
 					<Box
 						{...getRootPropsSupportingDocuments()}
-						backgroundColor={isDragActiveSupportingDocuments ? "#e9e9e9" : "#f5f5f5"}
-						color="#b4b4b4"
+						backgroundColor={isDragActiveSupportingDocuments ? "gray.900" : "offWhite"}
+						color="gray.1700"
 						padding="16px"
-						borderColor={isDragActiveSupportingDocuments ? "gray.800" : "#b4b4b4"}
+						borderColor={isDragActiveSupportingDocuments ? "gray.800" : "gray.400"}
 						borderWidth="1px"
 						borderRadius="5px"
 						borderStyle="dashed"
@@ -221,10 +221,10 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						</Tooltip>
 						<Box
 							{...getRootPropsProofOfFullTimeSchool()}
-							backgroundColor={isDragActiveProofOfFullTimeSchool ? "#e9e9e9" : "#f5f5f5"}
-							color="#b4b4b4"
+							backgroundColor={isDragActiveProofOfFullTimeSchool ? "gray.900" : "offWhite"}
+							color="gray.1700"
 							padding="16px"
-							borderColor={isDragActiveProofOfFullTimeSchool ? "gray.800" : "#b4b4b4"}
+							borderColor={isDragActiveProofOfFullTimeSchool ? "gray.800" : "gray.400"}
 							borderWidth="1px"
 							borderRadius="5px"
 							borderStyle="dashed"

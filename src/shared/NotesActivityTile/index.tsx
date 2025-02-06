@@ -21,7 +21,7 @@ const NotesAndActivities: FunctionComponent<NotesAndActivitiesProps> = ({ data, 
 			{/* Loop through data and render each item */}
 			{data && data.length > 0 ? (
 				data.map((item, index) => (
-					<Box key={item.id || index} padding="10px" borderRadius="5px" mt={2} mb={4} backgroundColor="#F5F5F5">
+					<Box key={item.id || index} padding="10px" borderRadius="5px" mt={2} mb={4} backgroundColor="offWhite">
 						{/* Header: Username and Time */}
 						<Flex justifyContent="space-between" alignItems="flex-start" mb="8px">
 							<Box>

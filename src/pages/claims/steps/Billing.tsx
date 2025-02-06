@@ -689,8 +689,8 @@ const styles: { [id: string]: CSSProperties } = {
 		paddingRight: "10px",
 		paddingTop: "4px",
 		paddingBottom: "8px",
-		color: "#404040",
-		backgroundColor: "#E7E7E7"
+		color: "gray.800",
+		backgroundColor: "white"
 	},
 	tableBodyCell: {
 		verticalAlign: "bottom",

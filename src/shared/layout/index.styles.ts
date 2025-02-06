@@ -22,6 +22,6 @@ export const TableLink = styled(Link, {
 	baseStyle: {
 		textDecoration: "underline",
 		lineHeight: "17px",
-		color: "#C05621"
+		color: "orange.600"
 	}
 });

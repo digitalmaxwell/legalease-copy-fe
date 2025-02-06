@@ -27,7 +27,8 @@ const NoteInput: FunctionComponent<NoteInputProps> = ({
 					value={noteType}
 					size="sm"
 					width="170px"
-					border="1px solid #ccc"
+					border="1px solid"
+					borderColor="white"
 					borderRadius="4px"
 					onChange={(e) => setNoteType(Number(e.target.value) as NoteTypeName)} // Cast string to NoteTypeName
 				>
@@ -57,7 +58,8 @@ const NoteInput: FunctionComponent<NoteInputProps> = ({
 				width="100%"
 				height="48px"
 				padding="8px"
-				border="1px solid #ccc"
+				border="1px solid"
+				borderColor="white"
 				borderRadius="4px"
 			/>
 		</Box>

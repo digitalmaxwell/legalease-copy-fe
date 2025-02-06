@@ -2,7 +2,7 @@ import { styled, Button } from "@chakra-ui/react";
 
 export const SecondaryButton = styled(Button, {
 	baseStyle: {
-		color: "#FFFFFF",
+		color: "white",
 		borderRadius: "6px"
 	}
 });

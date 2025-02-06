@@ -77,8 +77,10 @@ export default function ConfirmationModal({
 				<ModalBody
 					maxHeight="60vh"
 					overflow="auto"
-					borderTop={title ? "1px solid #e1e1e1" : "none"}
-					borderBottom="1px solid #e1e1e1"
+					borderTop={title ? "1px solid" : "none"}
+					borderTopColor={title ? "white" : "transparent"}
+					borderBottom="1px solid"
+					borderBottomColor="white"
 					py="20px">
 					{message && (
 						<Box justifyContent="space-between" display="flex" pt={0} pb={3}>

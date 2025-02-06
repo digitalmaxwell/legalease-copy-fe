@@ -204,7 +204,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 							<TabList marginLeft="15px" position="relative">
 								<Tab
 									borderTopWidth="0px"
-									backgroundColor="#d5d5d5"
+									backgroundColor="gray.900"
 									fontWeight="bold"
 									fontSize="19px"
 									_selected={{ bg: "white" }}>
@@ -212,7 +212,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 								</Tab>
 								<Tab
 									borderTopWidth="0px"
-									backgroundColor="#d5d5d5"
+									backgroundColor="gray.900"
 									fontWeight="bold"
 									fontSize="19px"
 									marginLeft="4px"

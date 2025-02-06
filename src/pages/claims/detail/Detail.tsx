@@ -218,7 +218,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/claims")} mr="80px">
 									Back
 								</Button>
-								<Heading fontSize="21px" fontWeight="700" color="#606060" flex={1} textAlign="center">
+								<Heading fontSize="21px" fontWeight="700" color="gray.700" flex={1} textAlign="center">
 									Claim {id ? "#" + id : ""} {claim?.caseId ? "for Case #" + claim?.caseId : ""}
 									{claim?.atty ? (claim?.caseId ? ", " : "for ") : ""}
 									{claim?.atty ? "Attorney #" + claim?.atty.getId() : ""}
@@ -294,12 +294,13 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 											fontWeight="400"
 											lineHeight="normal"
 											textAlign="center"
-											color="#606060"
+											color="gray.700"
 											mb="-2px"
 											position="relative"
 											_selected={{
-												color: "#C05621", // Selected color
-												borderBottom: "2px solid #C05621"
+												color: "orange.600", // Selected color
+												borderBottom: "2px solid",
+												borderBottomColor: "orange.600"
 											}}>
 											{tab}
 										</Tab>
@@ -313,7 +314,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 											{claim?.status === ClaimStatus.InReview && (
 												<Box>
 													<SectionHeader title="Checklist" width="100%" />
-													<Box bg="#F5F5F5" borderRadius="5px" px={4} py={2}>
+													<Box bg="offWhite" borderRadius="5px" px={4} py={2}>
 														<Checklist />
 													</Box>
 												</Box>

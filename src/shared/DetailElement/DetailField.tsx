@@ -272,7 +272,7 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 
 			case "boolean":
 				return (
-					<ButtonGroup outline={"1px"} outlineColor={"#808090"} isAttached>
+					<ButtonGroup outline={"1px"} outlineColor={"gray.600"} isAttached>
 						<Button
 							size="xs"
 							variant={props?.value === 1 ? "solid" : "outline"}

@@ -37,7 +37,7 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 									<>
 										<HiChevronDoubleLeft fontSize="25px" />
 										<Flex justifyContent={"space-between"} alignItems={"center"}>
-											<Heading as="h4" fontSize="20px" fontWeight="500" color="#606060" pb="1px">
+											<Heading as="h4" fontSize="20px" fontWeight="500" color="gray.700" pb="1px">
 												Collapse
 											</Heading>
 										</Flex>

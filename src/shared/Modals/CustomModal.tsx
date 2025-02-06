@@ -58,8 +58,10 @@ export default function CustomModal({
 				<ModalBody
 					maxHeight="60vh"
 					overflow="auto"
-					borderTop={title ? "1px solid #e1e1e1" : "none"}
-					borderBottom="1px solid #e1e1e1"
+					borderTop={title ? "1px solid" : "none"}
+					borderTopColor={title ? "white" : "transparent"}
+					borderBottom="1px solid"
+					borderBottomColor="white"
 					py="20px">
 					{content}
 				</ModalBody>

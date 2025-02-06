@@ -33,6 +33,6 @@ export const DocLink = styled(Link, {
 		textDecoration: "underline",
 		fontSize: "1rem",
 		lineHeight: "17px",
-		color: "#C05621"
+		color: "orange.600"
 	}
 });

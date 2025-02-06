@@ -19,14 +19,14 @@ const DataCardDisplayDocs = ({
 }: DataCardDisplayDocsProps) => {
 	const toast = useClaimsToast();
 	return (
-		<Box bg="#F5F5F5" borderRadius="5px" px={4} py={2} {...style}>
+		<Box bg="offWhite" borderRadius="5px" px={4} py={2} {...style}>
 			{" "}
 			{/* Apply custom style here */}
 			<Grid templateColumns="repeat(2, 1fr)" gap="20px">
 				{/* Invoices Section */}
 				{invoices.length > 0 && (
 					<GridItem>
-						<Text fontWeight="600" color="#404040" fontSize="16px" mb="8px">
+						<Text fontWeight="600" color="gray.800" fontSize="16px" mb="8px">
 							Invoices
 						</Text>
 						{invoices.map((doc) => (
@@ -40,7 +40,7 @@ const DataCardDisplayDocs = ({
 				{/* Supporting Documents Section */}
 				{supportingDocuments.length > 0 && (
 					<GridItem>
-						<Text fontWeight="600" color="#404040" fontSize="16px" mb="8px">
+						<Text fontWeight="600" color="gray.800" fontSize="16px" mb="8px">
 							Supporting Documents
 						</Text>
 						{supportingDocuments.map((doc) => (
@@ -54,7 +54,7 @@ const DataCardDisplayDocs = ({
 				{/* Additional Documents Section */}
 				{additionalDocuments.length > 0 && (
 					<GridItem colSpan={2}>
-						<Text fontWeight="600" color="#404040" fontSize="16px" mb="8px">
+						<Text fontWeight="600" color="gray.800" fontSize="16px" mb="8px">
 							Additional Documents
 						</Text>
 						{additionalDocuments.map((doc) => (

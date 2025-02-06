@@ -102,11 +102,11 @@ const DataCard: FunctionComponent<DataCardProps> = (props: DataCardProps): React
 		<>
 			<Box
 				borderRadius="5px"
-				border="2px solid #929292"
+				border="2px solid gray.500"
 				my="10px"
 				key={createKey()}
 				style={{ width: props.isFullWidth ? "100%" : "auto" }}>
-				<Box backgroundColor="#929292" border="1px solid #929292">
+				<Box backgroundColor="gray.500" border="1px solid gray.500">
 					<HStack justifyContent="space-between" minHeight="36px">
 						<HStack>
 							<Heading as="h1" fontSize="16px" fontWeight="500" color="white" mx="5">
@@ -128,8 +128,8 @@ const DataCard: FunctionComponent<DataCardProps> = (props: DataCardProps): React
 									// eslint-disable-next-line no-restricted-globals
 									state={{ from: location.pathname + location.search }}
 									background="inherit"
-									_hover={{ bg: "#aaaaaa" }}
-									_focus={{ bg: "#aaaaaa" }}
+									_hover={{ bg: "gray.400" }}
+									_focus={{ bg: "gray.400" }}
 								/>
 							</HStack>
 						)}
@@ -144,8 +144,8 @@ const DataCard: FunctionComponent<DataCardProps> = (props: DataCardProps): React
 									icon={<FaEdit />}
 									onClick={() => handleEditClick()}
 									background="inherit"
-									_hover={{ bg: "#aaaaaa" }}
-									_focus={{ bg: "#aaaaaa" }}
+									_hover={{ bg: "gray.400" }}
+									_focus={{ bg: "gray.400" }}
 								/>
 							</HStack>
 						)}

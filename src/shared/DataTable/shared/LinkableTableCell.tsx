@@ -25,7 +25,7 @@ const LinkableTableCell: FunctionComponent<LinkableTableCellProps> = (props: Lin
 		<Button
 			as={ChakraLink}
 			size="sm"
-			style={{ color: "#c05621", background: "transparent" }}
+			style={{ color: "orange.600", background: "transparent" }}
 			_hover={{ textDecoration: "underline" }}
 			target="_blank"
 			href={To}
@@ -38,7 +38,7 @@ const LinkableTableCell: FunctionComponent<LinkableTableCellProps> = (props: Lin
 			as={Link}
 			variant="ghost"
 			size="sm"
-			style={{ color: "#c05621", background: "transparent" }}
+			style={{ color: "orange.600", background: "transparent" }}
 			_hover={{ textDecoration: "underline" }}
 			to={To}
 			// eslint-disable-next-line no-restricted-globals

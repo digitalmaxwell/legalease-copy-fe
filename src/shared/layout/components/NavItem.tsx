@@ -32,7 +32,7 @@ const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactEle
 				<NavLink
 					to={path}
 					style={({ isActive }) => ({
-						color: isActive || isInnerActiveTab() ? "#dd6b20" : "#606060",
+						color: isActive || isInnerActiveTab() ? "orange.500" : "gray.700",
 						width: "100%",
 						padding: "10px 15px"
 					})}>

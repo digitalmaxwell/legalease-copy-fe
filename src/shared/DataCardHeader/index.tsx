@@ -10,7 +10,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({ title, onEdit }) => {
 	return (
 		<HStack justifyContent="space-between">
 			<Text
-				color="#818181"
+				color="gray.600"
 				fontSize="16px"
 				fontWeight="600"
 				lineHeight="normal"
@@ -19,7 +19,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({ title, onEdit }) => {
 				flexShrink="0">
 				{title}
 			</Text>
-			<IconButton aria-label="Edit section" icon={<EditIcon />} variant="ghost" color="#818181" onClick={onEdit} />
+			<IconButton aria-label="Edit section" icon={<EditIcon />} variant="ghost" color="gray.600" onClick={onEdit} />
 		</HStack>
 	);
 };

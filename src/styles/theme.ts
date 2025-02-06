@@ -21,31 +21,35 @@ const LegalTheme = extendTheme({
 		})
 	},
 	colors: {
-		primary: "rgb(236,122,29)",
-		secondary: "rgb(112,112,112)",
-		border: "#d7d7d7",
-		warning: "rgb(254,192,87)",
-		danger: "rgb(255,165,168)",
+		white: "#FFFFFF",
+		offWhite: "#F5F5F5", // Renamed `white2` for clarity
+		primary: "rgb(236,122,29)", // Bright orange
+		secondary: "#707070", // Grayish secondary
+		border: "#D7D7D7",
+		warning: "#FEC057", // Orange warning
+		danger: "#FFA5A8", // Light red danger
 		orange: {
-			400: "#f5904e",
-			500: "#dd6b20"
+			400: "#F5904E", // Vibrant orange
+			500: "#DD6B20", // Slightly darker orange
+			600: "#C05621" // Dark orange
 		},
 		red: {
-			500: "#d56e6e"
+			500: "#D56E6E" // Muted red
 		},
 		crimson: {
-			500: "#db5050",
-			600: "#bd4444"
+			500: "#DB5050", // Bright crimson
+			600: "#BD4444" // Darker crimson
 		},
 		gray: {
-			100: "#f1f1f1",
-			200: "#d7d7d7",
-			300: "#dddddd",
-			400: "#bbbbbb",
-			500: "#8f8f8f",
-			600: "#808080",
-			700: "#606060",
-			800: "#404040"
+			100: "#F1F1F1", // Very light gray
+			200: "#D7D7D7", // Matches `border`
+			300: "#DDDDDD", // Light gray
+			400: "#BBBBBB", // Medium gray
+			500: "#8F8F8F", // Slightly darker gray
+			600: "#808080", // Standard gray
+			700: "#606060", // Darker gray
+			800: "#404040", // Dark gray
+			900: "#E7E7E7" // Replaced by 1500 (lighter gray)
 		}
 	},
 	components: {
