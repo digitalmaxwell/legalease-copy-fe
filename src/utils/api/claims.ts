@@ -232,7 +232,7 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 		.then((response: UpsertClaimResponse) => response)
 		.catch((err) => {
 			console.error(err);
-			throw err;
+			throw parseRpcError(err.message).errorMessage;
 		});
 };
 
@@ -285,7 +285,7 @@ export const getClaimsList = async (
 		.then((response: ClaimsListResponse) => response)
 		.catch((err) => {
 			console.error(err);
-			throw err;
+			throw parseRpcError(err.message).errorMessage;
 		});
 };
 

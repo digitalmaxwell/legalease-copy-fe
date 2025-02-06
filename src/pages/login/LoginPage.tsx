@@ -60,8 +60,11 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 				response = await login(username, password);
 			}
 			setUser(response);
-		} catch (err) {
-			toast("Error", (err as RpcError).message, "error");
+		} catch (err: any) {
+			console.error(err);
+			// toast("Error", err, "error");
+			// abc
+			toast("Error", err, "error");
 		} finally {
 			setIsLoading(false);
 		}

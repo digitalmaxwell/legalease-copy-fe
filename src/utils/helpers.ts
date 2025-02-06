@@ -657,16 +657,28 @@ export const formatUpperSnakeCaseName = (str: string) => {
 
 export const parseRpcError = (errorMessage: string): ErrorResponse => {
 	try {
-		// Attempt to parse the JSON string
-		const parsedError = JSON.parse(errorMessage);
+		// check if error message is a stringified JSON
+		if (!errorMessage.startsWith("{")) {
+			return {
+				errorCode: "unknown",
+				errorMessage: errorMessage
+			};
+		} else {
+			// Attempt to parse the JSON string
+			const parsedError = JSON.parse(errorMessage);
 
-		// Convert snake_case to camelCase
-		return {
-			errorCode: parsedError.error_code,
-			errorMessage: parsedError.error_message
-		};
+			// Convert snake_case to camelCase
+			return {
+				errorCode: parsedError.error_code,
+				errorMessage: parsedError.error_message
+			};
+		}
 	} catch (err) {
 		console.error("Failed to parse error message:", err);
-		throw new Error("Failed to parse error message");
+
+		return {
+			errorCode: "unknown",
+			errorMessage: "An unknown error occurred. Please try again later."
+		};
 	}
 };

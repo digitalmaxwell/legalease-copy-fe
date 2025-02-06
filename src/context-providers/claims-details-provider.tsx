@@ -505,8 +505,9 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			const response = await upsertClaim(updatedClaim);
 			const responseClaim = response.getClaim();
 			if (responseClaim) setClaim(convertBffClaimToLocalClaim(responseClaim));
-		} catch (error) {
-			handleError(error as RpcError, "Failed to update claim", "Error upserting claim");
+		} catch (error: any) {
+			console.error(error);
+			toast("Error", error, "error");
 		} finally {
 			setIsLoading(false);
 		}

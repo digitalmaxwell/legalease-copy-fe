@@ -1,19 +1,15 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Router from "../../Router";
 import * as authApi from "../../utils/api/auth";
-import {
-	LoginResponse,
-	RefreshToken,
-	RefreshTokenResponse,
-	User
-} from "../../utils/api/protos/messages/auth.message_pb";
+import { LoginResponse, RefreshToken, User } from "../../utils/api/protos/messages/auth.message_pb";
 import { ChakraProvider } from "@chakra-ui/react";
 import { RpcError } from "grpc-web";
 import { JwtToken } from "../../utils/types";
 import sign from "jwt-encode";
+import exp from "constants";
 
 describe("<LoginPage /> tests", () => {
-	// We don't want to blow up the output with console chatter
+	// Suppress console errors and info logs
 	jest.spyOn(console, "error").mockImplementation(() => jest.fn());
 	jest.spyOn(console, "info").mockImplementation(() => jest.fn());
 
@@ -25,9 +21,7 @@ describe("<LoginPage /> tests", () => {
 	const getDateByOffset = (days: number): number => {
 		const now = new Date();
 		const inSevenDays = new Date(new Date(now).setDate(now.getDate() + days));
-		const expiry: number = inSevenDays.getTime();
-
-		return expiry;
+		return inSevenDays.getTime();
 	};
 
 	/**
@@ -44,9 +38,7 @@ describe("<LoginPage /> tests", () => {
 				const refToken: RefreshToken = new RefreshToken();
 				refToken.setExpires(expiry);
 				refToken.setIssuedAt(5);
-				refToken.setToken(
-					"XhvXElXPVo6Q9X8gzSaD6d8Ei3HmgLjQqUjtBuFpRkuCQ9HbMEA1UROrHhqhLSCNHL2bt92cGAfWOGvCaJScGO42p9TKjfx1qNP9RbusjACgldFYRdNTcHQtERCUqFDKPNyvaByCro8fNUEbLZ0IwoctTmq8By423MBRYR0xPqI2IzgkxVXKz1EjFNDnhKzYb29ghpWvRdAiKIHO5RAbm8Pse4vl0tgSZBW6fUMt4qUS3Ncgq9WlZ8whTZGMajQ7"
-				);
+				refToken.setToken("dummy-refresh-token");
 
 				const dummyUser: User = new User();
 				dummyUser.setEmail("email");
@@ -55,27 +47,19 @@ describe("<LoginPage /> tests", () => {
 				dummyUser.setUsername("username");
 
 				const retValue: LoginResponse = new LoginResponse();
-				if (useValidJwt) {
-					retValue.setJwt(generateValidJwt());
-				} else {
-					retValue.setJwt(
-						"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJhdXRoZW50aWNhdGlvbiIsInN1YiI6IjEiLCJpYXQiOjE3MDc0MzYzNDcsImV4cCI6MTcwNzQzOTk0NywiZW1haWwiOiJ0ZXN0QHRlc3QuY29tIn0.Ha9r1vIbSYah_jsQwSAPvCjeuhG0ulRyOg2e7VthvUs"
-					);
-				}
+				retValue.setJwt(useValidJwt ? generateValidJwt() : "dummy-jwt");
 				retValue.setRefreshToken(refToken);
 				retValue.setUser(dummyUser);
 
 				return retValue;
-			} else throw new RpcError(2, "error", {});
+			} else {
+				throw new RpcError(
+					2,
+					JSON.stringify({ error_code: "invalid_credentials", error_message: "Invalid username or password" }),
+					{}
+				);
+			}
 		});
-
-		// We will not be handling dynamically generating valid JWT Tokens
-		// Therefore we need to mock out the refresh call as well
-		jest
-			.spyOn(authApi, "refreshToken")
-			.mockImplementation(async (userId: number, token: string): Promise<RefreshTokenResponse> => {
-				return {} as RefreshTokenResponse;
-			});
 
 		return loginSpy;
 	};
@@ -141,8 +125,12 @@ describe("<LoginPage /> tests", () => {
 		// Arrange
 		const usernameValue: string = "user";
 		const passwordValue: string = "test";
-		const loginSpy = getLoginSpy(usernameValue, passwordValue, true);
-		render(
+		const errorMessage = "Invalid username or password";
+
+		// Mock the login_ad function to return a parsed error message
+		jest.spyOn(authApi, "login_ad").mockRejectedValue(errorMessage);
+
+		const { container } = render(
 			<ChakraProvider>
 				<Router />
 			</ChakraProvider>
@@ -164,12 +152,15 @@ describe("<LoginPage /> tests", () => {
 		fireEvent.click(submitBtn);
 
 		// Assert
-		expect(loginSpy).toHaveBeenCalled();
+		await waitFor(() => {
+			// Verify the error toast is displayed
+			const errorToast = screen.getByText(errorMessage);
+			expect(errorToast).not.toBeNull();
+		});
 
-		const errorToast = await screen.findByText("Error");
-		expect(errorToast).not.toBeNull();
-
+		// Ensure the submit button is still visible (i.e., the form is not stuck in a loading state)
 		const newSubmitBtn = screen.getByTestId(submitBtnTestId);
 		expect(newSubmitBtn).not.toBeNull();
+		console.log(newSubmitBtn);
 	});
 });

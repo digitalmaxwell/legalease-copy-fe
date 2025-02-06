@@ -217,8 +217,9 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				setLocalClaim(submittedClaim);
 			}
 			return true;
-		} catch (error) {
-			handleError(error as RpcError, "Failed to update claim", "Error upserting claim");
+		} catch (error: any) {
+			console.error(error);
+			toast("Error", error, "error");
 			return false;
 		} finally {
 			setIsLoading(false);

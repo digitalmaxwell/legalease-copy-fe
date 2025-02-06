@@ -1,5 +1,5 @@
 // Base Client
-import { getApiToken } from "../helpers";
+import { getApiToken, parseRpcError } from "../helpers";
 import { getAuthRequest, getBffRequest } from "./base/api";
 import { AuthServiceClient } from "./protos/AuthServiceClientPb";
 
@@ -53,7 +53,8 @@ export const login = async (username: string, password: string): Promise<LoginRe
 		.then((response: LoginResponse) => response)
 		.catch((err) => {
 			console.error(err);
-			throw err;
+			// throw err;
+			throw parseRpcError(err.message).errorMessage;
 		});
 };
 
@@ -74,7 +75,8 @@ export const login_ad = async (username: string, password: string): Promise<Logi
 		.then((response: LoginResponse) => response)
 		.catch((err) => {
 			console.error(err);
-			throw err;
+			// throw err;
+			throw parseRpcError(err.message).errorMessage;
 		});
 };
 
