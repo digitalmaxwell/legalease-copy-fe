@@ -275,6 +275,15 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												</option>
 											))}
 									</Select>
+									{claim?.status === ClaimStatus.Draft && (
+										<Button
+											size="xs"
+											colorScheme="gray"
+											padding={2}
+											onClick={() => navigate(`/claim/new/${claim?.claimId}`)}>
+											Resume
+										</Button>
+									)}
 								</Box>
 							</HStack>
 
