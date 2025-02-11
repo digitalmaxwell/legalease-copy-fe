@@ -13,6 +13,8 @@ import { useClaimDetails } from "../../../context-providers/claims-details-provi
 // Utils
 import { UserRole } from "../../../utils/consts";
 import { convertUnixTimestampToLocalDate, formatMixedCaseName, formatUpperSnakeCaseName } from "../../../utils/helpers";
+import * as jsondiffpatch from "jsondiffpatch";
+import DiffModal from "../../../shared/JsonDiffViewer";
 
 export default function ActivityPane() {
 	const { activities, activityTypes, hasMoreActivities, handleLoadMoreActivities } = useClaimDetails();
@@ -21,6 +23,8 @@ export default function ActivityPane() {
 	const [filterRole, setFilterRole] = useState<string>("");
 	const [appliedFilterRole, setAppliedFilterRole] = useState<string>("");
 	const [showFilterActivityMenu, setShowFilterActivityMenu] = useState(false);
+	const [selectedActivity, setSelectedActivity] = useState<any>(null);
+	const [isModalOpen, setIsModalOpen] = useState(false);
 
 	const clearFilter = () => {
 		setShowFilterActivityMenu(false);
@@ -29,6 +33,46 @@ export default function ActivityPane() {
 		setFilterRole("");
 		setAppliedFilterRole("");
 	};
+
+	const viewActivityDetails = (activityId: number, label?: string) => {
+		const activity = activities?.find((a) => a.getId() === activityId);
+		if (!activity) return;
+
+		const activityLog = activity.getActivityLog();
+		// First parse to get the actual JSON string
+		const firstParse = JSON.parse(activityLog);
+		const parsedLog = typeof firstParse === "string" ? JSON.parse(firstParse) : firstParse;
+
+		if (parsedLog.note) {
+			setSelectedActivity(parsedLog.note.note);
+		} else {
+			const diff = getJsonDiff(parsedLog);
+			setSelectedActivity(diff);
+		}
+		setIsModalOpen(true);
+	};
+
+	function getJsonDiff(parsedLog: any) {
+		try {
+			// Extract old and new objects
+			const { old, new: newData } = parsedLog;
+			if (!old || !newData) {
+				console.error("Error: 'old' or 'new' object is missing in activity log");
+				return { error: "Invalid structure, missing 'old' or 'new' object" };
+			}
+
+			const diffpatcher = jsondiffpatch.create({
+				objectHash: (obj: any) => obj.id || JSON.stringify(obj), // Match objects by id if available
+				arrays: { detectMove: true }
+			});
+
+			const delta = diffpatcher.diff(old, newData);
+			return delta || { message: "No changes detected." };
+		} catch (error) {
+			console.error("Error parsing activity log:", error);
+			return { error: "Invalid JSON format" };
+		}
+	}
 
 	const shownActivitiesText = useMemo(() => {
 		if (appliedFilterActivityType === "" && appliedFilterRole === "") return "All";
@@ -210,10 +254,21 @@ export default function ActivityPane() {
 							<Text opacity="100%" fontStyle="italic">
 								{activity.getActivityMessage()}
 							</Text>
+
+							{/* Conditionally render details */}
+							{activity.getActivityType()?.getLabel() === "General" ||
+							activity.getActivityType()?.getLabel() === "Note" ? (
+								<button onClick={() => viewActivityDetails(activity.getId(), activity.getActivityType()?.getLabel())}>
+									<Text fontSize="xs" color="blue" textDecoration="underline">
+										View Details
+									</Text>
+								</button>
+							) : null}
 						</Box>
 					))}
 				</InfiniteScroll>
 			</Box>
+			<DiffModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} diff={selectedActivity} />
 		</VStack>
 	);
 }
