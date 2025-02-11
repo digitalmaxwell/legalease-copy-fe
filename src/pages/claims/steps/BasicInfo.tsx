@@ -387,6 +387,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 				setSelectedCaseOption(undefined);
 				workingCopyClone.member = undefined;
 				workingCopyClone.caseId = undefined;
+				setCaseSelectOptions([]); // Only clear options when explicitly clearing the selection
 			}
 		} else if (propertyName.toLowerCase() === "attyid") {
 			if (event.length > 0) {
@@ -408,11 +409,11 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 			} else {
 				setSelectedProviderOption(undefined);
 				workingCopyClone.atty = undefined;
+				setProviderSelectOptions([]); // Only clear options when explicitly clearing the selection
 			}
 		}
 
 		setLocalClaim(workingCopyClone);
-		setCaseSelectOptions([]);
 	};
 
 	useEffect(() => {
