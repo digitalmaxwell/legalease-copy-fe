@@ -373,14 +373,14 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					};
 					setSelectedCaseOption(selectedCase);
 
-					// if no attyid is set, also set that
+					// Always update the attorney when a case is selected
 					if (!workingCopyClone.atty) {
 						workingCopyClone.atty = new ClaimPerson();
-						workingCopyClone.atty.setId(foundCases[0].getAttyid());
-						workingCopyClone.atty.setName(foundCases[0].getProvidername());
-
-						await handleFetchProviderAndEffects(workingCopyClone.atty.getId());
 					}
+					workingCopyClone.atty.setId(foundCases[0].getAttyid());
+					workingCopyClone.atty.setName(foundCases[0].getProvidername());
+
+					await handleFetchProviderAndEffects(workingCopyClone.atty.getId());
 				}
 			} else {
 				// Clear data if empty
