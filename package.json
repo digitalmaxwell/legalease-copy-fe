@@ -54,7 +54,10 @@
     ],
     "ignorePatterns": [
       "**/*.js"
-    ]
+    ],
+    "rules": {
+      "@typescript-eslint/no-explicit-any": 2
+    }
   },
   "browserslist": {
     "production": [
