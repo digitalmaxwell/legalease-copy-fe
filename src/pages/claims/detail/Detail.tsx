@@ -136,7 +136,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	}, [id]);
 
 	const categorizedDocs = categorizeDocuments(claim?.documents ?? []);
-
+	console.log("claim>>>", claim);
 	return (
 		<LayoutWrapper>
 			<HStack height="100%" overflow="hidden" gap="0">
@@ -338,18 +338,6 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 														isStatement={false}
 														data={[
 															{
-																title: "Attorney",
-																value: `${claim?.atty?.getName()} #${claim?.atty?.getId()}`,
-																isurl: true,
-																url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim?.atty?.getId() || "")
-															},
-															{
-																title: "Member",
-																value: `${claim?.member?.getName()} #${claim?.member?.getId()}`,
-																isurl: true,
-																url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim?.member?.getId() || "")
-															},
-															{
 																title: "PASS Case",
 																value: `#${claim?.caseId}`,
 																isurl: true,
@@ -361,6 +349,19 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 																isurl: true,
 																url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
 															},
+															{
+																title: "Member",
+																value: `${claim?.member?.getName()} #${claim?.member?.getId()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim?.member?.getId() || "")
+															},
+															{
+																title: "Attorney",
+																value: `${claim?.atty?.getName()} #${claim?.atty?.getId()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim?.atty?.getId() || "")
+															},
+
 															{
 																title: "Date of Initial Consultation",
 																value: claim ? new Date(claim.dateOfInitialConsultation).toLocaleDateString() : ""

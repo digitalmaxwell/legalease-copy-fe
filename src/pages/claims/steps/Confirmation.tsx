@@ -72,18 +72,6 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 						isStatement={false}
 						data={[
 							{
-								title: "Attorney",
-								value: `${claim.atty?.getName()} #${claim.atty?.getId()}`,
-								isurl: true,
-								url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim.atty?.getId() || "")
-							},
-							{
-								title: "Member",
-								value: `${claim.member?.getName()} #${claim.member?.getId()}`,
-								isurl: true,
-								url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim.member?.getId() || "")
-							},
-							{
 								title: "PASS Case",
 								value: `#${claimCase?.getCaseid()}`,
 								isurl: true,
@@ -94,6 +82,18 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 								value: `#${claimCase?.getLampcaseid()}`,
 								isurl: true,
 								url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
+							},
+							{
+								title: "Member",
+								value: `${claim.member?.getName()} #${claim.member?.getId()}`,
+								isurl: true,
+								url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim.member?.getId() || "")
+							},
+							{
+								title: "Attorney",
+								value: `${claim.atty?.getName()} #${claim.atty?.getId()}`,
+								isurl: true,
+								url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim.atty?.getId() || "")
 							},
 							{ title: "Date of Initial Consultation", value: dateFormatted(claim.dateOfInitialConsultation) },
 							{ title: "Final Date of Service", value: dateFormatted(claim.finalDateOfService) }

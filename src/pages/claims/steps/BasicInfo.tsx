@@ -435,26 +435,6 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 
 	return (
 		<>
-			<DetailRow label="Attorney">
-				<DetailField
-					type="chakra-select"
-					isDeleteable={true}
-					isEdit={true}
-					selectedOptions={
-						selectedProviderOption != null
-							? [{ label: selectedProviderOption?.label ?? "", value: selectedProviderOption?.value ?? "" }]
-							: []
-					}
-					isLoading={isProviderSearchLoading}
-					options={providerSelectOptions}
-					displayValue={localClaim?.atty?.getName() ?? ""}
-					onMultiChange={(event) => handleMultiChange(event, "attyId")}
-					onTextChange={(event) => setProviderSearchTerm(event.target.value)}
-					allowNew={false}
-					isDisabled={false}
-					placeholder=""
-				/>
-			</DetailRow>
 			<DetailRow label="Member/Case">
 				<DetailField
 					type="chakra-select"
@@ -470,6 +450,26 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					displayValue={localClaim?.caseId ?? ""}
 					onMultiChange={(event) => handleMultiChange(event, "caseId")}
 					onTextChange={(event) => setCaseSearchTerm(event.target.value)}
+					allowNew={false}
+					isDisabled={false}
+					placeholder=""
+				/>
+			</DetailRow>
+			<DetailRow label="Attorney">
+				<DetailField
+					type="chakra-select"
+					isDeleteable={true}
+					isEdit={true}
+					selectedOptions={
+						selectedProviderOption != null
+							? [{ label: selectedProviderOption?.label ?? "", value: selectedProviderOption?.value ?? "" }]
+							: []
+					}
+					isLoading={isProviderSearchLoading}
+					options={providerSelectOptions}
+					displayValue={localClaim?.atty?.getName() ?? ""}
+					onMultiChange={(event) => handleMultiChange(event, "attyId")}
+					onTextChange={(event) => setProviderSearchTerm(event.target.value)}
 					allowNew={false}
 					isDisabled={false}
 					placeholder=""
