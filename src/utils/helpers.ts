@@ -483,7 +483,10 @@ export const getApiToken = (): string => {
  * @param claim Claim object
  * @returns DisplayCardStatementProps
  */
-export function transformClaimToDisplayStatementData(claim: Claim): DisplayCardStatementProps {
+export function transformClaimToDisplayStatementData(
+	claim: Claim,
+	getServiceLabel: (claimService: any) => string
+): DisplayCardStatementProps {
 	let totalHours = 0;
 	let totalNetworkCost = 0;
 	let totalStandardCost = 0;
@@ -500,6 +503,7 @@ export function transformClaimToDisplayStatementData(claim: Claim): DisplayCardS
 						: billingItem.type === ClaimServiceBillingType.HourlyParalegal
 							? "Paralegal"
 							: "N/A";
+
 				const hours = isFlatRate ? "N/A" : parseFloat(billingItem.hours ?? "0.00");
 				const networkRate = parseFloat(billingItem.discountedRate);
 				const standardRate = parseFloat(billingItem.standardRate);
@@ -516,7 +520,8 @@ export function transformClaimToDisplayStatementData(claim: Claim): DisplayCardS
 				}
 
 				return {
-					service: `Service ${service.serviceId}`,
+					serviceId: service.serviceId, // Keep the service ID
+					service: getServiceLabel(service), // Get service name + billing code
 					recipient: service.serviceProvidedFor,
 					providerType: providerType,
 					hours: hours === "N/A" ? "N/A" : hours.toFixed(2),

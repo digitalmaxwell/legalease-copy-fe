@@ -15,7 +15,7 @@ import {
 } from "../utils/api/protos/messages/claims.message_pb";
 
 // Types
-import { Claim, NotesActivitiesDisplay } from "../utils/types";
+import { Claim, LegalBenefit, NotesActivitiesDisplay } from "../utils/types";
 
 // Utils
 import { getCase } from "../utils/api/cases";
@@ -37,7 +37,8 @@ import {
 	postCloseNotPaidClaim,
 	upsertChecklistItem
 } from "../utils/api/claims";
-import { convertBffClaimToLocalClaim } from "../utils/helpers";
+import { convertBffClaimToLocalClaim, convertBffLegalBenefitToLocalLegalBenefit } from "../utils/helpers";
+import { getLegalBenefitById } from "../utils/api/benefits";
 
 export type ClaimDetailsContextType = {
 	claim: Claim | undefined;
@@ -70,6 +71,7 @@ export type ClaimDetailsContextType = {
 	handleFetchNotes: (claimId: number) => Promise<void>;
 	handleCreateNote: (claimId: number, note: string, noteTypeName: NoteTypeName) => Promise<void>;
 	handleLoadMoreNotes: () => void;
+	getServiceLabel: (claimService: any) => string;
 };
 
 interface ClaimDetailsProviderProps {
@@ -80,6 +82,7 @@ const ClaimDetailsContext = createContext<ClaimDetailsContextType | undefined>(u
 
 export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ children }) => {
 	const [claim, setClaim] = useState<Claim | undefined>();
+	const [benefits, setBenefits] = useState<LegalBenefit[]>([]);
 	const [claimCase, setCase] = useState<Case | undefined>();
 	const [analysts, setAnalysts] = useState<ClaimPerson[] | undefined>();
 	const [activities, setActivities] = useState<Activity[]>([]);
@@ -159,10 +162,51 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	}, [claim?.claimId, handleFetchActivities]);
 
+	useEffect(() => {
+		async function updateBenefits() {
+			if (claim && claim.claimId && claim.claimServices.length > 0) {
+				// Start with the current benefits
+				const workingBenefits = [...benefits];
+				const newBenefits: LegalBenefit[] = [];
+
+				for (const svc of claim.claimServices) {
+					// Check if benefit is already loaded
+					const existing = workingBenefits.find((b) => b.id === svc.legalBenefitId);
+					if (!existing) {
+						try {
+							const result = await getLegalBenefitById(svc.legalBenefitId);
+							const bffBenefit = result.getBenefit();
+							if (bffBenefit) {
+								const localBenefit = convertBffLegalBenefitToLocalLegalBenefit(bffBenefit);
+								newBenefits.push(localBenefit);
+							}
+						} catch (err) {
+							console.error(`Error fetching benefit ${svc.legalBenefitId}`, err);
+							toast("Error", "Failed to load benefit data", "error");
+						}
+					}
+				}
+				setBenefits([...workingBenefits, ...newBenefits]);
+			}
+		}
+		updateBenefits();
+	}, [claim]);
+
 	const handleLoadMoreActivities = useCallback(async () => {
 		if (!hasMoreActivities) return;
 		await handleFetchActivities();
 	}, [hasMoreActivities, handleFetchActivities]);
+
+	// Simplified getServiceLabel that uses the local benefits state
+	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
+		return benefits.find((b) => b.id === id);
+	};
+
+	const getServiceLabel = (claimService: any): string => {
+		if (!claimService?.serviceId) return "";
+		const benefit = getLegalBenefit(claimService.legalBenefitId);
+		return benefit ? `${benefit.benefitTitle} ${benefit.matterBillingCode}` : "";
+	};
 
 	/**
 	 * A function to handle claim errors
@@ -629,7 +673,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleUpsertChecklistItem,
 				handleFetchNotes,
 				handleCreateNote,
-				handleLoadMoreNotes
+				handleLoadMoreNotes,
+				getServiceLabel
 			}}>
 			{children}
 		</ClaimDetailsContext.Provider>

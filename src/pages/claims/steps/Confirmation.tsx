@@ -1,5 +1,5 @@
 import { Box, VStack } from "@chakra-ui/react";
-import { FunctionComponent, ReactElement, useEffect, useState } from "react";
+import { FunctionComponent, ReactElement, useEffect, useMemo, useState } from "react";
 import { generatePath, useNavigate } from "react-router-dom";
 
 // Components
@@ -38,7 +38,7 @@ interface ConfirmationProps {
 
 const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationProps): ReactElement => {
 	const { handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
-	const { claim, claimCase, handleFetchCase } = useClaim();
+	const { claim, claimCase, handleFetchCase, getServiceLabel } = useClaim();
 	const toast = useClaimsToast();
 	const navigate = useNavigate();
 
@@ -103,7 +103,7 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 
 				<Box width="100%">
 					<SectionHeader title="Services & Billing" onEdit={() => handleEditStep(1)} />
-					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(claim)} />
+					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(claim, getServiceLabel)} />
 				</Box>
 
 				<Box width="100%" mb={5}>

@@ -44,6 +44,7 @@ interface ClaimContextType {
 	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
 	handleSubmitClaim: () => Promise<void>;
 	handleServiceDelete: (claimId: number, serviceId: number) => Promise<void>;
+	getServiceLabel: (claimService: any) => string;
 }
 
 interface ClaimProviderProps {
@@ -273,6 +274,18 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
+	// Function to get a benefit by ID
+	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
+		return benefits.find((benefitItem) => benefitItem.id === id);
+	};
+
+	const getServiceLabel = (claimService: any): string => {
+		if (!claimService?.serviceId) return "";
+
+		const benefit = getLegalBenefit(claimService.legalBenefitId);
+		return benefit ? `${benefit.benefitTitle} ${benefit.matterBillingCode}` : "";
+	};
+
 	const handleSubmitClaim = async () => {
 		setIsLoading(true);
 		if (claim.claimId) {
@@ -329,7 +342,8 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				handleDocumentAssociation,
 				handleSubmitClaim,
 				handleServiceDelete,
-				handleFetchCase
+				handleFetchCase,
+				getServiceLabel
 			}}>
 			{children}
 		</ClaimContext.Provider>

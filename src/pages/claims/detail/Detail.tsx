@@ -64,7 +64,9 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		handleUncancelClaim,
 		handleQueueClaimForPayment,
 		handleClosePaidClaim,
-		handleCloseNotPaidClaim
+		handleCloseNotPaidClaim,
+		getServiceLabel
+		// benefits
 	} = useClaimDetails();
 	const navigate = useNavigate();
 	const [isInitialLoading, setInitialLoading] = useState(true);
@@ -378,7 +380,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												<SectionHeader title="Services & Billing" width="100%" />
 												<Skeleton isLoaded={!!claim} endColor="gray.200">
 													<DataCardDisplayStatement
-														data={claim ? transformClaimToDisplayStatementData(claim) : undefined}
+														data={claim ? transformClaimToDisplayStatementData(claim, getServiceLabel) : undefined}
 														style={{ width: "100%" }}
 													/>
 												</Skeleton>
