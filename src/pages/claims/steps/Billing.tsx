@@ -62,19 +62,19 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const initializeCharges = () => {
 		return claim.claimServices.reduce(
 			(obj, service) => {
+				const benefit = getLegalBenefit(service.legalBenefitId);
+				const isHourly = benefit?.billingType === BillingType.Hourly;
 				if (service.serviceId && service.billing?.length) {
 					// Ensure discounted rates are initialized
 					obj[service.serviceId] = service.billing.map((billing) => ({
 						...billing,
-						discountedRate: billing.discountedRate ?? networkRate
+						discountedRate: isHourly ? billing.discountedRate ?? networkRate : benefit?.totalAmountCap
 					}));
 				} else if (service.serviceId) {
-					const benefit = getLegalBenefit(service.legalBenefitId);
-					const isHourly = benefit?.billingType === BillingType.Hourly;
 					obj[service.serviceId] = [
 						{
 							type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
-							discountedRate: networkRate,
+							discountedRate: isHourly ? networkRate : benefit?.totalAmountCap,
 							standardRate: undefined,
 							hours: isHourly ? "" : undefined,
 							id: undefined,
