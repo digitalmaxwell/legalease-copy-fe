@@ -38,9 +38,8 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 
 	const useOnDrop = (category: DocumentCategory) => {
 		return useCallback((acceptedFiles: Array<File>) => {
-			// We are using single select so the array should only ever have one result
-			if (acceptedFiles.length === 1) {
-				const result = acceptedFiles[0];
+			acceptedFiles.forEach((file: File) => {
+				const result = file;
 				const reader = new FileReader();
 				reader.onload = (event) => {
 					const buffer = reader.result;
@@ -49,16 +48,13 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						const bytes = new Uint8Array(newbuffer);
 
 						handleDocumentAssociation(bytes, result, category);
-						console.log("after handleDocumentAssociation");
 					} else {
 						toast("Error", "An error was encountered when trying to read the file", "error");
 					}
 				};
 
 				reader.readAsArrayBuffer(result);
-			} else {
-				toast("Error", "An error was encountered when parsing upload files", "error");
-			}
+			});
 		}, []);
 	};
 
@@ -69,7 +65,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		open: openInvoices
 	} = useDropzone({
 		onDrop: useOnDrop(DocumentCategory.INVOICES),
-		multiple: false,
+		multiple: true,
 		noClick: true,
 		noKeyboard: true
 	});
@@ -81,7 +77,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		open: openSupportingDocuments
 	} = useDropzone({
 		onDrop: useOnDrop(DocumentCategory.SUPPORTING_DOCUMENTS),
-		multiple: false,
+		multiple: true,
 		noClick: true,
 		noKeyboard: true
 	});
@@ -93,7 +89,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		open: openProofOfFullTimeSchool
 	} = useDropzone({
 		onDrop: useOnDrop(DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT),
-		multiple: false,
+		multiple: true,
 		noClick: true,
 		noKeyboard: true
 	});
