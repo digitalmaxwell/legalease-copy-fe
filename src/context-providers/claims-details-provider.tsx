@@ -39,6 +39,13 @@ import {
 } from "../utils/api/claims";
 import { convertBffClaimToLocalClaim, convertBffLegalBenefitToLocalLegalBenefit } from "../utils/helpers";
 import { getLegalBenefitById } from "../utils/api/benefits";
+import {
+	getServiceLabelFn,
+	handleError,
+	updateBenefitsUtil,
+	handleFetchCaseUtil,
+	handleClaimUpsertUtil
+} from "../utils/provider/claims-provider-util";
 
 export type ClaimDetailsContextType = {
 	claim: Claim | undefined;
@@ -97,12 +104,36 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const NOTES_PER_PAGE = 10;
 	const toast = useClaimsToast();
 
-	// Functions to run immediately
+	// On mount, fetch initial data (analysts and activity types)
 	useEffect(() => {
 		handleFetchAnalysts();
 		handleFetchActivityTypes();
 	}, []);
 
+	// Use shared updateBenefitsUtil to load legal benefits when the claim changes
+	useEffect(() => {
+		async function updateBenefitsInternal() {
+			if (claim && claim.claimId && claim.claimServices.length > 0) {
+				const updatedBenefits = await updateBenefitsUtil(claim, benefits, async (legalBenefitId: number) => {
+					try {
+						const result = await getLegalBenefitById(legalBenefitId);
+						const bffBenefit = result.getBenefit();
+						if (bffBenefit) {
+							return convertBffLegalBenefitToLocalLegalBenefit(bffBenefit);
+						}
+					} catch (err) {
+						console.error(`Error fetching benefit ${legalBenefitId}`, err);
+						toast("Error", "Failed to load benefit data", "error");
+					}
+					return undefined;
+				});
+				setBenefits(updatedBenefits);
+			}
+		}
+		updateBenefitsInternal();
+	}, [claim]);
+
+	// Fetch activities with pagination
 	const handleFetchActivities = useCallback(
 		async (page?: number) => {
 			try {
@@ -124,34 +155,31 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 						setActivities((prev) => [...prev, ...sortedActivities]);
 					}
 
-					// Check if there are more pages based on pagination response
+					// Check if there are more pages
 					let hasMore = false;
 					if (paginationResponse) {
 						const totalItems = paginationResponse.getTotal();
 						const totalPages = Math.ceil(totalItems / ACTIVITIES_PER_PAGE);
 						hasMore = currentPage < totalPages;
 					} else {
-						// Fallback to checking if we got a full page
 						hasMore = sortedActivities.length === ACTIVITIES_PER_PAGE;
 					}
 
-					// Update pagination state
 					setHasMoreActivities(hasMore);
 					if (hasMore) {
 						setCurrentActivityPage(currentPage + 1);
 					}
 				}
 			} catch (error) {
-				handleError(error as RpcError, "There was a problem fetching activities", "Error fetching activities");
+				handleError(toast, error as RpcError, "There was a problem fetching activities", "Error fetching activities");
 			}
 		},
 		[claim?.claimId, currentActivityPage]
 	);
 
-	// Reset and fetch activities when claim ID changes
+	// Reset activities when claim changes
 	useEffect(() => {
 		if (claim?.claimId) {
-			// Only reset state if this is a new claim
 			const currentClaimId = activities[0]?.getClaimId();
 			if (!activities.length || currentClaimId !== claim.claimId) {
 				setActivities([]);
@@ -162,113 +190,10 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	}, [claim?.claimId, handleFetchActivities]);
 
-	useEffect(() => {
-		async function updateBenefits() {
-			if (claim && claim.claimId && claim.claimServices.length > 0) {
-				// Start with the current benefits
-				const workingBenefits = [...benefits];
-				const newBenefits: LegalBenefit[] = [];
-
-				for (const svc of claim.claimServices) {
-					// Check if benefit is already loaded
-					const existing = workingBenefits.find((b) => b.id === svc.legalBenefitId);
-					if (!existing) {
-						try {
-							const result = await getLegalBenefitById(svc.legalBenefitId);
-							const bffBenefit = result.getBenefit();
-							if (bffBenefit) {
-								const localBenefit = convertBffLegalBenefitToLocalLegalBenefit(bffBenefit);
-								newBenefits.push(localBenefit);
-							}
-						} catch (err) {
-							console.error(`Error fetching benefit ${svc.legalBenefitId}`, err);
-							toast("Error", "Failed to load benefit data", "error");
-						}
-					}
-				}
-				setBenefits([...workingBenefits, ...newBenefits]);
-			}
-		}
-		updateBenefits();
-	}, [claim]);
-
-	const handleLoadMoreActivities = useCallback(async () => {
-		if (!hasMoreActivities) return;
-		await handleFetchActivities();
-	}, [hasMoreActivities, handleFetchActivities]);
-
-	// Simplified getServiceLabel that uses the local benefits state
-	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
-		return benefits.find((b) => b.id === id);
-	};
-
+	// Shared getServiceLabel using the utility
 	const getServiceLabel = (claimService: any): string => {
 		if (!claimService?.serviceId) return "";
-		const benefit = getLegalBenefit(claimService.legalBenefitId);
-		return benefit ? `${benefit.benefitTitle} ${benefit.matterBillingCode}` : "";
-	};
-
-	/**
-	 * A function to handle claim errors
-	 *
-	 * @param error the grpc error, if available
-	 * @param customError the custom error message to show the user about what action was attempted
-	 * @param consoleError the console error to log
-	 */
-	const handleError = (error: RpcError | undefined, customError: string, consoleError: string) => {
-		switch (error?.code) {
-			case StatusCode.UNAVAILABLE: {
-				toast("Error", "Server is not responding, please try again later", "error");
-				console.error(consoleError, error);
-				break;
-			}
-			case StatusCode.UNAUTHENTICATED: {
-				toast("Error", "Authentication failed, please log in again", "error");
-				console.error(consoleError, error);
-				break;
-			}
-			case StatusCode.INTERNAL: {
-				toast("Error", "The server encountered an error, please try again later", "error");
-				console.error(consoleError, error);
-				break;
-			}
-			case StatusCode.UNIMPLEMENTED: {
-				toast("Error", "This functionality has not been implemented, please try again later", "error");
-				console.error(consoleError, error);
-				break;
-			}
-			case StatusCode.PERMISSION_DENIED: {
-				toast("Error", "You are not authorized", "error");
-				console.error(consoleError, error);
-				break;
-			}
-			default: {
-				toast("Error", customError, "error");
-				console.error(consoleError, error);
-			}
-		}
-	};
-
-	// Define the methods as functions within the provider
-
-	const handleFetchCase = async (caseId: number): Promise<void> => {
-		setIsLoading(true);
-
-		return getCase(caseId)
-			.then((response: GetCaseResponse) => {
-				const foundCase: Case | undefined = response.getCase();
-				if (foundCase) setCase(foundCase);
-				else toast("Error", "Unable to fetch Case associated to this Claim", "error");
-			})
-			.catch((err: RpcError) => {
-				console.error(err);
-				toast("Error", (err as RpcError).message, "error");
-
-				return undefined;
-			})
-			.finally(() => {
-				setIsLoading(false);
-			});
+		return getServiceLabelFn(benefits, claimService);
 	};
 
 	const handleFetchClaim = async (claimId: number) => {
@@ -284,11 +209,53 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				}
 			}
 		} catch (error) {
-			handleError(error as RpcError, "There was a problem processing the Claim", "Error fetching claim");
+			handleError(toast, error as RpcError, "There was a problem processing the Claim", "Error fetching claim");
 		} finally {
 			setIsLoading(false);
 		}
 	};
+
+	// Shared handleFetchCase using the utility
+	const handleFetchCase = async (caseId: number): Promise<void> => {
+		setIsLoading(true);
+		try {
+			const fetchedCase = await handleFetchCaseUtil(caseId, getCase);
+			if (fetchedCase) {
+				setCase(fetchedCase);
+			} else {
+				toast("Error", "Unable to fetch Case associated to this Claim", "error");
+			}
+		} catch (error) {
+			console.error(error);
+			toast("Error", (error as RpcError).message, "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	// Shared handleClaimUpsert using the utility
+	const handleClaimUpsert = async (updatedClaim: Claim) => {
+		setIsLoading(true);
+		try {
+			const submittedClaim = await handleClaimUpsertUtil(updatedClaim, upsertClaim);
+			if (submittedClaim) {
+				setClaim(submittedClaim);
+			}
+		} catch (error: any) {
+			console.error(error);
+			toast("Error", error, "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	// The remainder of the functions (assigning analysts, notes, etc.) remain as in your original provider.
+	// For brevity, they are kept as-is below.
+
+	const handleLoadMoreActivities = useCallback(async () => {
+		if (!hasMoreActivities) return;
+		await handleFetchActivities();
+	}, [hasMoreActivities, handleFetchActivities]);
 
 	const handleFetchAnalysts = async () => {
 		setIsLoading(true);
@@ -299,7 +266,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				setAnalysts(analystList.sort((a, b) => (a.getName() < b.getName() ? -1 : 1)));
 			}
 		} catch (error) {
-			handleError(error as RpcError, "There was a problem fetching analysts", "Error fetching analysts");
+			handleError(toast, error as RpcError, "There was a problem fetching analysts", "Error fetching analysts");
 		} finally {
 			setIsLoading(false);
 		}
@@ -345,7 +312,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				setCurrentNotePage(2);
 			}
 		} catch (error) {
-			handleError(error as RpcError, "Unable to load notes. Please try again later.", "Error fetching notes");
+			handleError(toast, error as RpcError, "Unable to load notes. Please try again later.", "Error fetching notes");
 			setNotes([]);
 			setHasMoreNotes(false);
 		}
@@ -371,7 +338,6 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 					createdAt: newNote.getCreatedAt()
 				};
 
-				// Add new note to the front of the notes list
 				setNotes([newNoteDisplay, ...notes]);
 			}
 		} catch (error) {
@@ -387,7 +353,12 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				setActivityTypes(activityTypesList);
 			}
 		} catch (error) {
-			handleError(error as RpcError, "There was a problem fetching activity types", "Error fetching activity types");
+			handleError(
+				toast,
+				error as RpcError,
+				"There was a problem fetching activity types",
+				"Error fetching activity types"
+			);
 		}
 	};
 
@@ -395,15 +366,10 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		setIsLoading(true);
 		try {
 			if (claim && claim.claimId) {
-				// Check if the checklist is complete
 				if (!claim?.checklistComplete) {
-					// Throw an error
 					const errorMessage = "Checklist is not complete.";
 					console.error(errorMessage);
-					// Display toast
 					toast("Error", errorMessage, "error");
-
-					// Optionally, you can throw an error to stop further execution
 					throw new Error(errorMessage);
 				} else {
 					await postApproveClaim(claim.claimId);
@@ -543,20 +509,6 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	};
 
-	const handleClaimUpsert = async (updatedClaim: Claim) => {
-		setIsLoading(true);
-		try {
-			const response = await upsertClaim(updatedClaim);
-			const responseClaim = response.getClaim();
-			if (responseClaim) setClaim(convertBffClaimToLocalClaim(responseClaim));
-		} catch (error: any) {
-			console.error(error);
-			toast("Error", error, "error");
-		} finally {
-			setIsLoading(false);
-		}
-	};
-
 	const handleUpsertChecklistItem = async (
 		id: number | undefined,
 		label: string,
@@ -569,22 +521,20 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				await handleFetchClaim(claim.claimId);
 			}
 		} catch (error) {
-			handleError(error as RpcError, "Failed to update claim checklist", "Error updating claim checklist");
+			handleError(toast, error as RpcError, "Failed to update claim checklist", "Error updating claim checklist");
 		}
 	};
 
 	const handleAssignAnalyst = async (analystId: number) => {
 		try {
 			if (claim && claim.claimId) {
-				const response = await assignAnalyst(claim?.claimId, analystId);
-
+				const response = await assignAnalyst(claim.claimId, analystId);
 				const assignedAnalyst = response.getAssignedAnalyst();
 				toast("Success", "Successfully assigned analyst " + assignedAnalyst?.getName(), "success");
-
-				handleFetchClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
 			}
 		} catch (error) {
-			handleError(error as RpcError, "Failed to assign analyst", "Error assigning analyst");
+			handleError(toast, error as RpcError, "Failed to assign analyst", "Error assigning analyst");
 		}
 	};
 
@@ -635,10 +585,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	}, [hasMoreNotes, claim?.claimId, currentNotePage]);
 
-	// Reset pagination when claim changes
 	useEffect(() => {
 		if (claim?.claimId) {
-			// Reset state and fetch notes for new claim
 			setNotes([]);
 			setCurrentNotePage(1);
 			setHasMoreNotes(true);
