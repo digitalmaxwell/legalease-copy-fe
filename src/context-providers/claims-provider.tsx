@@ -14,7 +14,14 @@ import { DocumentCategory } from "../utils/api/protos/messages/claims.message_pb
 
 // Utils
 import { getLegalBenefitById, listLegalBenefits } from "../utils/api/benefits";
-import { deleteService, getClaim, postAssociateDocs, postSubmitClaim, upsertClaim } from "../utils/api/claims";
+import {
+	deleteService,
+	getClaim,
+	postAssociateDocs,
+	postDisassociateDocs,
+	postSubmitClaim,
+	upsertClaim
+} from "../utils/api/claims";
 import { getPolicyIdByMemberId } from "../utils/api/members";
 import {
 	convertBffClaimToLocalClaim,
@@ -49,6 +56,7 @@ interface ClaimContextType {
 	handleFetchCase: (caseId: number) => Promise<Case | undefined>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<boolean>;
 	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
+	handleDocumentDisassociation: (fileId: string) => Promise<void>;
 	handleSubmitClaim: () => Promise<void>;
 	handleServiceDelete: (claimId: number, serviceId: number) => Promise<void>;
 	getServiceLabel: (claimService: any) => string;
@@ -235,6 +243,29 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
+	const handleDocumentDisassociation = async (fileId: string) => {
+		setIsLoading(true);
+		if (claim.claimId) {
+			try {
+				await postDisassociateDocs(claim.claimId, fileId);
+				await handleFetchClaim(claim.claimId);
+			} catch (error) {
+				const rpcError = error as RpcError;
+				handleError(toast, rpcError, rpcError.message, rpcError.toString());
+			} finally {
+				setIsLoading(false);
+			}
+		} else {
+			handleError(
+				toast,
+				undefined,
+				"Claim ID is not set",
+				"Attempted to remove a Document associated to a Claim with no ID!"
+			);
+			setIsLoading(false);
+		}
+	};
+
 	const getServiceLabel = (claimService: any): string => {
 		return getServiceLabelFn(benefits, claimService);
 	};
@@ -291,6 +322,7 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				handleFetchClaim,
 				handleClaimUpsert,
 				handleDocumentAssociation,
+				handleDocumentDisassociation,
 				handleSubmitClaim,
 				handleServiceDelete,
 				handleFetchCase,

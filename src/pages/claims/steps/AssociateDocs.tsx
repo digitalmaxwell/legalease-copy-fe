@@ -1,7 +1,7 @@
 import { FunctionComponent, ReactElement, useCallback } from "react";
 import { SecondaryButton } from "../../../shared/Button/index.styles";
 import { DocLink } from "../NewClaim.styles";
-import { ClaimDocument, Claim } from "../../../utils/types";
+import { ClaimDocument } from "../../../utils/types";
 import { Box, HStack, IconButton, Stack, Text, Tooltip } from "@chakra-ui/react";
 import { useDropzone } from "react-dropzone";
 import { ClaimServiceProvidedFor } from "../../../utils/consts";
@@ -10,7 +10,6 @@ import { TiDelete } from "react-icons/ti";
 import useClaimsToast from "../../../hooks/useToast";
 import { DocumentCategory } from "../../../utils/api/protos/messages/claims.message_pb";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
-import { cloneDeep } from "lodash";
 import { MdInfoOutline } from "react-icons/md";
 
 // Context
@@ -29,7 +28,7 @@ interface AssociateDocsProps {
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
 	const { handleStepPrevious, handleStepClick, currentStep } = props;
 
-	const { claim, handleClaimUpsert, handleDocumentAssociation } = useClaim();
+	const { claim, handleDocumentAssociation, handleDocumentDisassociation } = useClaim();
 
 	const showProofOfSchool = claim.claimServices.find(
 		(s) => s.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild
@@ -94,10 +93,6 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		noKeyboard: true
 	});
 
-	// const handleRemoveDocument = (documentId: string) => {
-	// 	console.log(documentId);
-	// };
-
 	const handleNextClick = async () => {
 		handleStepClick(currentStep + 1);
 	};
@@ -121,20 +116,18 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 								return (
 									<Box key={`document-${doc.file.fileId}`} maxWidth="100%" width="100%" display="flex">
 										<li>
-											<DocLink onClick={() => handleDocClick(doc.file.fileId, toast)}>
-												{doc.file.fileName}
-												<IconButton
-													colorScheme="blackAlpha"
-													variant="ghost"
-													verticalAlign="bottom"
-													size="xs"
-													ml={1}
-													fontSize="1.5rem"
-													aria-label="Remove Document"
-													// onClick={() => handleRemoveDocument(doc.file.fileId)}
-													icon={<TiDelete />}
-												/>
-											</DocLink>
+											<DocLink onClick={() => handleDocClick(doc.file.fileId, toast)}>{doc.file.fileName}</DocLink>
+											<IconButton
+												colorScheme="blackAlpha"
+												variant="ghost"
+												verticalAlign="bottom"
+												size="xs"
+												ml={1}
+												fontSize="1.5rem"
+												aria-label="Remove Document"
+												onClick={() => handleDocumentDisassociation(doc.file.fileId)}
+												icon={<TiDelete />}
+											/>
 										</li>
 									</Box>
 								);

@@ -74,10 +74,10 @@ import {
 	UpsertChecklistItemResponse,
 	UpsertClaimRequest,
 	UpsertClaimResponse,
-	NoteType
+	RemoveAssociatedDocumentRequest,
+	RemoveAssociatedDocumentResponse
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
-import { ClaimsControllerServiceClient } from "./protos/ClaimsServiceClientPb";
 
 export const getClaim = async (claimId: number): Promise<ClaimsGetClaimResponse> => {
 	const token: string = getApiToken();
@@ -414,6 +414,26 @@ export const postAssociateDocs = async (
 	return client
 		.associateDocs(request, {})
 		.then((response: ClaimsAssociateDocsResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postDisassociateDocs = async (
+	claimId: number,
+	fileId: string
+): Promise<RemoveAssociatedDocumentResponse> => {
+	const token: string = getApiToken();
+
+	const request: RemoveAssociatedDocumentRequest = new RemoveAssociatedDocumentRequest();
+	request.setClaimId(claimId);
+	request.setFileId(fileId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.removeAssociatedDocument(request, {})
+		.then((response: RemoveAssociatedDocumentResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;
