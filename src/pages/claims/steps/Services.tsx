@@ -302,7 +302,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			const item: BffLegalBenefit = benefitsList[i];
 			const benefitsGroupingId = item.getBenefitsGroupingId();
 			const benefitsGroupingTitle = item.getBenefitsGroupingTitle();
-			const matterTitle = item.getMatterTitle();
+			const matterTitle = `${item.getMatterBillingCode()} ${item.getMatterTitle()}`;
 			const matterBillingCode = item.getMatterBillingCode();
 
 			// if there's a selected group and more than 1 service, skip if item isn't in group
@@ -380,10 +380,10 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 								<Tr>
 									<Td pr={3}>
 										<DetailField
-											displayValue={foundBenefit?.getMatterTitle() ?? ""}
+											displayValue={foundBenefit?.getMatterTitle() || ""}
 											selectedOptions={[
 												{
-													label: foundBenefit?.getMatterTitle() ?? "",
+													label: `${foundBenefit?.getMatterBillingCode() || ""} ${foundBenefit?.getMatterTitle() || ""}`,
 													value: foundBenefit?.getMatterBillingCode() ?? ""
 												}
 											]}
