@@ -88,7 +88,7 @@ class AuthInterceptor {
 						metadata.authorization = newToken;
 						return invoker(request);
 					} catch (err) {
-						console.log(err);
+						console.error(err);
 
 						// remove cookies
 						cookieKeys.forEach((k) => {

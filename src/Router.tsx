@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 // Privacy Protector
 import PrivateRoute from "./PrivateRoute";
-import RestrictedRoute from "./RestrictedRoute";
+// import RestrictedRoute from "./RestrictedRoute";
 
 // Pages
 import PaymentsPage from "./pages/payments/PaymentsPage";
@@ -18,6 +18,9 @@ import { ClaimDetailsProvider } from "./context-providers/claims-details-provide
 import { ClaimProvider } from "./context-providers/claims-provider";
 
 // Utils
+// import { UserRole } from "./utils/consts";
+import AttorneyClaimsDetail from "./pages/claims/attorney/detail/Detail";
+import RestrictedRoute from "./RestrictedRoute";
 import { UserRole } from "./utils/consts";
 
 export enum RouterPathMapping {
@@ -31,7 +34,10 @@ export enum RouterPathMapping {
 	ClaimsNewResume = "/claim/new/:id",
 	ClaimsDetail = "/claim/:id/detail",
 	Payments = "/payments",
-	AccessDenied = "/access-denied"
+	AccessDenied = "/access-denied",
+
+	// Attorney Routes
+	Attorney_ClaimsDetail = "/attorney/claim/:id/detail"
 }
 
 function Router() {
@@ -80,6 +86,18 @@ function Router() {
 						}>
 						<Route path={RouterPathMapping.Payments} element={<PaymentsPage />} />
 					</Route> */}
+
+					{/* Attorney Routes */}
+					<Route element={<RestrictedRoute roles={[UserRole.Provider]} />}>
+						<Route
+							path={RouterPathMapping.Attorney_ClaimsDetail}
+							element={
+								<ClaimDetailsProvider>
+									<AttorneyClaimsDetail />
+								</ClaimDetailsProvider>
+							}
+						/>
+					</Route>
 				</Route>
 				<Route path={RouterPathMapping.Login} element={<LoginPage />} />
 				<Route path={RouterPathMapping.Error} element={<FatalErrorPage />} />

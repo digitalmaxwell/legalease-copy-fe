@@ -12,7 +12,7 @@ const SectionHeader: FunctionComponent<SectionHeaderProps> = ({ title, marginBot
 		<Box
 			width={width}
 			height="31px"
-			backgroundColor="grays.1000"
+			backgroundColor="gray.500"
 			color="white"
 			display="flex"
 			alignItems="center"

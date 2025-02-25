@@ -136,7 +136,6 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	}, [id]);
 
 	const categorizedDocs = categorizeDocuments(claim?.documents ?? []);
-	console.log("claim>>>", claim);
 	return (
 		<LayoutWrapper>
 			<HStack height="100%" overflow="hidden" gap="0">

@@ -621,17 +621,10 @@ export const getNotesByClaim = async (
 	request.setPage(Number(page));
 	request.setLimit(Number(limit));
 
-	console.log("Sending request with:", {
-		claimId: request.getClaimId(),
-		page: request.getPage(),
-		limit: request.getLimit()
-	});
-
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.getNotesByClaim(request, {})
 		.then((response: GetNotesByClaimResponse) => {
-			console.log("Raw response:", response);
 			return response;
 		})
 		.catch((err) => {
