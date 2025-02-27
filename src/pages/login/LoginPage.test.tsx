@@ -31,7 +31,7 @@ describe("<LoginPage /> tests", () => {
 	 * @returns Jest spyOn instance
 	 */
 	const getLoginSpy = (usernameValue: string, passwordValue: string, useValidJwt: boolean) => {
-		const loginSpy = jest.spyOn(authApi, "login_ad");
+		const loginSpy = jest.spyOn(authApi, "login");
 		loginSpy.mockImplementation(async (username: string, password: string): Promise<LoginResponse | never> => {
 			if (username === usernameValue && password === passwordValue) {
 				const expiry = getDateByOffset(7);
@@ -125,7 +125,7 @@ describe("<LoginPage /> tests", () => {
 		// Arrange
 		const usernameValue: string = "user";
 		const passwordValue: string = "test";
-		const errorMessage = "Invalid username or password";
+		const errorMessage = "Username or password is incorrect, please try again";
 
 		// Mock the login_ad function to return a parsed error message
 		jest.spyOn(authApi, "login_ad").mockRejectedValue(errorMessage);

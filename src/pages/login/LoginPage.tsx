@@ -1,7 +1,11 @@
+import { Button, Flex, FormControl, Heading, Input } from "@chakra-ui/react";
 import React, { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flex, Container, Heading, FormControl, Input, Button, HStack, Checkbox, Box } from "@chakra-ui/react";
-import { RpcError } from "grpc-web";
+
+// Components
+import { MainPageCard } from "../../shared/layout/index.styles";
+
+// Images
 import logo from "../../assets/images/logo.png";
 
 // Utils
@@ -52,22 +56,27 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	 */
 	const handleLogin = async (): Promise<void> => {
 		setIsLoading(true);
+
+		let response: LoginResponse;
+		let error: any = null;
+		// First, try the internal user login
 		try {
-			let response: LoginResponse;
-			if (isAdLogin) {
-				response = await login_ad(username, password);
-			} else {
-				response = await login(username, password);
-			}
+			response = await login(username, password);
 			setUser(response);
 		} catch (err: any) {
-			console.error(err);
-			// toast("Error", err, "error");
-			// abc
-			toast("Error", err, "error");
-		} finally {
-			setIsLoading(false);
+			// Second, try the AD user login if first login failed
+			try {
+				response = await login_ad(username, password);
+				setUser(response);
+			} catch (err: any) {
+				error = err;
+			}
 		}
+		if (error) {
+			console.error(error);
+			toast(undefined, "Username or password is incorrect, please try again", "error");
+		}
+		setIsLoading(false);
 	};
 
 	/**
@@ -83,12 +92,12 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	return (
 		<Flex flexDirection={"column"} justifyContent="center" alignItems={"center"} p={7} w="100%">
 			<img src={logo} alt={"logo"} />
-			<Container variant="formOutline" mt={6}>
+			<MainPageCard mt={6}>
 				<Heading mb={"5"} textAlign="center" color="secondary">
 					Sign In
 				</Heading>
 				<Flex flexDirection={"column"} alignItems="center">
-					<FormControl>
+					<FormControl maxW={400}>
 						<Input
 							variant="mainInput"
 							type="text"
@@ -101,7 +110,7 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 							onChange={(e) => handleFieldUpdate(e, setUsername)}
 						/>
 					</FormControl>
-					<FormControl mt={5}>
+					<FormControl maxW={400} my={3}>
 						<Input
 							variant="mainInput"
 							id="password"
@@ -114,29 +123,18 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 							onChange={(e) => handleFieldUpdate(e, setPassword)}
 						/>
 					</FormControl>
-					<HStack>
-						<Box>
-							<Checkbox
-								defaultChecked
-								data-testid="ad-login-checkbox"
-								onChange={() => {
-									setIsAdLogin(!isAdLogin);
-								}}>
-								AD Login
-							</Checkbox>
-						</Box>
-					</HStack>
 					<Button
 						type="submit"
 						data-testid="submit-login"
 						colorScheme="orange"
+						minW={200}
 						mt={5}
 						isLoading={isLoading}
 						onClick={() => handleLogin()}>
 						Login
 					</Button>
 				</Flex>
-			</Container>
+			</MainPageCard>
 		</Flex>
 	);
 };
