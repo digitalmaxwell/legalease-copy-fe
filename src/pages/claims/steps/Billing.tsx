@@ -165,7 +165,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 				}
 			});
 
-			let isSuccess = await handleClaimUpsert(workingCopyClone);
+			setLocalClaim(workingCopyClone);
 			handleStepPrevious();
 		} catch (e) {
 			console.log("error in previous click", e);
