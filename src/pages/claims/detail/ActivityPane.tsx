@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CloseIcon } from "@chakra-ui/icons";
 import { Box, Button, Collapse, HStack, Heading, IconButton, Spinner, Text, VStack } from "@chakra-ui/react";
 import { useMemo, useState } from "react";

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, VStack } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement, useEffect, useMemo, useState } from "react";
 import { generatePath, useNavigate } from "react-router-dom";

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { RpcError, StatusCode } from "grpc-web";
 import { cloneDeep } from "lodash";
 import React, { createContext, useContext, useEffect, useState } from "react";

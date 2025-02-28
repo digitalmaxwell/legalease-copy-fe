@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { RpcError, StatusCode } from "grpc-web";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 

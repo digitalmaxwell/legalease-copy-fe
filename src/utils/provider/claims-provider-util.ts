@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // claims-provider-utils.ts
 import { RpcError, StatusCode } from "grpc-web";
 import { LegalBenefit, Claim } from "../types";

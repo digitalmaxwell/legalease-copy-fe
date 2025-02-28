@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Cookies from "universal-cookie";
 import { jwtDecode } from "jwt-decode";
 import { RpcError } from "grpc-web";
