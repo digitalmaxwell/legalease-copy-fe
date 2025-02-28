@@ -266,7 +266,8 @@ export const upsertChecklistItem = async (
 
 export const getClaimsList = async (
 	cacheKeyObject: IParams,
-	assignedAnalystId?: number
+	assignedAnalystId?: number,
+	attyId?: number
 ): Promise<ClaimsListResponse> => {
 	const token: string = getApiToken();
 
@@ -278,6 +279,7 @@ export const getClaimsList = async (
 	if (cacheKeyObject.searchField) request.setSearchField(cacheKeyObject.searchField);
 	if (cacheKeyObject.searchString) request.setSearchString(cacheKeyObject.searchString);
 	if (assignedAnalystId) request.setAssignedAnalystId(assignedAnalystId);
+	if (attyId) request.setAttyId(attyId);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client

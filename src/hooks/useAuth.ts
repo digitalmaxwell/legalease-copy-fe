@@ -203,7 +203,8 @@ export const useAuth = (): IAuth => {
 			id: monoUser.getId(),
 			name: monoUser.getName(),
 			username: monoUser.getUsername(),
-			role: monoUser.getRole()
+			role: monoUser.getRole(),
+			externalId: monoUser.getExternalId()
 		};
 
 		return newUser;

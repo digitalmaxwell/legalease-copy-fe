@@ -1,6 +1,7 @@
 import { Button, Flex, Heading, HStack, Tooltip } from "@chakra-ui/react";
-import { FunctionComponent, ReactElement } from "react";
+import { FunctionComponent, ReactElement, useMemo } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { themeColors } from "../../../styles/theme";
 
 interface NavItemProps {
 	label: string;
@@ -22,7 +23,7 @@ const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactEle
 		const { pathname } = location;
 		const currentPath = path.replace("/", "").split("/")[0];
 		const innerPath = pathname.replace("/", "").split("/")[0];
-		const isActive = innerPath !== "" && currentPath !== "" && currentPath.includes(innerPath);
+		const isActive = innerPath !== "" && currentPath !== "" && currentPath.indexOf(innerPath) !== -1 ? true : false;
 		return isActive;
 	};
 
@@ -32,7 +33,7 @@ const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactEle
 				<NavLink
 					to={path}
 					style={({ isActive }) => ({
-						color: isActive || isInnerActiveTab() ? "orange.500" : "gray.700",
+						color: isActive || isInnerActiveTab() ? themeColors.orange[500] : themeColors.gray[500],
 						width: "100%",
 						padding: "10px 15px"
 					})}>

@@ -7,6 +7,7 @@ import { RpcError } from "grpc-web";
 import { JwtToken } from "../../utils/types";
 import sign from "jwt-encode";
 import exp from "constants";
+import { UserRole } from "../../utils/consts";
 
 describe("<LoginPage /> tests", () => {
 	// Suppress console errors and info logs
@@ -44,6 +45,7 @@ describe("<LoginPage /> tests", () => {
 				dummyUser.setEmail("email");
 				dummyUser.setId(5);
 				dummyUser.setName("name");
+				dummyUser.setRole(UserRole.Admin);
 				dummyUser.setUsername("username");
 
 				const retValue: LoginResponse = new LoginResponse();

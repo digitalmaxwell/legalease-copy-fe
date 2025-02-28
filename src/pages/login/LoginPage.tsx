@@ -15,6 +15,7 @@ import { LoginResponse } from "../../utils/api/protos/messages/auth.message_pb";
 // Hooks
 import { useAuth } from "../../hooks/useAuth";
 import useClaimsToast from "../../hooks/useToast";
+import { UserRole } from "../../utils/consts";
 
 interface LoginPageProps {}
 
@@ -58,22 +59,23 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 		setIsLoading(true);
 
 		let response: LoginResponse;
-		let error: any = null;
+		let error = null;
 		// First, try the internal user login
 		try {
 			response = await login(username, password);
 			setUser(response);
-		} catch (err: any) {
+		} catch (err) {
+			console.error("Internal login failed: " + err);
 			// Second, try the AD user login if first login failed
 			try {
 				response = await login_ad(username, password);
 				setUser(response);
-			} catch (err: any) {
+			} catch (err) {
 				error = err;
 			}
 		}
 		if (error) {
-			console.error(error);
+			console.error("AD login failed: " + error);
 			toast(undefined, "Username or password is incorrect, please try again", "error");
 		}
 		setIsLoading(false);
@@ -85,7 +87,13 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	 * unauthenticated users
 	 */
 	useEffect(() => {
-		if (user) navigate("/");
+		if (user) {
+			if (user.role?.split(",").includes(UserRole.Provider)) {
+				navigate("/attorney/claims");
+			} else {
+				navigate("/");
+			}
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [user]);
 

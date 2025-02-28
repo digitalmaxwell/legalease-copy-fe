@@ -13,7 +13,13 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
+var global =
+    (typeof globalThis !== 'undefined' && globalThis) ||
+    (typeof window !== 'undefined' && window) ||
+    (typeof global !== 'undefined' && global) ||
+    (typeof self !== 'undefined' && self) ||
+    (function () { return this; }).call(null) ||
+    Function('return this')();
 
 var google_type_decimal_pb = require('../google/type/decimal_pb.js');
 goog.object.extend(proto, google_type_decimal_pb);
@@ -161,30 +167,30 @@ proto.benefits_messages.LegalBenefit.prototype.toObject = function(opt_includeIn
  */
 proto.benefits_messages.LegalBenefit.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-matterBillingCode: jspb.Message.getFieldWithDefault(msg, 2, ""),
-matterTitle: jspb.Message.getFieldWithDefault(msg, 3, ""),
-matterBenefitDescription: jspb.Message.getFieldWithDefault(msg, 4, ""),
-hourlyRate: (f = msg.getHourlyRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-totalHours: (f = msg.getTotalHours()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-totalAmount: (f = msg.getTotalAmount()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-raterMaxRate: (f = msg.getRaterMaxRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-matterLimitations: jspb.Message.getFieldWithDefault(msg, 9, ""),
-paidInFull: jspb.Message.getBooleanFieldWithDefault(msg, 10, false),
-coversEligibleParents: jspb.Message.getBooleanFieldWithDefault(msg, 11, false),
-usesPerYear: (f = jspb.Message.getField(msg, 12)) == null ? undefined : f,
-matterSpecialInstructions: jspb.Message.getFieldWithDefault(msg, 13, ""),
-providerInstructions: (f = jspb.Message.getField(msg, 14)) == null ? undefined : f,
-benefitsGroupingId: (f = jspb.Message.getField(msg, 15)) == null ? undefined : f,
-benefitsGroupingTitle: (f = jspb.Message.getField(msg, 16)) == null ? undefined : f,
-primarymember: jspb.Message.getBooleanFieldWithDefault(msg, 17, false),
-spouse: jspb.Message.getBooleanFieldWithDefault(msg, 18, false),
-domesticpartner: jspb.Message.getBooleanFieldWithDefault(msg, 19, false),
-dependantchild: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
-elderparent: jspb.Message.getBooleanFieldWithDefault(msg, 21, false),
-usesPerYearDefinition: (f = jspb.Message.getField(msg, 22)) == null ? undefined : f,
-billingtype: (f = jspb.Message.getField(msg, 23)) == null ? undefined : f,
-lgpolicyid: (f = jspb.Message.getField(msg, 24)) == null ? undefined : f
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    matterBillingCode: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    matterTitle: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    matterBenefitDescription: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    hourlyRate: (f = msg.getHourlyRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+    totalHours: (f = msg.getTotalHours()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+    totalAmount: (f = msg.getTotalAmount()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+    raterMaxRate: (f = msg.getRaterMaxRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+    matterLimitations: jspb.Message.getFieldWithDefault(msg, 9, ""),
+    paidInFull: jspb.Message.getBooleanFieldWithDefault(msg, 10, false),
+    coversEligibleParents: jspb.Message.getBooleanFieldWithDefault(msg, 11, false),
+    usesPerYear: jspb.Message.getFieldWithDefault(msg, 12, 0),
+    matterSpecialInstructions: jspb.Message.getFieldWithDefault(msg, 13, ""),
+    providerInstructions: jspb.Message.getFieldWithDefault(msg, 14, ""),
+    benefitsGroupingId: jspb.Message.getFieldWithDefault(msg, 15, 0),
+    benefitsGroupingTitle: jspb.Message.getFieldWithDefault(msg, 16, ""),
+    primarymember: jspb.Message.getBooleanFieldWithDefault(msg, 17, false),
+    spouse: jspb.Message.getBooleanFieldWithDefault(msg, 18, false),
+    domesticpartner: jspb.Message.getBooleanFieldWithDefault(msg, 19, false),
+    dependantchild: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
+    elderparent: jspb.Message.getBooleanFieldWithDefault(msg, 21, false),
+    usesPerYearDefinition: jspb.Message.getFieldWithDefault(msg, 22, 0),
+    billingtype: jspb.Message.getFieldWithDefault(msg, 23, 0),
+    lgpolicyid: jspb.Message.getFieldWithDefault(msg, 24, 0)
   };
 
   if (includeInstance) {
@@ -1191,7 +1197,7 @@ proto.benefits_messages.GetLegalBenefitByIdRequest.prototype.toObject = function
  */
 proto.benefits_messages.GetLegalBenefitByIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -1321,7 +1327,7 @@ proto.benefits_messages.GetLegalBenefitByIdResponse.prototype.toObject = functio
  */
 proto.benefits_messages.GetLegalBenefitByIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-benefit: (f = msg.getBenefit()) && proto.benefits_messages.LegalBenefit.toObject(includeInstance, f)
+    benefit: (f = msg.getBenefit()) && proto.benefits_messages.LegalBenefit.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -1472,7 +1478,7 @@ proto.benefits_messages.ListLegalBenefitsRequest.prototype.toObject = function(o
  */
 proto.benefits_messages.ListLegalBenefitsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-lgpolicyid: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    lgpolicyid: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -1609,7 +1615,7 @@ proto.benefits_messages.ListLegalBenefitsResponse.prototype.toObject = function(
  */
 proto.benefits_messages.ListLegalBenefitsResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-benefitsList: jspb.Message.toObjectList(msg.getBenefitsList(),
+    benefitsList: jspb.Message.toObjectList(msg.getBenefitsList(),
     proto.benefits_messages.LegalBenefit.toObject, includeInstance)
   };
 

@@ -59,7 +59,11 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 						<Page>
 							{/* Header Section */}
 							<HStack alignItems="center" width="99%" margin="0 auto">
-								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/claims")} mr="80px">
+								<Button
+									leftIcon={<HiChevronLeft />}
+									variant="ghost"
+									onClick={() => navigate("/attorney/claims")}
+									mr="80px">
 									Back
 								</Button>
 								<Heading fontSize="21px" fontWeight="700" color="gray.700" flex={1} textAlign="center">

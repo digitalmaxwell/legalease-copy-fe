@@ -26,7 +26,8 @@ export default function RestrictedRoute(props: RestrictedRouteProps) {
 	const toast = useClaimsToast();
 	const user = getUser();
 
-	const hasRole = roles.includes((user?.role as UserRole) ?? "");
+	const userRoles = (user?.role?.split(",") as UserRole[]) ?? [];
+	const hasRole = roles.some((role) => userRoles.includes(role ?? ""));
 
 	// Display a warning toast message if access is denied
 	if (!hasRole) {

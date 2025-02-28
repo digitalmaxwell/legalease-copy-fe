@@ -26,6 +26,7 @@ interface DataTableHeaderProps {
 	sortDirection: SortDirection;
 	searchModel: KVP;
 	searchEnabled: boolean;
+	selectionEnabled: boolean;
 
 	sortFieldHandler: React.Dispatch<React.SetStateAction<string>>;
 	sortDirectionHandler: React.Dispatch<React.SetStateAction<SortDirection>>;
@@ -44,6 +45,7 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 		sortDirection,
 		searchModel,
 		searchEnabled,
+		selectionEnabled,
 		sortFieldHandler,
 		sortDirectionHandler,
 		setSearchModel,
@@ -123,14 +125,16 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 	return (
 		<Thead>
 			<Tr>
-				<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
-					<Checkbox
-						key="checkbox"
-						colorScheme="orange"
-						maxWidth="20px"
-						onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleBulkSelect(event.target.checked)}
-					/>
-				</Td>
+				{selectionEnabled && (
+					<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
+						<Checkbox
+							key="checkbox"
+							colorScheme="orange"
+							maxWidth="20px"
+							onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleBulkSelect(event.target.checked)}
+						/>
+					</Td>
+				)}
 				<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
 					<></>
 				</Td>

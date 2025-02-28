@@ -5,13 +5,14 @@ import PrivateRoute from "./PrivateRoute";
 // import RestrictedRoute from "./RestrictedRoute";
 
 // Pages
-import PaymentsPage from "./pages/payments/PaymentsPage";
+import AttorneyClaimsPage from "./pages/claims/attorney/AttorneyClaimsPage";
 import ClaimsPage from "./pages/claims/ClaimsPage";
 import NewClaim from "./pages/claims/NewClaim";
 import ClaimsDetail from "./pages/claims/detail/Detail";
 import FatalErrorPage from "./pages/error/FatalErrorPage";
 import IndexPage from "./pages/index/IndexPage";
 import LoginPage from "./pages/login/LoginPage";
+import PaymentsPage from "./pages/payments/PaymentsPage";
 
 // Providers
 import { ClaimDetailsProvider } from "./context-providers/claims-details-provider";
@@ -35,8 +36,8 @@ export enum RouterPathMapping {
 	ClaimsDetail = "/claim/:id/detail",
 	Payments = "/payments",
 	AccessDenied = "/access-denied",
-
 	// Attorney Routes
+	AttorneyClaims = "/attorney/claims",
 	Attorney_ClaimsDetail = "/attorney/claim/:id/detail"
 }
 
@@ -44,51 +45,54 @@ function Router() {
 	return (
 		<BrowserRouter>
 			<Routes>
+				{/* Authenticated Private Routes */}
 				<Route element={<PrivateRoute />}>
-					<Route path={RouterPathMapping.Root} element={<Navigate to={"/index"} />} />
-					<Route path={RouterPathMapping.Index} element={<IndexPage />} />
-
-					{/* Primary Claims Routes */}
+					{/* Admin Claims Portal Pages */}
 					<Route
-						path={RouterPathMapping.ClaimsIndexDefault}
-						element={<Navigate to={"/claims/duetoday"} replace={true} />}
-					/>
-					<Route path={RouterPathMapping.ClaimsTab} element={<ClaimsPage />} />
-					<Route
-						path={RouterPathMapping.ClaimsNew}
 						element={
-							<ClaimProvider>
-								<NewClaim />
-							</ClaimProvider>
-						}
-					/>
-					<Route
-						path={RouterPathMapping.ClaimsNewResume}
-						element={
-							<ClaimProvider>
-								<NewClaim />
-							</ClaimProvider>
-						}
-					/>
-					<Route
-						path={RouterPathMapping.ClaimsDetail}
-						element={
-							<ClaimDetailsProvider>
-								<ClaimsDetail />
-							</ClaimDetailsProvider>
-						}
-					/>
-					{/* Payments Routes */}
-					<Route path={RouterPathMapping.Payments} element={<PaymentsPage />} />
-					{/* <Route
-						element={
-							<RestrictedRoute roles={[UserRole.ClaimsAnalyst, UserRole.ClaimsManager, UserRole.ClaimsAdministrator]} />
+							<RestrictedRoute
+								roles={[UserRole.Admin, UserRole.ClaimsAdministrator, UserRole.ClaimsAnalyst, UserRole.ClaimsManager]}
+							/>
 						}>
-						<Route path={RouterPathMapping.Payments} element={<PaymentsPage />} />
-					</Route> */}
+						<Route path={RouterPathMapping.Root} element={<Navigate to={"/index"} />} />
+						<Route path={RouterPathMapping.Index} element={<IndexPage />} />
 
+						{/* Primary Claims Routes */}
+						<Route
+							path={RouterPathMapping.ClaimsIndexDefault}
+							element={<Navigate to={"/claims/duetoday"} replace={true} />}
+						/>
+						<Route path={RouterPathMapping.ClaimsTab} element={<ClaimsPage />} />
+						<Route
+							path={RouterPathMapping.ClaimsNew}
+							element={
+								<ClaimProvider>
+									<NewClaim />
+								</ClaimProvider>
+							}
+						/>
+						<Route
+							path={RouterPathMapping.ClaimsNewResume}
+							element={
+								<ClaimProvider>
+									<NewClaim />
+								</ClaimProvider>
+							}
+						/>
+						<Route
+							path={RouterPathMapping.ClaimsDetail}
+							element={
+								<ClaimDetailsProvider>
+									<ClaimsDetail />
+								</ClaimDetailsProvider>
+							}
+						/>
+						{/* Payments Routes */}
+						<Route path={RouterPathMapping.Payments} element={<PaymentsPage />} />
+					</Route>
 					{/* Attorney Routes */}
 					<Route element={<RestrictedRoute roles={[UserRole.Provider]} />}>
+						<Route path={RouterPathMapping.AttorneyClaims} element={<AttorneyClaimsPage />} />
 						<Route
 							path={RouterPathMapping.Attorney_ClaimsDetail}
 							element={
@@ -99,6 +103,7 @@ function Router() {
 						/>
 					</Route>
 				</Route>
+				{/* Unauthenticated Pages */}
 				<Route path={RouterPathMapping.Login} element={<LoginPage />} />
 				<Route path={RouterPathMapping.Error} element={<FatalErrorPage />} />
 			</Routes>

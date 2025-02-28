@@ -13,7 +13,13 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
+var global =
+    (typeof globalThis !== 'undefined' && globalThis) ||
+    (typeof window !== 'undefined' && window) ||
+    (typeof global !== 'undefined' && global) ||
+    (typeof self !== 'undefined' && self) ||
+    (function () { return this; }).call(null) ||
+    Function('return this')();
 
 goog.exportSymbol('proto.providers_messages.Provider', null, global);
 goog.exportSymbol('proto.providers_messages.ProvidersGetRequest', null, global);
@@ -157,13 +163,13 @@ proto.providers_messages.Provider.prototype.toObject = function(opt_includeInsta
  */
 proto.providers_messages.Provider.toObject = function(includeInstance, msg) {
   var f, obj = {
-attyid: jspb.Message.getFieldWithDefault(msg, 1, 0),
-namefirst: jspb.Message.getFieldWithDefault(msg, 2, ""),
-namelast: jspb.Message.getFieldWithDefault(msg, 3, ""),
-email: jspb.Message.getFieldWithDefault(msg, 4, ""),
-city: jspb.Message.getFieldWithDefault(msg, 5, ""),
-state: jspb.Message.getFieldWithDefault(msg, 6, ""),
-zip: jspb.Message.getFieldWithDefault(msg, 7, "")
+    attyid: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    namefirst: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    namelast: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    email: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    city: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    state: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    zip: jspb.Message.getFieldWithDefault(msg, 7, "")
   };
 
   if (includeInstance) {
@@ -467,7 +473,7 @@ proto.providers_messages.ProvidersSearchRequest.prototype.toObject = function(op
  */
 proto.providers_messages.ProvidersSearchRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-term: jspb.Message.getFieldWithDefault(msg, 1, "")
+    term: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -604,7 +610,7 @@ proto.providers_messages.ProvidersSearchResponse.prototype.toObject = function(o
  */
 proto.providers_messages.ProvidersSearchResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-providersList: jspb.Message.toObjectList(msg.getProvidersList(),
+    providersList: jspb.Message.toObjectList(msg.getProvidersList(),
     proto.providers_messages.Provider.toObject, includeInstance)
   };
 
@@ -757,7 +763,7 @@ proto.providers_messages.ProvidersGetRequest.prototype.toObject = function(opt_i
  */
 proto.providers_messages.ProvidersGetRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-attyid: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    attyid: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -887,7 +893,7 @@ proto.providers_messages.ProvidersGetResponse.prototype.toObject = function(opt_
  */
 proto.providers_messages.ProvidersGetResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-provider: (f = msg.getProvider()) && proto.providers_messages.Provider.toObject(includeInstance, f)
+    provider: (f = msg.getProvider()) && proto.providers_messages.Provider.toObject(includeInstance, f)
   };
 
   if (includeInstance) {

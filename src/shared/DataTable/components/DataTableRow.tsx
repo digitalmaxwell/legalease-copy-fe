@@ -12,6 +12,7 @@ interface DataTableRowProps {
 	columns: Array<DataTableColumn>;
 	isSelected: boolean;
 	isActionMenuAvailable: boolean;
+	selectionEnabled: boolean;
 
 	updateSelected: (rowId: string, isChecked: boolean) => void;
 	getActionMenuContents?: (row: KVP) => ReactElement | undefined;
@@ -23,7 +24,8 @@ interface DataTableRowProps {
  * @param props typeof: DataTableRowProps
  */
 const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowProps) => {
-	const { row, columns, isSelected, isActionMenuAvailable, updateSelected, getActionMenuContents } = props;
+	const { row, columns, isSelected, isActionMenuAvailable, selectionEnabled, updateSelected, getActionMenuContents } =
+		props;
 
 	/**
 	 * Event handler to manage selecting a row
@@ -145,18 +147,20 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 
 	return (
 		<Tr key={row["id"]}>
-			<Td
-				paddingInlineStart={2}
-				paddingInlineEnd={2}
-				style={{ maxWidth: "20px !important" }}
-				backgroundColor={getRowBackground()}>
-				<Checkbox
-					maxWidth="20px"
-					colorScheme="orange"
-					isChecked={isSelected}
-					onChange={(event) => handleRowChecked(event)}
-				/>
-			</Td>
+			{selectionEnabled && (
+				<Td
+					paddingInlineStart={2}
+					paddingInlineEnd={2}
+					style={{ maxWidth: "20px !important" }}
+					backgroundColor={getRowBackground()}>
+					<Checkbox
+						maxWidth="20px"
+						colorScheme="orange"
+						isChecked={isSelected}
+						onChange={(event) => handleRowChecked(event)}
+					/>
+				</Td>
+			)}
 			<Td
 				paddingInlineStart={2}
 				paddingInlineEnd={2}

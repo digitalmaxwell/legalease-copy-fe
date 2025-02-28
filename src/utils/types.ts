@@ -104,6 +104,7 @@ export interface User {
 	email: string;
 	name: string;
 	role: string;
+	externalId: string;
 }
 
 export interface RefreshToken {

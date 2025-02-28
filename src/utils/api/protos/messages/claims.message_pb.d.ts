@@ -301,6 +301,11 @@ export class Claim extends jspb.Message {
   getChecklistComplete(): boolean;
   setChecklistComplete(value: boolean): Claim;
 
+  getSubmittedAt(): number;
+  setSubmittedAt(value: number): Claim;
+  hasSubmittedAt(): boolean;
+  clearSubmittedAt(): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -331,6 +336,7 @@ export namespace Claim {
     passGroupId?: string,
     checklistItemsList: Array<Checklist.AsObject>,
     checklistComplete: boolean,
+    submittedAt?: number,
   }
 
   export enum IdCase { 
@@ -381,6 +387,11 @@ export namespace Claim {
   export enum PassGroupIdCase { 
     _PASS_GROUP_ID_NOT_SET = 0,
     PASS_GROUP_ID = 18,
+  }
+
+  export enum SubmittedAtCase { 
+    _SUBMITTED_AT_NOT_SET = 0,
+    SUBMITTED_AT = 21,
   }
 }
 
@@ -794,6 +805,11 @@ export class ClaimsListRequest extends jspb.Message {
   hasSearchString(): boolean;
   clearSearchString(): ClaimsListRequest;
 
+  getAttyId(): number;
+  setAttyId(value: number): ClaimsListRequest;
+  hasAttyId(): boolean;
+  clearAttyId(): ClaimsListRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsListRequest.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsListRequest): ClaimsListRequest.AsObject;
@@ -811,6 +827,7 @@ export namespace ClaimsListRequest {
     sortDir?: string,
     searchField?: string,
     searchString?: string,
+    attyId?: number,
   }
 
   export enum AssignedAnalystIdCase { 
@@ -836,6 +853,11 @@ export namespace ClaimsListRequest {
   export enum SearchStringCase { 
     _SEARCH_STRING_NOT_SET = 0,
     SEARCH_STRING = 7,
+  }
+
+  export enum AttyIdCase { 
+    _ATTY_ID_NOT_SET = 0,
+    ATTY_ID = 8,
   }
 }
 

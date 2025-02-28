@@ -1,10 +1,14 @@
 import { Button, Flex, Grid, HStack, Heading, Tooltip, VStack } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement } from "react";
-import { FaMoneyCheckAlt } from "react-icons/fa";
+import { FaFileInvoiceDollar, FaMoneyCheckAlt } from "react-icons/fa";
 import { HiBriefcase, HiChevronDoubleLeft, HiChevronDoubleRight, HiHome } from "react-icons/hi";
 
 // Components
 import NavItem from "./NavItem";
+
+// Hooks
+import { useAuth } from "../../../hooks/useAuth";
+import { UserRole } from "../../../utils/consts";
 
 interface SidebarProps {
 	sidebarOpen: boolean;
@@ -17,6 +21,17 @@ interface SidebarProps {
 const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactElement => {
 	// Props
 	const { sidebarOpen, setSidebarOpen } = props;
+	const { getUser } = useAuth();
+	const user = getUser();
+
+	const isAdmin = user?.role
+		?.split(",")
+		.some((role) =>
+			[UserRole.Admin.toString, UserRole.ClaimsAdministrator, UserRole.ClaimsAnalyst, UserRole.ClaimsManager].includes(
+				role as UserRole
+			)
+		);
+	const isAttorney = user?.role?.split(",").includes(UserRole.Provider);
 
 	/**
 	 * Handles toggling the Sidebar opened or closed
@@ -46,20 +61,39 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 							</HStack>
 						</Button>
 					</Tooltip>
-					<NavItem
-						label="Home"
-						icon={<HiHome fontSize="25px" />}
-						path={"/index"}
-						sidebarOpen={sidebarOpen}
-						firstElement
-					/>
-					<NavItem label="Claims" icon={<HiBriefcase fontSize="25px" />} path={"/claims"} sidebarOpen={sidebarOpen} />
-					<NavItem
-						label="Payments"
-						icon={<FaMoneyCheckAlt fontSize="25px" />}
-						path={"/payments"}
-						sidebarOpen={sidebarOpen}
-					/>
+					{isAdmin && (
+						<>
+							<NavItem
+								label="Home"
+								icon={<HiHome fontSize="25px" />}
+								path={"/index"}
+								sidebarOpen={sidebarOpen}
+								firstElement
+							/>
+							<NavItem
+								label="Claims"
+								icon={<FaFileInvoiceDollar fontSize="25px" />}
+								path={"/claims"}
+								sidebarOpen={sidebarOpen}
+							/>
+							<NavItem
+								label="Payments"
+								icon={<FaMoneyCheckAlt fontSize="25px" />}
+								path={"/payments"}
+								sidebarOpen={sidebarOpen}
+							/>
+						</>
+					)}
+					{isAttorney && (
+						<>
+							<NavItem
+								label="Claims"
+								icon={<FaFileInvoiceDollar fontSize="25px" />}
+								path={"/attorney/claims"}
+								sidebarOpen={sidebarOpen}
+							/>
+						</>
+					)}
 				</Flex>
 			</Grid>
 		</VStack>

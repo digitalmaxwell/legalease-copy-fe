@@ -12,6 +12,7 @@ interface DataTableHeaderActionsProps {
 	meta: PaginationResponse;
 	searchEnabled: boolean;
 	exportEnabled: boolean;
+	showFilterToggle: boolean;
 	// advancedSearchEnabled: boolean;
 	title?: string;
 	customHeaderActions?: ReactElement;
@@ -38,6 +39,7 @@ const DataTableHeaderActions: FunctionComponent<DataTableHeaderActionsProps> = (
 		meta,
 		searchEnabled,
 		exportEnabled = true,
+		showFilterToggle,
 		// advancedSearchEnabled = true,
 		title,
 		customHeaderActions,
@@ -151,14 +153,16 @@ const DataTableHeaderActions: FunctionComponent<DataTableHeaderActionsProps> = (
 				{customSelectedActions &&
 					typeof customSelectedActions === "function" &&
 					customSelectedActions(getSelectedTableRows(), clearSelectedRows)}
-				<Tooltip label={searchEnabled ? "Hide Filters" : "Show Filters"}>
-					<IconButton
-						aria-label="Show Filters"
-						colorScheme={searchEnabled ? "orange" : "gray"}
-						icon={<FaSearch />}
-						onClick={() => toggleSearch()}
-					/>
-				</Tooltip>
+				{showFilterToggle && (
+					<Tooltip label={searchEnabled ? "Hide Filters" : "Show Filters"}>
+						<IconButton
+							aria-label="Show Filters"
+							colorScheme={searchEnabled ? "orange" : "gray"}
+							icon={<FaSearch />}
+							onClick={() => toggleSearch()}
+						/>
+					</Tooltip>
+				)}
 			</HStack>
 		</HStack>
 	);

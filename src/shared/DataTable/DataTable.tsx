@@ -72,6 +72,18 @@ interface DataTableProps {
 	shouldShowActionsMenu?: boolean;
 
 	/**
+	 * Should the table display the column for selection?
+	 * Defaults to TRUE
+	 */
+	shouldShowSelection?: boolean;
+
+	/**
+	 * Should the table display the toggle for filters?
+	 * Defaults to TRUE
+	 */
+	shouldShowFilterToggle?: boolean;
+
+	/**
 	 * Should the Table display the Advanced Search Toggle?
 	 * Defaults to TRUE
 	 * TODO: Remove this when Advanced Search implementation is finished
@@ -177,6 +189,8 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 		shouldAllowExport = true,
 		shouldShowDisabled = false,
 		shouldShowActionsMenu = false,
+		shouldShowSelection = true,
+		shouldShowFilterToggle = true,
 		// advancedSearchEnabled = true,
 		refetchTrigger,
 		// exportHandler,
@@ -322,6 +336,7 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 					searchEnabled={searchEnabled}
 					exportEnabled={shouldAllowExport}
 					toggleSearch={handleSearchToggle}
+					showFilterToggle={shouldShowFilterToggle}
 					customHeaderActions={customHeaderActions}
 					getSelectedTableRows={getSelectedTableRows}
 					clearSelectedRows={handleClearSelectedRows}
@@ -340,6 +355,7 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 						sortFieldHandler={setCurrentSortField}
 						searchEnabled={searchEnabled}
 						handleBulkSelect={handleBulkSelectUpdate}
+						selectionEnabled={shouldShowSelection}
 					/>
 					<Tbody>
 						{data.data.map((row: KVP) => (
@@ -351,6 +367,7 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 								columns={columns}
 								updateSelected={handleSelectUpdate}
 								getActionMenuContents={customActionsMenuContents}
+								selectionEnabled={shouldShowSelection}
 							/>
 						))}
 					</Tbody>
