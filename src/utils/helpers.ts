@@ -30,7 +30,8 @@ import {
 	DisplayCardStatementProps,
 	ClaimServiceBillingType,
 	ErrorResponse,
-	ChecklistItem
+	ChecklistItem,
+	User
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";

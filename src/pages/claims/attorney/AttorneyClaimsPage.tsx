@@ -2,7 +2,7 @@ import { Box, Button } from "@chakra-ui/react";
 import { RpcError } from "grpc-web";
 import { isEmpty } from "lodash";
 import { FunctionComponent, ReactElement, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, generatePath, useSearchParams } from "react-router-dom";
 
 // Components
 import LinkableTableCell from "../../../shared/DataTable/shared/LinkableTableCell";
@@ -22,6 +22,7 @@ import { convertUnixTimestampToLocalDate, getClaimStatusFromBffStatus } from "..
 import { DataTableColumn, KVP, PaginatedApiResponse, PaginationResponse } from "../../../utils/types";
 
 // Protos
+import { RouterPathMapping } from "../../../Router";
 import {
 	Claim as ApiClaim,
 	PaginationResponse as ApiPaginationResponse,
@@ -45,7 +46,12 @@ const columns: Array<DataTableColumn> = [
 		linkable: true,
 		isSortable: true,
 		allData: true,
-		valueMap: (claim: KVP) => <LinkableTableCell To={`/attorney/claim/${claim["id"]}/detail`} Contents={claim["id"]} />
+		valueMap: (claim: KVP) => (
+			<LinkableTableCell
+				To={generatePath(RouterPathMapping.Attorney_ClaimDetail, { id: claim["id"]?.toString() })}
+				Contents={claim["id"]}
+			/>
+		)
 	},
 	{
 		header: "Case ID",
@@ -56,7 +62,10 @@ const columns: Array<DataTableColumn> = [
 		isSortable: true,
 		allData: true,
 		valueMap: (claim: KVP) => (
-			<LinkableTableCell To={`/attorney/case/${claim["caseId"]}/detail`} Contents={claim["caseId"]} />
+			<LinkableTableCell
+				To={generatePath(RouterPathMapping.Attorney_CaseDetail, { caseId: claim["caseId"]?.toString() })}
+				Contents={claim["caseId"]}
+			/>
 		)
 	},
 	{
@@ -108,7 +117,7 @@ const columns: Array<DataTableColumn> = [
 			claim["status"] === ClaimStatus.Draft ? (
 				<Button
 					as={Link}
-					to={`attorney/claim/new/${claim["id"]}`}
+					to={generatePath(RouterPathMapping.Attorney_ClaimIntake, { id: claim["id"]?.toString() })}
 					marginRight={4}
 					size="sm"
 					minWidth="74px"
@@ -119,7 +128,7 @@ const columns: Array<DataTableColumn> = [
 			) : (
 				<Button
 					as={Link}
-					to={`/attorney/claim/${claim["id"]}/detail`}
+					to={generatePath(RouterPathMapping.Attorney_ClaimDetail, { id: claim["id"]?.toString() })}
 					marginRight={4}
 					size="sm"
 					minWidth="74px"

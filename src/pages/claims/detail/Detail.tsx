@@ -21,7 +21,7 @@ import {
 } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { HiChevronLeft } from "react-icons/hi";
-import { useNavigate, useParams } from "react-router-dom";
+import { generatePath, useNavigate, useParams } from "react-router-dom";
 
 // Components
 import DataCardDisplay from "../../../shared/DataDisplay";
@@ -41,6 +41,7 @@ import Checklist from "./Checklist";
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
 
 // Utils
+import { RouterPathMapping } from "../../../Router";
 import { ClaimStatus, DocumentCategory, EnvKeys } from "../../../utils/consts";
 import {
 	categorizeDocuments,
@@ -255,7 +256,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 										onChange={(event) => handleAssignAnalyst(+event.target.value)}
 										value={
 											Object.keys(claim?.assignedAnalyst ?? {}).length
-												? claim?.assignedAnalyst.getId().toString() ?? ""
+												? claim?.assignedAnalyst?.getId().toString() ?? ""
 												: ""
 										}>
 										{(claim?.assignedAnalyst == null || Object.keys(claim?.assignedAnalyst).length === 0) && (
@@ -278,11 +279,17 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 									</Select>
 									{claim?.status === ClaimStatus.Draft && (
 										<Button
-											size="xs"
-											colorScheme="gray"
+											size="sm"
+											colorScheme="orange"
 											padding={2}
-											onClick={() => navigate(`/claim/new/${claim?.claimId}`)}>
-											Resume
+											onClick={() =>
+												navigate(
+													generatePath(RouterPathMapping.ClaimIntake, {
+														id: claim.claimId?.toString() ?? null
+													})
+												)
+											}>
+											Continue
 										</Button>
 									)}
 								</Box>

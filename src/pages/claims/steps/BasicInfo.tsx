@@ -35,6 +35,7 @@ import { ClaimPerson } from "../../../utils/api/protos/messages/claims.message_p
 interface BasicInfoProps {
 	handleStepClick: (index: number) => void;
 	currentStep: number;
+	isAttorney: boolean;
 }
 
 enum DatePickerIdentifier {
@@ -48,8 +49,8 @@ enum DatePickerIdentifier {
  * @returns ReactElement
  */
 const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): ReactElement => {
-	const { handleStepClick, currentStep } = props;
-	const { claim, localClaim, setLocalClaim, setLgPolicyId, handleClaimUpsert, handleFetchCase } = useClaim();
+	const { handleStepClick, currentStep, isAttorney } = props;
+	const { claim, claimCase, localClaim, setLocalClaim, setLgPolicyId, handleClaimUpsert, handleFetchCase } = useClaim();
 
 	// Refs
 	const firstRender = useRef(true);
@@ -127,6 +128,13 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 	 */
 	const formatProviderDisplay = (provider: Provider): string =>
 		`[${provider.getAttyid()}] ${provider.getNamefirst()} ${provider.getNamelast()}`;
+
+	/**
+	 * Helper function to format the displayed text for Provider Search Results
+	 * @param provider The specified Provider of which to format
+	 * @returns String in the format of "[attyId] - firstName lastName"
+	 */
+	const formatSelectedProviderDisplay = (attyId: number, name: string): string => `[${attyId}] ${name}`;
 
 	/**
 	 * Helper function to process API returned Cases into Selectable options
@@ -433,6 +441,24 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 		}
 	}, []);
 
+	/** If the local claim has a member or attorney, select them */
+	useEffect(() => {
+		if (localClaim.atty) {
+			const selectedProvider: ChakraSelectOption = {
+				label: formatSelectedProviderDisplay(localClaim.atty.getId(), localClaim.atty.getName()),
+				value: localClaim.atty.getId().toString()
+			};
+			setSelectedProviderOption(selectedProvider);
+		}
+		if (localClaim.member && claimCase) {
+			const selectedCase: ChakraSelectOption = {
+				label: formatCaseDisplay(claimCase),
+				value: claimCase.getCaseid().toString()
+			};
+			setSelectedCaseOption(selectedCase);
+		}
+	}, [localClaim]);
+
 	return (
 		<>
 			<DetailRow label="Member/Case">
@@ -451,7 +477,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					onMultiChange={(event) => handleMultiChange(event, "caseId")}
 					onTextChange={(event) => setCaseSearchTerm(event.target.value)}
 					allowNew={false}
-					isDisabled={false}
+					isDisabled={isAttorney}
 					placeholder=""
 				/>
 			</DetailRow>
@@ -471,7 +497,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					onMultiChange={(event) => handleMultiChange(event, "attyId")}
 					onTextChange={(event) => setProviderSearchTerm(event.target.value)}
 					allowNew={false}
-					isDisabled={false}
+					isDisabled={isAttorney}
 					placeholder=""
 				/>
 			</DetailRow>

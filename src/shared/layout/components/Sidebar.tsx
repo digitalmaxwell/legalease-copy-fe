@@ -21,17 +21,15 @@ interface SidebarProps {
 const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactElement => {
 	// Props
 	const { sidebarOpen, setSidebarOpen } = props;
-	const { getUser } = useAuth();
-	const user = getUser();
+	const { hasRole } = useAuth();
 
-	const isAdmin = user?.role
-		?.split(",")
-		.some((role) =>
-			[UserRole.Admin.toString, UserRole.ClaimsAdministrator, UserRole.ClaimsAnalyst, UserRole.ClaimsManager].includes(
-				role as UserRole
-			)
-		);
-	const isAttorney = user?.role?.split(",").includes(UserRole.Provider);
+	const isAdmin = hasRole([
+		UserRole.Admin,
+		UserRole.ClaimsAdministrator,
+		UserRole.ClaimsAnalyst,
+		UserRole.ClaimsManager
+	]);
+	const isAttorney = hasRole([UserRole.Provider]);
 
 	/**
 	 * Handles toggling the Sidebar opened or closed

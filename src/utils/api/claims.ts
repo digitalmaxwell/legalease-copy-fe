@@ -100,7 +100,7 @@ export const getClaim = async (claimId: number): Promise<ClaimsGetClaimResponse>
  * @param claim Claim object
  * @returns UpsertClaimResponse
  */
-export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> => {
+export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimResponse> => {
 	const token: string = getApiToken();
 
 	const request: UpsertClaimRequest = new UpsertClaimRequest();
@@ -110,8 +110,9 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	if (claim.caseId) bffClaim.setCaseId(claim.caseId);
 	if (claim.atty) bffClaim.setAtty(claim.atty);
 	if (claim.member) bffClaim.setMember(claim.member);
-	bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
-	bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
+	if (claim.finalDateOfService) bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
+	if (claim.dateOfInitialConsultation)
+		bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
 
 	if (claim.otherNonCoveredFees) {
 		const val = new Decimal();
@@ -138,91 +139,93 @@ export const upsertClaim = async (claim: Claim): Promise<UpsertClaimResponse> =>
 	}
 
 	const servicesList: Array<BffClaimService> = [];
-	claim.claimServices.forEach((svc: ClaimService) => {
-		const bffService: BffClaimService = new BffClaimService();
-		if (svc.serviceId) bffService.setId(svc.serviceId);
-		if (claim.claimId) bffService.setClaimId(claim.claimId);
-		else throw new Error("Claim ID is required for Services");
-		bffService.setLegalBenefitId(svc.legalBenefitId);
+	if (claim.claimServices) {
+		claim.claimServices.forEach((svc: ClaimService) => {
+			const bffService: BffClaimService = new BffClaimService();
+			if (svc.serviceId) bffService.setId(svc.serviceId);
+			if (claim.claimId) bffService.setClaimId(claim.claimId);
+			else throw new Error("Claim ID is required for Services");
+			bffService.setLegalBenefitId(svc.legalBenefitId);
 
-		switch (svc.serviceProvidedFor) {
-			case ClaimServiceProvidedFor.DependentChild:
-				bffService.setServiceProvidedFor(MemberType.DEPENDANT_CHILD);
-				break;
-			case ClaimServiceProvidedFor.DomesticPartner:
-				bffService.setServiceProvidedFor(MemberType.DOMESTIC_PARTNER);
-				break;
-			case ClaimServiceProvidedFor.ElderParent:
-				bffService.setServiceProvidedFor(MemberType.ELDER_PARENT);
-				break;
-			case ClaimServiceProvidedFor.PrimaryMember:
-				bffService.setServiceProvidedFor(MemberType.PRIMARY);
-				break;
-			case ClaimServiceProvidedFor.Spouse:
-				bffService.setServiceProvidedFor(MemberType.SPOUSE);
-				break;
-		}
+			switch (svc.serviceProvidedFor) {
+				case ClaimServiceProvidedFor.DependentChild:
+					bffService.setServiceProvidedFor(MemberType.DEPENDANT_CHILD);
+					break;
+				case ClaimServiceProvidedFor.DomesticPartner:
+					bffService.setServiceProvidedFor(MemberType.DOMESTIC_PARTNER);
+					break;
+				case ClaimServiceProvidedFor.ElderParent:
+					bffService.setServiceProvidedFor(MemberType.ELDER_PARENT);
+					break;
+				case ClaimServiceProvidedFor.PrimaryMember:
+					bffService.setServiceProvidedFor(MemberType.PRIMARY);
+					break;
+				case ClaimServiceProvidedFor.Spouse:
+					bffService.setServiceProvidedFor(MemberType.SPOUSE);
+					break;
+			}
 
-		if (svc.billing) {
-			const billingList: Billing[] = [];
-			svc.billing.forEach((billing: ClaimServiceBilling) => {
-				const b = new Billing();
-				if (claim.claimId) b.setClaimId(claim.claimId);
-				else throw new Error("Claim ID is required for Services");
+			if (svc.billing) {
+				const billingList: Billing[] = [];
+				svc.billing.forEach((billing: ClaimServiceBilling) => {
+					const b = new Billing();
+					if (claim.claimId) b.setClaimId(claim.claimId);
+					else throw new Error("Claim ID is required for Services");
 
-				if (svc.serviceId) b.setServiceId(svc.serviceId);
+					if (svc.serviceId) b.setServiceId(svc.serviceId);
 
-				if (billing.id) b.setId(billing.id);
+					if (billing.id) b.setId(billing.id);
 
-				switch (billing.type) {
-					case ClaimServiceBillingType.Flat: {
-						const billingItem = new BillingFlat();
+					switch (billing.type) {
+						case ClaimServiceBillingType.Flat: {
+							const billingItem = new BillingFlat();
 
-						const discountedRate = new Decimal();
-						discountedRate.setValue(billing.discountedRate);
-						billingItem.setDiscountedRate(discountedRate);
+							const discountedRate = new Decimal();
+							discountedRate.setValue(billing.discountedRate);
+							billingItem.setDiscountedRate(discountedRate);
 
-						const standardRate = new Decimal();
-						standardRate.setValue(billing.standardRate);
-						billingItem.setStandardRate(standardRate);
+							const standardRate = new Decimal();
+							standardRate.setValue(billing.standardRate);
+							billingItem.setStandardRate(standardRate);
 
-						b.setFlat(billingItem);
-						break;
+							b.setFlat(billingItem);
+							break;
+						}
+						case ClaimServiceBillingType.HourlyAttorney:
+						case ClaimServiceBillingType.HourlyParalegal: {
+							const billingItem = new BillingHourly();
+
+							billingItem.setProvidertype(
+								billing.type === ClaimServiceBillingType.HourlyAttorney
+									? BillingProviderType.ATTORNEY
+									: BillingProviderType.PARALEGAL
+							);
+
+							const discountedRate = new Decimal();
+							discountedRate.setValue(billing.discountedRate);
+							billingItem.setDiscountedRate(discountedRate);
+
+							const standardRate = new Decimal();
+							standardRate.setValue(billing.standardRate);
+							billingItem.setStandardRate(standardRate);
+
+							const hours = new Decimal();
+							hours.setValue(billing.hours!);
+							billingItem.setHours(hours);
+
+							b.setHourly(billingItem);
+							break;
+						}
 					}
-					case ClaimServiceBillingType.HourlyAttorney:
-					case ClaimServiceBillingType.HourlyParalegal: {
-						const billingItem = new BillingHourly();
+					billingList.push(b);
+				});
 
-						billingItem.setProvidertype(
-							billing.type === ClaimServiceBillingType.HourlyAttorney
-								? BillingProviderType.ATTORNEY
-								: BillingProviderType.PARALEGAL
-						);
+				bffService.setBillingList(billingList);
+			}
 
-						const discountedRate = new Decimal();
-						discountedRate.setValue(billing.discountedRate);
-						billingItem.setDiscountedRate(discountedRate);
-
-						const standardRate = new Decimal();
-						standardRate.setValue(billing.standardRate);
-						billingItem.setStandardRate(standardRate);
-
-						const hours = new Decimal();
-						hours.setValue(billing.hours!);
-						billingItem.setHours(hours);
-
-						b.setHourly(billingItem);
-						break;
-					}
-				}
-				billingList.push(b);
-			});
-
-			bffService.setBillingList(billingList);
-		}
-
-		servicesList.push(bffService);
-	});
+			servicesList.push(bffService);
+		});
+	}
 	bffClaim.setServicesList(servicesList);
 	request.setClaim(bffClaim);
 

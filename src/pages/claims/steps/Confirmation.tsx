@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, VStack } from "@chakra-ui/react";
-import { FunctionComponent, ReactElement, useEffect, useMemo, useState } from "react";
-import { generatePath, useNavigate } from "react-router-dom";
+import { FunctionComponent, ReactElement, useEffect } from "react";
+import { Location, generatePath, useLocation, useNavigate } from "react-router-dom";
 
 // Components
 import { RouterPathMapping } from "../../../Router";
@@ -14,13 +14,13 @@ import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
-import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 
 // Hooks
+import { useAuth } from "../../../hooks/useAuth";
 import useClaimsToast from "../../../hooks/useToast";
 
 // Utils
-import { DocumentCategory, EnvKeys, footerStyles } from "../../../utils/consts";
+import { DocumentCategory, EnvKeys, UserRole, footerStyles } from "../../../utils/consts";
 import {
 	categorizeDocuments,
 	createExternalLinkFromEnv,
@@ -42,12 +42,17 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 	const { claim, claimCase, handleFetchCase, getServiceLabel } = useClaim();
 	const toast = useClaimsToast();
 	const navigate = useNavigate();
+	const { hasRole } = useAuth();
+	const { state } = useLocation() as Location<{ from: string }>;
 
 	const handleSubmitting = async (): Promise<void> => {
 		handleClaimSubmit().then(() => {
 			toast("Success", "Successfully submitted!", "success");
-			const claimsDetail = generatePath(RouterPathMapping.ClaimsDetail, { id: claim.claimId?.toString() ?? null });
-			navigate(claimsDetail);
+			const claimsDetail = generatePath(
+				hasRole([UserRole.Provider]) ? RouterPathMapping.Attorney_ClaimDetail : RouterPathMapping.ClaimDetail,
+				{ id: claim.claimId?.toString() ?? null }
+			);
+			navigate(claimsDetail, { state: state });
 		});
 	};
 

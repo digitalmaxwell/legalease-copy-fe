@@ -11,7 +11,7 @@ import {
 	LegalBenefit as BffLegalBenefit,
 	GetLegalBenefitByIdResponse
 } from "../utils/api/protos/messages/benefits.message_pb";
-import { DocumentCategory } from "../utils/api/protos/messages/claims.message_pb";
+import { ClaimPerson, DocumentCategory } from "../utils/api/protos/messages/claims.message_pb";
 
 // Utils
 import { getLegalBenefitById, listLegalBenefits } from "../utils/api/benefits";
@@ -39,6 +39,9 @@ import {
 	handleFetchCaseUtil,
 	handleClaimUpsertUtil
 } from "../utils/provider/claims-provider-util";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { UserRole } from "../utils/consts";
 
 interface ClaimContextType {
 	/** The current claim saved to the server, other than initial value */
@@ -70,6 +73,7 @@ interface ClaimProviderProps {
 const ClaimContext = createContext<ClaimContextType | undefined>(undefined);
 
 export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
+	const { getUser } = useAuth();
 	const [claim, setClaim] = useState<Claim>(initEmptyClaim());
 	const [localClaim, setLocalClaim] = useState<Claim>(claim);
 	const [claimCase, setClaimCase] = useState<Case | undefined>();
@@ -78,6 +82,32 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [lgPolicyId, setLgPolicyId] = useState<number>();
 	const toast = useClaimsToast();
+	const { caseId } = useParams();
+	const user = getUser();
+
+	/** First pass initialization */
+	useEffect(() => {
+		async function injectCaseData(claimCaseId: number) {
+			const claimCase = await handleFetchCase(claimCaseId);
+			if (claimCase && user) {
+				const claimMember = new ClaimPerson();
+				claimMember.setId(claimCase.getMemberid());
+				claimMember.setName(claimCase.getClientnamefirst() + " " + claimCase.getClientnamelast());
+				const claimAtty = new ClaimPerson();
+				claimAtty.setId(parseInt(user.externalId));
+				claimAtty.setName(user.name);
+				setLocalClaim({
+					...claim,
+					caseId: claimCase.getCaseid(),
+					member: claimMember,
+					atty: claimAtty
+				});
+			}
+		}
+		if (caseId && parseInt(caseId)) {
+			injectCaseData(parseInt(caseId));
+		}
+	}, []);
 
 	// Define fetchBenefit so that updateBenefitsUtil can get and convert a benefit.
 	const fetchBenefit = async (legalBenefitId: number): Promise<LegalBenefit | undefined> => {

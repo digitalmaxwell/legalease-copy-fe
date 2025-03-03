@@ -20,6 +20,7 @@ import {
 } from "../../../utils/api/protos/messages/claims.message_pb";
 import useClaimsToast from "../../../hooks/useToast";
 import { RpcError } from "grpc-web";
+import { RouterPathMapping } from "../../../Router";
 
 interface DueTodayProps {
 	claimsData: PaginatedApiResponse;
@@ -69,7 +70,12 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 	const getCustomHeader = (): ReactElement => {
 		return (
 			<>
-				<Button marginRight={4} size="sm" onClick={() => navigate("/claim/new")} colorScheme="orange" padding={2}>
+				<Button
+					marginRight={4}
+					size="sm"
+					onClick={() => navigate(RouterPathMapping.ClaimCreate)}
+					colorScheme="orange"
+					padding={2}>
 					Add Claim
 				</Button>
 				<Button marginRight={4} size="sm" onClick={() => handleAssignToAnalyst()} colorScheme="orange" padding={2}>

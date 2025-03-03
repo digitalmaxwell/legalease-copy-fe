@@ -31,14 +31,17 @@ export enum RouterPathMapping {
 	Error = "/error",
 	ClaimsIndexDefault = "/claims",
 	ClaimsTab = "/claims/:tab",
-	ClaimsNew = "/claim/new",
-	ClaimsNewResume = "/claim/new/:id",
-	ClaimsDetail = "/claim/:id/detail",
+	ClaimCreate = "/claim/create",
+	ClaimIntake = "/claim/:id/intake",
+	ClaimDetail = "/claim/:id/detail",
 	Payments = "/payments",
 	AccessDenied = "/access-denied",
 	// Attorney Routes
 	AttorneyClaims = "/attorney/claims",
-	Attorney_ClaimsDetail = "/attorney/claim/:id/detail"
+	Attorney_ClaimDetail = "/attorney/claim/:id/detail",
+	Attorney_ClaimCreate = "/attorney/case/:caseId/create-claim",
+	Attorney_ClaimIntake = "/attorney/claim/:id/intake",
+	Attorney_CaseDetail = "/attorney/case/:caseId/detail"
 }
 
 function Router() {
@@ -64,7 +67,7 @@ function Router() {
 						/>
 						<Route path={RouterPathMapping.ClaimsTab} element={<ClaimsPage />} />
 						<Route
-							path={RouterPathMapping.ClaimsNew}
+							path={RouterPathMapping.ClaimCreate}
 							element={
 								<ClaimProvider>
 									<NewClaim />
@@ -72,7 +75,7 @@ function Router() {
 							}
 						/>
 						<Route
-							path={RouterPathMapping.ClaimsNewResume}
+							path={RouterPathMapping.ClaimIntake}
 							element={
 								<ClaimProvider>
 									<NewClaim />
@@ -80,7 +83,7 @@ function Router() {
 							}
 						/>
 						<Route
-							path={RouterPathMapping.ClaimsDetail}
+							path={RouterPathMapping.ClaimDetail}
 							element={
 								<ClaimDetailsProvider>
 									<ClaimsDetail />
@@ -94,7 +97,23 @@ function Router() {
 					<Route element={<RestrictedRoute roles={[UserRole.Provider]} />}>
 						<Route path={RouterPathMapping.AttorneyClaims} element={<AttorneyClaimsPage />} />
 						<Route
-							path={RouterPathMapping.Attorney_ClaimsDetail}
+							path={RouterPathMapping.Attorney_ClaimCreate}
+							element={
+								<ClaimProvider>
+									<NewClaim />
+								</ClaimProvider>
+							}
+						/>
+						<Route
+							path={RouterPathMapping.Attorney_ClaimIntake}
+							element={
+								<ClaimProvider>
+									<NewClaim />
+								</ClaimProvider>
+							}
+						/>
+						<Route
+							path={RouterPathMapping.Attorney_ClaimDetail}
 							element={
 								<ClaimDetailsProvider>
 									<AttorneyClaimsDetail />

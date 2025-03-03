@@ -11,7 +11,7 @@ import {
 	RefreshTokenResponse
 } from "../utils/api/protos/messages/auth.message_pb";
 import { RefreshToken as MonoRefreshToken } from "../utils/api/protos/messages/auth.message_pb";
-import { EnvKeys } from "../utils/consts";
+import { EnvKeys, UserRole } from "../utils/consts";
 import { getCurrentUser, refreshToken } from "../utils/api/auth";
 import { getEnvValue } from "../utils/helpers";
 
@@ -28,6 +28,13 @@ interface IAuth {
 	 * @param authResponse MonoRepo API Response object for brevity
 	 */
 	setUser: (authResponse: LoginResponse) => void;
+
+	/**
+	 * Utility function to return if the user has one of these roles
+	 * @param roles List of UserRoles to check
+	 * @returns boolean
+	 */
+	hasRole: (roles: UserRole[]) => boolean;
 
 	/**
 	 * Utility function to return all Cookies
@@ -288,6 +295,16 @@ export const useAuth = (): IAuth => {
 	};
 
 	/**
+	 * Utility function to return if the user has one of these roles
+	 * @param roles List of UserRoles to check
+	 * @returns boolean
+	 */
+	const hasRole = (roles: UserRole[]): boolean => {
+		const user = getUser();
+		return user?.role?.split(",").some((role) => roles.includes(role as UserRole)) || false;
+	};
+
+	/**
 	 * Utility function to remove all Cookies
 	 */
 	const removeCookies = (): void => {
@@ -298,6 +315,7 @@ export const useAuth = (): IAuth => {
 	return {
 		getUser,
 		setUser,
+		hasRole,
 		getCookies,
 		removeCookies,
 		handleJwtRefresh

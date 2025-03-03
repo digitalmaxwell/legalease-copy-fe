@@ -200,7 +200,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 						isLazy={true}
 						index={activeTab}
 						onChange={(index: number) => handleChangedTab(index)}>
-						<Box display="flex" borderColor="transparent" marginBottom="1px" marginLeft="1px">
+						{/* <Box display="flex" borderColor="transparent" marginBottom="1px" marginLeft="1px">
 							<TabList marginLeft="15px" position="relative">
 								<Tab
 									borderTopWidth="0px"
@@ -220,7 +220,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 									Due Later
 								</Tab>
 							</TabList>
-						</Box>
+						</Box> */}
 						<TabPanels>
 							<TabPanel pt="0">
 								{activeTab === ClaimsTabs.DueToday && (

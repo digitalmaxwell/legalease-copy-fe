@@ -13,7 +13,7 @@ import {
 } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { HiChevronLeft } from "react-icons/hi";
-import { useNavigate, useParams } from "react-router-dom";
+import { generatePath, useNavigate, useParams } from "react-router-dom";
 
 // Components
 import DataCardDisplay from "../../../../shared/DataDisplay";
@@ -29,6 +29,7 @@ import { Page } from "../../../../shared/layout/index.styles";
 import { useClaimDetails } from "../../../../context-providers/claims-details-provider";
 
 // Utils
+import { RouterPathMapping } from "../../../../Router";
 import { ClaimStatus, DocumentCategory } from "../../../../utils/consts";
 import { categorizeDocuments, transformClaimToDisplayStatementData } from "../../../../utils/helpers";
 
@@ -77,11 +78,17 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 									</Box>
 									{claim?.status === ClaimStatus.Draft && (
 										<Button
-											size="xs"
-											colorScheme="gray"
+											size="sm"
+											colorScheme="orange"
 											padding={2}
-											onClick={() => navigate(`/claim/new/${claim?.claimId}`)}>
-											Resume
+											onClick={() =>
+												navigate(
+													generatePath(RouterPathMapping.Attorney_ClaimIntake, {
+														id: claim.claimId?.toString() ?? null
+													})
+												)
+											}>
+											Continue
 										</Button>
 									)}
 								</Box>

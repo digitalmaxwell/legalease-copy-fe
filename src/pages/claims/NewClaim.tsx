@@ -12,13 +12,17 @@ import {
 	StepStatus,
 	useSteps
 } from "@chakra-ui/react";
+import { cloneDeep } from "lodash";
 import { FunctionComponent, ReactElement, useEffect, useMemo, useRef } from "react";
 import { HiChevronLeft } from "react-icons/hi";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { generatePath, Location, useLocation, useNavigate, useParams } from "react-router-dom";
 
 // Components
 import LayoutWrapper from "../../shared/layout";
 import LoadingSpinner from "../../shared/LoadingSpinner/LoadingSpinner";
+
+// Hooks
+import { useAuth } from "../../hooks/useAuth";
 
 // Sub Components
 import AssociateDocs from "./steps/AssociateDocs";
@@ -32,10 +36,12 @@ import { useClaim } from "../../context-providers/claims-provider";
 
 // Styles
 import { Page } from "../../shared/layout/index.styles";
-import { BillingType, ClaimStatus, DocumentCategory } from "../../utils/consts";
-import { Claim, ClaimServiceBillingType } from "../../utils/types";
 import { SpecialStep, StepInfoDescription, StepInfoTitle, StepInfoWrapper } from "./NewClaim.styles";
-import { cloneDeep } from "lodash";
+
+// Utils
+import { RouterPathMapping } from "../../Router";
+import { ClaimStatus, DocumentCategory, UserRole } from "../../utils/consts";
+import { Claim, ClaimServiceBillingType } from "../../utils/types";
 
 /**
  * Defined Steps mapper for the Chakra Stepper
@@ -60,16 +66,34 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 		count: steps.length
 	});
 	// Hooks
-	const { id } = useParams();
+	const { id, caseId } = useParams();
 	const isFirstPass = useRef(true);
+	const { hasRole } = useAuth();
 	const navigate = useNavigate();
-	const { state } = useLocation() as { state: { from: string } };
+	const { state, pathname } = useLocation() as Location<{ from: string }>;
+	const isAttorney = hasRole([UserRole.Provider]);
 
 	useEffect(() => {
 		if (claim?.status !== ClaimStatus.Draft) {
 			navigate(`/claim/${claim.claimId}/detail`);
 		}
 	}, [claim?.status, claim?.claimId, navigate]);
+
+	useEffect(() => {
+		// After claim is created, navigate to the specific claim intake page
+		if (pathname.includes("/attorney/case/") && caseId && claim.claimId) {
+			const claimIntake = generatePath(RouterPathMapping.Attorney_ClaimIntake, {
+				id: claim.claimId.toString()
+			});
+			navigate(claimIntake, { state: state });
+		}
+		if (pathname.includes(RouterPathMapping.ClaimCreate) && claim.claimId) {
+			const claimIntake = generatePath(RouterPathMapping.ClaimIntake, {
+				id: claim.claimId.toString()
+			});
+			navigate(claimIntake, { state: state });
+		}
+	}, [claim]);
 
 	const handleStepClick = (index: number): void => setActiveStep(index);
 
@@ -187,7 +211,10 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 					<Box mx={8}>
 						<Page>
 							<HStack borderBottom="2px solid" borderColor="chakra-border-color" pb="3">
-								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate(state?.from ?? "/claims")}>
+								<Button
+									leftIcon={<HiChevronLeft />}
+									variant="ghost"
+									onClick={() => navigate(state?.from ?? (isAttorney ? "/attorney/claims" : "/claims"))}>
 									Back
 								</Button>
 								<Heading fontSize={20} flex={1} textAlign={"center"} paddingRight="100px">
@@ -231,7 +258,9 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 										</Stepper>
 									</Box>
 									<Box data-testid="new-claim-content-wrapper" margin="5px" flex={1}>
-										{activeStep === 0 && <BasicInfo handleStepClick={handleStepClick} currentStep={activeStep} />}
+										{activeStep === 0 && (
+											<BasicInfo handleStepClick={handleStepClick} currentStep={activeStep} isAttorney={isAttorney} />
+										)}
 										{activeStep === 1 && (
 											<Services
 												handleStepPrevious={handlePreviousClick}

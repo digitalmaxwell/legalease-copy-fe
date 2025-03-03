@@ -417,12 +417,14 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 									menuShouldBlockScroll={true}
 									maxMenuHeight={280}
 									chakraStyles={{
-										control: (provided) => ({
+										control: (provided, state) => ({
 											...provided,
+											opacity: state.isDisabled ? "0.8 !important" : 1,
 											fontSize: "1rem"
 										}),
-										downChevron: (provided) => ({
+										downChevron: (provided, state) => ({
 											...provided,
+											opacity: state.isDisabled ? "0 !important" : 1,
 											fontSize: "20px"
 										})
 									}}
@@ -453,12 +455,14 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 									menuShouldBlockScroll={true}
 									maxMenuHeight={280}
 									chakraStyles={{
-										control: (provided) => ({
+										control: (provided, state) => ({
 											...provided,
+											opacity: state.isDisabled ? "0.8 !important" : 1,
 											fontSize: "1rem"
 										}),
-										downChevron: (provided) => ({
+										downChevron: (provided, state) => ({
 											...provided,
+											opacity: state.isDisabled ? "0 !important" : 1,
 											fontSize: "20px"
 										})
 									}}

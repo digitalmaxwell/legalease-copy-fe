@@ -154,7 +154,7 @@ export interface Claim {
 	member?: ClaimPerson;
 	dateOfInitialConsultation: Date;
 	finalDateOfService: Date;
-	assignedAnalyst: ClaimPerson;
+	assignedAnalyst?: ClaimPerson;
 	claimServices: Array<ClaimService>;
 	documents: Array<ClaimDocument>;
 	otherNonCoveredFees?: string;
@@ -163,10 +163,10 @@ export interface Claim {
 	billingtotal?: string;
 	status: ClaimStatus;
 	checklistItems?: ChecklistItem[];
-	checklistComplete: boolean;
+	checklistComplete?: boolean;
 	cancelReason?: string;
 	denyReason?: string;
-	dueInDays: number;
+	dueInDays?: number;
 }
 
 // export interface ClaimServiceBillingRate {
