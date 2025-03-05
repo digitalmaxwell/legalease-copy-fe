@@ -26,6 +26,7 @@ interface DataTableHeaderProps {
 	sortDirection: SortDirection;
 	searchModel: KVP;
 	searchEnabled: boolean;
+	shouldShowActionsMenu?: boolean;
 	selectionEnabled: boolean;
 
 	sortFieldHandler: React.Dispatch<React.SetStateAction<string>>;
@@ -49,7 +50,8 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 		sortFieldHandler,
 		sortDirectionHandler,
 		setSearchModel,
-		handleBulkSelect
+		handleBulkSelect,
+		shouldShowActionsMenu = false
 	} = props;
 
 	/**
@@ -126,18 +128,29 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 		<Thead>
 			<Tr>
 				{selectionEnabled && (
-					<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
+					<Td
+						paddingInlineStart={2}
+						paddingInlineEnd={2}
+						style={{
+							padding: "8px"
+						}}>
 						<Checkbox
 							key="checkbox"
 							colorScheme="orange"
-							maxWidth="20px"
 							onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleBulkSelect(event.target.checked)}
 						/>
 					</Td>
 				)}
-				<Td paddingInlineStart={2} paddingInlineEnd={2} style={{ maxWidth: "20px !important" }}>
-					<></>
-				</Td>
+				{shouldShowActionsMenu && (
+					<Td
+						paddingInlineStart={2}
+						paddingInlineEnd={2}
+						style={{
+							padding: "8px"
+						}}>
+						<></>
+					</Td>
+				)}
 				{columns.map((column) => (
 					<Td
 						key={column.id}

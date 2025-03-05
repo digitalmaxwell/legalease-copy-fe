@@ -151,23 +151,24 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 				<Td
 					paddingInlineStart={2}
 					paddingInlineEnd={2}
-					style={{ maxWidth: "20px !important" }}
+					style={{
+						padding: "8px"
+					}}
 					backgroundColor={getRowBackground()}>
-					<Checkbox
-						maxWidth="20px"
-						colorScheme="orange"
-						isChecked={isSelected}
-						onChange={(event) => handleRowChecked(event)}
-					/>
+					<Checkbox colorScheme="orange" isChecked={isSelected} onChange={(event) => handleRowChecked(event)} />
 				</Td>
 			)}
-			<Td
-				paddingInlineStart={2}
-				paddingInlineEnd={2}
-				style={{ maxWidth: "20px !important" }}
-				backgroundColor={getRowBackground()}>
-				{isActionMenuAvailable && handleGetActionsMenuContents()}
-			</Td>
+			{isActionMenuAvailable && (
+				<Td
+					paddingInlineStart={2}
+					paddingInlineEnd={2}
+					style={{
+						padding: "8px"
+					}}
+					backgroundColor={getRowBackground()}>
+					{handleGetActionsMenuContents()}
+				</Td>
+			)}
 			{columns.map((column: DataTableColumn) => mapRowToColumn(column))}
 		</Tr>
 	);

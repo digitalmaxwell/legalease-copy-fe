@@ -355,6 +355,7 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 						sortFieldHandler={setCurrentSortField}
 						searchEnabled={searchEnabled}
 						handleBulkSelect={handleBulkSelectUpdate}
+						shouldShowActionsMenu={shouldShowActionsMenu}
 						selectionEnabled={shouldShowSelection}
 					/>
 					<Tbody>

@@ -21,8 +21,9 @@ const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactEle
 
 	const isInnerActiveTab = () => {
 		const { pathname } = location;
-		const currentPath = path.replace("/", "").split("/")[0];
-		const innerPath = pathname.replace("/", "").split("/")[0];
+		// Ignore the /attorney url prefix
+		const currentPath = path.replace("/attorney", "").split("/")[0];
+		const innerPath = pathname.replace("/attorney", "").split("/")[0];
 		const isActive = innerPath !== "" && currentPath !== "" && currentPath.indexOf(innerPath) !== -1 ? true : false;
 		return isActive;
 	};

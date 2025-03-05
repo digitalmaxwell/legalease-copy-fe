@@ -26,18 +26,17 @@ const AttorneyClaims: FunctionComponent<AttorneyClaimsProps> = (props: AttorneyC
 	const { claimsData, columns, searchParams, handleFetchClaims } = props;
 
 	return (
-		<>
-			<DataTable
-				data={claimsData}
-				columns={columns}
-				refetchTrigger={handleFetchClaims}
-				defaultParams={defaultClaimsParams}
-				existingParams={searchParams}
-				shouldUpdateUrl={true}
-				shouldShowSelection={false}
-				shouldShowFilterToggle={false}
-			/>
-		</>
+		<DataTable
+			data={claimsData}
+			columns={columns}
+			refetchTrigger={handleFetchClaims}
+			defaultParams={defaultClaimsParams}
+			existingParams={searchParams}
+			shouldUpdateUrl={true}
+			shouldShowSelection={false}
+			shouldShowFilterToggle={false}
+			shouldShowTableContainer={true}
+		/>
 	);
 };
 

@@ -1,7 +1,7 @@
 import { Button, Flex, Grid, HStack, Heading, Tooltip, VStack } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement } from "react";
 import { FaFileInvoiceDollar, FaMoneyCheckAlt } from "react-icons/fa";
-import { HiBriefcase, HiChevronDoubleLeft, HiChevronDoubleRight, HiHome } from "react-icons/hi";
+import { HiBriefcase, HiChevronDoubleLeft, HiChevronDoubleRight, HiHome, HiFolder } from "react-icons/hi";
 
 // Components
 import NavItem from "./NavItem";
@@ -88,6 +88,12 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 								label="Claims"
 								icon={<FaFileInvoiceDollar fontSize="25px" />}
 								path={"/attorney/claims"}
+								sidebarOpen={sidebarOpen}
+							/>
+							<NavItem
+								label="Cases"
+								icon={<HiFolder fontSize="25px" />}
+								path={"/attorney/cases"}
 								sidebarOpen={sidebarOpen}
 							/>
 						</>

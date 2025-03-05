@@ -16738,7 +16738,7 @@ proto.claims_messages.ExportPaymentsToCsvResponse.prototype.toObject = function(
  */
 proto.claims_messages.ExportPaymentsToCsvResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
     fileName: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
@@ -17159,11 +17159,11 @@ proto.claims_messages.PaymentExport.prototype.toObject = function(opt_includeIns
  */
 proto.claims_messages.PaymentExport.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
-    createdByUserId: jspb.Message.getFieldWithDefault(msg, 3, 0),
-    createdByUserName: jspb.Message.getFieldWithDefault(msg, 4, ""),
-    createdAt: jspb.Message.getFieldWithDefault(msg, 5, 0)
+fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
+createdByUserId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+createdByUserName: jspb.Message.getFieldWithDefault(msg, 4, ""),
+createdAt: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {
@@ -17409,12 +17409,12 @@ proto.claims_messages.PaymentExportListRequest.prototype.toObject = function(opt
  */
 proto.claims_messages.PaymentExportListRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    page: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
-    sortField: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    sortDir: jspb.Message.getFieldWithDefault(msg, 4, ""),
-    searchField: jspb.Message.getFieldWithDefault(msg, 5, ""),
-    searchString: jspb.Message.getFieldWithDefault(msg, 6, "")
+page: jspb.Message.getFieldWithDefault(msg, 1, 0),
+limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
+sortField: (f = jspb.Message.getField(msg, 3)) == null ? undefined : f,
+sortDir: (f = jspb.Message.getField(msg, 4)) == null ? undefined : f,
+searchField: (f = jspb.Message.getField(msg, 5)) == null ? undefined : f,
+searchString: (f = jspb.Message.getField(msg, 6)) == null ? undefined : f
   };
 
   if (includeInstance) {
@@ -17768,9 +17768,9 @@ proto.claims_messages.PaymentExportListResponse.prototype.toObject = function(op
  */
 proto.claims_messages.PaymentExportListResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    paymentExportsList: jspb.Message.toObjectList(msg.getPaymentExportsList(),
+paymentExportsList: jspb.Message.toObjectList(msg.getPaymentExportsList(),
     proto.claims_messages.PaymentExport.toObject, includeInstance),
-    paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
+paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
   };
 
   if (includeInstance) {

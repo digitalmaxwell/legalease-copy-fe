@@ -8,7 +8,10 @@ import {
 	CaseSearchRequest,
 	CaseSearchResponse,
 	GetCaseRequest,
-	GetCaseResponse
+	GetCaseResponse,
+	GetCasesForAttorneyRequest,
+	GetCasesForAttorneyResponse,
+	Case
 } from "./protos/messages/cases.message_pb";
 
 export const searchMatchedCases = async (term: string, attyId?: number): Promise<CaseSearchResponse> => {
@@ -23,7 +26,6 @@ export const searchMatchedCases = async (term: string, attyId?: number): Promise
 		.searchMatchedCases(request, {})
 		.then((response: CaseSearchResponse) => response)
 		.catch((err) => {
-			console.error(err);
 			throw err;
 		});
 };
@@ -39,7 +41,41 @@ export const getCase = async (caseId: number): Promise<GetCaseResponse> => {
 		.getCase(request, {})
 		.then((response: GetCaseResponse) => response)
 		.catch((err) => {
-			console.error(err);
 			throw err;
 		});
+};
+
+/**
+ * Fetches cases for a specific attorney by ID
+ * @param attorneyId The ID of the attorney to fetch cases for
+ * @param params Optional pagination, sorting, and filtering parameters
+ * @returns Array of Case objects
+ */
+export const getAttorneyCases = async (
+	attorneyId: number,
+	params?: {
+		page?: number;
+		limit?: number;
+		sortField?: string;
+		sortDirection?: string;
+		filters?: Record<string, string>;
+	}
+): Promise<Array<Case>> => {
+	const token: string = getApiToken();
+
+	const request: GetCasesForAttorneyRequest = new GetCasesForAttorneyRequest();
+	request.setAttorneyId(attorneyId);
+
+	// Note: The backend API needs to be updated to support pagination, sorting, and filtering
+	// Once that's done, we'll update this function to pass those parameters
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	try {
+		const response: GetCasesForAttorneyResponse = await client.getAttorneyCases(request, {});
+		const cases = response.getCasesList();
+
+		return cases;
+	} catch (err: unknown) {
+		throw err;
+	}
 };

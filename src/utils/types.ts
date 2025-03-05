@@ -1,13 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ReactNode } from "react";
-import {
-	BillingType,
-	ClaimServiceProvidedFor,
-	ClaimStatus,
-	UsesPerYearDefinition,
-	DocumentCategory,
-	ChecklistStatus
-} from "./consts";
+import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition, DocumentCategory } from "./consts";
 import { ChecklistType, ClaimPerson } from "./api/protos/messages/claims.message_pb";
 
 export type KVP = {

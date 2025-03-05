@@ -47,6 +47,9 @@ export class Case extends jspb.Message {
   getIntakedate(): number;
   setIntakedate(value: number): Case;
 
+  getReferralaccepteddate(): number;
+  setReferralaccepteddate(value: number): Case;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Case.AsObject;
   static toObject(includeInstance: boolean, msg: Case): Case.AsObject;
@@ -71,6 +74,7 @@ export namespace Case {
     clientgroupid: string,
     clientemailaddress: string,
     intakedate: number,
+    referralaccepteddate: number,
   }
 
   export enum LampcaseidCase { 
@@ -163,6 +167,44 @@ export class GetCaseResponse extends jspb.Message {
 export namespace GetCaseResponse {
   export type AsObject = {
     pb_case?: Case.AsObject,
+  }
+}
+
+export class GetCasesForAttorneyRequest extends jspb.Message {
+  getAttorneyId(): number;
+  setAttorneyId(value: number): GetCasesForAttorneyRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCasesForAttorneyRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCasesForAttorneyRequest): GetCasesForAttorneyRequest.AsObject;
+  static serializeBinaryToWriter(message: GetCasesForAttorneyRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCasesForAttorneyRequest;
+  static deserializeBinaryFromReader(message: GetCasesForAttorneyRequest, reader: jspb.BinaryReader): GetCasesForAttorneyRequest;
+}
+
+export namespace GetCasesForAttorneyRequest {
+  export type AsObject = {
+    attorneyId: number,
+  }
+}
+
+export class GetCasesForAttorneyResponse extends jspb.Message {
+  getCasesList(): Array<Case>;
+  setCasesList(value: Array<Case>): GetCasesForAttorneyResponse;
+  clearCasesList(): GetCasesForAttorneyResponse;
+  addCases(value?: Case, index?: number): Case;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCasesForAttorneyResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCasesForAttorneyResponse): GetCasesForAttorneyResponse.AsObject;
+  static serializeBinaryToWriter(message: GetCasesForAttorneyResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCasesForAttorneyResponse;
+  static deserializeBinaryFromReader(message: GetCasesForAttorneyResponse, reader: jspb.BinaryReader): GetCasesForAttorneyResponse;
+}
+
+export namespace GetCasesForAttorneyResponse {
+  export type AsObject = {
+    casesList: Array<Case.AsObject>,
   }
 }
 

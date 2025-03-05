@@ -106,7 +106,6 @@ deploy-staging:
     - scp docker-compose.yml monouser@claims.lglpln.com:~/claims-fe/docker-compose.yml
     - scp .env monouser@claims.lglpln.com:~/claims-fe/.env
     - ssh monouser@claims.lglpln.com "cd claims-fe && docker login $CI_REGISTRY -u $REGISTRY_USER -p $PAT && docker compose pull && docker compose up -d"
-
 # deploy-prod:
 #   stage: deploy-prod
 #   only:

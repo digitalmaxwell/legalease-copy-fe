@@ -54,7 +54,7 @@ const columns: Array<DataTableColumn> = [
 		)
 	},
 	{
-		header: "Case ID",
+		header: "PASS Case ID",
 		id: "caseId",
 		filterable: true,
 		minWidth: "5ch",
@@ -228,7 +228,7 @@ const AttorneyClaimsPage: FunctionComponent<AttorneyClaimsPageProps> = (
 		<>
 			{isLoading && <LoadingSpinner />}
 			<LayoutWrapper>
-				<Box data-testid="claims-wrapper" m={10}>
+				<Box m="10">
 					<AttorneyClaims
 						claimsData={claimsData}
 						columns={columns}
