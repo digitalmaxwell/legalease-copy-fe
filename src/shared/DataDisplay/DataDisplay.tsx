@@ -1,5 +1,6 @@
-import { Box, Text, Link, BoxProps } from "@chakra-ui/react";
+import { Box, Text, BoxProps } from "@chakra-ui/react";
 import ClaimHyperlink from "../DetailElement/Elements/ClaimHyperlink";
+import { FunctionComponent, ReactElement } from "react";
 
 interface DataItem {
 	title: string;
@@ -9,18 +10,20 @@ interface DataItem {
 }
 
 interface DataCardDisplayProps {
-	isStatement: boolean;
 	data: DataItem[];
+	leftSideRows?: number;
+	rightSideRows?: number;
 	style?: BoxProps;
 }
 
-const DataCardDisplay = ({ isStatement = false, data, style = {} }: DataCardDisplayProps) => {
+const DataCardDisplay: FunctionComponent<DataCardDisplayProps> = (props: DataCardDisplayProps): ReactElement => {
+	const { data, leftSideRows = 4, rightSideRows = 2, style = {} } = props;
 	return (
 		<Box bg="offWhite" borderRadius="5px" px={4} py={2} {...style}>
 			<Box display="grid" gridTemplateColumns="1fr 1fr" gap="16px">
-				{/* Left Column (Attorney, Member, PASS Case and LMAP Case]) */}
+				{/* Left Column */}
 				<Box>
-					{data.slice(0, 4).map((item: DataItem, index: number) => (
+					{data.slice(0, leftSideRows).map((item: DataItem, index: number) => (
 						<Box key={index} mb="4px" display="flex">
 							<Text color="gray.800" fontSize="16px" fontWeight="600" lineHeight="1.5">
 								{item.title}:
@@ -36,9 +39,9 @@ const DataCardDisplay = ({ isStatement = false, data, style = {} }: DataCardDisp
 					))}
 				</Box>
 
-				{/* Right Column (Dates) */}
+				{/* Right Column */}
 				<Box>
-					{data.slice(4, 6).map((item: DataItem, index: number) => (
+					{data.slice(leftSideRows, leftSideRows + rightSideRows).map((item: DataItem, index: number) => (
 						<Box key={index} mb="4px" display="flex">
 							<Text color="gray.800" fontSize="16px" fontWeight="600" lineHeight="1.5" minWidth="120px">
 								{item.title}:

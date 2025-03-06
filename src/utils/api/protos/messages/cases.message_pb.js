@@ -13,13 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global =
-    (typeof globalThis !== 'undefined' && globalThis) ||
-    (typeof window !== 'undefined' && window) ||
-    (typeof global !== 'undefined' && global) ||
-    (typeof self !== 'undefined' && self) ||
-    (function () { return this; }).call(null) ||
-    Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 goog.exportSymbol('proto.cases_messages.Case', null, global);
 goog.exportSymbol('proto.cases_messages.CaseSearchRequest', null, global);
@@ -207,20 +201,21 @@ proto.cases_messages.Case.prototype.toObject = function(opt_includeInstance) {
  */
 proto.cases_messages.Case.toObject = function(includeInstance, msg) {
   var f, obj = {
-caseid: jspb.Message.getFieldWithDefault(msg, 1, 0),
-lampcaseid: (f = jspb.Message.getField(msg, 2)) == null ? undefined : f,
-memberid: jspb.Message.getFieldWithDefault(msg, 3, 0),
-attyid: jspb.Message.getFieldWithDefault(msg, 4, 0),
-providername: jspb.Message.getFieldWithDefault(msg, 5, ""),
-provideremail: jspb.Message.getFieldWithDefault(msg, 6, ""),
-providercity: jspb.Message.getFieldWithDefault(msg, 7, ""),
-providerstate: jspb.Message.getFieldWithDefault(msg, 8, ""),
-providerzip: jspb.Message.getFieldWithDefault(msg, 9, ""),
-clientnamefirst: jspb.Message.getFieldWithDefault(msg, 10, ""),
-clientnamelast: jspb.Message.getFieldWithDefault(msg, 11, ""),
-clientgroupid: jspb.Message.getFieldWithDefault(msg, 12, ""),
-clientemailaddress: jspb.Message.getFieldWithDefault(msg, 13, ""),
-intakedate: jspb.Message.getFieldWithDefault(msg, 14, 0)
+    caseid: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    lampcaseid: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    memberid: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    attyid: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    providername: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    provideremail: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    providercity: jspb.Message.getFieldWithDefault(msg, 7, ""),
+    providerstate: jspb.Message.getFieldWithDefault(msg, 8, ""),
+    providerzip: jspb.Message.getFieldWithDefault(msg, 9, ""),
+    clientnamefirst: jspb.Message.getFieldWithDefault(msg, 10, ""),
+    clientnamelast: jspb.Message.getFieldWithDefault(msg, 11, ""),
+    clientgroupid: jspb.Message.getFieldWithDefault(msg, 12, ""),
+    clientemailaddress: jspb.Message.getFieldWithDefault(msg, 13, ""),
+    intakedate: jspb.Message.getFieldWithDefault(msg, 14, 0),
+    referralaccepteddate: jspb.Message.getFieldWithDefault(msg, 15, 0)
   };
 
   if (includeInstance) {
@@ -1393,7 +1388,7 @@ proto.cases_messages.GetCasesForAttorneyRequest.prototype.toObject = function(op
  */
 proto.cases_messages.GetCasesForAttorneyRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-attorneyId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    attorneyId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -1530,7 +1525,7 @@ proto.cases_messages.GetCasesForAttorneyResponse.prototype.toObject = function(o
  */
 proto.cases_messages.GetCasesForAttorneyResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-casesList: jspb.Message.toObjectList(msg.getCasesList(),
+    casesList: jspb.Message.toObjectList(msg.getCasesList(),
     proto.cases_messages.Case.toObject, includeInstance)
   };
 

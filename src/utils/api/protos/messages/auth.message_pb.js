@@ -13,13 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global =
-    (typeof globalThis !== 'undefined' && globalThis) ||
-    (typeof window !== 'undefined' && window) ||
-    (typeof global !== 'undefined' && global) ||
-    (typeof self !== 'undefined' && self) ||
-    (function () { return this; }).call(null) ||
-    Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 goog.exportSymbol('proto.auth_messages.AuthRequest', null, global);
 goog.exportSymbol('proto.auth_messages.AuthResponse', null, global);
@@ -3400,8 +3394,8 @@ proto.auth_messages.User.serializeBinaryToWriter = function(message, writer) {
       f
     );
   }
-  f = message.getExternalId();
-  if (f.length > 0) {
+  f = /** @type {string} */ (jspb.Message.getField(message, 6));
+  if (f != null) {
     writer.writeString(
       6,
       f
@@ -3514,7 +3508,25 @@ proto.auth_messages.User.prototype.getExternalId = function() {
  * @return {!proto.auth_messages.User} returns this
  */
 proto.auth_messages.User.prototype.setExternalId = function(value) {
-  return jspb.Message.setProto3StringField(this, 6, value);
+  return jspb.Message.setField(this, 6, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.auth_messages.User} returns this
+ */
+proto.auth_messages.User.prototype.clearExternalId = function() {
+  return jspb.Message.setField(this, 6, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.auth_messages.User.prototype.hasExternalId = function() {
+  return jspb.Message.getField(this, 6) != null;
 };
 
 

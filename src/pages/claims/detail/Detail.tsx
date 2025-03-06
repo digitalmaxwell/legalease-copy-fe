@@ -24,14 +24,14 @@ import { HiChevronLeft } from "react-icons/hi";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 
 // Components
-import DataCardDisplay from "../../../shared/DataDisplay";
+import DataCardDisplay from "../../../shared/DataDisplay/DataDisplay";
 import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
 import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 import CustomModal from "../../../shared/Modals/CustomModal";
 import Notes from "../../../shared/Notes";
-import SectionHeader from "../../../shared/SectionHeader";
+import SectionHeader from "../../../shared/SectionHeader/SectionHeader";
 import LayoutWrapper from "../../../shared/layout";
 import { Page } from "../../../shared/layout/index.styles";
 import ActivityPane from "./ActivityPane";
@@ -134,6 +134,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 			const parsedId = parseInt(id);
 			handleFetchClaim(parsedId).finally(() => setInitialLoading(false));
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [id]);
 
 	const categorizedDocs = categorizeDocuments(claim?.documents ?? []);
@@ -341,7 +342,6 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												<SectionHeader title="Claim Information" width="100%" />
 												<Skeleton isLoaded={!!claim} endColor="gray.200">
 													<DataCardDisplay
-														isStatement={false}
 														data={[
 															{
 																title: "PASS Case",

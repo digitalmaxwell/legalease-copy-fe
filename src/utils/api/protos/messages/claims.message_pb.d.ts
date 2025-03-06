@@ -306,6 +306,16 @@ export class Claim extends jspb.Message {
   hasSubmittedAt(): boolean;
   clearSubmittedAt(): Claim;
 
+  getSubmittedByUserId(): number;
+  setSubmittedByUserId(value: number): Claim;
+  hasSubmittedByUserId(): boolean;
+  clearSubmittedByUserId(): Claim;
+
+  getCreatedByUserId(): number;
+  setCreatedByUserId(value: number): Claim;
+  hasCreatedByUserId(): boolean;
+  clearCreatedByUserId(): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -337,6 +347,8 @@ export namespace Claim {
     checklistItemsList: Array<Checklist.AsObject>,
     checklistComplete: boolean,
     submittedAt?: number,
+    submittedByUserId?: number,
+    createdByUserId?: number,
   }
 
   export enum IdCase { 
@@ -392,6 +404,16 @@ export namespace Claim {
   export enum SubmittedAtCase { 
     _SUBMITTED_AT_NOT_SET = 0,
     SUBMITTED_AT = 21,
+  }
+
+  export enum SubmittedByUserIdCase { 
+    _SUBMITTED_BY_USER_ID_NOT_SET = 0,
+    SUBMITTED_BY_USER_ID = 22,
+  }
+
+  export enum CreatedByUserIdCase { 
+    _CREATED_BY_USER_ID_NOT_SET = 0,
+    CREATED_BY_USER_ID = 23,
   }
 }
 
@@ -1769,6 +1791,11 @@ export class CreateActivityRequest extends jspb.Message {
   getActivityLog(): string;
   setActivityLog(value: string): CreateActivityRequest;
 
+  getCreatedAt(): number;
+  setCreatedAt(value: number): CreateActivityRequest;
+  hasCreatedAt(): boolean;
+  clearCreatedAt(): CreateActivityRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): CreateActivityRequest.AsObject;
   static toObject(includeInstance: boolean, msg: CreateActivityRequest): CreateActivityRequest.AsObject;
@@ -1786,6 +1813,7 @@ export namespace CreateActivityRequest {
     activityType: ActivityTypeName,
     activityMessage: string,
     activityLog: string,
+    createdAt?: number,
   }
 
   export enum UserIdCase { 
@@ -1801,6 +1829,11 @@ export namespace CreateActivityRequest {
   export enum UserRoleCase { 
     _USER_ROLE_NOT_SET = 0,
     USER_ROLE = 4,
+  }
+
+  export enum CreatedAtCase { 
+    _CREATED_AT_NOT_SET = 0,
+    CREATED_AT = 8,
   }
 }
 

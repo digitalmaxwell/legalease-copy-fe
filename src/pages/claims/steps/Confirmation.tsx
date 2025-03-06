@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, VStack } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement, useEffect } from "react";
-import { Location, generatePath, useLocation, useNavigate } from "react-router-dom";
+import { generatePath, useLocation, Location, useNavigate } from "react-router-dom";
 
 // Components
 import { RouterPathMapping } from "../../../Router";
 import SectionHeader from "../../../shared/DataCardHeader";
-import DataCardDisplay from "../../../shared/DataDisplay";
+import DataCardDisplay from "../../../shared/DataDisplay/DataDisplay";
 import DataCardDisplayDocs from "../../../shared/DataDisplayDocs";
 import DataCardDisplayStatement from "../../../shared/DataDisplayStatement";
 import StickyFooter from "../../../shared/StickyFooter/StickyFooter";
@@ -67,6 +67,7 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 		if (!claimCase && claim && claim.caseId) {
 			handleFetchCase(claim.caseId);
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [claimCase, claim]);
 
 	return (
@@ -75,7 +76,6 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 				<Box width="100%">
 					<SectionHeader title="Claim Information" onEdit={() => handleEditStep(0)} />
 					<DataCardDisplay
-						isStatement={false}
 						data={[
 							{
 								title: "PASS Case",

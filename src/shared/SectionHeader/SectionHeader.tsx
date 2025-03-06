@@ -1,5 +1,5 @@
 import { Box } from "@chakra-ui/react";
-import React, { FunctionComponent } from "react";
+import React, { FunctionComponent, ReactElement } from "react";
 
 interface SectionHeaderProps {
 	title: string;
@@ -7,7 +7,8 @@ interface SectionHeaderProps {
 	width?: string | number;
 }
 
-const SectionHeader: FunctionComponent<SectionHeaderProps> = ({ title, marginBottom = "10px", width = "800px" }) => {
+const SectionHeader: FunctionComponent<SectionHeaderProps> = (props: SectionHeaderProps): ReactElement => {
+	const { title, marginBottom = "10px", width = "800px" } = props;
 	return (
 		<Box
 			width={width}

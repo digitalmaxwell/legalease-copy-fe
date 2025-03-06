@@ -13,13 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global =
-    (typeof globalThis !== 'undefined' && globalThis) ||
-    (typeof window !== 'undefined' && window) ||
-    (typeof global !== 'undefined' && global) ||
-    (typeof self !== 'undefined' && self) ||
-    (function () { return this; }).call(null) ||
-    Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var messages_file_message_pb = require('../messages/file.message_pb.js');
 goog.object.extend(proto, messages_file_message_pb);
@@ -3711,7 +3705,9 @@ proto.claims_messages.Claim.toObject = function(includeInstance, msg) {
     checklistItemsList: jspb.Message.toObjectList(msg.getChecklistItemsList(),
     proto.claims_messages.Checklist.toObject, includeInstance),
     checklistComplete: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
-    submittedAt: jspb.Message.getFieldWithDefault(msg, 21, 0)
+    submittedAt: jspb.Message.getFieldWithDefault(msg, 21, 0),
+    submittedByUserId: jspb.Message.getFieldWithDefault(msg, 22, 0),
+    createdByUserId: jspb.Message.getFieldWithDefault(msg, 23, 0)
   };
 
   if (includeInstance) {
@@ -3841,6 +3837,14 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
     case 21:
       var value = /** @type {number} */ (reader.readInt64());
       msg.setSubmittedAt(value);
+      break;
+    case 22:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setSubmittedByUserId(value);
+      break;
+    case 23:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setCreatedByUserId(value);
       break;
     default:
       reader.skipField();
@@ -4025,6 +4029,20 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
   if (f != null) {
     writer.writeInt64(
       21,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 22));
+  if (f != null) {
+    writer.writeInt32(
+      22,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 23));
+  if (f != null) {
+    writer.writeInt32(
+      23,
       f
     );
   }
@@ -4725,6 +4743,78 @@ proto.claims_messages.Claim.prototype.clearSubmittedAt = function() {
  */
 proto.claims_messages.Claim.prototype.hasSubmittedAt = function() {
   return jspb.Message.getField(this, 21) != null;
+};
+
+
+/**
+ * optional int32 submitted_by_user_id = 22;
+ * @return {number}
+ */
+proto.claims_messages.Claim.prototype.getSubmittedByUserId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 22, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.setSubmittedByUserId = function(value) {
+  return jspb.Message.setField(this, 22, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.clearSubmittedByUserId = function() {
+  return jspb.Message.setField(this, 22, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Claim.prototype.hasSubmittedByUserId = function() {
+  return jspb.Message.getField(this, 22) != null;
+};
+
+
+/**
+ * optional int32 created_by_user_id = 23;
+ * @return {number}
+ */
+proto.claims_messages.Claim.prototype.getCreatedByUserId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 23, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.setCreatedByUserId = function(value) {
+  return jspb.Message.setField(this, 23, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.clearCreatedByUserId = function() {
+  return jspb.Message.setField(this, 23, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Claim.prototype.hasCreatedByUserId = function() {
+  return jspb.Message.getField(this, 23) != null;
 };
 
 
@@ -14461,7 +14551,8 @@ proto.claims_messages.CreateActivityRequest.toObject = function(includeInstance,
     userRole: jspb.Message.getFieldWithDefault(msg, 4, ""),
     activityType: jspb.Message.getFieldWithDefault(msg, 5, 0),
     activityMessage: jspb.Message.getFieldWithDefault(msg, 6, ""),
-    activityLog: jspb.Message.getFieldWithDefault(msg, 7, "")
+    activityLog: jspb.Message.getFieldWithDefault(msg, 7, ""),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 8, 0)
   };
 
   if (includeInstance) {
@@ -14525,6 +14616,10 @@ proto.claims_messages.CreateActivityRequest.deserializeBinaryFromReader = functi
     case 7:
       var value = /** @type {string} */ (reader.readString());
       msg.setActivityLog(value);
+      break;
+    case 8:
+      var value = /** @type {number} */ (reader.readInt64());
+      msg.setCreatedAt(value);
       break;
     default:
       reader.skipField();
@@ -14601,6 +14696,13 @@ proto.claims_messages.CreateActivityRequest.serializeBinaryToWriter = function(m
   if (f.length > 0) {
     writer.writeString(
       7,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 8));
+  if (f != null) {
+    writer.writeInt64(
+      8,
       f
     );
   }
@@ -14784,6 +14886,42 @@ proto.claims_messages.CreateActivityRequest.prototype.getActivityLog = function(
  */
 proto.claims_messages.CreateActivityRequest.prototype.setActivityLog = function(value) {
   return jspb.Message.setProto3StringField(this, 7, value);
+};
+
+
+/**
+ * optional int64 created_at = 8;
+ * @return {number}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.getCreatedAt = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 8, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.setCreatedAt = function(value) {
+  return jspb.Message.setField(this, 8, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.CreateActivityRequest} returns this
+ */
+proto.claims_messages.CreateActivityRequest.prototype.clearCreatedAt = function() {
+  return jspb.Message.setField(this, 8, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.CreateActivityRequest.prototype.hasCreatedAt = function() {
+  return jspb.Message.getField(this, 8) != null;
 };
 
 
@@ -16738,7 +16876,7 @@ proto.claims_messages.ExportPaymentsToCsvResponse.prototype.toObject = function(
  */
 proto.claims_messages.ExportPaymentsToCsvResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
     fileName: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
@@ -17159,11 +17297,11 @@ proto.claims_messages.PaymentExport.prototype.toObject = function(opt_includeIns
  */
 proto.claims_messages.PaymentExport.toObject = function(includeInstance, msg) {
   var f, obj = {
-fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
-fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
-createdByUserId: jspb.Message.getFieldWithDefault(msg, 3, 0),
-createdByUserName: jspb.Message.getFieldWithDefault(msg, 4, ""),
-createdAt: jspb.Message.getFieldWithDefault(msg, 5, 0)
+    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    createdByUserId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    createdByUserName: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {
@@ -17409,12 +17547,12 @@ proto.claims_messages.PaymentExportListRequest.prototype.toObject = function(opt
  */
 proto.claims_messages.PaymentExportListRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-page: jspb.Message.getFieldWithDefault(msg, 1, 0),
-limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
-sortField: (f = jspb.Message.getField(msg, 3)) == null ? undefined : f,
-sortDir: (f = jspb.Message.getField(msg, 4)) == null ? undefined : f,
-searchField: (f = jspb.Message.getField(msg, 5)) == null ? undefined : f,
-searchString: (f = jspb.Message.getField(msg, 6)) == null ? undefined : f
+    page: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    sortField: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    sortDir: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    searchField: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    searchString: jspb.Message.getFieldWithDefault(msg, 6, "")
   };
 
   if (includeInstance) {
@@ -17768,9 +17906,9 @@ proto.claims_messages.PaymentExportListResponse.prototype.toObject = function(op
  */
 proto.claims_messages.PaymentExportListResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-paymentExportsList: jspb.Message.toObjectList(msg.getPaymentExportsList(),
+    paymentExportsList: jspb.Message.toObjectList(msg.getPaymentExportsList(),
     proto.claims_messages.PaymentExport.toObject, includeInstance),
-paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
+    paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
   };
 
   if (includeInstance) {

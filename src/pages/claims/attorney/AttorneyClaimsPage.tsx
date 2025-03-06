@@ -63,7 +63,7 @@ const columns: Array<DataTableColumn> = [
 		allData: true,
 		valueMap: (claim: KVP) => (
 			<LinkableTableCell
-				To={generatePath(RouterPathMapping.Attorney_CaseDetail, { caseId: claim["caseId"]?.toString() })}
+				To={generatePath(RouterPathMapping.Attorney_CaseDetail, { id: claim["caseId"]?.toString() })}
 				Contents={claim["caseId"]}
 			/>
 		)

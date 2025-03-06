@@ -24,6 +24,8 @@ import { ClaimProvider } from "./context-providers/claims-provider";
 import AttorneyClaimsDetail from "./pages/claims/attorney/detail/Detail";
 import RestrictedRoute from "./RestrictedRoute";
 import { UserRole } from "./utils/consts";
+import { AttorneyProvider } from "./context-providers/attorney-provider";
+import AttorneyCaseDetail from "./pages/cases/detail/Detail";
 
 export enum RouterPathMapping {
 	Root = "/",
@@ -41,9 +43,9 @@ export enum RouterPathMapping {
 	// Attorney Routes
 	AttorneyClaims = "/attorney/claims",
 	Attorney_ClaimDetail = "/attorney/claim/:id/detail",
+	Attorney_CaseDetail = "/attorney/case/:id/detail",
 	Attorney_ClaimCreate = "/attorney/case/:caseId/create-claim",
-	Attorney_ClaimIntake = "/attorney/claim/:id/intake",
-	Attorney_CaseDetail = "/attorney/case/:caseId/detail"
+	Attorney_ClaimIntake = "/attorney/claim/:id/intake"
 }
 
 function Router() {
@@ -122,6 +124,14 @@ function Router() {
 								<ClaimDetailsProvider>
 									<AttorneyClaimsDetail />
 								</ClaimDetailsProvider>
+							}
+						/>
+						<Route
+							path={RouterPathMapping.Attorney_CaseDetail}
+							element={
+								<AttorneyProvider>
+									<AttorneyCaseDetail />
+								</AttorneyProvider>
 							}
 						/>
 					</Route>

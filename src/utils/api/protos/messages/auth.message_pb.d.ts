@@ -393,6 +393,8 @@ export class User extends jspb.Message {
 
   getExternalId(): string;
   setExternalId(value: string): User;
+  hasExternalId(): boolean;
+  clearExternalId(): User;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): User.AsObject;
@@ -409,7 +411,12 @@ export namespace User {
     email: string,
     name: string,
     role: string,
-    externalId: string,
+    externalId?: string,
+  }
+
+  export enum ExternalIdCase { 
+    _EXTERNAL_ID_NOT_SET = 0,
+    EXTERNAL_ID = 6,
   }
 }
 

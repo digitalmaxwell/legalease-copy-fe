@@ -358,7 +358,7 @@ const AttorneyCasesPage: React.FC = () => {
 				return (
 					<Button
 						as={Link}
-						to={generatePath(RouterPathMapping.Attorney_CaseDetail, { caseId: caseId.toString() })}
+						to={generatePath(RouterPathMapping.Attorney_CaseDetail, { id: caseId.toString() })}
 						marginRight={4}
 						size="sm"
 						minWidth="74px"

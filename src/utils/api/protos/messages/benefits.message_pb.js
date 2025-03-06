@@ -13,13 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global =
-    (typeof globalThis !== 'undefined' && globalThis) ||
-    (typeof window !== 'undefined' && window) ||
-    (typeof global !== 'undefined' && global) ||
-    (typeof self !== 'undefined' && self) ||
-    (function () { return this; }).call(null) ||
-    Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 var google_type_decimal_pb = require('../google/type/decimal_pb.js');
 goog.object.extend(proto, google_type_decimal_pb);
@@ -190,7 +184,8 @@ proto.benefits_messages.LegalBenefit.toObject = function(includeInstance, msg) {
     elderparent: jspb.Message.getBooleanFieldWithDefault(msg, 21, false),
     usesPerYearDefinition: jspb.Message.getFieldWithDefault(msg, 22, 0),
     billingtype: jspb.Message.getFieldWithDefault(msg, 23, 0),
-    lgpolicyid: jspb.Message.getFieldWithDefault(msg, 24, 0)
+    lgpolicyid: jspb.Message.getFieldWithDefault(msg, 24, 0),
+    isestateplanning: jspb.Message.getBooleanFieldWithDefault(msg, 25, false)
   };
 
   if (includeInstance) {
@@ -326,6 +321,10 @@ proto.benefits_messages.LegalBenefit.deserializeBinaryFromReader = function(msg,
     case 24:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setLgpolicyid(value);
+      break;
+    case 25:
+      var value = /** @type {boolean} */ (reader.readBool());
+      msg.setIsestateplanning(value);
       break;
     default:
       reader.skipField();
@@ -525,6 +524,13 @@ proto.benefits_messages.LegalBenefit.serializeBinaryToWriter = function(message,
   if (f != null) {
     writer.writeInt32(
       24,
+      f
+    );
+  }
+  f = message.getIsestateplanning();
+  if (f) {
+    writer.writeBool(
+      25,
       f
     );
   }
@@ -1162,6 +1168,24 @@ proto.benefits_messages.LegalBenefit.prototype.clearLgpolicyid = function() {
  */
 proto.benefits_messages.LegalBenefit.prototype.hasLgpolicyid = function() {
   return jspb.Message.getField(this, 24) != null;
+};
+
+
+/**
+ * optional bool isEstatePlanning = 25;
+ * @return {boolean}
+ */
+proto.benefits_messages.LegalBenefit.prototype.getIsestateplanning = function() {
+  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 25, false));
+};
+
+
+/**
+ * @param {boolean} value
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.setIsestateplanning = function(value) {
+  return jspb.Message.setProto3BooleanField(this, 25, value);
 };
 
 
