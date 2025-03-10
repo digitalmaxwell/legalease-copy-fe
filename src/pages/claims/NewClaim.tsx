@@ -99,6 +99,11 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 
 	/** Navigate to a step and save as well */
 	const handleSaveStepClick = async (index: number) => {
+		// If the current step is Billing (step index 2), navigate without saving
+		if (activeStep === 2) {
+			setActiveStep(index);
+			return;
+		}
 		// Handle invalid local claim data so that the server doesn't error
 		const toSubmitClaim = cloneDeep(localClaim);
 
