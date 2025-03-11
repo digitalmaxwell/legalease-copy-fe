@@ -58,15 +58,13 @@ export class LegalBenefit extends jspb.Message {
   hasProviderInstructions(): boolean;
   clearProviderInstructions(): LegalBenefit;
 
-  getBenefitsGroupingId(): number;
-  setBenefitsGroupingId(value: number): LegalBenefit;
-  hasBenefitsGroupingId(): boolean;
-  clearBenefitsGroupingId(): LegalBenefit;
+  getIsestateplanning(): boolean;
+  setIsestateplanning(value: boolean): LegalBenefit;
 
-  getBenefitsGroupingTitle(): string;
-  setBenefitsGroupingTitle(value: string): LegalBenefit;
-  hasBenefitsGroupingTitle(): boolean;
-  clearBenefitsGroupingTitle(): LegalBenefit;
+  getGroupTitle(): string;
+  setGroupTitle(value: string): LegalBenefit;
+  hasGroupTitle(): boolean;
+  clearGroupTitle(): LegalBenefit;
 
   getPrimarymember(): boolean;
   setPrimarymember(value: boolean): LegalBenefit;
@@ -125,8 +123,8 @@ export namespace LegalBenefit {
     usesPerYear?: number,
     matterSpecialInstructions: string,
     providerInstructions?: string,
-    benefitsGroupingId?: number,
-    benefitsGroupingTitle?: string,
+    isestateplanning: boolean,
+    groupTitle?: string,
     primarymember: boolean,
     spouse: boolean,
     domesticpartner: boolean,
@@ -153,14 +151,9 @@ export namespace LegalBenefit {
     PROVIDER_INSTRUCTIONS = 14,
   }
 
-  export enum BenefitsGroupingIdCase { 
-    _BENEFITS_GROUPING_ID_NOT_SET = 0,
-    BENEFITS_GROUPING_ID = 15,
-  }
-
-  export enum BenefitsGroupingTitleCase { 
-    _BENEFITS_GROUPING_TITLE_NOT_SET = 0,
-    BENEFITS_GROUPING_TITLE = 16,
+  export enum GroupTitleCase { 
+    _GROUP_TITLE_NOT_SET = 0,
+    GROUP_TITLE = 26,
   }
 
   export enum UsesPerYearDefinitionCase { 

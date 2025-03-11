@@ -252,11 +252,11 @@ proto.comms_api.HtmlEmailRequest.prototype.toObject = function(opt_includeInstan
  */
 proto.comms_api.HtmlEmailRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    from: (f = msg.getFrom()) && proto.comms_api.EmailAddress.toObject(includeInstance, f),
-    toList: jspb.Message.toObjectList(msg.getToList(),
+from: (f = msg.getFrom()) && proto.comms_api.EmailAddress.toObject(includeInstance, f),
+toList: jspb.Message.toObjectList(msg.getToList(),
     proto.comms_api.EmailAddress.toObject, includeInstance),
-    subject: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    htmlBody: jspb.Message.getFieldWithDefault(msg, 4, "")
+subject: jspb.Message.getFieldWithDefault(msg, 3, ""),
+htmlBody: jspb.Message.getFieldWithDefault(msg, 4, "")
   };
 
   if (includeInstance) {
@@ -624,12 +624,12 @@ proto.comms_api.TemplateEmailRequest.prototype.toObject = function(opt_includeIn
  */
 proto.comms_api.TemplateEmailRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    from: (f = msg.getFrom()) && proto.comms_api.EmailAddress.toObject(includeInstance, f),
-    toList: jspb.Message.toObjectList(msg.getToList(),
+from: (f = msg.getFrom()) && proto.comms_api.EmailAddress.toObject(includeInstance, f),
+toList: jspb.Message.toObjectList(msg.getToList(),
     proto.comms_api.EmailAddress.toObject, includeInstance),
-    subject: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    template: jspb.Message.getFieldWithDefault(msg, 4, ""),
-    templateVarsList: jspb.Message.toObjectList(msg.getTemplateVarsList(),
+subject: jspb.Message.getFieldWithDefault(msg, 3, ""),
+template: jspb.Message.getFieldWithDefault(msg, 4, ""),
+templateVarsList: jspb.Message.toObjectList(msg.getTemplateVarsList(),
     proto.comms_api.TemplateVars.toObject, includeInstance)
   };
 
@@ -1042,9 +1042,9 @@ proto.comms_api.EmailAttachment.prototype.toObject = function(opt_includeInstanc
  */
 proto.comms_api.EmailAttachment.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileName: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    mimeType: jspb.Message.getFieldWithDefault(msg, 2, ""),
-    content: msg.getContent_asB64()
+fileName: jspb.Message.getFieldWithDefault(msg, 1, ""),
+mimeType: jspb.Message.getFieldWithDefault(msg, 2, ""),
+content: msg.getContent_asB64()
   };
 
   if (includeInstance) {
@@ -1263,14 +1263,14 @@ proto.comms_api.TemplateEmailAttachmentRequest.prototype.toObject = function(opt
  */
 proto.comms_api.TemplateEmailAttachmentRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    from: (f = msg.getFrom()) && proto.comms_api.EmailAddress.toObject(includeInstance, f),
-    toList: jspb.Message.toObjectList(msg.getToList(),
+from: (f = msg.getFrom()) && proto.comms_api.EmailAddress.toObject(includeInstance, f),
+toList: jspb.Message.toObjectList(msg.getToList(),
     proto.comms_api.EmailAddress.toObject, includeInstance),
-    subject: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    template: jspb.Message.getFieldWithDefault(msg, 4, ""),
-    templateVarsList: jspb.Message.toObjectList(msg.getTemplateVarsList(),
+subject: jspb.Message.getFieldWithDefault(msg, 3, ""),
+template: jspb.Message.getFieldWithDefault(msg, 4, ""),
+templateVarsList: jspb.Message.toObjectList(msg.getTemplateVarsList(),
     proto.comms_api.TemplateVars.toObject, includeInstance),
-    attachmentsList: jspb.Message.toObjectList(msg.getAttachmentsList(),
+attachmentsList: jspb.Message.toObjectList(msg.getAttachmentsList(),
     proto.comms_api.EmailAttachment.toObject, includeInstance)
   };
 
@@ -1734,8 +1734,8 @@ proto.comms_api.EmailAddress.prototype.toObject = function(opt_includeInstance) 
  */
 proto.comms_api.EmailAddress.toObject = function(includeInstance, msg) {
   var f, obj = {
-    name: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    address: jspb.Message.getFieldWithDefault(msg, 2, "")
+name: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
+address: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -1912,8 +1912,8 @@ proto.comms_api.TemplateVars.prototype.toObject = function(opt_includeInstance) 
  */
 proto.comms_api.TemplateVars.toObject = function(includeInstance, msg) {
   var f, obj = {
-    key: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    value: jspb.Message.getFieldWithDefault(msg, 2, "")
+key: jspb.Message.getFieldWithDefault(msg, 1, ""),
+value: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {

@@ -346,8 +346,6 @@ export const convertBffLegalBenefitToLocalLegalBenefit = (bffBenefit: BffLegalBe
 		usesPerYearDefinition: usesPerYearDef,
 		matterSpecialInstructions: bffBenefit.getMatterSpecialInstructions(),
 		providerInstructions: bffBenefit.getProviderInstructions(),
-		benefitGroupingId: bffBenefit.getBenefitsGroupingId(),
-		benefitGroupingTitle: bffBenefit.getBenefitsGroupingTitle(),
 		coversPrimaryMember: bffBenefit.getPrimarymember(),
 		coversSpouse: bffBenefit.getSpouse(),
 		coversDomesticPartner: bffBenefit.getDomesticpartner(),

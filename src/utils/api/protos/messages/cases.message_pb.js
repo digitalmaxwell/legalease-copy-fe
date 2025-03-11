@@ -769,8 +769,8 @@ proto.cases_messages.CaseSearchRequest.prototype.toObject = function(opt_include
  */
 proto.cases_messages.CaseSearchRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    term: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    attyid: jspb.Message.getFieldWithDefault(msg, 2, 0)
+term: jspb.Message.getFieldWithDefault(msg, 1, ""),
+attyid: (f = jspb.Message.getField(msg, 2)) == null ? undefined : f
   };
 
   if (includeInstance) {
@@ -954,7 +954,7 @@ proto.cases_messages.CaseSearchResponse.prototype.toObject = function(opt_includ
  */
 proto.cases_messages.CaseSearchResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    casesList: jspb.Message.toObjectList(msg.getCasesList(),
+casesList: jspb.Message.toObjectList(msg.getCasesList(),
     proto.cases_messages.Case.toObject, includeInstance)
   };
 
@@ -1107,7 +1107,7 @@ proto.cases_messages.GetCaseRequest.prototype.toObject = function(opt_includeIns
  */
 proto.cases_messages.GetCaseRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    caseId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+caseId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -1237,7 +1237,7 @@ proto.cases_messages.GetCaseResponse.prototype.toObject = function(opt_includeIn
  */
 proto.cases_messages.GetCaseResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    pb_case: (f = msg.getCase()) && proto.cases_messages.Case.toObject(includeInstance, f)
+pb_case: (f = msg.getCase()) && proto.cases_messages.Case.toObject(includeInstance, f)
   };
 
   if (includeInstance) {

@@ -175,8 +175,8 @@ proto.benefits_messages.LegalBenefit.toObject = function(includeInstance, msg) {
     usesPerYear: jspb.Message.getFieldWithDefault(msg, 12, 0),
     matterSpecialInstructions: jspb.Message.getFieldWithDefault(msg, 13, ""),
     providerInstructions: jspb.Message.getFieldWithDefault(msg, 14, ""),
-    benefitsGroupingId: jspb.Message.getFieldWithDefault(msg, 15, 0),
-    benefitsGroupingTitle: jspb.Message.getFieldWithDefault(msg, 16, ""),
+    isestateplanning: jspb.Message.getBooleanFieldWithDefault(msg, 25, false),
+    groupTitle: jspb.Message.getFieldWithDefault(msg, 26, ""),
     primarymember: jspb.Message.getBooleanFieldWithDefault(msg, 17, false),
     spouse: jspb.Message.getBooleanFieldWithDefault(msg, 18, false),
     domesticpartner: jspb.Message.getBooleanFieldWithDefault(msg, 19, false),
@@ -282,13 +282,13 @@ proto.benefits_messages.LegalBenefit.deserializeBinaryFromReader = function(msg,
       var value = /** @type {string} */ (reader.readString());
       msg.setProviderInstructions(value);
       break;
-    case 15:
-      var value = /** @type {number} */ (reader.readInt32());
-      msg.setBenefitsGroupingId(value);
+    case 25:
+      var value = /** @type {boolean} */ (reader.readBool());
+      msg.setIsestateplanning(value);
       break;
-    case 16:
+    case 26:
       var value = /** @type {string} */ (reader.readString());
-      msg.setBenefitsGroupingTitle(value);
+      msg.setGroupTitle(value);
       break;
     case 17:
       var value = /** @type {boolean} */ (reader.readBool());
@@ -457,17 +457,17 @@ proto.benefits_messages.LegalBenefit.serializeBinaryToWriter = function(message,
       f
     );
   }
-  f = /** @type {number} */ (jspb.Message.getField(message, 15));
-  if (f != null) {
-    writer.writeInt32(
-      15,
+  f = message.getIsestateplanning();
+  if (f) {
+    writer.writeBool(
+      25,
       f
     );
   }
-  f = /** @type {string} */ (jspb.Message.getField(message, 16));
+  f = /** @type {string} */ (jspb.Message.getField(message, 26));
   if (f != null) {
     writer.writeString(
-      16,
+      26,
       f
     );
   }
@@ -902,47 +902,29 @@ proto.benefits_messages.LegalBenefit.prototype.hasProviderInstructions = functio
 
 
 /**
- * optional int32 benefits_grouping_id = 15;
- * @return {number}
- */
-proto.benefits_messages.LegalBenefit.prototype.getBenefitsGroupingId = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 15, 0));
-};
-
-
-/**
- * @param {number} value
- * @return {!proto.benefits_messages.LegalBenefit} returns this
- */
-proto.benefits_messages.LegalBenefit.prototype.setBenefitsGroupingId = function(value) {
-  return jspb.Message.setField(this, 15, value);
-};
-
-
-/**
- * Clears the field making it undefined.
- * @return {!proto.benefits_messages.LegalBenefit} returns this
- */
-proto.benefits_messages.LegalBenefit.prototype.clearBenefitsGroupingId = function() {
-  return jspb.Message.setField(this, 15, undefined);
-};
-
-
-/**
- * Returns whether this field is set.
+ * optional bool isEstatePlanning = 25;
  * @return {boolean}
  */
-proto.benefits_messages.LegalBenefit.prototype.hasBenefitsGroupingId = function() {
-  return jspb.Message.getField(this, 15) != null;
+proto.benefits_messages.LegalBenefit.prototype.getIsestateplanning = function() {
+  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 25, false));
 };
 
 
 /**
- * optional string benefits_grouping_title = 16;
+ * @param {boolean} value
+ * @return {!proto.benefits_messages.LegalBenefit} returns this
+ */
+proto.benefits_messages.LegalBenefit.prototype.setIsestateplanning = function(value) {
+  return jspb.Message.setProto3BooleanField(this, 25, value);
+};
+
+
+/**
+ * optional string group_title = 26;
  * @return {string}
  */
-proto.benefits_messages.LegalBenefit.prototype.getBenefitsGroupingTitle = function() {
-  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 16, ""));
+proto.benefits_messages.LegalBenefit.prototype.getGroupTitle = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 26, ""));
 };
 
 
@@ -950,8 +932,8 @@ proto.benefits_messages.LegalBenefit.prototype.getBenefitsGroupingTitle = functi
  * @param {string} value
  * @return {!proto.benefits_messages.LegalBenefit} returns this
  */
-proto.benefits_messages.LegalBenefit.prototype.setBenefitsGroupingTitle = function(value) {
-  return jspb.Message.setField(this, 16, value);
+proto.benefits_messages.LegalBenefit.prototype.setGroupTitle = function(value) {
+  return jspb.Message.setField(this, 26, value);
 };
 
 
@@ -959,8 +941,8 @@ proto.benefits_messages.LegalBenefit.prototype.setBenefitsGroupingTitle = functi
  * Clears the field making it undefined.
  * @return {!proto.benefits_messages.LegalBenefit} returns this
  */
-proto.benefits_messages.LegalBenefit.prototype.clearBenefitsGroupingTitle = function() {
-  return jspb.Message.setField(this, 16, undefined);
+proto.benefits_messages.LegalBenefit.prototype.clearGroupTitle = function() {
+  return jspb.Message.setField(this, 26, undefined);
 };
 
 
@@ -968,8 +950,8 @@ proto.benefits_messages.LegalBenefit.prototype.clearBenefitsGroupingTitle = func
  * Returns whether this field is set.
  * @return {boolean}
  */
-proto.benefits_messages.LegalBenefit.prototype.hasBenefitsGroupingTitle = function() {
-  return jspb.Message.getField(this, 16) != null;
+proto.benefits_messages.LegalBenefit.prototype.hasGroupTitle = function() {
+  return jspb.Message.getField(this, 26) != null;
 };
 
 
@@ -1221,7 +1203,7 @@ proto.benefits_messages.GetLegalBenefitByIdRequest.prototype.toObject = function
  */
 proto.benefits_messages.GetLegalBenefitByIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -1351,7 +1333,7 @@ proto.benefits_messages.GetLegalBenefitByIdResponse.prototype.toObject = functio
  */
 proto.benefits_messages.GetLegalBenefitByIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    benefit: (f = msg.getBenefit()) && proto.benefits_messages.LegalBenefit.toObject(includeInstance, f)
+benefit: (f = msg.getBenefit()) && proto.benefits_messages.LegalBenefit.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -1502,7 +1484,7 @@ proto.benefits_messages.ListLegalBenefitsRequest.prototype.toObject = function(o
  */
 proto.benefits_messages.ListLegalBenefitsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    lgpolicyid: jspb.Message.getFieldWithDefault(msg, 1, 0)
+lgpolicyid: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -1639,7 +1621,7 @@ proto.benefits_messages.ListLegalBenefitsResponse.prototype.toObject = function(
  */
 proto.benefits_messages.ListLegalBenefitsResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    benefitsList: jspb.Message.toObjectList(msg.getBenefitsList(),
+benefitsList: jspb.Message.toObjectList(msg.getBenefitsList(),
     proto.benefits_messages.LegalBenefit.toObject, includeInstance)
   };
 

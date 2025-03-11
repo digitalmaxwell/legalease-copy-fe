@@ -30,61 +30,51 @@ interface ServicesProps {
 }
 
 /**
- * Handles the logic and workflow of the 2nd step of Claims Creation
+ * Handles the logic and workflow of the 2nd step of Claims Creation.
+ * The first row's benefit selection is free-form (full list), but if the first
+ * benefit is estate planning then additional rows can be added, and those rows
+ * will only show estate planning options.
+ *
  * @param props typeof: ServicesProps
  * @returns ReactElement
  */
 const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): ReactElement => {
 	// Props
 	const { handleStepPrevious, handleStepClick, currentStep } = props;
-
 	const { claim, localClaim, benefitsList, handleClaimUpsert, handleServiceDelete, setLocalClaim } = useClaim();
 
 	// State
-	const [matterBillingCodeGroupingIndex, setMatterBillingCodeGroupingIndex] = useState<
-		{ [key: string]: number } | undefined
-	>();
 	const [legalBenefitsList, setLegalBenefitsList] = useState<GroupSelectOption[]>();
-	const [selectedGroupId, setSelectedGroupId] = useState<number>();
 	const [claimServices, setClaimServices] = useState<Partial<ClaimService>[]>(
 		claim.claimServices?.length
 			? claim.claimServices
 			: [{ legalBenefitId: undefined, claimId: claim.claimId, serviceProvidedFor: undefined }]
 	);
-
 	const [showConfirmationModal, setShowConfirmationModal] = useState(false);
 	const [serviceToRemove, setServiceToRemove] = useState<number | null>(null);
 
-	/** When the claim services change, update the local claim if required fields are filled out */
+	// Update the local claim when claimServices change.
 	useEffect(() => {
 		const workingCopy: Claim = cloneDeep(claim);
-		// Ensure every service has the required fields so you can cast to ClaimService
 		if (
 			claimServices.length &&
 			claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
 			localClaim.claimId
 		) {
 			workingCopy.claimServices = cloneDeep(claimServices as ClaimService[]);
-
 			setLocalClaim(workingCopy);
 		}
 	}, [claimServices]);
 
-	/**
-	 * Determines whether the "Next" button is disabled
-	 * Condition is whether the number of added Claims is greater than 0
-	 * @returns boolean
-	 */
+	// Determine if the "Next" button should be disabled.
 	const isNextDisabled = useMemo(() => {
 		const workingCopy: Claim = cloneDeep(claim);
-		// Ensure every service has the required fields so you can cast to ClaimService
 		if (
 			claimServices.length &&
 			claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
 			localClaim.claimId
 		) {
 			workingCopy.claimServices = cloneDeep(claimServices as ClaimService[]);
-
 			setLocalClaim(workingCopy);
 		}
 		return (
@@ -107,18 +97,13 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 		);
 	};
 
-	/**
-	 * Handles the logic when the Select element is changed
-	 * @param data typeof: MultiValue
-	 */
+	// Handle changes to a benefit selection.
 	const handleBenefitChange = (index: number, data: MultiValue<{ label: string; value: string }>): void => {
 		const matterBillingCode = data[0].value;
-
-		const foundBenefit = benefitsList?.filter(
+		const foundBenefit = benefitsList?.find(
 			(masterBenefit: BffLegalBenefit) => masterBenefit.getMatterBillingCode() === matterBillingCode
-		)[0];
+		);
 		if (foundBenefit && claimServices.length > index) {
-			// Set updated benefit id and clear the service id, billing, and recipient
 			setClaimServices(
 				claimServices.map((item, i) =>
 					i === index
@@ -132,48 +117,18 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 						: item
 				)
 			);
-			// Update selected group id if updating the first service
-			if (
-				index === 0 &&
-				matterBillingCodeGroupingIndex &&
-				matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()] != null
-			) {
-				const groupId = matterBillingCodeGroupingIndex[foundBenefit.getMatterBillingCode()];
-				setSelectedGroupId(groupId);
-			}
 		}
 	};
 
-	/** An array of benefit id and recipient combined into one string of format "benefitId-recipient" used for not allowing duplicate selection */
+	// Compute an array to help prevent duplicate recipient selections.
 	const selectedBenefitRecipients = useMemo(() => {
 		return claimServices
 			.filter((item) => item.serviceProvidedFor !== undefined)
 			.map((item) => (item.legalBenefitId ?? "") + "-" + (item.serviceProvidedFor?.toString() ?? ""));
 	}, [claimServices]);
 
-	/** If another service is allowed to be added or not */
-	const canAddMoreServices = useMemo(() => {
-		// Not allowed if benefits are not loaded or if the first benefit has not been chosen yet
-		if (!benefitsList || (claimServices.length && !claimServices[0].legalBenefitId)) {
-			return false;
-		}
-
-		// Check if any claim service corresponds to a non-grouped benefit
-		const nonGroupedBenefits = legalBenefitsList?.find((group) => group.value === "non-grouped")?.options ?? [];
-		let nonGroupedBenefitPresent = claimServices.some((svc) => {
-			const benefit = benefitsList?.find((masterBenefit) => masterBenefit.getId() === svc.legalBenefitId);
-			return nonGroupedBenefits.some((option) => option.value === benefit?.getMatterBillingCode());
-		});
-
-		return claimServices.length > 0 && !nonGroupedBenefitPresent;
-	}, [claimServices, benefitsList, legalBenefitsList]);
-
-	/**
-	 * Handles the logic when a Checkbox in the CheckboxGroup is checked
-	 * @param event typeof: Array<string | number>
-	 */
+	// Handle changes to the recipient select.
 	const handleRecipientChange = (index: number, value: ClaimServiceProvidedFor | undefined): void => {
-		// Set updated benefit id and clear the service recipient
 		if (claimServices.length > index) {
 			setClaimServices(
 				claimServices.map((item, i) =>
@@ -195,7 +150,6 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const handleNextClick = async () => {
 		try {
 			const workingCopy: Claim = cloneDeep(claim);
-			// Ensure every service has the required fields so you can cast to ClaimService
 			if (
 				claimServices.length &&
 				claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
@@ -221,7 +175,6 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const handlePreviousClick = async (): Promise<void> => {
 		try {
 			const workingCopyClone: Claim = cloneDeep(claim);
-			// Ensure every service has the required fields so you can cast to ClaimService
 			if (
 				claimServices.length &&
 				claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
@@ -249,8 +202,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			handleServiceDelete(claim.claimId, serviceToRemove.serviceId);
 		}
 		setClaimServices(claimServices.filter((_, i) => i !== index));
-		setShowConfirmationModal(false); // Close the modal after removal
-		setServiceToRemove(null); // Reset the service to remove
+		setShowConfirmationModal(false);
+		setServiceToRemove(null);
 	};
 
 	/**
@@ -259,15 +212,15 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 */
 	const showRemoveConfirmationModal = (index: number) => {
 		setServiceToRemove(index);
-		setShowConfirmationModal(true); // Open the modal
+		setShowConfirmationModal(true);
 	};
 
 	/**
 	 * Close the confirmation modal without removing the service
 	 */
 	const handleCancelRemove = () => {
-		setShowConfirmationModal(false); // Close the modal
-		setServiceToRemove(null); // Reset the service to remove
+		setShowConfirmationModal(false);
+		setServiceToRemove(null);
 	};
 
 	/**
@@ -288,65 +241,63 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			return;
 		}
 
-		const draftList: GroupSelectOption[] = [
-			{
-				label: "",
-				value: "non-grouped",
-				options: []
-			}
-		];
+		const groupsMap = new Map<string, { label: string; value: string }[]>();
+		const nonGrouped: { label: string; value: string }[] = [];
 
-		let draftIndex: { [key: string]: number } | undefined = { noop: 0 };
-
-		for (let i = 0; i < benefitsList?.length; i++) {
-			const item: BffLegalBenefit = benefitsList[i];
-			const benefitsGroupingId = item.getBenefitsGroupingId();
-			const benefitsGroupingTitle = item.getBenefitsGroupingTitle();
+		benefitsList.forEach((item: BffLegalBenefit) => {
+			const groupTitle = item.getGroupTitle();
 			const matterTitle = `${item.getMatterBillingCode()} ${item.getMatterTitle()}`;
 			const matterBillingCode = item.getMatterBillingCode();
 
-			// if there's a selected group and more than 1 service, skip if item isn't in group
-			if (selectedGroupId && claimServices.length > 1 && benefitsGroupingId !== selectedGroupId) {
-				continue;
-			}
-
-			if (benefitsGroupingId) {
-				const listIdx = draftList.findIndex((listItem) => listItem.value === String(benefitsGroupingId));
-
-				// found group indices
-				if (listIdx > -1) {
-					draftList[listIdx].options.push({ label: matterTitle, value: matterBillingCode });
-				} else {
-					// didn't find group indice, need to create it
-					const draftListCount = draftList.push({
-						label: benefitsGroupingTitle,
-						value: String(benefitsGroupingId),
-						options: []
-					});
-					draftList[draftListCount - 1].options.push({ label: matterTitle, value: matterBillingCode });
-				}
-
-				// index the benefit
-				draftIndex[matterBillingCode] = benefitsGroupingId;
+			if (!groupTitle) {
+				nonGrouped.push({ label: matterTitle, value: matterBillingCode });
 			} else {
-				draftList[0].options.push({ label: matterTitle, value: matterBillingCode });
+				if (!groupsMap.has(groupTitle)) {
+					groupsMap.set(groupTitle, []);
+				}
+				groupsMap.get(groupTitle)?.push({ label: matterTitle, value: matterBillingCode });
 			}
+		});
+
+		const draftList: GroupSelectOption[] = [];
+		groupsMap.forEach((options, groupTitle) => {
+			draftList.push({
+				label: groupTitle,
+				value: groupTitle,
+				options
+			});
+		});
+		if (nonGrouped.length > 0) {
+			draftList.push({
+				label: "Other",
+				value: "non-grouped",
+				options: nonGrouped
+			});
 		}
 		setLegalBenefitsList(draftList);
-		setMatterBillingCodeGroupingIndex(draftIndex);
+	}, [benefitsList]);
 
-		// If services have been persisted, update selected group id
-		if (claimServices.length > 0) {
-			const foundBenefit = benefitsList?.find(
-				(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === claimServices[0].legalBenefitId
-			);
+	// For additional rows (index > 0), filter options to only estate planning benefits.
+	const filteredLegalBenefitsList = useMemo(() => {
+		if (!legalBenefitsList || !benefitsList) return legalBenefitsList;
+		const newGroups = legalBenefitsList
+			.map((group) => {
+				const newOptions = group.options.filter((option) => {
+					const benefit = benefitsList.find((b: BffLegalBenefit) => b.getMatterBillingCode() === option.value);
+					return benefit && benefit.getIsestateplanning();
+				});
+				return { ...group, options: newOptions };
+			})
+			.filter((group) => group.options.length > 0);
+		return newGroups;
+	}, [legalBenefitsList, benefitsList]);
 
-			if (foundBenefit && draftIndex && draftIndex[foundBenefit.getMatterBillingCode()] != null) {
-				const groupId = draftIndex[foundBenefit.getMatterBillingCode()];
-				setSelectedGroupId(groupId);
-			}
-		}
-	}, [benefitsList, selectedGroupId, claimServices]);
+	// Only allow adding more rows if the first service's benefit is estate planning.
+	const canAddMoreServices = useMemo(() => {
+		if (!benefitsList || !claimServices[0]?.legalBenefitId) return false;
+		const firstBenefit = benefitsList.find((b: BffLegalBenefit) => b.getId() === claimServices[0].legalBenefitId);
+		return firstBenefit ? firstBenefit.getIsestateplanning() : false;
+	}, [claimServices, benefitsList]);
 
 	return (
 		<>
@@ -376,8 +327,10 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 							const foundBenefit = benefitsList?.find(
 								(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
 							);
+							// For the first row, use the full list; for additional rows, restrict to estate planning options.
+							const optionsForRow = index === 0 ? legalBenefitsList : filteredLegalBenefitsList;
 							return (
-								<Tr>
+								<Tr key={index}>
 									<Td pr={3}>
 										<DetailField
 											displayValue={foundBenefit?.getMatterTitle() || ""}
@@ -387,7 +340,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 													value: foundBenefit?.getMatterBillingCode() ?? ""
 												}
 											]}
-											options={legalBenefitsList}
+											options={optionsForRow}
 											isEdit={true}
 											type="chakra-select"
 											onMultiChange={(values) => handleBenefitChange(index, values)}
@@ -412,11 +365,9 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 											</option>
 											{Object.values(ClaimServiceProvidedFor).map((value) => (
 												<option
-													margin-left={2}
-													margin-right={2}
 													disabled={
 														value !== svc.serviceProvidedFor &&
-														selectedBenefitRecipients.includes(svc.legalBenefitId?.toString() + "-" + value)
+														selectedBenefitRecipients.includes((svc.legalBenefitId ?? "") + "-" + value)
 													}
 													key={value}
 													value={value}>
@@ -447,7 +398,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			</TableContainer>
 			{canAddMoreServices && (
 				<HStack justifyContent="start" mb="5">
-					<Button colorScheme="blackAlpha" size="sm" onClick={() => handleAddService()}>
+					<Button colorScheme="blackAlpha" size="sm" onClick={handleAddService}>
 						Add Another
 					</Button>
 				</HStack>
@@ -457,8 +408,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 				hasNextStep={true}
 				isNextDisabled={isNextDisabled}
 				isSubmit={false}
-				onNext={() => handleNextClick()}
-				onPrevious={() => handlePreviousClick()}
+				onNext={handleNextClick}
+				onPrevious={handlePreviousClick}
 			/>
 		</>
 	);
