@@ -436,7 +436,6 @@ const AttorneyCasesPage: React.FC = () => {
 				shouldUpdateUrl={false}
 				existingParams={new URLSearchParams(window.location.search)}
 				shouldShowTableContainer={true}
-				shouldShowActionsMenu={false}
 				shouldShowFilterToggle={false}
 				shouldShowSelection={false}
 			/>

@@ -33,8 +33,8 @@ interface DueTodayProps {
 }
 
 const defaultClaimsParams: Partial<IParams> = {
-	sortDirection: SortDirection.Asc,
-	sortField: "id"
+	sortDirection: SortDirection.Desc,
+	sortField: "createdAt"
 };
 
 const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): ReactElement => {
@@ -88,7 +88,7 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 	const getCustomSelectedActions = (): ReactElement => <></>;
 
 	const getCustomActionMenuActions = (claimsRow: KVP): ReactElement | undefined => {
-		const claimsStatus: ClaimStatus = getClaimStatusFromBffStatus(claimsRow["status"] as BffClaimsStatus);
+		const claimsStatus = claimsRow["status"] as ClaimStatus;
 		if (claimsStatus === ClaimStatus.Draft)
 			return (
 				<MenuList>
@@ -112,7 +112,6 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 				defaultParams={defaultClaimsParams}
 				existingParams={searchParams}
 				shouldUpdateUrl={true}
-				shouldShowActionsMenu={true}
 			/>
 		</>
 	);

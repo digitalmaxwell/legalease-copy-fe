@@ -17,7 +17,16 @@ import { CloseIcon, TriangleDownIcon, TriangleUpIcon, UpDownIcon } from "@chakra
 
 // Types
 // import { CustomColumnFilterType, DataTableColumn } from "./../../DataTable/types";
-import { DataTableColumn, KVP, SortDirection } from "../../../utils/types";
+import {
+	CustomColumnFilterOption,
+	CustomColumnFilterType,
+	DataTableColumn,
+	KVP,
+	SortDirection
+} from "../../../utils/types";
+import ColumnFilterSingleSelect from "./ColumnFilterSingleSelect";
+import ColumnFilterMultiSelect from "./ColumnFilterMultiSelect";
+import ColumnFilterDatePicker from "./ColumnFilterDatePicker";
 // import MultiSelect, { MultiSelectOption } from "../../MultiSelect/MultiSelect";
 
 interface DataTableHeaderProps {
@@ -26,7 +35,6 @@ interface DataTableHeaderProps {
 	sortDirection: SortDirection;
 	searchModel: KVP;
 	searchEnabled: boolean;
-	shouldShowActionsMenu?: boolean;
 	selectionEnabled: boolean;
 
 	sortFieldHandler: React.Dispatch<React.SetStateAction<string>>;
@@ -50,8 +58,7 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 		sortFieldHandler,
 		sortDirectionHandler,
 		setSearchModel,
-		handleBulkSelect,
-		shouldShowActionsMenu = false
+		handleBulkSelect
 	} = props;
 
 	/**
@@ -70,32 +77,49 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 		}
 	};
 
-	// const getCustomSearchField = (column: DataTableColumn): ReactElement => {
-	// 	if (column.customFilter) {
-	// 		switch (column.customFilter.type) {
-	// 			default:
-	// 			case CustomColumnFilterType.Select: // Not implemented
-	// 			case CustomColumnFilterType.MultiSelect:
-	// 				if (column.customFilter.options)
-	// 					return (
-	// 						<MultiSelect
-	// 							options={column.customFilter.options}
-	// 							existingValues={searchModel[column.id]}
-	// 							onChangeHandler={(newValues) =>
-	// 								handleMultiSearch(
-	// 									column.id,
-	// 									newValues.map((value: MultiSelectOption) => value.value.toString())
-	// 								)
-	// 							}
-	// 						/>
-	// 					);
-	// 				else return <></>;
-	// 		}
-	// 	} else {
-	// 		console.error(`Attempting to render custom search field for undefined type: ID - ${column.id}`);
-	// 		return <></>;
-	// 	}
-	// };
+	const getCustomSearchField = (column: DataTableColumn): ReactElement => {
+		if (column.customFilter) {
+			switch (column.customFilter.type) {
+				default:
+				case CustomColumnFilterType.Select:
+					if (column.customFilter.options)
+						return (
+							<ColumnFilterSingleSelect
+								options={column.customFilter.options}
+								existingValue={searchModel[column.id]}
+								onChangeHandler={(newValue) => handleMultiSearch(column.id, [newValue?.value?.toString() ?? ""])}
+							/>
+						);
+					else return <></>;
+				case CustomColumnFilterType.MultiSelect:
+					if (column.customFilter.options)
+						return (
+							<ColumnFilterMultiSelect
+								options={column.customFilter.options}
+								existingValues={searchModel[column.id]}
+								onChangeHandler={(newValues) =>
+									handleMultiSearch(
+										column.id,
+										newValues.map((value: CustomColumnFilterOption) => value.value.toString())
+									)
+								}
+							/>
+						);
+					else return <></>;
+				case CustomColumnFilterType.DatePicker:
+					return (
+						<ColumnFilterDatePicker
+							column={column}
+							date={searchModel[column.id] as string}
+							handleSearch={handleSearch}
+						/>
+					);
+			}
+		} else {
+			console.error(`Attempting to render custom search field for undefined type: ID - ${column.id}`);
+			return <></>;
+		}
+	};
 
 	/**
 	 * Handles the event wherein the user sorts a given column
@@ -141,16 +165,6 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 						/>
 					</Td>
 				)}
-				{shouldShowActionsMenu && (
-					<Td
-						paddingInlineStart={2}
-						paddingInlineEnd={2}
-						style={{
-							padding: "8px"
-						}}>
-						<></>
-					</Td>
-				)}
 				{columns.map((column) => (
 					<Td
 						key={column.id}
@@ -162,7 +176,11 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 						maxWidth={column.maxWidth}>
 						<VStack>
 							<HStack justifyContent="space-between" width="100%" minHeight="38px">
-								{column.header && <Heading size="sm">{column.header}</Heading>}
+								{column.header && (
+									<Heading size="sm" style={{ textWrap: "wrap" }}>
+										{column.header}
+									</Heading>
+								)}
 								{column.isSortable ? (
 									<IconButton
 										ml={3}
@@ -180,44 +198,46 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 								) : null}
 							</HStack>
 							{column.filterable && searchEnabled ? (
-								// column.customFilter ? (
-								// 	getCustomSearchField(column)
-								// ) : (
-								<InputGroup size="md">
-									<Input
-										size="sm"
-										placeholder="⌕"
-										pl="7px"
-										pr={searchModel[column.id] ? "24px" : "10px"}
-										color={"white"}
-										background={"white"}
-										textColor={"black"}
-										css={{
-											"&::placeholder": {
-												textAlign: "right"
-											},
-											"&::-webKit-input-placeholder": {
-												textAlign: "right"
-											}
-										}}
-										value={searchModel[column.id]}
-										onChange={(event) => handleSearch(column.id, event.target.value)}
-									/>
-									{searchModel[column.id] && (
-										<InputRightElement h="32px" w="32px">
-											<IconButton
-												size="xs"
-												p="5px"
-												h="20px"
-												aria-label="sort"
-												minWidth="15px"
-												icon={<CloseIcon fontSize="9px" />}
-												onClick={() => handleSearch(column.id, "")}></IconButton>
-										</InputRightElement>
-									)}
-								</InputGroup>
-							) : // )
-							null}
+								column.customFilter ? (
+									getCustomSearchField(column)
+								) : (
+									<InputGroup size="md">
+										<Input
+											size="sm"
+											placeholder="⌕"
+											pl="7px"
+											pr={searchModel[column.id] ? "24px" : "10px"}
+											color={"white"}
+											background={"white"}
+											textColor={"black"}
+											borderRadius="4px"
+											_hover={{ borderColor: "gray.400" }}
+											css={{
+												"&::placeholder": {
+													textAlign: "right"
+												},
+												"&::-webKit-input-placeholder": {
+													textAlign: "right"
+												}
+											}}
+											value={searchModel[column.id]}
+											onChange={(event) => handleSearch(column.id, event.target.value)}
+										/>
+										{searchModel[column.id] && (
+											<InputRightElement h="32px" w="32px">
+												<IconButton
+													size="xs"
+													p="5px"
+													h="20px"
+													aria-label="sort"
+													minWidth="15px"
+													icon={<CloseIcon fontSize="9px" />}
+													onClick={() => handleSearch(column.id, "")}></IconButton>
+											</InputRightElement>
+										)}
+									</InputGroup>
+								)
+							) : null}
 						</VStack>
 					</Td>
 				))}

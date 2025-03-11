@@ -65,13 +65,6 @@ interface DataTableProps {
 	shouldShowDisabled?: boolean;
 
 	/**
-	 * Should the table display the column for context-specific actions?
-	 * Defaults to FALSE
-	 * NOTE: Enabling this requires providing the contents of the <Menu /> component
-	 */
-	shouldShowActionsMenu?: boolean;
-
-	/**
 	 * Should the table display the column for selection?
 	 * Defaults to TRUE
 	 */
@@ -188,7 +181,6 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 		shouldShowTableContainer = true,
 		shouldAllowExport = true,
 		shouldShowDisabled = false,
-		shouldShowActionsMenu = false,
 		shouldShowSelection = true,
 		shouldShowFilterToggle = true,
 		// advancedSearchEnabled = true,
@@ -355,7 +347,6 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 						sortFieldHandler={setCurrentSortField}
 						searchEnabled={searchEnabled}
 						handleBulkSelect={handleBulkSelectUpdate}
-						shouldShowActionsMenu={shouldShowActionsMenu}
 						selectionEnabled={shouldShowSelection}
 					/>
 					<Tbody>
@@ -363,11 +354,9 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 							<DataTableRow
 								key={`datatable-${row.id}`}
 								isSelected={isRowSelected(row)}
-								isActionMenuAvailable={shouldShowActionsMenu}
 								row={row}
 								columns={columns}
 								updateSelected={handleSelectUpdate}
-								getActionMenuContents={customActionsMenuContents}
 								selectionEnabled={shouldShowSelection}
 							/>
 						))}

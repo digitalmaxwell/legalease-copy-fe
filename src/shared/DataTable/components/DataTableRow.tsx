@@ -5,17 +5,14 @@ import { Link } from "react-router-dom";
 
 // Types
 import { DataTableColumn, KVP } from "../../../utils/types";
-import ActionMenuTableCell from "../shared/ActionMenuTableCell";
 
 interface DataTableRowProps {
 	row: KVP;
 	columns: Array<DataTableColumn>;
 	isSelected: boolean;
-	isActionMenuAvailable: boolean;
 	selectionEnabled: boolean;
 
 	updateSelected: (rowId: string, isChecked: boolean) => void;
-	getActionMenuContents?: (row: KVP) => ReactElement | undefined;
 }
 
 /**
@@ -24,8 +21,7 @@ interface DataTableRowProps {
  * @param props typeof: DataTableRowProps
  */
 const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowProps) => {
-	const { row, columns, isSelected, isActionMenuAvailable, selectionEnabled, updateSelected, getActionMenuContents } =
-		props;
+	const { row, columns, isSelected, selectionEnabled, updateSelected } = props;
 
 	/**
 	 * Event handler to manage selecting a row
@@ -34,19 +30,6 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 	const handleRowChecked = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const isChecked: boolean = event.target.checked;
 		updateSelected(row["id"].toString(), isChecked);
-	};
-
-	const handleGetActionsMenuContents = (): ReactElement => {
-		if (!isActionMenuAvailable) return <></>;
-		else {
-			if (!getActionMenuContents || typeof getActionMenuContents !== "function") return <></>;
-			else {
-				const contents: ReactElement | undefined = getActionMenuContents(row);
-				if (contents) {
-					return <ActionMenuTableCell contents={contents} />;
-				} else return <></>;
-			}
-		}
 	};
 
 	/**
@@ -156,17 +139,6 @@ const DataTableRow: FunctionComponent<DataTableRowProps> = (props: DataTableRowP
 					}}
 					backgroundColor={getRowBackground()}>
 					<Checkbox colorScheme="orange" isChecked={isSelected} onChange={(event) => handleRowChecked(event)} />
-				</Td>
-			)}
-			{isActionMenuAvailable && (
-				<Td
-					paddingInlineStart={2}
-					paddingInlineEnd={2}
-					style={{
-						padding: "8px"
-					}}
-					backgroundColor={getRowBackground()}>
-					{handleGetActionsMenuContents()}
 				</Td>
 			)}
 			{columns.map((column: DataTableColumn) => mapRowToColumn(column))}

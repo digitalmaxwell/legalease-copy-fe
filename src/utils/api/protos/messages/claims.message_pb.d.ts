@@ -316,6 +316,17 @@ export class Claim extends jspb.Message {
   hasCreatedByUserId(): boolean;
   clearCreatedByUserId(): Claim;
 
+  getCreatedAt(): number;
+  setCreatedAt(value: number): Claim;
+
+  getUpdatedAt(): number;
+  setUpdatedAt(value: number): Claim;
+
+  getLampCaseId(): number;
+  setLampCaseId(value: number): Claim;
+  hasLampCaseId(): boolean;
+  clearLampCaseId(): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -349,6 +360,9 @@ export namespace Claim {
     submittedAt?: number,
     submittedByUserId?: number,
     createdByUserId?: number,
+    createdAt: number,
+    updatedAt: number,
+    lampCaseId?: number,
   }
 
   export enum IdCase { 
@@ -414,6 +428,11 @@ export namespace Claim {
   export enum CreatedByUserIdCase { 
     _CREATED_BY_USER_ID_NOT_SET = 0,
     CREATED_BY_USER_ID = 23,
+  }
+
+  export enum LampCaseIdCase { 
+    _LAMP_CASE_ID_NOT_SET = 0,
+    LAMP_CASE_ID = 26,
   }
 }
 

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ReactNode } from "react";
+import { ReactNode, ReactElement } from "react";
 import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition, DocumentCategory } from "./consts";
 import { ChecklistType, ClaimPerson, ClaimsService } from "./api/protos/messages/claims.message_pb";
 import { Decimal } from "./api/protos/google/type/decimal_pb";
@@ -51,6 +51,25 @@ export interface DataTableColumn {
 	allData?: boolean; // Give column all row data
 	/** A custom value mapping function to return any custom html you want */
 	valueMap?: (input: any) => ReactNode;
+	/** A custom filter for the column */
+	customFilter?: CustomColumnFilter;
+}
+
+export interface CustomColumnFilter {
+	type: CustomColumnFilterType;
+	options?: Array<CustomColumnFilterOption>;
+}
+
+export interface CustomColumnFilterOption {
+	label: string;
+	value: string | number;
+	icon?: ReactElement;
+}
+
+export enum CustomColumnFilterType {
+	Select,
+	MultiSelect,
+	DatePicker
 }
 
 export interface PaginationResponse {

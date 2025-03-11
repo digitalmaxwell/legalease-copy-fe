@@ -1,6 +1,6 @@
 import { FunctionComponent, ReactElement, useState } from "react";
-import { Box, Tab, TabList, TabPanel, TabPanels, Tabs } from "@chakra-ui/react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Box, Button, Tab, TabList, TabPanel, TabPanels, Tabs } from "@chakra-ui/react";
+import { Link, generatePath, useNavigate, useSearchParams } from "react-router-dom";
 import { isEmpty } from "lodash";
 import { RpcError } from "grpc-web";
 
@@ -16,8 +16,14 @@ import { getCacheKeyObject } from "../../shared/DataTable/hooks/useSearchParams"
 import useClaimsToast from "../../hooks/useToast";
 
 // Utils
-import { DataTableColumn, KVP, PaginatedApiResponse, PaginationResponse } from "../../utils/types";
-import { dummyPaginatedApiResponse } from "../../utils/consts";
+import {
+	CustomColumnFilterType,
+	DataTableColumn,
+	KVP,
+	PaginatedApiResponse,
+	PaginationResponse
+} from "../../utils/types";
+import { ClaimStatus, dummyPaginatedApiResponse } from "../../utils/consts";
 import { getClaimsList } from "../../utils/api/claims";
 
 // Protos
@@ -25,9 +31,11 @@ import {
 	Claim as ApiClaim,
 	ClaimsListResponse,
 	PaginationResponse as ApiPaginationResponse,
-	ClaimPerson
+	ClaimPerson,
+	ClaimsStatus
 } from "../../utils/api/protos/messages/claims.message_pb";
-import { getClaimStatusFromBffStatus } from "../../utils/helpers";
+import { convertUnixTimestampToLocalDate, getClaimStatusFromBffStatus } from "../../utils/helpers";
+import { RouterPathMapping } from "../../Router";
 
 interface ClaimsPageProps {}
 
@@ -56,24 +64,40 @@ const columns: Array<DataTableColumn> = [
 		valueMap: (claim: KVP) => <LinkableTableCell To={`/claim/${claim["id"]}/detail`} Contents={claim["id"]} />
 	},
 	{
-		header: "Case ID",
+		header: "PASS Case ID",
 		id: "caseId",
 		filterable: true,
-		minWidth: "20ch",
+		minWidth: "14ch",
 		isHidden: false,
 		isSortable: true
 	},
 	{
-		header: "Attorney",
-		id: "atty",
+		header: "LAMP Case ID",
+		id: "lampCaseId",
 		filterable: true,
-		minWidth: "20ch",
+		minWidth: "14ch",
 		isHidden: false,
 		isSortable: true
 	},
 	{
-		header: "Member",
-		id: "member",
+		header: "Attorney ID",
+		id: "attyId",
+		filterable: true,
+		minWidth: "14ch",
+		isHidden: false,
+		isSortable: true
+	},
+	{
+		header: "Member ID",
+		id: "memberId",
+		filterable: true,
+		minWidth: "5ch",
+		isHidden: false,
+		isSortable: true
+	},
+	{
+		header: "Member Name",
+		id: "clientName",
 		filterable: true,
 		minWidth: "20ch",
 		isHidden: false,
@@ -83,9 +107,71 @@ const columns: Array<DataTableColumn> = [
 		header: "Status",
 		id: "status",
 		filterable: true,
+		minWidth: "15ch",
+		isHidden: false,
+		isSortable: true,
+		customFilter: {
+			type: CustomColumnFilterType.Select,
+			options: Object.entries(ClaimsStatus)
+				.flatMap(([key, value]) => ({
+					label: getClaimStatusFromBffStatus(value as ClaimsStatus),
+					value: key.replaceAll("_", "").toLowerCase()
+				}))
+				.sort((a, b) => (a.label < b.label ? -1 : 1))
+		}
+	},
+	{
+		header: "Started",
+		id: "createdAt",
+		filterable: false,
 		minWidth: "10ch",
 		isHidden: false,
-		isSortable: true
+		isSortable: true,
+		isDate: true
+	},
+	{
+		header: "Last Updated",
+		id: "updatedAt",
+		filterable: false,
+		minWidth: "10ch",
+		isHidden: false,
+		isSortable: true,
+		isDate: true
+	},
+	{
+		header: "",
+		id: "actions",
+		filterable: false,
+		minWidth: "10ch",
+		isHidden: false,
+		isSelectable: false,
+		linkable: false,
+		isSortable: false,
+		allData: true,
+		valueMap: (claim: KVP) =>
+			claim["status"] === ClaimStatus.Draft ? (
+				<Button
+					as={Link}
+					to={generatePath(RouterPathMapping.ClaimIntake, { id: claim["id"]?.toString() })}
+					marginRight={4}
+					size="sm"
+					minWidth="74px"
+					colorScheme="orange"
+					padding={2}>
+					Continue
+				</Button>
+			) : (
+				<Button
+					as={Link}
+					to={generatePath(RouterPathMapping.ClaimDetail, { id: claim["id"]?.toString() })}
+					marginRight={4}
+					size="sm"
+					minWidth="74px"
+					colorScheme="orange"
+					padding={2}>
+					View
+				</Button>
+			)
 	}
 ];
 
@@ -142,8 +228,12 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 								const newClaim: { [key: string]: string | number } = {
 									id: claim.getId(),
 									caseId: claim.getCaseId(),
-									atty: atty.getName(),
-									member: member.getName(),
+									lampCaseId: claim.getLampCaseId(),
+									attyId: atty.getId(),
+									memberId: member.getId(),
+									clientName: member.getName(),
+									createdAt: convertUnixTimestampToLocalDate(claim.getCreatedAt()).toLocaleString(),
+									updatedAt: convertUnixTimestampToLocalDate(claim.getUpdatedAt()).toLocaleString(),
 									status: getClaimStatusFromBffStatus(claim.getStatus())
 								};
 

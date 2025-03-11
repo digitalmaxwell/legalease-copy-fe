@@ -13,7 +13,13 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
+var global =
+    (typeof globalThis !== 'undefined' && globalThis) ||
+    (typeof window !== 'undefined' && window) ||
+    (typeof global !== 'undefined' && global) ||
+    (typeof self !== 'undefined' && self) ||
+    (function () { return this; }).call(null) ||
+    Function('return this')();
 
 var messages_file_message_pb = require('../messages/file.message_pb.js');
 goog.object.extend(proto, messages_file_message_pb);
@@ -2215,8 +2221,8 @@ proto.claims_messages.BillingFlat.prototype.toObject = function(opt_includeInsta
  */
 proto.claims_messages.BillingFlat.toObject = function(includeInstance, msg) {
   var f, obj = {
-standardRate: (f = msg.getStandardRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-discountedRate: (f = msg.getDiscountedRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f)
+    standardRate: (f = msg.getStandardRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    discountedRate: (f = msg.getDiscountedRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -2417,10 +2423,10 @@ proto.claims_messages.BillingHourly.prototype.toObject = function(opt_includeIns
  */
 proto.claims_messages.BillingHourly.toObject = function(includeInstance, msg) {
   var f, obj = {
-providertype: jspb.Message.getFieldWithDefault(msg, 1, 0),
-standardRate: (f = msg.getStandardRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-discountedRate: (f = msg.getDiscountedRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-hours: (f = msg.getHours()) && messages_core_message_pb.Decimal.toObject(includeInstance, f)
+    providertype: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    standardRate: (f = msg.getStandardRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    discountedRate: (f = msg.getDiscountedRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    hours: (f = msg.getHours()) && messages_core_message_pb.Decimal.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -2726,11 +2732,11 @@ proto.claims_messages.Billing.prototype.toObject = function(opt_includeInstance)
  */
 proto.claims_messages.Billing.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
-claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-serviceId: jspb.Message.getFieldWithDefault(msg, 3, 0),
-flat: (f = msg.getFlat()) && proto.claims_messages.BillingFlat.toObject(includeInstance, f),
-hourly: (f = msg.getHourly()) && proto.claims_messages.BillingHourly.toObject(includeInstance, f)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    serviceId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    flat: (f = msg.getFlat()) && proto.claims_messages.BillingFlat.toObject(includeInstance, f),
+    hourly: (f = msg.getHourly()) && proto.claims_messages.BillingHourly.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -3036,8 +3042,8 @@ proto.claims_messages.ClaimsDocument.prototype.toObject = function(opt_includeIn
  */
 proto.claims_messages.ClaimsDocument.toObject = function(includeInstance, msg) {
   var f, obj = {
-file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f),
-category: jspb.Message.getFieldWithDefault(msg, 2, 0)
+    file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f),
+    category: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -3224,11 +3230,11 @@ proto.claims_messages.ClaimsService.prototype.toObject = function(opt_includeIns
  */
 proto.claims_messages.ClaimsService.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
-claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-legalBenefitId: jspb.Message.getFieldWithDefault(msg, 3, 0),
-serviceProvidedFor: jspb.Message.getFieldWithDefault(msg, 4, 0),
-billingList: jspb.Message.toObjectList(msg.getBillingList(),
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    legalBenefitId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    serviceProvidedFor: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    billingList: jspb.Message.toObjectList(msg.getBillingList(),
     proto.claims_messages.Billing.toObject, includeInstance)
   };
 
@@ -3515,8 +3521,8 @@ proto.claims_messages.ClaimPerson.prototype.toObject = function(opt_includeInsta
  */
 proto.claims_messages.ClaimPerson.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-name: jspb.Message.getFieldWithDefault(msg, 2, "")
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    name: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -3682,32 +3688,35 @@ proto.claims_messages.Claim.prototype.toObject = function(opt_includeInstance) {
  */
 proto.claims_messages.Claim.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
-caseId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-atty: (f = msg.getAtty()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
-member: (f = msg.getMember()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
-dateOfInitialConsultation: jspb.Message.getFieldWithDefault(msg, 5, 0),
-finalDateOfService: jspb.Message.getFieldWithDefault(msg, 6, 0),
-assignedAnalyst: (f = msg.getAssignedAnalyst()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
-servicesList: jspb.Message.toObjectList(msg.getServicesList(),
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    caseId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    atty: (f = msg.getAtty()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
+    member: (f = msg.getMember()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
+    dateOfInitialConsultation: jspb.Message.getFieldWithDefault(msg, 5, 0),
+    finalDateOfService: jspb.Message.getFieldWithDefault(msg, 6, 0),
+    assignedAnalyst: (f = msg.getAssignedAnalyst()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f),
+    servicesList: jspb.Message.toObjectList(msg.getServicesList(),
     proto.claims_messages.ClaimsService.toObject, includeInstance),
-billingNonCoveredFees: (f = msg.getBillingNonCoveredFees()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-billingNonCoveredServicesHours: (f = msg.getBillingNonCoveredServicesHours()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-claimAndNonCoveredItemsTotal: (f = msg.getClaimAndNonCoveredItemsTotal()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-marketValueTotal: (f = msg.getMarketValueTotal()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-dueInDays: (f = jspb.Message.getField(msg, 13)) == null ? undefined : f,
-status: (f = jspb.Message.getField(msg, 14)) == null ? undefined : f,
-cancelReason: (f = jspb.Message.getField(msg, 15)) == null ? undefined : f,
-denyReason: (f = jspb.Message.getField(msg, 16)) == null ? undefined : f,
-documentsList: jspb.Message.toObjectList(msg.getDocumentsList(),
+    billingNonCoveredFees: (f = msg.getBillingNonCoveredFees()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    billingNonCoveredServicesHours: (f = msg.getBillingNonCoveredServicesHours()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    claimAndNonCoveredItemsTotal: (f = msg.getClaimAndNonCoveredItemsTotal()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    marketValueTotal: (f = msg.getMarketValueTotal()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    dueInDays: jspb.Message.getFieldWithDefault(msg, 13, 0),
+    status: jspb.Message.getFieldWithDefault(msg, 14, 0),
+    cancelReason: jspb.Message.getFieldWithDefault(msg, 15, ""),
+    denyReason: jspb.Message.getFieldWithDefault(msg, 16, ""),
+    documentsList: jspb.Message.toObjectList(msg.getDocumentsList(),
     proto.claims_messages.ClaimsDocument.toObject, includeInstance),
-passGroupId: (f = jspb.Message.getField(msg, 18)) == null ? undefined : f,
-checklistItemsList: jspb.Message.toObjectList(msg.getChecklistItemsList(),
+    passGroupId: jspb.Message.getFieldWithDefault(msg, 18, ""),
+    checklistItemsList: jspb.Message.toObjectList(msg.getChecklistItemsList(),
     proto.claims_messages.Checklist.toObject, includeInstance),
-checklistComplete: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
-submittedAt: (f = jspb.Message.getField(msg, 21)) == null ? undefined : f,
-submittedByUserId: (f = jspb.Message.getField(msg, 22)) == null ? undefined : f,
-createdByUserId: (f = jspb.Message.getField(msg, 23)) == null ? undefined : f
+    checklistComplete: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
+    submittedAt: jspb.Message.getFieldWithDefault(msg, 21, 0),
+    submittedByUserId: jspb.Message.getFieldWithDefault(msg, 22, 0),
+    createdByUserId: jspb.Message.getFieldWithDefault(msg, 23, 0),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 24, 0),
+    updatedAt: jspb.Message.getFieldWithDefault(msg, 25, 0),
+    lampCaseId: jspb.Message.getFieldWithDefault(msg, 26, 0)
   };
 
   if (includeInstance) {
@@ -3845,6 +3854,18 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
     case 23:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setCreatedByUserId(value);
+      break;
+    case 24:
+      var value = /** @type {number} */ (reader.readInt64());
+      msg.setCreatedAt(value);
+      break;
+    case 25:
+      var value = /** @type {number} */ (reader.readInt64());
+      msg.setUpdatedAt(value);
+      break;
+    case 26:
+      var value = /** @type {number} */ (reader.readInt32());
+      msg.setLampCaseId(value);
       break;
     default:
       reader.skipField();
@@ -4043,6 +4064,27 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
   if (f != null) {
     writer.writeInt32(
       23,
+      f
+    );
+  }
+  f = message.getCreatedAt();
+  if (f !== 0) {
+    writer.writeInt64(
+      24,
+      f
+    );
+  }
+  f = message.getUpdatedAt();
+  if (f !== 0) {
+    writer.writeInt64(
+      25,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 26));
+  if (f != null) {
+    writer.writeInt32(
+      26,
       f
     );
   }
@@ -4818,6 +4860,78 @@ proto.claims_messages.Claim.prototype.hasCreatedByUserId = function() {
 };
 
 
+/**
+ * optional int64 created_at = 24;
+ * @return {number}
+ */
+proto.claims_messages.Claim.prototype.getCreatedAt = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 24, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.setCreatedAt = function(value) {
+  return jspb.Message.setProto3IntField(this, 24, value);
+};
+
+
+/**
+ * optional int64 updated_at = 25;
+ * @return {number}
+ */
+proto.claims_messages.Claim.prototype.getUpdatedAt = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 25, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.setUpdatedAt = function(value) {
+  return jspb.Message.setProto3IntField(this, 25, value);
+};
+
+
+/**
+ * optional int32 lamp_case_id = 26;
+ * @return {number}
+ */
+proto.claims_messages.Claim.prototype.getLampCaseId = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 26, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.setLampCaseId = function(value) {
+  return jspb.Message.setField(this, 26, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.claims_messages.Claim} returns this
+ */
+proto.claims_messages.Claim.prototype.clearLampCaseId = function() {
+  return jspb.Message.setField(this, 26, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.Claim.prototype.hasLampCaseId = function() {
+  return jspb.Message.getField(this, 26) != null;
+};
+
+
 
 
 
@@ -4850,7 +4964,7 @@ proto.claims_messages.UpsertClaimRequest.prototype.toObject = function(opt_inclu
  */
 proto.claims_messages.UpsertClaimRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
+    claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -5001,7 +5115,7 @@ proto.claims_messages.UpsertClaimResponse.prototype.toObject = function(opt_incl
  */
 proto.claims_messages.UpsertClaimResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
+    claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -5152,7 +5266,7 @@ proto.claims_messages.UpsertServiceRequest.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.UpsertServiceRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimsService: (f = msg.getClaimsService()) && proto.claims_messages.ClaimsService.toObject(includeInstance, f)
+    claimsService: (f = msg.getClaimsService()) && proto.claims_messages.ClaimsService.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -5303,7 +5417,7 @@ proto.claims_messages.UpsertServiceResponse.prototype.toObject = function(opt_in
  */
 proto.claims_messages.UpsertServiceResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimsService: (f = msg.getClaimsService()) && proto.claims_messages.ClaimsService.toObject(includeInstance, f)
+    claimsService: (f = msg.getClaimsService()) && proto.claims_messages.ClaimsService.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -5454,8 +5568,8 @@ proto.claims_messages.DeleteServiceRequest.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.DeleteServiceRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-claimServiceId: jspb.Message.getFieldWithDefault(msg, 2, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimServiceId: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -5715,7 +5829,7 @@ proto.claims_messages.UpsertBillingRequest.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.UpsertBillingRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-billing: (f = msg.getBilling()) && proto.claims_messages.Billing.toObject(includeInstance, f)
+    billing: (f = msg.getBilling()) && proto.claims_messages.Billing.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -5866,7 +5980,7 @@ proto.claims_messages.UpsertBillingResponse.prototype.toObject = function(opt_in
  */
 proto.claims_messages.UpsertBillingResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-billing: (f = msg.getBilling()) && proto.claims_messages.Billing.toObject(includeInstance, f)
+    billing: (f = msg.getBilling()) && proto.claims_messages.Billing.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -6017,8 +6131,8 @@ proto.claims_messages.DeleteBillingRequest.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.DeleteBillingRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-billingId: jspb.Message.getFieldWithDefault(msg, 2, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    billingId: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -6285,8 +6399,8 @@ proto.claims_messages.DeleteBillingsRequest.prototype.toObject = function(opt_in
  */
 proto.claims_messages.DeleteBillingsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-billingIdsList: (f = jspb.Message.getRepeatedField(msg, 2)) == null ? undefined : f
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    billingIdsList: (f = jspb.Message.getRepeatedField(msg, 2)) == null ? undefined : f
   };
 
   if (includeInstance) {
@@ -6567,7 +6681,7 @@ proto.claims_messages.ClaimsGetClaimRequest.prototype.toObject = function(opt_in
  */
 proto.claims_messages.ClaimsGetClaimRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -6697,7 +6811,7 @@ proto.claims_messages.ClaimsGetClaimResponse.prototype.toObject = function(opt_i
  */
 proto.claims_messages.ClaimsGetClaimResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
+    claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -6848,7 +6962,7 @@ proto.claims_messages.ClaimsGetServicesRequest.prototype.toObject = function(opt
  */
 proto.claims_messages.ClaimsGetServicesRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -6985,7 +7099,7 @@ proto.claims_messages.ClaimsGetServicesResponse.prototype.toObject = function(op
  */
 proto.claims_messages.ClaimsGetServicesResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-servicesList: jspb.Message.toObjectList(msg.getServicesList(),
+    servicesList: jspb.Message.toObjectList(msg.getServicesList(),
     proto.claims_messages.ClaimsService.toObject, includeInstance)
   };
 
@@ -7138,7 +7252,7 @@ proto.claims_messages.ClaimsGetBillingRequest.prototype.toObject = function(opt_
  */
 proto.claims_messages.ClaimsGetBillingRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -7275,7 +7389,7 @@ proto.claims_messages.ClaimsGetBillingResponse.prototype.toObject = function(opt
  */
 proto.claims_messages.ClaimsGetBillingResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-billingList: jspb.Message.toObjectList(msg.getBillingList(),
+    billingList: jspb.Message.toObjectList(msg.getBillingList(),
     proto.claims_messages.Billing.toObject, includeInstance)
   };
 
@@ -7428,11 +7542,11 @@ proto.claims_messages.PaginationResponse.prototype.toObject = function(opt_inclu
  */
 proto.claims_messages.PaginationResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-total: jspb.Message.getFieldWithDefault(msg, 1, 0),
-limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
-currentPage: jspb.Message.getFieldWithDefault(msg, 3, 0),
-firstPage: jspb.Message.getFieldWithDefault(msg, 4, 0),
-lastPage: jspb.Message.getFieldWithDefault(msg, 5, 0)
+    total: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    currentPage: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    firstPage: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    lastPage: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {
@@ -7678,14 +7792,14 @@ proto.claims_messages.ClaimsListRequest.prototype.toObject = function(opt_includ
  */
 proto.claims_messages.ClaimsListRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-assignedAnalystId: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
-page: jspb.Message.getFieldWithDefault(msg, 2, 0),
-limit: jspb.Message.getFieldWithDefault(msg, 3, 0),
-sortField: (f = jspb.Message.getField(msg, 4)) == null ? undefined : f,
-sortDir: (f = jspb.Message.getField(msg, 5)) == null ? undefined : f,
-searchField: (f = jspb.Message.getField(msg, 6)) == null ? undefined : f,
-searchString: (f = jspb.Message.getField(msg, 7)) == null ? undefined : f,
-attyId: (f = jspb.Message.getField(msg, 8)) == null ? undefined : f
+    assignedAnalystId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    page: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    sortField: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    sortDir: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    searchField: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    searchString: jspb.Message.getFieldWithDefault(msg, 7, ""),
+    attyId: jspb.Message.getFieldWithDefault(msg, 8, 0)
   };
 
   if (includeInstance) {
@@ -8133,9 +8247,9 @@ proto.claims_messages.ClaimsListResponse.prototype.toObject = function(opt_inclu
  */
 proto.claims_messages.ClaimsListResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimList: jspb.Message.toObjectList(msg.getClaimList(),
+    claimList: jspb.Message.toObjectList(msg.getClaimList(),
     proto.claims_messages.Claim.toObject, includeInstance),
-paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
+    paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -8337,7 +8451,7 @@ proto.claims_messages.ClaimsSearchRequest.prototype.toObject = function(opt_incl
  */
 proto.claims_messages.ClaimsSearchRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-term: jspb.Message.getFieldWithDefault(msg, 1, "")
+    term: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -8474,7 +8588,7 @@ proto.claims_messages.ClaimsSearchResponse.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.ClaimsSearchResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimList: jspb.Message.toObjectList(msg.getClaimList(),
+    claimList: jspb.Message.toObjectList(msg.getClaimList(),
     proto.claims_messages.Claim.toObject, includeInstance)
   };
 
@@ -8627,7 +8741,7 @@ proto.claims_messages.ClaimsApproveRequest.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.ClaimsApproveRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -8858,8 +8972,8 @@ proto.claims_messages.ClaimsDenyRequest.prototype.toObject = function(opt_includ
  */
 proto.claims_messages.ClaimsDenyRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-denyReason: jspb.Message.getFieldWithDefault(msg, 2, "")
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    denyReason: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -9119,7 +9233,7 @@ proto.claims_messages.ClaimsQueueForPaymentRequest.prototype.toObject = function
  */
 proto.claims_messages.ClaimsQueueForPaymentRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -9350,7 +9464,7 @@ proto.claims_messages.ClaimsClosePaidRequest.prototype.toObject = function(opt_i
  */
 proto.claims_messages.ClaimsClosePaidRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -9581,7 +9695,7 @@ proto.claims_messages.ClaimsCloseNotPaidRequest.prototype.toObject = function(op
  */
 proto.claims_messages.ClaimsCloseNotPaidRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -9812,9 +9926,9 @@ proto.claims_messages.ClaimsAssociateDocsRequest.prototype.toObject = function(o
  */
 proto.claims_messages.ClaimsAssociateDocsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-file: (f = msg.getFile()) && messages_file_message_pb.File.toObject(includeInstance, f),
-category: jspb.Message.getFieldWithDefault(msg, 3, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    file: (f = msg.getFile()) && messages_file_message_pb.File.toObject(includeInstance, f),
+    category: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -10124,9 +10238,9 @@ proto.claims_messages.CoreClaimsAssociateDocsRequest.prototype.toObject = functi
  */
 proto.claims_messages.CoreClaimsAssociateDocsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f),
-category: jspb.Message.getFieldWithDefault(msg, 3, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    file: (f = msg.getFile()) && messages_file_message_pb.FileIdentifier.toObject(includeInstance, f),
+    category: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -10436,8 +10550,8 @@ proto.claims_messages.RemoveAssociatedDocumentRequest.prototype.toObject = funct
  */
 proto.claims_messages.RemoveAssociatedDocumentRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-fileId: jspb.Message.getFieldWithDefault(msg, 2, "")
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    fileId: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -10697,8 +10811,8 @@ proto.claims_messages.ClaimsCancelRequest.prototype.toObject = function(opt_incl
  */
 proto.claims_messages.ClaimsCancelRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-reason: jspb.Message.getFieldWithDefault(msg, 2, "")
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    reason: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -10958,7 +11072,7 @@ proto.claims_messages.UncancelClaimRequest.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.UncancelClaimRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -11189,7 +11303,7 @@ proto.claims_messages.CoreClaimsGetDocsRequest.prototype.toObject = function(opt
  */
 proto.claims_messages.CoreClaimsGetDocsRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -11326,7 +11440,7 @@ proto.claims_messages.CoreClaimsGetDocsResponse.prototype.toObject = function(op
  */
 proto.claims_messages.CoreClaimsGetDocsResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-documentsList: jspb.Message.toObjectList(msg.getDocumentsList(),
+    documentsList: jspb.Message.toObjectList(msg.getDocumentsList(),
     proto.claims_messages.ClaimsDocument.toObject, includeInstance)
   };
 
@@ -11479,14 +11593,14 @@ proto.claims_messages.Note.prototype.toObject = function(opt_includeInstance) {
  */
 proto.claims_messages.Note.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-userId: jspb.Message.getFieldWithDefault(msg, 3, 0),
-userName: jspb.Message.getFieldWithDefault(msg, 4, ""),
-userRole: jspb.Message.getFieldWithDefault(msg, 5, ""),
-note: jspb.Message.getFieldWithDefault(msg, 6, ""),
-noteType: (f = msg.getNoteType()) && proto.claims_messages.NoteType.toObject(includeInstance, f),
-createdAt: jspb.Message.getFieldWithDefault(msg, 8, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    userId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    userName: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    userRole: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    note: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    noteType: (f = msg.getNoteType()) && proto.claims_messages.NoteType.toObject(includeInstance, f),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 8, 0)
   };
 
   if (includeInstance) {
@@ -11840,9 +11954,9 @@ proto.claims_messages.NoteType.prototype.toObject = function(opt_includeInstance
  */
 proto.claims_messages.NoteType.toObject = function(includeInstance, msg) {
   var f, obj = {
-name: jspb.Message.getFieldWithDefault(msg, 1, ""),
-label: jspb.Message.getFieldWithDefault(msg, 2, ""),
-color: jspb.Message.getFieldWithDefault(msg, 3, "")
+    name: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    label: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    color: jspb.Message.getFieldWithDefault(msg, 3, "")
   };
 
   if (includeInstance) {
@@ -12030,9 +12144,9 @@ proto.claims_messages.CreateNoteRequest.prototype.toObject = function(opt_includ
  */
 proto.claims_messages.CreateNoteRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-note: jspb.Message.getFieldWithDefault(msg, 2, ""),
-noteType: jspb.Message.getFieldWithDefault(msg, 3, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    note: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    noteType: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -12220,7 +12334,7 @@ proto.claims_messages.CreateNoteResponse.prototype.toObject = function(opt_inclu
  */
 proto.claims_messages.CreateNoteResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-note: (f = msg.getNote()) && proto.claims_messages.Note.toObject(includeInstance, f)
+    note: (f = msg.getNote()) && proto.claims_messages.Note.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -12371,7 +12485,7 @@ proto.claims_messages.DeleteNoteRequest.prototype.toObject = function(opt_includ
  */
 proto.claims_messages.DeleteNoteRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-noteId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    noteId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -12602,7 +12716,7 @@ proto.claims_messages.GetNoteByIdRequest.prototype.toObject = function(opt_inclu
  */
 proto.claims_messages.GetNoteByIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-noteId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    noteId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -12732,7 +12846,7 @@ proto.claims_messages.GetNoteByIdResponse.prototype.toObject = function(opt_incl
  */
 proto.claims_messages.GetNoteByIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-note: (f = msg.getNote()) && proto.claims_messages.Note.toObject(includeInstance, f)
+    note: (f = msg.getNote()) && proto.claims_messages.Note.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -12890,7 +13004,7 @@ proto.claims_messages.GetNotesByIdRequest.prototype.toObject = function(opt_incl
  */
 proto.claims_messages.GetNotesByIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-noteIdsList: (f = jspb.Message.getRepeatedField(msg, 1)) == null ? undefined : f
+    noteIdsList: (f = jspb.Message.getRepeatedField(msg, 1)) == null ? undefined : f
   };
 
   if (includeInstance) {
@@ -13048,7 +13162,7 @@ proto.claims_messages.GetNotesByIdResponse.prototype.toObject = function(opt_inc
  */
 proto.claims_messages.GetNotesByIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-notesList: jspb.Message.toObjectList(msg.getNotesList(),
+    notesList: jspb.Message.toObjectList(msg.getNotesList(),
     proto.claims_messages.Note.toObject, includeInstance)
   };
 
@@ -13201,9 +13315,9 @@ proto.claims_messages.GetNotesByClaimRequest.prototype.toObject = function(opt_i
  */
 proto.claims_messages.GetNotesByClaimRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-page: jspb.Message.getFieldWithDefault(msg, 2, 0),
-limit: jspb.Message.getFieldWithDefault(msg, 3, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    page: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -13398,9 +13512,9 @@ proto.claims_messages.GetNotesByClaimResponse.prototype.toObject = function(opt_
  */
 proto.claims_messages.GetNotesByClaimResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-notesList: jspb.Message.toObjectList(msg.getNotesList(),
+    notesList: jspb.Message.toObjectList(msg.getNotesList(),
     proto.claims_messages.Note.toObject, includeInstance),
-paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
+    paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -13602,7 +13716,7 @@ proto.claims_messages.GetNotesByUserRequest.prototype.toObject = function(opt_in
  */
 proto.claims_messages.GetNotesByUserRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-userId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    userId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -13739,7 +13853,7 @@ proto.claims_messages.GetNotesByUserResponse.prototype.toObject = function(opt_i
  */
 proto.claims_messages.GetNotesByUserResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-notesList: jspb.Message.toObjectList(msg.getNotesList(),
+    notesList: jspb.Message.toObjectList(msg.getNotesList(),
     proto.claims_messages.Note.toObject, includeInstance)
   };
 
@@ -13892,15 +14006,15 @@ proto.claims_messages.Activity.prototype.toObject = function(opt_includeInstance
  */
 proto.claims_messages.Activity.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
-claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-userId: (f = jspb.Message.getField(msg, 3)) == null ? undefined : f,
-userName: (f = jspb.Message.getField(msg, 4)) == null ? undefined : f,
-userRole: (f = jspb.Message.getField(msg, 5)) == null ? undefined : f,
-activityType: (f = msg.getActivityType()) && proto.claims_messages.ActivityType.toObject(includeInstance, f),
-activityMessage: jspb.Message.getFieldWithDefault(msg, 7, ""),
-activityLog: jspb.Message.getFieldWithDefault(msg, 8, ""),
-createdAt: jspb.Message.getFieldWithDefault(msg, 9, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    userId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    userName: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    userRole: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    activityType: (f = msg.getActivityType()) && proto.claims_messages.ActivityType.toObject(includeInstance, f),
+    activityMessage: jspb.Message.getFieldWithDefault(msg, 7, ""),
+    activityLog: jspb.Message.getFieldWithDefault(msg, 8, ""),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 9, 0)
   };
 
   if (includeInstance) {
@@ -14355,9 +14469,9 @@ proto.claims_messages.ActivityType.prototype.toObject = function(opt_includeInst
  */
 proto.claims_messages.ActivityType.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, ""),
-label: jspb.Message.getFieldWithDefault(msg, 2, ""),
-color: jspb.Message.getFieldWithDefault(msg, 3, "")
+    id: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    label: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    color: jspb.Message.getFieldWithDefault(msg, 3, "")
   };
 
   if (includeInstance) {
@@ -14545,14 +14659,14 @@ proto.claims_messages.CreateActivityRequest.prototype.toObject = function(opt_in
  */
 proto.claims_messages.CreateActivityRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-userId: (f = jspb.Message.getField(msg, 2)) == null ? undefined : f,
-userName: (f = jspb.Message.getField(msg, 3)) == null ? undefined : f,
-userRole: (f = jspb.Message.getField(msg, 4)) == null ? undefined : f,
-activityType: jspb.Message.getFieldWithDefault(msg, 5, 0),
-activityMessage: jspb.Message.getFieldWithDefault(msg, 6, ""),
-activityLog: jspb.Message.getFieldWithDefault(msg, 7, ""),
-createdAt: (f = jspb.Message.getField(msg, 8)) == null ? undefined : f
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    userId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    userName: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    userRole: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    activityType: jspb.Message.getFieldWithDefault(msg, 5, 0),
+    activityMessage: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    activityLog: jspb.Message.getFieldWithDefault(msg, 7, ""),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 8, 0)
   };
 
   if (includeInstance) {
@@ -15166,7 +15280,7 @@ proto.claims_messages.GetActivityTypesResponse.prototype.toObject = function(opt
  */
 proto.claims_messages.GetActivityTypesResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-activityTypesList: jspb.Message.toObjectList(msg.getActivityTypesList(),
+    activityTypesList: jspb.Message.toObjectList(msg.getActivityTypesList(),
     proto.claims_messages.ActivityType.toObject, includeInstance)
   };
 
@@ -15319,9 +15433,9 @@ proto.claims_messages.GetActivitiesByClaimIdRequest.prototype.toObject = functio
  */
 proto.claims_messages.GetActivitiesByClaimIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-page: jspb.Message.getFieldWithDefault(msg, 2, 0),
-limit: jspb.Message.getFieldWithDefault(msg, 3, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    page: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -15516,9 +15630,9 @@ proto.claims_messages.GetActivitiesByClaimIdResponse.prototype.toObject = functi
  */
 proto.claims_messages.GetActivitiesByClaimIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-activitiesList: jspb.Message.toObjectList(msg.getActivitiesList(),
+    activitiesList: jspb.Message.toObjectList(msg.getActivitiesList(),
     proto.claims_messages.Activity.toObject, includeInstance),
-paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
+    paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -15821,7 +15935,7 @@ proto.claims_messages.GetOldestClaimForAnalystResponse.prototype.toObject = func
  */
 proto.claims_messages.GetOldestClaimForAnalystResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
+    claim: (f = msg.getClaim()) && proto.claims_messages.Claim.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -15972,7 +16086,7 @@ proto.claims_messages.ClaimsSubmitRequest.prototype.toObject = function(opt_incl
  */
 proto.claims_messages.ClaimsSubmitRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -16203,8 +16317,8 @@ proto.claims_messages.ClaimsAssignAnalystRequest.prototype.toObject = function(o
  */
 proto.claims_messages.ClaimsAssignAnalystRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-assignedAnalystId: jspb.Message.getFieldWithDefault(msg, 2, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    assignedAnalystId: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -16363,7 +16477,7 @@ proto.claims_messages.ClaimsAssignAnalystResponse.prototype.toObject = function(
  */
 proto.claims_messages.ClaimsAssignAnalystResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-assignedAnalyst: (f = msg.getAssignedAnalyst()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f)
+    assignedAnalyst: (f = msg.getAssignedAnalyst()) && proto.claims_messages.ClaimPerson.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -16622,7 +16736,7 @@ proto.claims_messages.GetAnalystsResponse.prototype.toObject = function(opt_incl
  */
 proto.claims_messages.GetAnalystsResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-analystsList: jspb.Message.toObjectList(msg.getAnalystsList(),
+    analystsList: jspb.Message.toObjectList(msg.getAnalystsList(),
     proto.claims_messages.ClaimPerson.toObject, includeInstance)
   };
 
@@ -16876,8 +16990,8 @@ proto.claims_messages.ExportPaymentsToCsvResponse.prototype.toObject = function(
  */
 proto.claims_messages.ExportPaymentsToCsvResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
-fileName: jspb.Message.getFieldWithDefault(msg, 2, "")
+    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    fileName: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -17036,8 +17150,8 @@ proto.claims_messages.CreatePaymentExportRequest.prototype.toObject = function(o
  */
 proto.claims_messages.CreatePaymentExportRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
-claimId: jspb.Message.getFieldWithDefault(msg, 2, 0)
+    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -17297,11 +17411,11 @@ proto.claims_messages.PaymentExport.prototype.toObject = function(opt_includeIns
  */
 proto.claims_messages.PaymentExport.toObject = function(includeInstance, msg) {
   var f, obj = {
-fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
-fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
-createdByUserId: jspb.Message.getFieldWithDefault(msg, 3, 0),
-createdByUserName: jspb.Message.getFieldWithDefault(msg, 4, ""),
-createdAt: jspb.Message.getFieldWithDefault(msg, 5, 0)
+    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    createdByUserId: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    createdByUserName: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    createdAt: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {
@@ -17547,12 +17661,12 @@ proto.claims_messages.PaymentExportListRequest.prototype.toObject = function(opt
  */
 proto.claims_messages.PaymentExportListRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-page: jspb.Message.getFieldWithDefault(msg, 1, 0),
-limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
-sortField: (f = jspb.Message.getField(msg, 3)) == null ? undefined : f,
-sortDir: (f = jspb.Message.getField(msg, 4)) == null ? undefined : f,
-searchField: (f = jspb.Message.getField(msg, 5)) == null ? undefined : f,
-searchString: (f = jspb.Message.getField(msg, 6)) == null ? undefined : f
+    page: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    sortField: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    sortDir: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    searchField: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    searchString: jspb.Message.getFieldWithDefault(msg, 6, "")
   };
 
   if (includeInstance) {
@@ -17906,9 +18020,9 @@ proto.claims_messages.PaymentExportListResponse.prototype.toObject = function(op
  */
 proto.claims_messages.PaymentExportListResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-paymentExportsList: jspb.Message.toObjectList(msg.getPaymentExportsList(),
+    paymentExportsList: jspb.Message.toObjectList(msg.getPaymentExportsList(),
     proto.claims_messages.PaymentExport.toObject, includeInstance),
-paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
+    paginationResponse: (f = msg.getPaginationResponse()) && proto.claims_messages.PaginationResponse.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -18211,7 +18325,7 @@ proto.claims_messages.GetApprovedCountForAnalystResponse.prototype.toObject = fu
  */
 proto.claims_messages.GetApprovedCountForAnalystResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-count: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    count: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -18341,11 +18455,11 @@ proto.claims_messages.Checklist.prototype.toObject = function(opt_includeInstanc
  */
 proto.claims_messages.Checklist.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-label: jspb.Message.getFieldWithDefault(msg, 3, ""),
-checklistType: jspb.Message.getFieldWithDefault(msg, 4, 0),
-value: jspb.Message.getBooleanFieldWithDefault(msg, 5, false)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    label: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    checklistType: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    value: jspb.Message.getBooleanFieldWithDefault(msg, 5, false)
   };
 
   if (includeInstance) {
@@ -18591,11 +18705,11 @@ proto.claims_messages.UpsertChecklistItemRequest.prototype.toObject = function(o
  */
 proto.claims_messages.UpsertChecklistItemRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
-claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-label: jspb.Message.getFieldWithDefault(msg, 3, ""),
-checklistType: jspb.Message.getFieldWithDefault(msg, 4, 0),
-value: jspb.Message.getBooleanFieldWithDefault(msg, 5, false)
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    claimId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    label: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    checklistType: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    value: jspb.Message.getBooleanFieldWithDefault(msg, 5, false)
   };
 
   if (includeInstance) {
@@ -18960,7 +19074,7 @@ proto.claims_messages.GetChecklistItemsByClaimIdRequest.prototype.toObject = fun
  */
 proto.claims_messages.GetChecklistItemsByClaimIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -19097,7 +19211,7 @@ proto.claims_messages.GetChecklistItemsByClaimIdResponse.prototype.toObject = fu
  */
 proto.claims_messages.GetChecklistItemsByClaimIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-checklistItemsList: jspb.Message.toObjectList(msg.getChecklistItemsList(),
+    checklistItemsList: jspb.Message.toObjectList(msg.getChecklistItemsList(),
     proto.claims_messages.Checklist.toObject, includeInstance)
   };
 
@@ -19358,7 +19472,7 @@ proto.claims_messages.GetChecklistTemplateResponse.prototype.toObject = function
  */
 proto.claims_messages.GetChecklistTemplateResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-checklistItemsList: jspb.Message.toObjectList(msg.getChecklistItemsList(),
+    checklistItemsList: jspb.Message.toObjectList(msg.getChecklistItemsList(),
     proto.claims_messages.Checklist.toObject, includeInstance)
   };
 
