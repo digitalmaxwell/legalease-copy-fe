@@ -64,7 +64,7 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 								<Button
 									leftIcon={<HiChevronLeft />}
 									variant="ghost"
-									onClick={() => navigate("/attorney/claims")}
+									onClick={() => navigate(RouterPathMapping.AttorneyClaims)}
 									mr="80px">
 									Back
 								</Button>
@@ -134,10 +134,12 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 													<DataCardDisplay
 														data={[
 															{
-																title: "Case ID",
+																title: "PASS Case ID",
 																value: `#${claim?.caseId}`,
 																isurl: true,
-																url: `/attorney/case/${claim?.caseId}/detail`
+																url: generatePath(RouterPathMapping.Attorney_CaseDetail, {
+																	id: claim?.caseId?.toString() ?? ""
+																})
 															},
 															{
 																title: "Member",

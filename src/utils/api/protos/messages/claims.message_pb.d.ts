@@ -780,40 +780,6 @@ export namespace ClaimsGetBillingResponse {
   }
 }
 
-export class PaginationResponse extends jspb.Message {
-  getTotal(): number;
-  setTotal(value: number): PaginationResponse;
-
-  getLimit(): number;
-  setLimit(value: number): PaginationResponse;
-
-  getCurrentPage(): number;
-  setCurrentPage(value: number): PaginationResponse;
-
-  getFirstPage(): number;
-  setFirstPage(value: number): PaginationResponse;
-
-  getLastPage(): number;
-  setLastPage(value: number): PaginationResponse;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): PaginationResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: PaginationResponse): PaginationResponse.AsObject;
-  static serializeBinaryToWriter(message: PaginationResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): PaginationResponse;
-  static deserializeBinaryFromReader(message: PaginationResponse, reader: jspb.BinaryReader): PaginationResponse;
-}
-
-export namespace PaginationResponse {
-  export type AsObject = {
-    total: number,
-    limit: number,
-    currentPage: number,
-    firstPage: number,
-    lastPage: number,
-  }
-}
-
 export class ClaimsListRequest extends jspb.Message {
   getAssignedAnalystId(): number;
   setAssignedAnalystId(value: number): ClaimsListRequest;
@@ -908,8 +874,8 @@ export class ClaimsListResponse extends jspb.Message {
   clearClaimList(): ClaimsListResponse;
   addClaim(value?: Claim, index?: number): Claim;
 
-  getPaginationResponse(): PaginationResponse | undefined;
-  setPaginationResponse(value?: PaginationResponse): ClaimsListResponse;
+  getPaginationResponse(): messages_core_message_pb.PaginationResponse | undefined;
+  setPaginationResponse(value?: messages_core_message_pb.PaginationResponse): ClaimsListResponse;
   hasPaginationResponse(): boolean;
   clearPaginationResponse(): ClaimsListResponse;
 
@@ -924,7 +890,7 @@ export class ClaimsListResponse extends jspb.Message {
 export namespace ClaimsListResponse {
   export type AsObject = {
     claimList: Array<Claim.AsObject>,
-    paginationResponse?: PaginationResponse.AsObject,
+    paginationResponse?: messages_core_message_pb.PaginationResponse.AsObject,
   }
 }
 
@@ -1618,8 +1584,8 @@ export class GetNotesByClaimResponse extends jspb.Message {
   clearNotesList(): GetNotesByClaimResponse;
   addNotes(value?: Note, index?: number): Note;
 
-  getPaginationResponse(): PaginationResponse | undefined;
-  setPaginationResponse(value?: PaginationResponse): GetNotesByClaimResponse;
+  getPaginationResponse(): messages_core_message_pb.PaginationResponse | undefined;
+  setPaginationResponse(value?: messages_core_message_pb.PaginationResponse): GetNotesByClaimResponse;
   hasPaginationResponse(): boolean;
   clearPaginationResponse(): GetNotesByClaimResponse;
 
@@ -1634,7 +1600,7 @@ export class GetNotesByClaimResponse extends jspb.Message {
 export namespace GetNotesByClaimResponse {
   export type AsObject = {
     notesList: Array<Note.AsObject>,
-    paginationResponse?: PaginationResponse.AsObject,
+    paginationResponse?: messages_core_message_pb.PaginationResponse.AsObject,
   }
 }
 
@@ -1936,8 +1902,8 @@ export class GetActivitiesByClaimIdResponse extends jspb.Message {
   clearActivitiesList(): GetActivitiesByClaimIdResponse;
   addActivities(value?: Activity, index?: number): Activity;
 
-  getPaginationResponse(): PaginationResponse | undefined;
-  setPaginationResponse(value?: PaginationResponse): GetActivitiesByClaimIdResponse;
+  getPaginationResponse(): messages_core_message_pb.PaginationResponse | undefined;
+  setPaginationResponse(value?: messages_core_message_pb.PaginationResponse): GetActivitiesByClaimIdResponse;
   hasPaginationResponse(): boolean;
   clearPaginationResponse(): GetActivitiesByClaimIdResponse;
 
@@ -1952,7 +1918,7 @@ export class GetActivitiesByClaimIdResponse extends jspb.Message {
 export namespace GetActivitiesByClaimIdResponse {
   export type AsObject = {
     activitiesList: Array<Activity.AsObject>,
-    paginationResponse?: PaginationResponse.AsObject,
+    paginationResponse?: messages_core_message_pb.PaginationResponse.AsObject,
   }
 }
 
@@ -2276,8 +2242,8 @@ export class PaymentExportListResponse extends jspb.Message {
   clearPaymentExportsList(): PaymentExportListResponse;
   addPaymentExports(value?: PaymentExport, index?: number): PaymentExport;
 
-  getPaginationResponse(): PaginationResponse | undefined;
-  setPaginationResponse(value?: PaginationResponse): PaymentExportListResponse;
+  getPaginationResponse(): messages_core_message_pb.PaginationResponse | undefined;
+  setPaginationResponse(value?: messages_core_message_pb.PaginationResponse): PaymentExportListResponse;
   hasPaginationResponse(): boolean;
   clearPaginationResponse(): PaymentExportListResponse;
 
@@ -2292,7 +2258,7 @@ export class PaymentExportListResponse extends jspb.Message {
 export namespace PaymentExportListResponse {
   export type AsObject = {
     paymentExportsList: Array<PaymentExport.AsObject>,
-    paginationResponse?: PaginationResponse.AsObject,
+    paginationResponse?: messages_core_message_pb.PaginationResponse.AsObject,
   }
 }
 

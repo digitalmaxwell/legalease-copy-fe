@@ -1,25 +1,27 @@
 import { Box, Button, HStack, Heading, Skeleton, Table, Tbody, Td, Th, Thead, Tr } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { HiChevronLeft } from "react-icons/hi";
-import { generatePath, Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Location, generatePath, useLocation, useNavigate, useParams } from "react-router-dom";
 
 // Components
+import DataCardDisplay from "../../../shared/DataDisplay/DataDisplay";
+import LinkableTableCell from "../../../shared/DataTable/shared/LinkableTableCell";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
+import SectionHeader from "../../../shared/SectionHeader/SectionHeader";
 import LayoutWrapper from "../../../shared/layout";
 import { Page } from "../../../shared/layout/index.styles";
 
 // Providers
+import { useAttorneyProvider } from "../../../context-providers/attorney-provider";
+
+// Protos
+import { ClaimsService } from "../../../utils/api/protos/messages/claims.message_pb";
 
 // Utils
-import { useAttorneyProvider } from "../../../context-providers/attorney-provider";
-import { convertUnixTimestampToLocalDate } from "../../../utils/helpers";
-import SectionHeader from "../../../shared/SectionHeader/SectionHeader";
-import DataCardDisplay from "../../../shared/DataDisplay/DataDisplay";
-import { AttorneyClaimDetailListItem } from "../../../utils/types";
-import { ClaimsService } from "../../../utils/api/protos/messages/claims.message_pb";
-import { ClaimStatus } from "../../../utils/consts";
-import LinkableTableCell from "../../../shared/DataTable/shared/LinkableTableCell";
 import { RouterPathMapping } from "../../../Router";
+import { ClaimStatus } from "../../../utils/consts";
+import { convertUnixTimestampToLocalDate } from "../../../utils/helpers";
+import { AttorneyClaimDetailListItem } from "../../../utils/types";
 
 interface CaseDetailProps {}
 
@@ -27,6 +29,7 @@ const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement 
 	const { id } = useParams();
 	const { claimCase, claimList, handleFetchCase, handleFetchClaimsData } = useAttorneyProvider();
 	const navigate = useNavigate();
+	const { state } = useLocation() as Location<{ from: string }>;
 	const [isInitialLoading, setInitialLoading] = useState(true);
 
 	useEffect(() => {
@@ -53,7 +56,11 @@ const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement 
 						<Page>
 							{/* Header Section */}
 							<HStack alignItems="center" width="99%" marginBottom="1%">
-								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/cases")} mr="80px">
+								<Button
+									leftIcon={<HiChevronLeft />}
+									variant="ghost"
+									onClick={() => navigate(state?.from ?? RouterPathMapping.AttorneyCases)}
+									mr="80px">
 									Back
 								</Button>
 								<Heading fontSize="21px" fontWeight="700" color="gray.700" flex={1} textAlign="center">
@@ -76,8 +83,13 @@ const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement 
 										rightSideRows={2}
 										data={[
 											{
-												title: "Case ID",
+												title: "PASS Case ID",
 												value: `${claimCase?.getCaseid() || ""}`,
+												isurl: false
+											},
+											{
+												title: "LAMP Case ID",
+												value: `${claimCase?.getLampcaseid() || ""}`,
 												isurl: false
 											},
 											{
@@ -87,12 +99,12 @@ const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement 
 											},
 											{
 												title: "Submitted On",
-												value: `${convertUnixTimestampToLocalDate(claimCase?.getIntakedate() || 0)}`,
+												value: `${convertUnixTimestampToLocalDate(claimCase?.getIntakedate() || 0).toLocaleString()}`,
 												isurl: false
 											},
 											{
 												title: "Accepted On",
-												value: `${convertUnixTimestampToLocalDate(claimCase?.getReferralaccepteddate() || 0)}`,
+												value: `${convertUnixTimestampToLocalDate(claimCase?.getReferralaccepteddate() || 0).toLocaleString()}`,
 												isurl: false
 											}
 										]}
@@ -144,7 +156,12 @@ const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement 
 										{claimList.map((claim: AttorneyClaimDetailListItem) => (
 											<Tr key={claim.id}>
 												<Td>
-													<LinkableTableCell Contents={claim.id} To={`/attorney/claim/${claim.id}/detail`} />
+													<LinkableTableCell
+														Contents={claim.id}
+														To={generatePath(RouterPathMapping.Attorney_ClaimDetail, {
+															id: claim.id.toString()
+														})}
+													/>
 												</Td>
 												<Td>{claim.services.map((svc: ClaimsService) => svc.getLegalBenefitId()).join(", ")}</Td>
 												<Td>{claim.amount?.getValue() || ""}</Td>

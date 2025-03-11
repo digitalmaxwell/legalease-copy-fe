@@ -16,19 +16,19 @@ import useClaimsToast from "../../../hooks/useToast";
 import { getCacheKeyObject } from "../../../shared/DataTable/hooks/useSearchParams";
 
 // Utils
+import { RouterPathMapping } from "../../../Router";
 import { getClaimsList } from "../../../utils/api/claims";
 import { ClaimStatus, dummyPaginatedApiResponse } from "../../../utils/consts";
 import { convertUnixTimestampToLocalDate, getClaimStatusFromBffStatus } from "../../../utils/helpers";
 import { DataTableColumn, KVP, PaginatedApiResponse, PaginationResponse } from "../../../utils/types";
 
 // Protos
-import { RouterPathMapping } from "../../../Router";
 import {
 	Claim as ApiClaim,
-	PaginationResponse as ApiPaginationResponse,
 	ClaimPerson,
 	ClaimsListResponse
 } from "../../../utils/api/protos/messages/claims.message_pb";
+import { PaginationResponse as ApiPaginationResponse } from "../../../utils/api/protos/messages/core.message_pb";
 
 interface AttorneyClaimsPageProps {}
 

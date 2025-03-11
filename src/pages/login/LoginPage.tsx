@@ -9,6 +9,7 @@ import { MainPageCard } from "../../shared/layout/index.styles";
 import logo from "../../assets/images/logo.png";
 
 // Utils
+import { RouterPathMapping } from "../../Router";
 import { login, login_ad } from "../../utils/api/auth";
 import { LoginResponse } from "../../utils/api/protos/messages/auth.message_pb";
 
@@ -89,9 +90,9 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	useEffect(() => {
 		if (user) {
 			if (user.role?.split(",").includes(UserRole.Provider)) {
-				navigate("/attorney/claims");
+				navigate(RouterPathMapping.AttorneyCases);
 			} else {
-				navigate("/");
+				navigate(RouterPathMapping.Root);
 			}
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps

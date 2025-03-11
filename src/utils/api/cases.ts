@@ -1,5 +1,6 @@
 // Base Client
-import { getApiToken } from "../helpers";
+import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
+import { getApiToken, parseRpcError } from "../helpers";
 import { getBffRequest } from "./base/api";
 
 // Protos
@@ -7,11 +8,10 @@ import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import {
 	CaseSearchRequest,
 	CaseSearchResponse,
+	CasesListRequest,
+	CasesListResponse,
 	GetCaseRequest,
-	GetCaseResponse,
-	GetCasesForAttorneyRequest,
-	GetCasesForAttorneyResponse,
-	Case
+	GetCaseResponse
 } from "./protos/messages/cases.message_pb";
 
 export const searchMatchedCases = async (term: string, attyId?: number): Promise<CaseSearchResponse> => {
@@ -45,37 +45,24 @@ export const getCase = async (caseId: number): Promise<GetCaseResponse> => {
 		});
 };
 
-/**
- * Fetches cases for a specific attorney by ID
- * @param attorneyId The ID of the attorney to fetch cases for
- * @param params Optional pagination, sorting, and filtering parameters
- * @returns Array of Case objects
- */
-export const getAttorneyCases = async (
-	attorneyId: number,
-	params?: {
-		page?: number;
-		limit?: number;
-		sortField?: string;
-		sortDirection?: string;
-		filters?: Record<string, string>;
-	}
-): Promise<Array<Case>> => {
+export const getCasesList = async (cacheKeyObject: IParams, attyId?: number): Promise<CasesListResponse> => {
 	const token: string = getApiToken();
 
-	const request: GetCasesForAttorneyRequest = new GetCasesForAttorneyRequest();
-	request.setAttorneyId(attorneyId);
-
-	// Note: The backend API needs to be updated to support pagination, sorting, and filtering
-	// Once that's done, we'll update this function to pass those parameters
+	const request: CasesListRequest = new CasesListRequest();
+	request.setPage(cacheKeyObject.page);
+	request.setLimit(cacheKeyObject.limit);
+	if (cacheKeyObject.sortField) request.setSortField(cacheKeyObject.sortField);
+	if (cacheKeyObject.sortDirection) request.setSortDir(cacheKeyObject.sortDirection);
+	if (cacheKeyObject.searchField) request.setSearchField(cacheKeyObject.searchField);
+	if (cacheKeyObject.searchString) request.setSearchString(cacheKeyObject.searchString);
+	if (attyId) request.setAttyId(attyId);
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
-	try {
-		const response: GetCasesForAttorneyResponse = await client.getAttorneyCases(request, {});
-		const cases = response.getCasesList();
-
-		return cases;
-	} catch (err: unknown) {
-		throw err;
-	}
+	return client
+		.listCases(request, {})
+		.then((response: CasesListResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw parseRpcError(err.message).errorMessage;
+		});
 };

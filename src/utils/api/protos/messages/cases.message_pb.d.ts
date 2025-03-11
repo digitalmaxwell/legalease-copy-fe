@@ -1,5 +1,6 @@
 import * as jspb from 'google-protobuf'
 
+import * as messages_core_message_pb from '../messages/core.message_pb';
 
 
 export class Case extends jspb.Message {
@@ -73,6 +74,67 @@ export namespace Case {
     clientnamelast: string,
     clientgroupid: string,
     clientemailaddress: string,
+    intakedate: number,
+    referralaccepteddate: number,
+  }
+
+  export enum LampcaseidCase { 
+    _LAMPCASEID_NOT_SET = 0,
+    LAMPCASEID = 2,
+  }
+}
+
+export class CaseListing extends jspb.Message {
+  getCaseid(): number;
+  setCaseid(value: number): CaseListing;
+
+  getLampcaseid(): number;
+  setLampcaseid(value: number): CaseListing;
+  hasLampcaseid(): boolean;
+  clearLampcaseid(): CaseListing;
+
+  getMemberid(): number;
+  setMemberid(value: number): CaseListing;
+
+  getAttyid(): number;
+  setAttyid(value: number): CaseListing;
+
+  getProvidername(): string;
+  setProvidername(value: string): CaseListing;
+
+  getClientname(): string;
+  setClientname(value: string): CaseListing;
+
+  getClientstate(): string;
+  setClientstate(value: string): CaseListing;
+
+  getClientgroupid(): string;
+  setClientgroupid(value: string): CaseListing;
+
+  getIntakedate(): number;
+  setIntakedate(value: number): CaseListing;
+
+  getReferralaccepteddate(): number;
+  setReferralaccepteddate(value: number): CaseListing;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CaseListing.AsObject;
+  static toObject(includeInstance: boolean, msg: CaseListing): CaseListing.AsObject;
+  static serializeBinaryToWriter(message: CaseListing, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CaseListing;
+  static deserializeBinaryFromReader(message: CaseListing, reader: jspb.BinaryReader): CaseListing;
+}
+
+export namespace CaseListing {
+  export type AsObject = {
+    caseid: number,
+    lampcaseid?: number,
+    memberid: number,
+    attyid: number,
+    providername: string,
+    clientname: string,
+    clientstate: string,
+    clientgroupid: string,
     intakedate: number,
     referralaccepteddate: number,
   }
@@ -170,41 +232,106 @@ export namespace GetCaseResponse {
   }
 }
 
-export class GetCasesForAttorneyRequest extends jspb.Message {
-  getAttorneyId(): number;
-  setAttorneyId(value: number): GetCasesForAttorneyRequest;
+export class CasesListRequest extends jspb.Message {
+  getPage(): number;
+  setPage(value: number): CasesListRequest;
+
+  getLimit(): number;
+  setLimit(value: number): CasesListRequest;
+
+  getSortField(): string;
+  setSortField(value: string): CasesListRequest;
+  hasSortField(): boolean;
+  clearSortField(): CasesListRequest;
+
+  getSortDir(): string;
+  setSortDir(value: string): CasesListRequest;
+  hasSortDir(): boolean;
+  clearSortDir(): CasesListRequest;
+
+  getSearchField(): string;
+  setSearchField(value: string): CasesListRequest;
+  hasSearchField(): boolean;
+  clearSearchField(): CasesListRequest;
+
+  getSearchString(): string;
+  setSearchString(value: string): CasesListRequest;
+  hasSearchString(): boolean;
+  clearSearchString(): CasesListRequest;
+
+  getAttyId(): number;
+  setAttyId(value: number): CasesListRequest;
+  hasAttyId(): boolean;
+  clearAttyId(): CasesListRequest;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): GetCasesForAttorneyRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: GetCasesForAttorneyRequest): GetCasesForAttorneyRequest.AsObject;
-  static serializeBinaryToWriter(message: GetCasesForAttorneyRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): GetCasesForAttorneyRequest;
-  static deserializeBinaryFromReader(message: GetCasesForAttorneyRequest, reader: jspb.BinaryReader): GetCasesForAttorneyRequest;
+  toObject(includeInstance?: boolean): CasesListRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: CasesListRequest): CasesListRequest.AsObject;
+  static serializeBinaryToWriter(message: CasesListRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CasesListRequest;
+  static deserializeBinaryFromReader(message: CasesListRequest, reader: jspb.BinaryReader): CasesListRequest;
 }
 
-export namespace GetCasesForAttorneyRequest {
+export namespace CasesListRequest {
   export type AsObject = {
-    attorneyId: number,
+    page: number,
+    limit: number,
+    sortField?: string,
+    sortDir?: string,
+    searchField?: string,
+    searchString?: string,
+    attyId?: number,
+  }
+
+  export enum SortFieldCase { 
+    _SORT_FIELD_NOT_SET = 0,
+    SORT_FIELD = 3,
+  }
+
+  export enum SortDirCase { 
+    _SORT_DIR_NOT_SET = 0,
+    SORT_DIR = 4,
+  }
+
+  export enum SearchFieldCase { 
+    _SEARCH_FIELD_NOT_SET = 0,
+    SEARCH_FIELD = 5,
+  }
+
+  export enum SearchStringCase { 
+    _SEARCH_STRING_NOT_SET = 0,
+    SEARCH_STRING = 6,
+  }
+
+  export enum AttyIdCase { 
+    _ATTY_ID_NOT_SET = 0,
+    ATTY_ID = 7,
   }
 }
 
-export class GetCasesForAttorneyResponse extends jspb.Message {
-  getCasesList(): Array<Case>;
-  setCasesList(value: Array<Case>): GetCasesForAttorneyResponse;
-  clearCasesList(): GetCasesForAttorneyResponse;
-  addCases(value?: Case, index?: number): Case;
+export class CasesListResponse extends jspb.Message {
+  getCasesList(): Array<CaseListing>;
+  setCasesList(value: Array<CaseListing>): CasesListResponse;
+  clearCasesList(): CasesListResponse;
+  addCases(value?: CaseListing, index?: number): CaseListing;
+
+  getPaginationResponse(): messages_core_message_pb.PaginationResponse | undefined;
+  setPaginationResponse(value?: messages_core_message_pb.PaginationResponse): CasesListResponse;
+  hasPaginationResponse(): boolean;
+  clearPaginationResponse(): CasesListResponse;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): GetCasesForAttorneyResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: GetCasesForAttorneyResponse): GetCasesForAttorneyResponse.AsObject;
-  static serializeBinaryToWriter(message: GetCasesForAttorneyResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): GetCasesForAttorneyResponse;
-  static deserializeBinaryFromReader(message: GetCasesForAttorneyResponse, reader: jspb.BinaryReader): GetCasesForAttorneyResponse;
+  toObject(includeInstance?: boolean): CasesListResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: CasesListResponse): CasesListResponse.AsObject;
+  static serializeBinaryToWriter(message: CasesListResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CasesListResponse;
+  static deserializeBinaryFromReader(message: CasesListResponse, reader: jspb.BinaryReader): CasesListResponse;
 }
 
-export namespace GetCasesForAttorneyResponse {
+export namespace CasesListResponse {
   export type AsObject = {
-    casesList: Array<Case.AsObject>,
+    casesList: Array<CaseListing.AsObject>,
+    paginationResponse?: messages_core_message_pb.PaginationResponse.AsObject,
   }
 }
 

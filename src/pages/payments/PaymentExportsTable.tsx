@@ -11,7 +11,7 @@ import NewPaymentExportButton from "./NewPaymentExportButton";
 import { DataTableColumn, KVP, PaginatedApiResponse, PaginationResponse, SortDirection } from "../../utils/types";
 
 // Protos
-import { PaginationResponse as ApiPaginationResponse } from "../../utils/api/protos/messages/claims.message_pb";
+import { PaginationResponse as ApiPaginationResponse } from "../../utils/api/protos/messages/core.message_pb";
 
 // Hooks
 import useClaimsToast from "../../hooks/useToast";

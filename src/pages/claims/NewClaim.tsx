@@ -214,7 +214,12 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 								<Button
 									leftIcon={<HiChevronLeft />}
 									variant="ghost"
-									onClick={() => navigate(state?.from ?? (isAttorney ? "/attorney/claims" : "/claims"))}>
+									onClick={() =>
+										navigate(
+											state?.from ??
+												(isAttorney ? RouterPathMapping.AttorneyClaims : RouterPathMapping.ClaimsIndexDefault)
+										)
+									}>
 									Back
 								</Button>
 								<Heading fontSize={20} flex={1} textAlign={"center"} paddingRight="100px">

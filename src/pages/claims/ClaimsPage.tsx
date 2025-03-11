@@ -1,21 +1,25 @@
-import { FunctionComponent, ReactElement, useState } from "react";
-import { Box, Button, Tab, TabList, TabPanel, TabPanels, Tabs } from "@chakra-ui/react";
-import { Link, generatePath, useNavigate, useSearchParams } from "react-router-dom";
-import { isEmpty } from "lodash";
+import { Box, Button, TabPanel, TabPanels, Tabs } from "@chakra-ui/react";
 import { RpcError } from "grpc-web";
+import { isEmpty } from "lodash";
+import { FunctionComponent, ReactElement, useState } from "react";
+import { Link, generatePath, useNavigate, useSearchParams } from "react-router-dom";
 
 // Components
-import LayoutWrapper from "../../shared/layout";
 import LinkableTableCell from "../../shared/DataTable/shared/LinkableTableCell";
 import LoadingSpinner from "../../shared/LoadingSpinner/LoadingSpinner";
+import LayoutWrapper from "../../shared/layout";
 import DueToday from "./index/DueToday";
 
 // Hooks
 import useIndex from "../../hooks/useIndex";
-import { getCacheKeyObject } from "../../shared/DataTable/hooks/useSearchParams";
 import useClaimsToast from "../../hooks/useToast";
+import { getCacheKeyObject } from "../../shared/DataTable/hooks/useSearchParams";
 
 // Utils
+import { RouterPathMapping } from "../../Router";
+import { getClaimsList } from "../../utils/api/claims";
+import { ClaimStatus, dummyPaginatedApiResponse } from "../../utils/consts";
+import { convertUnixTimestampToLocalDate, getClaimStatusFromBffStatus } from "../../utils/helpers";
 import {
 	CustomColumnFilterType,
 	DataTableColumn,
@@ -23,19 +27,15 @@ import {
 	PaginatedApiResponse,
 	PaginationResponse
 } from "../../utils/types";
-import { ClaimStatus, dummyPaginatedApiResponse } from "../../utils/consts";
-import { getClaimsList } from "../../utils/api/claims";
 
 // Protos
 import {
 	Claim as ApiClaim,
-	ClaimsListResponse,
-	PaginationResponse as ApiPaginationResponse,
 	ClaimPerson,
+	ClaimsListResponse,
 	ClaimsStatus
 } from "../../utils/api/protos/messages/claims.message_pb";
-import { convertUnixTimestampToLocalDate, getClaimStatusFromBffStatus } from "../../utils/helpers";
-import { RouterPathMapping } from "../../Router";
+import { PaginationResponse as ApiPaginationResponse } from "../../utils/api/protos/messages/core.message_pb";
 
 interface ClaimsPageProps {}
 
@@ -67,7 +67,6 @@ const columns: Array<DataTableColumn> = [
 		header: "PASS Case ID",
 		id: "caseId",
 		filterable: true,
-		minWidth: "14ch",
 		isHidden: false,
 		isSortable: true
 	},

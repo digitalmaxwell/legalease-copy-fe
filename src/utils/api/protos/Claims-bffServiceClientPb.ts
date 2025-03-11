@@ -1335,47 +1335,47 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorSearchMatchedCases);
   }
 
-  methodDescriptorGetAttorneyCases = new grpcWeb.MethodDescriptor(
-    '/claims_bff_api.ClaimsBFFController/GetAttorneyCases',
+  methodDescriptorListCases = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/ListCases',
     grpcWeb.MethodType.UNARY,
-    messages_cases_message_pb.GetCasesForAttorneyRequest,
-    messages_cases_message_pb.GetCasesForAttorneyResponse,
-    (request: messages_cases_message_pb.GetCasesForAttorneyRequest) => {
+    messages_cases_message_pb.CasesListRequest,
+    messages_cases_message_pb.CasesListResponse,
+    (request: messages_cases_message_pb.CasesListRequest) => {
       return request.serializeBinary();
     },
-    messages_cases_message_pb.GetCasesForAttorneyResponse.deserializeBinary
+    messages_cases_message_pb.CasesListResponse.deserializeBinary
   );
 
-  getAttorneyCases(
-    request: messages_cases_message_pb.GetCasesForAttorneyRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_cases_message_pb.GetCasesForAttorneyResponse>;
+  listCases(
+    request: messages_cases_message_pb.CasesListRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_cases_message_pb.CasesListResponse>;
 
-  getAttorneyCases(
-    request: messages_cases_message_pb.GetCasesForAttorneyRequest,
+  listCases(
+    request: messages_cases_message_pb.CasesListRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_cases_message_pb.GetCasesForAttorneyResponse) => void): grpcWeb.ClientReadableStream<messages_cases_message_pb.GetCasesForAttorneyResponse>;
+               response: messages_cases_message_pb.CasesListResponse) => void): grpcWeb.ClientReadableStream<messages_cases_message_pb.CasesListResponse>;
 
-  getAttorneyCases(
-    request: messages_cases_message_pb.GetCasesForAttorneyRequest,
+  listCases(
+    request: messages_cases_message_pb.CasesListRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_cases_message_pb.GetCasesForAttorneyResponse) => void) {
+               response: messages_cases_message_pb.CasesListResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/claims_bff_api.ClaimsBFFController/GetAttorneyCases',
+          '/claims_bff_api.ClaimsBFFController/ListCases',
         request,
         metadata || {},
-        this.methodDescriptorGetAttorneyCases,
+        this.methodDescriptorListCases,
         callback);
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/claims_bff_api.ClaimsBFFController/GetAttorneyCases',
+      '/claims_bff_api.ClaimsBFFController/ListCases',
     request,
     metadata || {},
-    this.methodDescriptorGetAttorneyCases);
+    this.methodDescriptorListCases);
   }
 
   methodDescriptorSearchProviders = new grpcWeb.MethodDescriptor(

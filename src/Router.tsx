@@ -12,7 +12,7 @@ import ClaimsDetail from "./pages/claims/detail/Detail";
 import FatalErrorPage from "./pages/error/FatalErrorPage";
 import IndexPage from "./pages/index/IndexPage";
 import LoginPage from "./pages/login/LoginPage";
-import AttorneyCasesPage from "./pages/attorney-cases/AttorneyCasesPage";
+import AttorneyCasesPage from "./pages/cases/attorney/AttorneyCasesPage";
 import PaymentsPage from "./pages/payments/PaymentsPage";
 
 // Providers

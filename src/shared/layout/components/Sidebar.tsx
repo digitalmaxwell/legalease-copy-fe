@@ -85,15 +85,16 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 					{isAttorney && (
 						<>
 							<NavItem
-								label="Claims"
-								icon={<FaFileInvoiceDollar fontSize="25px" />}
-								path={"/attorney/claims"}
-								sidebarOpen={sidebarOpen}
-							/>
-							<NavItem
 								label="Cases"
 								icon={<HiFolder fontSize="25px" />}
 								path={"/attorney/cases"}
+								sidebarOpen={sidebarOpen}
+								firstElement
+							/>
+							<NavItem
+								label="Claims"
+								icon={<FaFileInvoiceDollar fontSize="25px" />}
+								path={"/attorney/claims"}
 								sidebarOpen={sidebarOpen}
 							/>
 						</>
