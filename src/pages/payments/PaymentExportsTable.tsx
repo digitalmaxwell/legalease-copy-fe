@@ -142,7 +142,7 @@ const PaymentExportsTable: FunctionComponent<PaymentExportsTableProps> = (
 	const getCustomHeader = (): ReactElement => {
 		return (
 			<>
-				<NewPaymentExportButton />
+				<NewPaymentExportButton onExport={() => handleFetchData(localCacheKey)} />
 			</>
 		);
 	};

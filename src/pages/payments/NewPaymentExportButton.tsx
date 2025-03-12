@@ -20,7 +20,9 @@ import { exportPaymentsToCsv, getApprovedClaimCountForAnalyst } from "../../util
 import { UserRole } from "../../utils/consts";
 import { handleDocClick } from "../../utils/helpers";
 
-interface NewPaymentExportButtonProps {}
+interface NewPaymentExportButtonProps {
+	onExport(): void;
+}
 
 /**
  * Handles the Payments export listing page
@@ -53,6 +55,7 @@ const NewPaymentExportButton: FunctionComponent<NewPaymentExportButtonProps> = (
 			.finally(() => {
 				setIsLoading(false);
 				if (isExportModalOpen) setIsExportModalOpen(false);
+				props.onExport();
 			});
 	};
 
