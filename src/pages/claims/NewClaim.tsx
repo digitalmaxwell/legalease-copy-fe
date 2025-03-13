@@ -215,90 +215,181 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 				<Box width="100%" height="100%">
 					<Box mx={8}>
 						<Page>
-							<HStack borderBottom="2px solid" borderColor="chakra-border-color" pb="3">
-								<Button
-									leftIcon={<HiChevronLeft />}
-									variant="ghost"
-									onClick={() =>
-										navigate(
-											state?.from ??
-												(isAttorney ? RouterPathMapping.AttorneyClaims : RouterPathMapping.ClaimsIndexDefault)
-										)
-									}>
-									Back
-								</Button>
-								<Heading fontSize={20} flex={1} textAlign={"center"} paddingRight="100px">
-									New Claim {claim.claimId ? "#" + claim.claimId : ""} {claim.caseId ? "for Case #" + claim.caseId : ""}
-									{claim.atty ? (claim.caseId ? ", " : "for ") : ""}
-									{claim.atty ? "Attorney #" + claim.atty.getId() : ""}
-								</Heading>
-								<Badge fontSize="sm" variant="outline" fontWeight={500} textTransform="none" borderRadius="4px" mr={3}>
-									Draft
-								</Badge>
-							</HStack>
-							<Box display="flex" flexDirection="row" justifyContent={"space-evenly"}>
-								<Box data-testid="new-claim-wrapper" display="flex" padding="10px" flex={1}>
-									<Box data-testid="new-claim-stepper-wrapper" mr={5}>
-										<Stepper
-											index={activeStep}
-											orientation="vertical"
-											colorScheme="orange"
-											gap="2"
-											m="3px"
-											mr={10}
-											flexWrap="wrap">
-											{steps.map((step, index) => (
-												<SpecialStep
-													key={index}
-													opacity={index <= firstInvalidStepIndex ? "1" : "0.6"}
-													cursor={index <= firstInvalidStepIndex ? "pointer" : "auto"}
-													onClick={() => index <= firstInvalidStepIndex && handleSaveStepClick(index)}
-													aria-label={step.label}
-													className="step">
-													<StepIndicator>
-														<StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
-													</StepIndicator>
-													<StepInfoWrapper mt="4px">
-														<StepInfoTitle>{step.label}</StepInfoTitle>
-														{activeStep === index && <StepInfoDescription>{step.description}</StepInfoDescription>}
-													</StepInfoWrapper>
-													<StepSeparator />
-												</SpecialStep>
-											))}
-										</Stepper>
-									</Box>
-									<Box data-testid="new-claim-content-wrapper" margin="5px" flex={1}>
-										{activeStep === 0 && (
-											<BasicInfo handleStepClick={handleStepClick} currentStep={activeStep} isAttorney={isAttorney} />
-										)}
-										{activeStep === 1 && (
-											<Services
-												handleStepPrevious={handlePreviousClick}
-												handleStepClick={handleStepClick}
-												currentStep={activeStep}
-											/>
-										)}
-										{activeStep === 2 && (
-											<Billing
-												handleStepPrevious={handlePreviousClick}
-												handleStepClick={handleStepClick}
-												currentStep={activeStep}
-											/>
-										)}
-										{activeStep === 3 && (
-											<AssociateDocs
-												handleStepPrevious={handlePreviousClick}
-												handleStepClick={handleStepClick}
-												currentStep={activeStep}
-											/>
-										)}
-										{activeStep === 4 && (
-											<Confirmation
-												handleStepPrevious={handlePreviousClick}
-												handleClaimSubmit={handleSubmitClaim}
-												handleEditStep={handleEditStep}
-											/>
-										)}
+							<Box overflowY="auto" overflowX="auto">
+								<HStack borderBottom="2px solid" borderColor="chakra-border-color" pb="3">
+									<Button
+										leftIcon={<HiChevronLeft />}
+										variant="ghost"
+										onClick={() =>
+											navigate(
+												state?.from ??
+													(isAttorney ? RouterPathMapping.AttorneyClaims : RouterPathMapping.ClaimsIndexDefault)
+											)
+										}>
+										{" "}
+										Back
+									</Button>
+									<Heading fontSize={20} flex={1} textAlign={"center"} paddingRight="100px">
+										New Claim {claim.claimId ? "#" + claim.claimId : ""}{" "}
+										{claim.caseId ? "for Case #" + claim.caseId : ""}
+										{claim.atty ? (claim.caseId ? ", " : "for ") : ""}
+										{claim.atty ? "Attorney #" + claim.atty.getId() : ""}
+									</Heading>
+									<Badge
+										fontSize="sm"
+										variant="outline"
+										fontWeight={500}
+										textTransform="none"
+										borderRadius="4px"
+										mr={3}>
+										Draft
+									</Badge>
+								</HStack>
+
+								<Box display="flex" flexDirection="row" justifyContent={"space-evenly"}>
+									<Box data-testid="new-claim-wrapper" display="flex" padding="10px" flex={1}>
+										{/* Mobile Stepper (Horizontal) */}
+										<Box display={{ base: "flex", md: "none" }} flexDirection="column" width="100%">
+											<Box mb={4} px={2}>
+												<Stepper index={activeStep} gap="2" colorScheme="orange" size="sm">
+													{steps.map((step, index) => (
+														<SpecialStep
+															key={index}
+															opacity={index <= firstInvalidStepIndex ? "1" : "0.6"}
+															cursor={index <= firstInvalidStepIndex ? "pointer" : "auto"}
+															onClick={() => index <= firstInvalidStepIndex && handleSaveStepClick(index)}
+															aria-label={step.label}>
+															<StepIndicator>
+																<StepStatus
+																	complete={<StepIcon />}
+																	incomplete={<StepNumber />}
+																	active={<StepNumber />}
+																/>
+															</StepIndicator>
+															<StepSeparator />
+														</SpecialStep>
+													))}
+												</Stepper>
+											</Box>
+											<Box flex="1" minWidth="0">
+												{activeStep === 0 && (
+													<BasicInfo
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+														isAttorney={isAttorney}
+													/>
+												)}
+												{activeStep === 1 && (
+													<Services
+														handleStepPrevious={handlePreviousClick}
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+													/>
+												)}
+												{activeStep === 2 && (
+													<Billing
+														handleStepPrevious={handlePreviousClick}
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+													/>
+												)}
+												{activeStep === 3 && (
+													<AssociateDocs
+														handleStepPrevious={handlePreviousClick}
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+													/>
+												)}
+												{activeStep === 4 && (
+													<Confirmation
+														handleStepPrevious={handlePreviousClick}
+														handleClaimSubmit={handleSubmitClaim}
+														handleEditStep={handleEditStep}
+													/>
+												)}
+											</Box>
+										</Box>
+
+										{/* Desktop Stepper (Vertical) */}
+										<Box display={{ base: "none", md: "flex" }} flexDirection="row" flex="1">
+											<Box
+												mr={3}
+												maxWidth="150px"
+												minWidth="120px"
+												flexShrink={0}
+												data-testid="new-claim-stepper-wrapper">
+												<Stepper
+													index={activeStep}
+													orientation="vertical"
+													colorScheme="orange"
+													gap="1"
+													m="2px"
+													mr={4}
+													flexWrap="wrap">
+													{steps.map((step, index) => (
+														<SpecialStep
+															key={index}
+															opacity={index <= firstInvalidStepIndex ? "1" : "0.6"}
+															cursor={index <= firstInvalidStepIndex ? "pointer" : "auto"}
+															onClick={() => index <= firstInvalidStepIndex && handleSaveStepClick(index)}
+															aria-label={step.label}
+															className="step">
+															<StepIndicator>
+																<StepStatus
+																	complete={<StepIcon />}
+																	incomplete={<StepNumber />}
+																	active={<StepNumber />}
+																/>
+															</StepIndicator>
+															<StepInfoWrapper mt="4px">
+																<StepInfoTitle fontSize="sm">{step.label}</StepInfoTitle>
+																{activeStep === index && (
+																	<StepInfoDescription fontSize="xs">{step.description}</StepInfoDescription>
+																)}
+															</StepInfoWrapper>
+															<StepSeparator />
+														</SpecialStep>
+													))}
+												</Stepper>
+											</Box>
+											<Box flex="1" minWidth="0" data-testid="new-claim-content-wrapper">
+												{activeStep === 0 && (
+													<BasicInfo
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+														isAttorney={isAttorney}
+													/>
+												)}
+												{activeStep === 1 && (
+													<Services
+														handleStepPrevious={handlePreviousClick}
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+													/>
+												)}
+												{activeStep === 2 && (
+													<Billing
+														handleStepPrevious={handlePreviousClick}
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+													/>
+												)}
+												{activeStep === 3 && (
+													<AssociateDocs
+														handleStepPrevious={handlePreviousClick}
+														handleStepClick={handleStepClick}
+														currentStep={activeStep}
+													/>
+												)}
+												{activeStep === 4 && (
+													<Confirmation
+														handleStepPrevious={handlePreviousClick}
+														handleClaimSubmit={handleSubmitClaim}
+														handleEditStep={handleEditStep}
+													/>
+												)}
+											</Box>
+										</Box>
 									</Box>
 								</Box>
 							</Box>

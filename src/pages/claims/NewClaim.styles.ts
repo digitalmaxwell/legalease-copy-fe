@@ -15,7 +15,6 @@ export const StepInfoWrapper = styled(Box, {
 export const StepInfoTitle = styled(StepTitle, {
 	baseStyle: {
 		overflow: "hidden",
-		whiteSpace: "nowrap",
 		textOverflow: "ellipsis"
 	}
 });
@@ -23,7 +22,6 @@ export const StepInfoTitle = styled(StepTitle, {
 export const StepInfoDescription = styled(StepDescription, {
 	baseStyle: {
 		overflow: "hidden",
-		whiteSpace: "nowrap",
 		textOverflow: "ellipsis"
 	}
 });

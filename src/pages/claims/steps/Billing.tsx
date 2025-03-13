@@ -10,7 +10,8 @@ import {
 	Th,
 	Thead,
 	Tooltip,
-	Tr
+	Tr,
+	Box
 } from "@chakra-ui/react";
 import { cloneDeep } from "lodash";
 import { CSSProperties, FunctionComponent, ReactElement, useEffect, useMemo, useState } from "react";
@@ -361,26 +362,28 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	}, [totalNetworkCost, totalStandardCost, otherNonCoveredFees, otherNonCoveredServicesHours]);
 
 	return (
-		<>
-			<TableContainer>
+		<Box p={4}>
+			<TableContainer overflowX="auto">
 				<Table variant="unstyled" size="xs">
 					<Thead>
 						<Tr>
-							<Th style={styles.tableHeaderCell} borderLeftRadius="4px" pl={2}>
+							<Th style={styles.tableHeaderCell} borderLeftRadius="4px" pl={2} maxW={{ base: "150px", md: "200px" }}>
 								Benefit Charges
 							</Th>
 							{hasHourlyService && (
 								<>
-									<Th w="83px" style={styles.tableHeaderCell}>
+									<Th w="83px" style={styles.tableHeaderCell} maxW={{ base: "100px", md: "150px" }}>
 										Provider Type
 									</Th>
-									<Th style={styles.tableHeaderCell}>Hours</Th>
+									<Th style={styles.tableHeaderCell} maxW={{ base: "80px", md: "120px" }}>
+										Hours
+									</Th>
 								</>
 							)}
-							<Th maxW="100px" style={styles.tableHeaderCell}>
+							<Th maxW={{ base: "100px", md: "150px" }} style={styles.tableHeaderCell}>
 								Network Rate
 							</Th>
-							<Th maxW="100px" style={styles.tableHeaderCell}>
+							<Th maxW={{ base: "100px", md: "150px" }} style={styles.tableHeaderCell}>
 								Standard Rate&nbsp;
 								<Tooltip
 									label="Standard hourly rate that would be charged to a client with no Legal Plan."
@@ -452,7 +455,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												</Td>
 											</>
 										)}
-										<Td style={styles.tableBodyCell} pr={3}>
+										<Td style={styles.tableBodyCell}>
 											<DetailField
 												displayValue="Network Hourly Rate"
 												isEdit={true}
@@ -462,7 +465,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												maxW="100px"
 												minW="80px"
 												value={formatMoney(charge.discountedRate ?? "")}
-												// onDecimalChange={(v) => onNetworkChange(service.serviceId!, chargeIndex, v)}
 												precision={2}
 												isDisabled={true}
 											/>
@@ -515,167 +517,178 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 					</Tbody>
 				</Table>
 			</TableContainer>
-			<HStack justifyContent="start" alignItems="flex-start" mt={5} mb={5}>
-				<TableContainer>
-					<Table variant="unstyled" size="xs">
-						<Thead>
-							<Tr h="44px">
-								<Th style={styles.tableHeaderCell} borderLeftRadius="4px" borderRightRadius="4px" pl={2}>
-									Other Charges
-								</Th>
-								<Th w={3}></Th>
-								<Th style={styles.tableHeaderCell} borderRadius="4px" pl={2}>
-									Totals
-								</Th>
-							</Tr>
-						</Thead>
-						<Tbody>
-							<Tr>
-								<Td verticalAlign="top">
-									<TableContainer>
-										<Table variant="unstyled" size="xs">
-											<Tbody>
+
+			<HStack
+				mt={4}
+				spacing={4}
+				flexDirection={{ base: "column", md: "row" }}
+				alignItems={{ base: "stretch", md: "flex-start" }}
+				w="100%">
+				<Box flex="1">
+					<TableContainer overflowX="auto">
+						<Table variant="unstyled" size="xs">
+							<Thead>
+								<Tr h="44px">
+									<Th style={styles.tableHeaderCell} borderLeftRadius="4px" borderRightRadius="4px" pl={2}>
+										Other Charges
+									</Th>
+									<Th w={3}></Th>
+									<Th style={styles.tableHeaderCell} borderRadius="4px" pl={2}>
+										Totals
+									</Th>
+								</Tr>
+							</Thead>
+							<Tbody>
+								<Tr>
+									<Td verticalAlign="top">
+										<TableContainer>
+											<Table variant="unstyled" size="xs">
+												<Tbody>
+													<Tr>
+														<Td style={styles.tableBodyCell} pl={2} pr={3}>
+															Other Non-Covered Charges
+														</Td>
+														<Td style={styles.tableBodyCell} pr={3}>
+															<DetailField
+																displayValue="Costs"
+																isEdit={true}
+																type="decimal"
+																variant="flushed"
+																fontSize="1rem"
+																maxW="100px"
+																minW="80px"
+																value={formatMoney(otherNonCoveredFees ?? "")}
+																onDecimalChange={onOtherNonCoveredFees}
+																precision={2}
+															/>
+														</Td>
+													</Tr>
+													<Tr>
+														<Td style={styles.tableBodyCell} pl={2} pr={3} rowSpan={2}>
+															Non-Covered Services/Hours Shown on Invoice
+														</Td>
+														<Td style={styles.tableTotalValue} pr={3} rowSpan={2}>
+															<DetailField
+																displayValue="Non-covered services/hours shown on invoice"
+																isEdit={true}
+																type="decimal"
+																variant="flushed"
+																fontSize="1rem"
+																maxW="100px"
+																minW="80px"
+																value={formatMoney(otherNonCoveredServicesHours ?? "")}
+																onDecimalChange={onOtherNonCoveredServicesHours}
+																precision={2}
+															/>
+														</Td>
+													</Tr>
+												</Tbody>
+											</Table>
+										</TableContainer>
+									</Td>
+									<Td></Td>
+									<Td verticalAlign="top">
+										<TableContainer>
+											<Table variant="unstyled" size="xs">
 												<Tr>
-													<Td style={styles.tableBodyCell} pl={2} pr={3}>
-														Other Non-Covered Charges
+													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
+														Total Hours
 													</Td>
-													<Td style={styles.tableBodyCell} pr={3}>
-														<DetailField
-															displayValue="Costs"
-															isEdit={true}
-															type="decimal"
-															variant="flushed"
-															fontSize="1rem"
-															maxW="100px"
-															minW="80px"
-															value={formatMoney(otherNonCoveredFees ?? "")}
-															onDecimalChange={onOtherNonCoveredFees}
-															precision={2}
-														/>
+													<Td style={styles.tableTotalValue} pr={3}>
+														<Text fontWeight="500" color="orange.500">
+															{totalHours}
+														</Text>
 													</Td>
 												</Tr>
 												<Tr>
-													<Td style={styles.tableBodyCell} pl={2} pr={3} rowSpan={2}>
-														Non-Covered Services/Hours Shown on Invoice
+													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
+														Total Network Cost
 													</Td>
-													<Td style={styles.tableTotalValue} pr={3} rowSpan={2}>
-														<DetailField
-															displayValue="Non-covered services/hours shown on invoice"
-															isEdit={true}
-															type="decimal"
-															variant="flushed"
-															fontSize="1rem"
-															maxW="100px"
-															minW="80px"
-															value={formatMoney(otherNonCoveredServicesHours ?? "")}
-															onDecimalChange={onOtherNonCoveredServicesHours}
-															precision={2}
-														/>
+													<Td style={styles.tableTotalValue} pr={3}>
+														<Text fontWeight="500" color="orange.500">
+															{totalNetworkCost}
+														</Text>
 													</Td>
 												</Tr>
-											</Tbody>
-										</Table>
-									</TableContainer>
-								</Td>
-								<Td></Td>
-								<Td verticalAlign="top">
-									<TableContainer>
-										<Table variant="unstyled" size="xs">
-											<Tr>
-												<Td style={styles.tableTotalLabel} pl={2} pr={3}>
-													Total Hours
-												</Td>
-												<Td style={styles.tableTotalValue} pr={3}>
-													<Text fontWeight="500" color="orange.500">
-														{totalHours}
-													</Text>
-												</Td>
-											</Tr>
-											<Tr>
-												<Td style={styles.tableTotalLabel} pl={2} pr={3}>
-													Total Network Cost
-												</Td>
-												<Td style={styles.tableTotalValue} pr={3}>
-													<Text fontWeight="500" color="orange.500">
-														{totalNetworkCost}
-													</Text>
-												</Td>
-											</Tr>
-											<Tr>
-												<Td style={styles.tableTotalLabel} pl={2} pr={3}>
-													Total Standard Cost{" "}
-													<Tooltip
-														label="Total attorney and paralegal charges for non-Legal Plan members at standard hourly rates."
-														placement="bottom">
-														<span>
-															<MdInfoOutline
-																style={{
-																	display: "inline-block",
-																	fontSize: "16px",
-																	verticalAlign: "middle",
-																	marginBottom: "2px"
-																}}
-															/>
-														</span>
-													</Tooltip>
-												</Td>
-												<Td style={styles.tableTotalValue} pr={3}>
-													<Text fontWeight="500" color="orange.500">
-														{totalStandardCost}
-													</Text>
-												</Td>
-											</Tr>
-											<Tr>
-												<Td style={styles.tableTotalLabel} pl={2} pr={3}>
-													Claim + Non-Covered Items
-												</Td>
-												<Td style={styles.tableTotalValue} pr={3}>
-													<Text fontWeight="500" color="orange.500">
-														{claimPlusNonCoveredItems}
-													</Text>
-												</Td>
-											</Tr>
-											<Tr>
-												<Td style={styles.tableTotalLabel} pl={2} pr={3}>
-													Market Value{" "}
-													<Tooltip
-														label="Shows the total value of the services if the client did not have a Legal Plan."
-														placement="bottom">
-														<span>
-															<MdInfoOutline
-																style={{
-																	display: "inline-block",
-																	fontSize: "16px",
-																	verticalAlign: "middle",
-																	marginBottom: "2px"
-																}}
-															/>
-														</span>
-													</Tooltip>
-												</Td>
-												<Td style={styles.tableTotalValue} pr={3}>
-													<Text fontWeight="500" color="orange.500">
-														{marketValue}
-													</Text>
-												</Td>
-											</Tr>
-										</Table>
-									</TableContainer>
-								</Td>
-							</Tr>
-						</Tbody>
-					</Table>
-				</TableContainer>
+												<Tr>
+													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
+														Total Standard Cost{" "}
+														<Tooltip
+															label="Total attorney and paralegal charges for non-Legal Plan members at standard hourly rates."
+															placement="bottom">
+															<span>
+																<MdInfoOutline
+																	style={{
+																		display: "inline-block",
+																		fontSize: "16px",
+																		verticalAlign: "middle",
+																		marginBottom: "2px"
+																	}}
+																/>
+															</span>
+														</Tooltip>
+													</Td>
+													<Td style={styles.tableTotalValue} pr={3}>
+														<Text fontWeight="500" color="orange.500">
+															{totalStandardCost}
+														</Text>
+													</Td>
+												</Tr>
+												<Tr>
+													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
+														Claim + Non-Covered Items
+													</Td>
+													<Td style={styles.tableTotalValue} pr={3}>
+														<Text fontWeight="500" color="orange.500">
+															{claimPlusNonCoveredItems}
+														</Text>
+													</Td>
+												</Tr>
+												<Tr>
+													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
+														Market Value{" "}
+														<Tooltip
+															label="Shows the total value of the services if the client did not have a Legal Plan."
+															placement="bottom">
+															<span>
+																<MdInfoOutline
+																	style={{
+																		display: "inline-block",
+																		fontSize: "16px",
+																		verticalAlign: "middle",
+																		marginBottom: "2px"
+																	}}
+																/>
+															</span>
+														</Tooltip>
+													</Td>
+													<Td style={styles.tableTotalValue} pr={3}>
+														<Text fontWeight="500" color="orange.500">
+															{marketValue}
+														</Text>
+													</Td>
+												</Tr>
+											</Table>
+										</TableContainer>
+									</Td>
+								</Tr>
+							</Tbody>
+						</Table>
+					</TableContainer>
+				</Box>
 			</HStack>
-			<StepperFooter
-				hasPreviousStep={true}
-				hasNextStep={true}
-				isNextDisabled={isNextDisabled()}
-				isSubmit={false}
-				onNext={() => handleNextClick()}
-				onPrevious={() => handlePreviousClick()}
-			/>
-		</>
+
+			<Box mt={4}>
+				<StepperFooter
+					hasPreviousStep={true}
+					hasNextStep={true}
+					isNextDisabled={isNextDisabled()}
+					isSubmit={false}
+					onNext={() => handleNextClick()}
+					onPrevious={() => handlePreviousClick()}
+				/>
+			</Box>
+		</Box>
 	);
 };
 
