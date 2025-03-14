@@ -1,12 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {
-	BillingType,
-	ChecklistStatus,
-	ClaimServiceProvidedFor,
-	ClaimStatus,
-	EnvKeys,
-	UsesPerYearDefinition
-} from "./consts";
+import { BillingType, ClaimServiceProvidedFor, ClaimStatus, EnvKeys, UsesPerYearDefinition } from "./consts";
 import {
 	Claim as BffClaim,
 	ClaimsService as BffClaimService,
@@ -30,8 +23,7 @@ import {
 	DisplayCardStatementProps,
 	ClaimServiceBillingType,
 	ErrorResponse,
-	ChecklistItem,
-	User
+	ChecklistItem
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
@@ -82,6 +74,12 @@ export const getClaimStatusFromBffStatus = (bffClaimsStatus: BffClaimsStatus): C
 			return ClaimStatus.ClosedPaid;
 		case BffClaimsStatus.QUEUED_FOR_PAYMENT:
 			return ClaimStatus.QueuedForPayment;
+		case BffClaimsStatus.PENDING_PROVIDER:
+			return ClaimStatus.PendingProvider;
+		case BffClaimsStatus.PENDING_VERIFICATION:
+			return ClaimStatus.PendingVerification;
+		case BffClaimsStatus.PENDING_INTERNAL_REVIEW:
+			return ClaimStatus.PendingInternalReview;
 		default:
 			console.error(`Attempting to fetch Claim Status for unknown value => ${bffClaimsStatus}`);
 			return ClaimStatus.Draft;

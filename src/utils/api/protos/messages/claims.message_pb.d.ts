@@ -1000,6 +1000,38 @@ export namespace ClaimsDenyResponse {
   }
 }
 
+export class ClaimsInReviewRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsInReviewRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsInReviewRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsInReviewRequest): ClaimsInReviewRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsInReviewRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsInReviewRequest;
+  static deserializeBinaryFromReader(message: ClaimsInReviewRequest, reader: jspb.BinaryReader): ClaimsInReviewRequest;
+}
+
+export namespace ClaimsInReviewRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsInReviewResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsInReviewResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsInReviewResponse): ClaimsInReviewResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsInReviewResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsInReviewResponse;
+  static deserializeBinaryFromReader(message: ClaimsInReviewResponse, reader: jspb.BinaryReader): ClaimsInReviewResponse;
+}
+
+export namespace ClaimsInReviewResponse {
+  export type AsObject = {
+  }
+}
+
 export class ClaimsQueueForPaymentRequest extends jspb.Message {
   getId(): number;
   setId(value: number): ClaimsQueueForPaymentRequest;
@@ -1092,6 +1124,102 @@ export class ClaimsCloseNotPaidResponse extends jspb.Message {
 }
 
 export namespace ClaimsCloseNotPaidResponse {
+  export type AsObject = {
+  }
+}
+
+export class ClaimsPendingProviderRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsPendingProviderRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsPendingProviderRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsPendingProviderRequest): ClaimsPendingProviderRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsPendingProviderRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsPendingProviderRequest;
+  static deserializeBinaryFromReader(message: ClaimsPendingProviderRequest, reader: jspb.BinaryReader): ClaimsPendingProviderRequest;
+}
+
+export namespace ClaimsPendingProviderRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsPendingProviderResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsPendingProviderResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsPendingProviderResponse): ClaimsPendingProviderResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsPendingProviderResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsPendingProviderResponse;
+  static deserializeBinaryFromReader(message: ClaimsPendingProviderResponse, reader: jspb.BinaryReader): ClaimsPendingProviderResponse;
+}
+
+export namespace ClaimsPendingProviderResponse {
+  export type AsObject = {
+  }
+}
+
+export class ClaimsPendingVerificationRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsPendingVerificationRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsPendingVerificationRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsPendingVerificationRequest): ClaimsPendingVerificationRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsPendingVerificationRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsPendingVerificationRequest;
+  static deserializeBinaryFromReader(message: ClaimsPendingVerificationRequest, reader: jspb.BinaryReader): ClaimsPendingVerificationRequest;
+}
+
+export namespace ClaimsPendingVerificationRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsPendingVerificationResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsPendingVerificationResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsPendingVerificationResponse): ClaimsPendingVerificationResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsPendingVerificationResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsPendingVerificationResponse;
+  static deserializeBinaryFromReader(message: ClaimsPendingVerificationResponse, reader: jspb.BinaryReader): ClaimsPendingVerificationResponse;
+}
+
+export namespace ClaimsPendingVerificationResponse {
+  export type AsObject = {
+  }
+}
+
+export class ClaimsPendingInternalReviewRequest extends jspb.Message {
+  getId(): number;
+  setId(value: number): ClaimsPendingInternalReviewRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsPendingInternalReviewRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsPendingInternalReviewRequest): ClaimsPendingInternalReviewRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsPendingInternalReviewRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsPendingInternalReviewRequest;
+  static deserializeBinaryFromReader(message: ClaimsPendingInternalReviewRequest, reader: jspb.BinaryReader): ClaimsPendingInternalReviewRequest;
+}
+
+export namespace ClaimsPendingInternalReviewRequest {
+  export type AsObject = {
+    id: number,
+  }
+}
+
+export class ClaimsPendingInternalReviewResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsPendingInternalReviewResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsPendingInternalReviewResponse): ClaimsPendingInternalReviewResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsPendingInternalReviewResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsPendingInternalReviewResponse;
+  static deserializeBinaryFromReader(message: ClaimsPendingInternalReviewResponse, reader: jspb.BinaryReader): ClaimsPendingInternalReviewResponse;
+}
+
+export namespace ClaimsPendingInternalReviewResponse {
   export type AsObject = {
   }
 }
@@ -2482,6 +2610,9 @@ export enum ClaimsStatus {
   CLOSED_NOT_PAID = 7,
   CLOSED_PAID = 8,
   ARCHIVED = 9,
+  PENDING_PROVIDER = 10,
+  PENDING_VERIFICATION = 11,
+  PENDING_INTERNAL_REVIEW = 12,
 }
 export enum NoteTypeName { 
   NOTE_TYPE_GENERAL = 0,

@@ -56,22 +56,7 @@ const LegalTheme = extendTheme({
 	},
 	colors: themeColors,
 	components: {
-		Steps: {
-			baseStyle: {
-				stepperContainer: {
-					gap: "0"
-				},
-				step: {
-					gap: "0.5rem"
-				},
-				separator: {
-					flex: 1,
-					ml: "1rem",
-					minHeight: "2px",
-					bg: "gray.200"
-				}
-			}
-		},
+		Steps,
 		Links,
 		Input
 	}

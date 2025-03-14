@@ -36,7 +36,11 @@ import {
 	postQueueClaimForPayment,
 	postClosePaidClaim,
 	postCloseNotPaidClaim,
-	upsertChecklistItem
+	upsertChecklistItem,
+	postPendingProviderClaim,
+	postPendingVerificationClaim,
+	postPendingInternalReviewClaim,
+	postInReviewClaim
 } from "../utils/api/claims";
 import { convertBffClaimToLocalClaim, convertBffLegalBenefitToLocalLegalBenefit } from "../utils/helpers";
 import { getLegalBenefitById } from "../utils/api/benefits";
@@ -61,11 +65,15 @@ export type ClaimDetailsContextType = {
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleApproveClaim: () => Promise<void>;
 	handleDenyClaim: (denyReason: string) => Promise<void>;
+	handleInReview: () => Promise<void>;
 	handleCancelClaim: (cancelReason: string) => Promise<void>;
 	handleUncancelClaim: () => Promise<void>;
 	handleQueueClaimForPayment: () => Promise<void>;
 	handleClosePaidClaim: () => Promise<void>;
 	handleCloseNotPaidClaim: () => Promise<void>;
+	handlePendingProvider: () => Promise<void>;
+	handlePendingVerification: () => Promise<void>;
+	handlePendingInternalReview: () => Promise<void>;
 	handleClaimUpsert: (updatedClaim: Claim) => Promise<void>;
 	handleFetchActivities: () => Promise<void>;
 	handleLoadMoreActivities: () => void;
@@ -410,6 +418,26 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	};
 
+	const handleInReview = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				await postInReviewClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully changed status to In Review", "success");
+			} else {
+				console.error("Attempting to change status to In Review for a Claim that doesn't exist!");
+				toast("Error", "Unable to change status to In Review, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error("There was a problem changing status to In Review\n", err);
+			toast("Error", "There was a problem changing status to In Review", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
 	const handleCancelClaim = async (cancelReason: string): Promise<void> => {
 		setIsLoading(true);
 		try {
@@ -505,6 +533,66 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		} catch (err) {
 			console.error("There was a problem Closing Not-Paid Claim\n", err);
 			toast("Error", "There was a problem Closing Not-Paid Claim", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handlePendingProvider = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				await postPendingProviderClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully changed status to Pending Provider", "success");
+			} else {
+				console.error("Attempting to change status to Pending Provider for a Claim that doesn't exist!");
+				toast("Error", "Unable to change status to Pending Provider, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error("There was a problem changing status to Pending Provider\n", err);
+			toast("Error", "There was a problem changing status to Pending Provider", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handlePendingVerification = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				await postPendingVerificationClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully changed status to Pending Verification", "success");
+			} else {
+				console.error("Attempting to change status to Pending Verification for a Claim that doesn't exist!");
+				toast("Error", "Unable to change status to Pending Verification, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error("There was a problem changing status to Pending Verification\n", err);
+			toast("Error", "There was a problem changing status to Pending Verification", "error");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handlePendingInternalReview = async (): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				await postPendingInternalReviewClaim(claim.claimId);
+				await handleFetchClaim(claim.claimId);
+				await handleFetchActivities();
+				toast("Success", "Successfully changed status to Pending Internal Review", "success");
+			} else {
+				console.error("Attempting to change status to Pending Internal Review for a Claim that doesn't exist!");
+				toast("Error", "Unable to change status to Pending Internal Review, please contact Support", "error");
+			}
+		} catch (err) {
+			console.error("There was a problem changing status to Pending Internal Review\n", err);
+			toast("Error", "There was a problem changing status to Pending Internal Review", "error");
 		} finally {
 			setIsLoading(false);
 		}
@@ -610,11 +698,15 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleFetchClaim,
 				handleApproveClaim,
 				handleDenyClaim,
+				handleInReview,
 				handleCancelClaim,
 				handleUncancelClaim,
 				handleQueueClaimForPayment,
 				handleClosePaidClaim,
 				handleCloseNotPaidClaim,
+				handlePendingProvider,
+				handlePendingVerification,
+				handlePendingInternalReview,
 				handleClaimUpsert,
 				handleFetchActivities,
 				handleLoadMoreActivities,

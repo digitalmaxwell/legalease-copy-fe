@@ -36,7 +36,10 @@ export enum ClaimStatus {
 	Cancelled = "Cancelled",
 	ClosedNotPaid = "Closed - Not Paid",
 	ClosedPaid = "Closed - Paid",
-	QueuedForPayment = "Queued For Payment"
+	QueuedForPayment = "Queued For Payment",
+	PendingProvider = "Pending Provider",
+	PendingVerification = "Pending Verification",
+	PendingInternalReview = "Pending Internal Review"
 }
 
 export enum ChecklistStatus {

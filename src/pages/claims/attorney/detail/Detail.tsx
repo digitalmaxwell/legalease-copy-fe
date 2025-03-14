@@ -43,6 +43,14 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 
 	const TabNavigation = ["Details", "Policy", "Payments"];
 
+	const processClaimStatusForAttorney = (currentStatus: ClaimStatus | undefined): string => {
+		if (!currentStatus) return "";
+
+		if ([ClaimStatus.PendingVerification, ClaimStatus.PendingInternalReview].includes(currentStatus)) {
+			return "In Review";
+		} else return currentStatus;
+	};
+
 	useEffect(() => {
 		if (id) {
 			const parsedId = parseInt(id);
@@ -75,7 +83,7 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 								</Heading>
 								<Box maxWidth="200px" display="flex" flexDirection="column" alignItems="flex-end">
 									<Box display="flex" justifyContent="right" mb="2">
-										<Button isDisabled={true}>{claim?.status}</Button>
+										<Button isDisabled={true}>{processClaimStatusForAttorney(claim?.status)}</Button>
 									</Box>
 									{claim?.status === ClaimStatus.Draft && (
 										<Button

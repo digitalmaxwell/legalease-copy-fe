@@ -75,7 +75,15 @@ import {
 	UpsertClaimRequest,
 	UpsertClaimResponse,
 	RemoveAssociatedDocumentRequest,
-	RemoveAssociatedDocumentResponse
+	RemoveAssociatedDocumentResponse,
+	ClaimsPendingProviderResponse,
+	ClaimsPendingProviderRequest,
+	ClaimsPendingVerificationRequest,
+	ClaimsPendingVerificationResponse,
+	ClaimsPendingInternalReviewRequest,
+	ClaimsPendingInternalReviewResponse,
+	ClaimsInReviewResponse,
+	ClaimsInReviewRequest
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -494,6 +502,22 @@ export const postDenyClaim = async (claimsId: number, denyReason: string): Promi
 		});
 };
 
+export const postInReviewClaim = async (claimId: number): Promise<ClaimsInReviewResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsInReviewRequest = new ClaimsInReviewRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.inReview(request, {})
+		.then((response: ClaimsInReviewResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
 export const postCancelClaim = async (claimsId: number, reason: string): Promise<ClaimsCancelResponse> => {
 	const token: string = getApiToken();
 
@@ -569,6 +593,54 @@ export const postCloseNotPaidClaim = async (claimId: number): Promise<ClaimsClos
 	return client
 		.closeNotPaid(request, {})
 		.then((response: ClaimsCloseNotPaidResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postPendingProviderClaim = async (claimId: number): Promise<ClaimsPendingProviderResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsPendingProviderRequest = new ClaimsPendingProviderRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.pendingProvider(request, {})
+		.then((response: ClaimsPendingProviderResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postPendingVerificationClaim = async (claimId: number): Promise<ClaimsPendingVerificationResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsPendingVerificationRequest = new ClaimsPendingVerificationRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.pendingVerification(request, {})
+		.then((response: ClaimsPendingVerificationResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postPendingInternalReviewClaim = async (claimId: number): Promise<ClaimsPendingInternalReviewResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsPendingInternalReviewRequest = new ClaimsPendingInternalReviewRequest();
+	request.setId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.pendingInternalReview(request, {})
+		.then((response: ClaimsPendingInternalReviewResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

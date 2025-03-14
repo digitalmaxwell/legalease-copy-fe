@@ -51,6 +51,16 @@ import {
 
 interface ClaimsDetailProps {}
 
+const ChecklistStatuses: Array<ClaimStatus> = [
+	ClaimStatus.InReview,
+	ClaimStatus.Approved,
+	ClaimStatus.Denied,
+	ClaimStatus.ClosedNotPaid,
+	ClaimStatus.PendingProvider,
+	ClaimStatus.PendingVerification,
+	ClaimStatus.PendingInternalReview
+];
+
 const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const { id } = useParams();
 	const {
@@ -61,11 +71,15 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		handleAssignAnalyst,
 		handleApproveClaim,
 		handleDenyClaim,
+		handleInReview,
 		handleCancelClaim,
 		handleUncancelClaim,
 		handleQueueClaimForPayment,
 		handleClosePaidClaim,
 		handleCloseNotPaidClaim,
+		handlePendingProvider,
+		handlePendingVerification,
+		handlePendingInternalReview,
 		getServiceLabel
 		// benefits
 	} = useClaimDetails();
@@ -77,18 +91,26 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const [isCancelClaimModalOpen, setIsCancelClaimModalOpen] = useState<boolean>(false);
 	const [isUncancelClaimModalOpen, setIsUncancelClaimModalOpen] = useState<boolean>(false);
 	const [isDenyClaimModalOpen, setIsDenyClaimModalOpen] = useState<boolean>(false);
+	const [isInReviewModalOpen, setIsInReviewModalOpen] = useState<boolean>(false);
 	const [isQueueClaimForPaymentModalOpen, setIsQueueClaimForPaymentModalOpen] = useState<boolean>(false);
 	const [isClosePaidClaimModalOpen, setIsClosePaidClaimModalOpen] = useState<boolean>(false);
 	const [isCloseNotPaidClaimModalOpen, setIsCloseNotPaidClaimModalOpen] = useState<boolean>(false);
+	const [isPendingProviderModalOpen, setIsPendingProviderModalOpen] = useState<boolean>(false);
+	const [isPendingVerificationModalOpen, setIsPendingVerificationModalOpen] = useState<boolean>(false);
+	const [isPendingInternalReviewModalOpen, setIsPendingInternalReviewModalOpen] = useState<boolean>(false);
 
 	const resetModals = (): void => {
 		setIsApproveClaimModalOpen(false);
 		setIsCancelClaimModalOpen(false);
 		setIsUncancelClaimModalOpen(false);
 		setIsDenyClaimModalOpen(false);
+		setIsInReviewModalOpen(false);
 		setIsQueueClaimForPaymentModalOpen(false);
 		setIsClosePaidClaimModalOpen(false);
 		setIsCloseNotPaidClaimModalOpen(false);
+		setIsPendingProviderModalOpen(false);
+		setIsPendingVerificationModalOpen(false);
+		setIsPendingInternalReviewModalOpen(false);
 		setCancelReason("");
 		setDenyReason("");
 	};
@@ -101,26 +123,166 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 					<Tooltip
 						label={!claim.checklistComplete ? "The checklist must be completed before approving this claim" : ""}>
 						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)} isDisabled={!claim.checklistComplete}>
-							Approve
+							{ClaimStatus.Approved}
 						</MenuItem>
 					</Tooltip>
 				);
 				menuItems.push(<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>Deny</MenuItem>);
+				menuItems.push(
+					<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>{ClaimStatus.ClosedNotPaid}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingProviderModalOpen(true)}>{ClaimStatus.PendingProvider}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingVerificationModalOpen(true)}>{ClaimStatus.PendingVerification}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingInternalReviewModalOpen(true)}>
+						{ClaimStatus.PendingInternalReview}
+					</MenuItem>
+				);
 			}
 			if (claim.status === ClaimStatus.Approved) {
+				menuItems.push(<MenuItem onClick={() => setIsInReviewModalOpen(true)}>{ClaimStatus.InReview}</MenuItem>);
 				menuItems.push(<MenuItem onClick={() => setIsQueueClaimForPaymentModalOpen(true)}>Queue For Payment</MenuItem>);
+				menuItems.push(
+					<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>{ClaimStatus.ClosedNotPaid}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingProviderModalOpen(true)}>{ClaimStatus.PendingProvider}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingVerificationModalOpen(true)}>{ClaimStatus.PendingVerification}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingInternalReviewModalOpen(true)}>
+						{ClaimStatus.PendingInternalReview}
+					</MenuItem>
+				);
 			}
 			if (claim.status === ClaimStatus.QueuedForPayment) {
 				menuItems.push(<MenuItem onClick={() => setIsClosePaidClaimModalOpen(true)}>Close As Paid</MenuItem>);
 			}
-			if (claim.status === ClaimStatus.InReview) {
-				menuItems.push(<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>Close As Not Paid</MenuItem>);
-			}
-			if ([ClaimStatus.Draft, ClaimStatus.Submitted, ClaimStatus.InReview].includes(claim.status)) {
+			if ([ClaimStatus.Draft, ClaimStatus.Submitted].includes(claim.status)) {
 				menuItems.push(<MenuItem onClick={() => setIsCancelClaimModalOpen(true)}>Cancel</MenuItem>);
 			}
 			if (claim.status === ClaimStatus.Cancelled) {
 				menuItems.push(<MenuItem onClick={() => setIsUncancelClaimModalOpen(true)}>Un-Cancel</MenuItem>);
+			}
+			if (claim.status === ClaimStatus.Denied) {
+				menuItems.push(
+					<Tooltip
+						label={!claim.checklistComplete ? "The checklist must be completed before approving this claim" : ""}>
+						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)} isDisabled={!claim.checklistComplete}>
+							{ClaimStatus.Approved}
+						</MenuItem>
+					</Tooltip>
+				);
+				menuItems.push(<MenuItem onClick={() => setIsInReviewModalOpen(true)}>{ClaimStatus.InReview}</MenuItem>);
+				menuItems.push(
+					<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>{ClaimStatus.ClosedNotPaid}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingProviderModalOpen(true)}>{ClaimStatus.PendingProvider}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingVerificationModalOpen(true)}>{ClaimStatus.PendingVerification}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingInternalReviewModalOpen(true)}>
+						{ClaimStatus.PendingInternalReview}
+					</MenuItem>
+				);
+			}
+			if (claim.status === ClaimStatus.ClosedNotPaid) {
+				menuItems.push(
+					<Tooltip
+						label={!claim.checklistComplete ? "The checklist must be completed before approving this claim" : ""}>
+						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)} isDisabled={!claim.checklistComplete}>
+							{ClaimStatus.Approved}
+						</MenuItem>
+					</Tooltip>
+				);
+				menuItems.push(<MenuItem onClick={() => setIsInReviewModalOpen(true)}>{ClaimStatus.InReview}</MenuItem>);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingProviderModalOpen(true)}>{ClaimStatus.PendingProvider}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingVerificationModalOpen(true)}>{ClaimStatus.PendingVerification}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingInternalReviewModalOpen(true)}>
+						{ClaimStatus.PendingInternalReview}
+					</MenuItem>
+				);
+			}
+			if (claim.status === ClaimStatus.PendingProvider) {
+				menuItems.push(
+					<Tooltip
+						label={!claim.checklistComplete ? "The checklist must be completed before approving this claim" : ""}>
+						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)} isDisabled={!claim.checklistComplete}>
+							{ClaimStatus.Approved}
+						</MenuItem>
+					</Tooltip>
+				);
+				menuItems.push(<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>{ClaimStatus.Denied}</MenuItem>);
+				menuItems.push(<MenuItem onClick={() => setIsInReviewModalOpen(true)}>{ClaimStatus.InReview}</MenuItem>);
+				menuItems.push(
+					<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>{ClaimStatus.ClosedNotPaid}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingVerificationModalOpen(true)}>{ClaimStatus.PendingVerification}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingInternalReviewModalOpen(true)}>
+						{ClaimStatus.PendingInternalReview}
+					</MenuItem>
+				);
+			}
+			if (claim.status === ClaimStatus.PendingVerification) {
+				menuItems.push(
+					<Tooltip
+						label={!claim.checklistComplete ? "The checklist must be completed before approving this claim" : ""}>
+						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)} isDisabled={!claim.checklistComplete}>
+							{ClaimStatus.Approved}
+						</MenuItem>
+					</Tooltip>
+				);
+				menuItems.push(<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>{ClaimStatus.Denied}</MenuItem>);
+				menuItems.push(<MenuItem onClick={() => setIsInReviewModalOpen(true)}>{ClaimStatus.InReview}</MenuItem>);
+				menuItems.push(
+					<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>{ClaimStatus.ClosedNotPaid}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingProviderModalOpen(true)}>{ClaimStatus.PendingProvider}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingInternalReviewModalOpen(true)}>
+						{ClaimStatus.PendingInternalReview}
+					</MenuItem>
+				);
+			}
+			if (claim.status === ClaimStatus.PendingInternalReview) {
+				menuItems.push(
+					<Tooltip
+						label={!claim.checklistComplete ? "The checklist must be completed before approving this claim" : ""}>
+						<MenuItem onClick={() => setIsApproveClaimModalOpen(true)} isDisabled={!claim.checklistComplete}>
+							{ClaimStatus.Approved}
+						</MenuItem>
+					</Tooltip>
+				);
+				menuItems.push(<MenuItem onClick={() => setIsDenyClaimModalOpen(true)}>{ClaimStatus.Denied}</MenuItem>);
+				menuItems.push(<MenuItem onClick={() => setIsInReviewModalOpen(true)}>{ClaimStatus.InReview}</MenuItem>);
+				menuItems.push(
+					<MenuItem onClick={() => setIsCloseNotPaidClaimModalOpen(true)}>{ClaimStatus.ClosedNotPaid}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingProviderModalOpen(true)}>{ClaimStatus.PendingProvider}</MenuItem>
+				);
+				menuItems.push(
+					<MenuItem onClick={() => setIsPendingVerificationModalOpen(true)}>{ClaimStatus.PendingVerification}</MenuItem>
+				);
 			}
 			if (menuItems.length === 0) {
 				menuItems.push(<Box padding="6px 8px">No actions available</Box>);
@@ -163,6 +325,14 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 					continueText="Deny"
 					onContinue={() => handleDenyClaim(denyReason.trim()).then(() => resetModals())}
 					continueDisabled={denyReason.trim().length === 0}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isInReviewModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as in review?"
+					continueText="Confirm"
+					onContinue={() => handleInReview().then(() => resetModals())}
 					onCancel={() => resetModals()}
 				/>
 				<CustomModal
@@ -211,6 +381,30 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 					message="Are you sure you want to close this claim as not paid?"
 					continueText="Confirm"
 					onContinue={() => handleCloseNotPaidClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isPendingProviderModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as pending provider review?"
+					continueText="Confirm"
+					onContinue={() => handlePendingProvider().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isPendingVerificationModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as pending verification?"
+					continueText="Confirm"
+					onContinue={() => handlePendingVerification().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isPendingInternalReviewModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as pending internal review?"
+					continueText="Confirm"
+					onContinue={() => handlePendingInternalReview().then(() => resetModals())}
 					onCancel={() => resetModals()}
 				/>
 				<Box width="100%" height="100%" overflow="auto">
@@ -329,7 +523,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 									<TabPanel p={0} pt={4}>
 										<VStack spacing={5} align="stretch">
 											{/* Checklist Section */}
-											{claim?.status === ClaimStatus.InReview && (
+											{claim && ChecklistStatuses.indexOf(claim.status) > -1 && (
 												<Box>
 													<SectionHeader title="Checklist" width="100%" />
 													<Box bg="offWhite" borderRadius="5px" px={4} py={2}>
