@@ -73,7 +73,13 @@ function Router() {
 					<Route
 						element={
 							<RestrictedRoute
-								roles={[UserRole.Admin, UserRole.ClaimsAdministrator, UserRole.ClaimsAnalyst, UserRole.ClaimsManager]}
+								roles={[
+									UserRole.Admin,
+									UserRole.ClaimsAdministrator,
+									UserRole.ClaimsAnalyst,
+									UserRole.ClaimsManager,
+									UserRole.Payments
+								]}
 							/>
 						}>
 						<Route path={RouterPathMapping.Root} element={<Navigate to={"/index"} />} />

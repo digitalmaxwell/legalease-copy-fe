@@ -121,11 +121,7 @@ const NewPaymentExportButton: FunctionComponent<NewPaymentExportButtonProps> = (
 	};
 
 	const canUserExport = (): void => {
-		const allowedRoles: Array<UserRole> = [
-			UserRole.ClaimsAnalyst,
-			UserRole.ClaimsManager,
-			UserRole.ClaimsAdministrator
-		];
+		const allowedRoles: Array<UserRole> = [UserRole.ClaimsAdministrator, UserRole.Payments];
 		if (!allowedRoles.includes((user?.role as UserRole) || "")) {
 			toast("Access Denied", "You do not have the correct permission to create a payments export", "warning");
 		} else getExportCount();

@@ -27,7 +27,8 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 		UserRole.Admin,
 		UserRole.ClaimsAdministrator,
 		UserRole.ClaimsAnalyst,
-		UserRole.ClaimsManager
+		UserRole.ClaimsManager,
+		UserRole.Payments
 	]);
 	const isAttorney = hasRole([UserRole.Provider]);
 

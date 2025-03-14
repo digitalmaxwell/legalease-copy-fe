@@ -85,7 +85,8 @@ export enum UserRole {
 	Member = "Member",
 	MembersServices = "MembersServices",
 	Provider = "Provider",
-	ProvidersServices = "ProvidersServices"
+	ProvidersServices = "ProvidersServices",
+	Payments = "Payments"
 }
 
 /**
