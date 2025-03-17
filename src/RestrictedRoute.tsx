@@ -21,7 +21,7 @@ interface RestrictedRouteProps {
  * @param props.roles `UserRole[]`: The roles allowed for this route
  */
 export default function RestrictedRoute(props: RestrictedRouteProps) {
-	const { redirect = RouterPathMapping.Index, roles } = props;
+	const { redirect = RouterPathMapping.AccessDenied, roles } = props;
 	const { getUser } = useAuth();
 	const toast = useClaimsToast();
 	const user = getUser();

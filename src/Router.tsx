@@ -14,6 +14,7 @@ import IndexPage from "./pages/index/IndexPage";
 import LoginPage from "./pages/login/LoginPage";
 import AttorneyCasesPage from "./pages/cases/attorney/AttorneyCasesPage";
 import PaymentsPage from "./pages/payments/PaymentsPage";
+import AccessDeniedPage from "./pages/error/AccessDeniedPage";
 
 // Providers
 import { ClaimDetailsProvider } from "./context-providers/claims-details-provider";
@@ -26,6 +27,7 @@ import RestrictedRoute from "./RestrictedRoute";
 import { UserRole } from "./utils/consts";
 import { AttorneyProvider } from "./context-providers/attorney-provider";
 import AttorneyCaseDetail from "./pages/cases/detail/Detail";
+import { useAuth } from "./hooks/useAuth";
 
 export enum RouterPathMapping {
 	Root = "/",
@@ -47,6 +49,19 @@ export enum RouterPathMapping {
 	Attorney_ClaimCreate = "/attorney/case/:caseId/create-claim",
 	Attorney_ClaimIntake = "/attorney/claim/:id/intake"
 }
+
+/**
+ * Wrapper component for AccessDeniedPage that determines the correct navigation path based on user role
+ */
+const RoleBasedAccessDenied = () => {
+	const { getUser } = useAuth();
+	const user = getUser();
+	const userRoles = (user?.role?.split(",") as UserRole[]) ?? [];
+	const navigateTo = userRoles.includes(UserRole.Provider)
+		? RouterPathMapping.AttorneyCases
+		: RouterPathMapping.ClaimsIndexDefault;
+	return <AccessDeniedPage navigateTo={navigateTo} />;
+};
 
 function Router() {
 	return (
@@ -138,6 +153,7 @@ function Router() {
 				</Route>
 				{/* Unauthenticated Pages */}
 				<Route path={RouterPathMapping.Login} element={<LoginPage />} />
+				<Route path={RouterPathMapping.AccessDenied} element={<RoleBasedAccessDenied />} />
 				<Route path={RouterPathMapping.Error} element={<FatalErrorPage />} />
 			</Routes>
 		</BrowserRouter>
