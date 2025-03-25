@@ -5,7 +5,7 @@ import { ClaimServiceProvidedFor } from "../consts";
 import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../types";
 
 // Helpers
-import { dateToInt64UTC, getApiToken, parseRpcError } from "../helpers";
+import { dateToInt64UTC, getApiToken, getBffStatusFromClaimStatus, parseRpcError } from "../helpers";
 
 // Hooks
 import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
@@ -118,6 +118,7 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 	if (claim.caseId) bffClaim.setCaseId(claim.caseId);
 	if (claim.atty) bffClaim.setAtty(claim.atty);
 	if (claim.member) bffClaim.setMember(claim.member);
+	if (claim.status) bffClaim.setStatus(getBffStatusFromClaimStatus(claim.status));
 	if (claim.finalDateOfService) bffClaim.setFinalDateOfService(dateToInt64UTC(claim.finalDateOfService));
 	if (claim.dateOfInitialConsultation)
 		bffClaim.setDateOfInitialConsultation(dateToInt64UTC(claim.dateOfInitialConsultation));
@@ -153,7 +154,7 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 			if (svc.serviceId) bffService.setId(svc.serviceId);
 			if (claim.claimId) bffService.setClaimId(claim.claimId);
 			else throw new Error("Claim ID is required for Services");
-			bffService.setLegalBenefitId(svc.legalBenefitId);
+			if (svc.legalBenefitId) bffService.setLegalBenefitId(svc.legalBenefitId);
 
 			switch (svc.serviceProvidedFor) {
 				case ClaimServiceProvidedFor.DependentChild:
@@ -188,13 +189,17 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 						case ClaimServiceBillingType.Flat: {
 							const billingItem = new BillingFlat();
 
-							const discountedRate = new Decimal();
-							discountedRate.setValue(billing.discountedRate);
-							billingItem.setDiscountedRate(discountedRate);
+							if (billing.discountedRate) {
+								const discountedRate = new Decimal();
+								discountedRate.setValue(billing.discountedRate);
+								billingItem.setDiscountedRate(discountedRate);
+							}
 
-							const standardRate = new Decimal();
-							standardRate.setValue(billing.standardRate);
-							billingItem.setStandardRate(standardRate);
+							if (billing.standardRate) {
+								const standardRate = new Decimal();
+								standardRate.setValue(billing.standardRate);
+								billingItem.setStandardRate(standardRate);
+							}
 
 							b.setFlat(billingItem);
 							break;
@@ -209,13 +214,17 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 									: BillingProviderType.PARALEGAL
 							);
 
-							const discountedRate = new Decimal();
-							discountedRate.setValue(billing.discountedRate);
-							billingItem.setDiscountedRate(discountedRate);
+							if (billing.discountedRate) {
+								const discountedRate = new Decimal();
+								discountedRate.setValue(billing.discountedRate);
+								billingItem.setDiscountedRate(discountedRate);
+							}
 
-							const standardRate = new Decimal();
-							standardRate.setValue(billing.standardRate);
-							billingItem.setStandardRate(standardRate);
+							if (billing.standardRate) {
+								const standardRate = new Decimal();
+								standardRate.setValue(billing.standardRate);
+								billingItem.setStandardRate(standardRate);
+							}
 
 							const hours = new Decimal();
 							hours.setValue(billing.hours!);

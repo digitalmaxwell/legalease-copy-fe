@@ -86,6 +86,40 @@ export const getClaimStatusFromBffStatus = (bffClaimsStatus: BffClaimsStatus): C
 	}
 };
 
+export const getBffStatusFromClaimStatus = (claimsStatus: ClaimStatus): BffClaimsStatus => {
+	switch (claimsStatus) {
+		case ClaimStatus.Draft:
+			return BffClaimsStatus.DRAFT;
+		case ClaimStatus.Submitted:
+			return BffClaimsStatus.SUBMITTED;
+		case ClaimStatus.InReview:
+			return BffClaimsStatus.IN_REVIEW;
+		case ClaimStatus.Approved:
+			return BffClaimsStatus.APPROVED;
+		case ClaimStatus.Denied:
+			return BffClaimsStatus.DENIED;
+		case ClaimStatus.Archived:
+			return BffClaimsStatus.ARCHIVED;
+		case ClaimStatus.Cancelled:
+			return BffClaimsStatus.CANCELLED;
+		case ClaimStatus.ClosedNotPaid:
+			return BffClaimsStatus.CLOSED_NOT_PAID;
+		case ClaimStatus.ClosedPaid:
+			return BffClaimsStatus.CLOSED_PAID;
+		case ClaimStatus.QueuedForPayment:
+			return BffClaimsStatus.QUEUED_FOR_PAYMENT;
+		case ClaimStatus.PendingProvider:
+			return BffClaimsStatus.PENDING_PROVIDER;
+		case ClaimStatus.PendingVerification:
+			return BffClaimsStatus.PENDING_VERIFICATION;
+		case ClaimStatus.PendingInternalReview:
+			return BffClaimsStatus.PENDING_INTERNAL_REVIEW;
+		default:
+			console.error(`Attempting to fetch BFF Claim Status for unknown value => ${claimsStatus}`);
+			return BffClaimsStatus.DRAFT;
+	}
+};
+
 export const getChecklistFromBffChecklist = (checklistItems: Checklist[]): ChecklistItem[] => {
 	return checklistItems.map((item) => ({
 		id: item.getId(),
@@ -503,8 +537,8 @@ export function transformClaimToDisplayStatementData(
 							: "N/A";
 
 				const hours = isFlatRate ? "N/A" : parseFloat(billingItem.hours ?? "0.00");
-				const networkRate = parseFloat(billingItem.discountedRate);
-				const standardRate = parseFloat(billingItem.standardRate);
+				const networkRate = parseFloat(billingItem.discountedRate ?? "0.00");
+				const standardRate = parseFloat(billingItem.standardRate ?? "0.00");
 
 				// Accumulate totals
 				if (hours !== "N/A") {
@@ -520,7 +554,7 @@ export function transformClaimToDisplayStatementData(
 				return {
 					serviceId: service.serviceId, // Keep the service ID
 					service: getServiceLabel(service), // Get service name + billing code
-					recipient: service.serviceProvidedFor,
+					recipient: service.serviceProvidedFor?.toString() ?? "",
 					providerType: providerType,
 					hours: hours === "N/A" ? "N/A" : hours.toFixed(2),
 					networkRate: networkRate.toFixed(2),

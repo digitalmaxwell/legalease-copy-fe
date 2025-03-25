@@ -1,20 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { RpcError, StatusCode } from "grpc-web";
-import { cloneDeep } from "lodash";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
 
 // Hooks
+import { useAuth } from "../hooks/useAuth";
 import useClaimsToast from "../hooks/useToast";
 
 // Protos
-import {
-	LegalBenefit as BffLegalBenefit,
-	GetLegalBenefitByIdResponse
-} from "../utils/api/protos/messages/benefits.message_pb";
+import { LegalBenefit as BffLegalBenefit } from "../utils/api/protos/messages/benefits.message_pb";
+import { Case } from "../utils/api/protos/messages/cases.message_pb";
 import { ClaimPerson, DocumentCategory } from "../utils/api/protos/messages/claims.message_pb";
 
 // Utils
 import { getLegalBenefitById, listLegalBenefits } from "../utils/api/benefits";
+import { getCase } from "../utils/api/cases";
 import {
 	deleteService,
 	getClaim,
@@ -29,19 +29,14 @@ import {
 	convertBffLegalBenefitToLocalLegalBenefit,
 	initEmptyClaim
 } from "../utils/helpers";
-import { Claim, LegalBenefit } from "../utils/types";
-import { getCase } from "../utils/api/cases";
-import { Case } from "../utils/api/protos/messages/cases.message_pb";
 import {
 	getServiceLabelFn,
+	handleClaimUpsertUtil,
 	handleError,
-	updateBenefitsUtil,
 	handleFetchCaseUtil,
-	handleClaimUpsertUtil
+	updateBenefitsUtil
 } from "../utils/provider/claims-provider-util";
-import { useParams } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
-import { UserRole } from "../utils/consts";
+import { Claim, LegalBenefit } from "../utils/types";
 
 interface ClaimContextType {
 	/** The current claim saved to the server, other than initial value */
@@ -49,6 +44,7 @@ interface ClaimContextType {
 	/** The local working copy of the claim that will be submitted to the server */
 	localClaim: Claim;
 	benefits: LegalBenefit[];
+	localBenefits: LegalBenefit[];
 	benefitsList: BffLegalBenefit[];
 	isLoading: boolean;
 	lgPolicyId?: number;
@@ -58,7 +54,7 @@ interface ClaimContextType {
 	setLocalClaim: (claim: Claim) => void;
 	handleFetchClaim: (claimId: number) => Promise<Claim | undefined>;
 	handleFetchCase: (caseId: number) => Promise<Case | undefined>;
-	handleClaimUpsert: (updatedClaim: Claim) => Promise<boolean>;
+	handleClaimUpsert: (updatedClaim: Claim, updateBilling: boolean) => Promise<boolean>;
 	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
 	handleDocumentDisassociation: (fileId: string) => Promise<void>;
 	handleSubmitClaim: () => Promise<void>;
@@ -148,6 +144,20 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	}, [claim]);
 
+	/** When `localClaim` changes, update the local legal benefits */
+	const localBenefits = useMemo(() => {
+		// Fetch policy and benefits if possible
+		if (benefitsList && localClaim) {
+			const localBenefitCodes = localClaim.claimServices
+				.filter((service) => service.legalBenefitId)
+				.map((service) => service.legalBenefitId);
+			return benefitsList
+				.filter((b: BffLegalBenefit) => localBenefitCodes.includes(b.getId()))
+				.map((benefit) => convertBffLegalBenefitToLocalLegalBenefit(benefit));
+		}
+		return [];
+	}, [localClaim, benefitsList]);
+
 	// Shared methods
 
 	const handleFetchClaim = async (claimId: number) => {
@@ -213,13 +223,36 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
-	const handleClaimUpsert = async (updatedClaim: Claim) => {
+	const handleClaimUpsert = async (updatedClaim: Claim, updateBilling: boolean) => {
 		setIsLoading(true);
 		try {
-			const submittedClaim = await handleClaimUpsertUtil(updatedClaim, upsertClaim);
-			if (submittedClaim) {
-				setClaim(submittedClaim);
-				setLocalClaim(submittedClaim);
+			if (updateBilling) {
+				const submittedClaim = await handleClaimUpsertUtil(updatedClaim, upsertClaim);
+				if (submittedClaim) {
+					setClaim(submittedClaim);
+					setLocalClaim(submittedClaim);
+				}
+			} else {
+				const noBillingClaim = {
+					...updatedClaim,
+					claimServices: updatedClaim.claimServices.map((svc) => ({ ...svc, billing: [] })),
+					otherNonCoveredFees: undefined,
+					otherNonCoveredHours: undefined
+				};
+				const submittedClaim = await handleClaimUpsertUtil(noBillingClaim, upsertClaim);
+				if (submittedClaim) {
+					const billingClaim = {
+						...submittedClaim,
+						claimServices: submittedClaim.claimServices.map((svc, index) => ({
+							...svc,
+							billing: updatedClaim.claimServices[index].billing
+						})),
+						otherNonCoveredFees: updatedClaim.otherNonCoveredFees,
+						otherNonCoveredHours: updatedClaim.otherNonCoveredHours
+					};
+					setClaim(billingClaim);
+					setLocalClaim(billingClaim);
+				}
 			}
 			return true;
 		} catch (error: any) {
@@ -344,6 +377,7 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				localClaim,
 				claimCase,
 				benefits,
+				localBenefits,
 				benefitsList,
 				isLoading,
 				lgPolicyId,

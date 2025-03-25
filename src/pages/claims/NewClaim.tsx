@@ -123,7 +123,7 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 				}
 			}
 		}
-		await handleClaimUpsert(toSubmitClaim);
+		await handleClaimUpsert(toSubmitClaim, false);
 		setActiveStep(index);
 	};
 
@@ -156,11 +156,13 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 			claim.claimServices.some(
 				(service) =>
 					!service.billing?.length ||
-					!service.billing.some(
+					service.billing.some(
 						(billing) =>
-							billing.discountedRate ||
+							!billing.discountedRate ||
+							parseFloat(billing.discountedRate) <= 0 ||
 							!billing.standardRate ||
-							(billing.type !== ClaimServiceBillingType.Flat && !billing.hours)
+							parseFloat(billing.standardRate) <= 0 ||
+							(billing.type !== ClaimServiceBillingType.Flat && (!billing.hours || parseFloat(billing.hours) <= 0))
 					)
 			)
 		) {
@@ -329,9 +331,11 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 													{steps.map((step, index) => (
 														<SpecialStep
 															key={index}
-															opacity={index <= firstInvalidStepIndex ? "1" : "0.6"}
-															cursor={index <= firstInvalidStepIndex ? "pointer" : "auto"}
-															onClick={() => index <= firstInvalidStepIndex && handleSaveStepClick(index)}
+															opacity={index <= firstInvalidStepIndex && index <= activeStep ? "1" : "0.6"}
+															cursor={index <= firstInvalidStepIndex && index <= activeStep ? "pointer" : "auto"}
+															onClick={() =>
+																index <= firstInvalidStepIndex && index <= activeStep && handleSaveStepClick(index)
+															}
 															aria-label={step.label}
 															className="step">
 															<StepIndicator>

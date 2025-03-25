@@ -36,9 +36,11 @@ import LayoutWrapper from "../../../shared/layout";
 import { Page } from "../../../shared/layout/index.styles";
 import ActivityPane from "./ActivityPane";
 import Checklist from "./Checklist";
+import ServiceBillingEditModal from "./ServiceBillingEditModal";
 
 // Providers
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
+import { ClaimProvider } from "../../../context-providers/claims-provider";
 
 // Utils
 import { RouterPathMapping } from "../../../Router";
@@ -98,6 +100,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const [isPendingProviderModalOpen, setIsPendingProviderModalOpen] = useState<boolean>(false);
 	const [isPendingVerificationModalOpen, setIsPendingVerificationModalOpen] = useState<boolean>(false);
 	const [isPendingInternalReviewModalOpen, setIsPendingInternalReviewModalOpen] = useState<boolean>(false);
+	const [isServiceBillingEditModalOpen, setIsServiceBillingEditModalOpen] = useState<boolean>(false);
 
 	const resetModals = (): void => {
 		setIsApproveClaimModalOpen(false);
@@ -111,6 +114,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		setIsPendingProviderModalOpen(false);
 		setIsPendingVerificationModalOpen(false);
 		setIsPendingInternalReviewModalOpen(false);
+		setIsServiceBillingEditModalOpen(false);
 		setCancelReason("");
 		setDenyReason("");
 	};
@@ -407,6 +411,16 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 					onContinue={() => handlePendingInternalReview().then(() => resetModals())}
 					onCancel={() => resetModals()}
 				/>
+				<ClaimProvider>
+					<ServiceBillingEditModal
+						isOpen={isServiceBillingEditModalOpen}
+						onCancel={() => resetModals()}
+						onUpdate={() => {
+							resetModals();
+							handleFetchClaim(parseInt(id ?? ""));
+						}}
+					/>
+				</ClaimProvider>
 				<Box width="100%" height="100%" overflow="auto">
 					<Box mx={8}>
 						<Page>
@@ -578,7 +592,20 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 
 											{/* Services & Billing Section */}
 											<Box>
-												<SectionHeader title="Services & Billing" width="100%" />
+												<SectionHeader
+													title="Services & Billing"
+													width="100%"
+													showEditButton={
+														claim?.status &&
+														[
+															ClaimStatus.InReview,
+															ClaimStatus.PendingInternalReview,
+															ClaimStatus.PendingProvider,
+															ClaimStatus.PendingVerification
+														].includes(claim.status)
+													}
+													onEditButtonClick={() => setIsServiceBillingEditModalOpen(true)}
+												/>
 												<Skeleton isLoaded={!!claim} endColor="gray.200">
 													<DataCardDisplayStatement
 														data={claim ? transformClaimToDisplayStatementData(claim, getServiceLabel) : undefined}

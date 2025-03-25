@@ -1,4 +1,5 @@
 import {
+	Box,
 	Button,
 	HStack,
 	IconButton,
@@ -10,8 +11,7 @@ import {
 	Th,
 	Thead,
 	Tooltip,
-	Tr,
-	Box
+	Tr
 } from "@chakra-ui/react";
 import { cloneDeep } from "lodash";
 import { CSSProperties, FunctionComponent, ReactElement, useEffect, useMemo, useState } from "react";
@@ -24,14 +24,13 @@ import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 // Utils
 import currency from "currency.js";
 import { BillingType, EnvKeys } from "../../../utils/consts";
-import { getEnvValue } from "../../../utils/helpers";
 
 // Types
-import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, LegalBenefit } from "../../../utils/types";
+import { Claim, ClaimServiceBillingType, LegalBenefit } from "../../../utils/types";
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
-import { deleteBillings } from "../../../utils/api/claims";
+import { getEnvValue } from "../../../utils/helpers";
 
 interface BillingProps {
 	/**
@@ -41,10 +40,12 @@ interface BillingProps {
 	handleStepPrevious: () => void;
 	handleStepClick: (index: number) => void;
 	currentStep: number;
+	/** If the component is in admin mode, where services & billing are edited together */
+	isInAdminMode?: boolean;
 }
 
 const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactElement => {
-	const { handleStepPrevious, handleStepClick, currentStep } = props;
+	const { handleStepPrevious, handleStepClick, currentStep, isInAdminMode } = props;
 
 	const formatDecimal = (val: string) => {
 		return val !== "0" && val.length ? val : "";
@@ -54,54 +55,19 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		return val !== "0" && val.length ? `$` + val : "";
 	};
 
-	const networkRate = formatDecimal(getEnvValue(EnvKeys.NetworkRate));
-
 	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
-		return benefits.find((benefitItem: LegalBenefit) => benefitItem.id === id);
+		return localBenefits.find((benefitItem: LegalBenefit) => benefitItem.id === id);
 	};
 
-	const initializeCharges = () => {
-		return claim.claimServices.reduce(
-			(obj, service) => {
-				const benefit = getLegalBenefit(service.legalBenefitId);
-				const isHourly = benefit?.billingType === BillingType.Hourly;
-				if (service.serviceId && service.billing?.length) {
-					// Ensure discounted rates are initialized
-					obj[service.serviceId] = service.billing.map((billing) => ({
-						...billing,
-						discountedRate: isHourly ? billing.discountedRate ?? networkRate : benefit?.totalAmountCap
-					}));
-				} else if (service.serviceId) {
-					obj[service.serviceId] = [
-						{
-							type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
-							discountedRate: isHourly ? networkRate : benefit?.totalAmountCap,
-							standardRate: undefined,
-							hours: isHourly ? "" : undefined,
-							id: undefined,
-							serviceId: service.serviceId
-						}
-					] as Partial<ClaimServiceBilling>[];
-				}
-				return obj;
-			},
-			{} as { [serviceId: number]: Partial<ClaimServiceBilling>[] }
-		);
-	};
-
-	const { claim, localClaim, benefits, setLocalClaim, handleClaimUpsert } = useClaim();
+	const { localClaim, localBenefits, setLocalClaim, handleClaimUpsert } = useClaim();
 
 	const [totalHours, setTotalHours] = useState<string>("");
 	const [totalNetworkCost, setTotalNetworkCost] = useState<string>("");
 	const [totalStandardCost, setTotalStandardCost] = useState<string>("");
 	const [claimPlusNonCoveredItems, setClaimPlusNonCoveredItems] = useState<string>("");
 	const [marketValue, setMarketValue] = useState<string>("");
-	const [claimCharges, setClaimCharges] = useState<{ [serviceId: number]: Partial<ClaimServiceBilling>[] }>({});
 
-	const [otherNonCoveredFees, setOtherNonCoveredFees] = useState<string>(claim.otherNonCoveredFees ?? "");
-	const [otherNonCoveredServicesHours, setOtherNonCoveredServicesHours] = useState<string>(
-		claim.otherNonCoveredHours ?? ""
-	);
+	const networkRate = formatDecimal(getEnvValue(EnvKeys.NetworkRate));
 
 	/**
 	 * Determines whether the "Next" button is disabled
@@ -109,11 +75,15 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	 * @returns boolean
 	 */
 	const isNextDisabled = (): boolean => {
-		return !Object.values(claimCharges)
-			.flatMap((item) => item)
+		return !localClaim.claimServices
+			.flatMap((item) => item.billing)
 			.every(
 				(charge) =>
-					charge.discountedRate && charge.standardRate && charge.type && (charge.type === "flat" || charge.hours)
+					charge &&
+					charge.discountedRate &&
+					charge.standardRate &&
+					charge.type &&
+					(charge.type === "flat" || charge.hours)
 			);
 	};
 
@@ -123,15 +93,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	 */
 	const handleNextClick = async () => {
 		const workingCopyClone = cloneDeep(localClaim);
-		const claimChargesClone = cloneDeep(claimCharges);
-
-		workingCopyClone.claimServices?.forEach((service) => {
-			if (service.serviceId) {
-				service.billing = claimChargesClone[service.serviceId] as ClaimServiceBilling[];
-			}
-		});
-
-		let isSuccess = await handleClaimUpsert(workingCopyClone);
+		let isSuccess = await handleClaimUpsert(workingCopyClone, true);
 		if (isSuccess) handleStepClick(currentStep + 1);
 	};
 
@@ -144,28 +106,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const handlePreviousClick = async (): Promise<void> => {
 		try {
 			const workingCopyClone = cloneDeep(localClaim);
-			const claimChargesClone = cloneDeep(claimCharges);
-
-			workingCopyClone.claimServices?.forEach((service) => {
-				if (service.serviceId) {
-					service.billing = claimChargesClone[service.serviceId] as ClaimServiceBilling[];
-					// Inject any missing billing values with 0
-					if (service.billing) {
-						for (const billingItem of service.billing) {
-							if (!billingItem.discountedRate) {
-								billingItem.discountedRate = "0.00";
-							}
-							if (!billingItem.standardRate) {
-								billingItem.standardRate = "0.00";
-							}
-							if (billingItem.type !== ClaimServiceBillingType.Flat && !billingItem.hours) {
-								billingItem.hours = "0.00";
-							}
-						}
-					}
-				}
-			});
-
 			setLocalClaim(workingCopyClone);
 			handleStepPrevious();
 		} catch (e) {
@@ -173,87 +113,114 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		}
 	};
 
-	const onDeleteRow = async (serviceId: number, chargeIndex: number) => {
-		try {
-			// Extract the charge to be deleted before updating state
-			const charge = claimCharges[serviceId]?.[chargeIndex];
-			if (!charge) {
-				console.warn(`Charge not found for serviceId ${serviceId} and index ${chargeIndex}`);
-				return;
-			}
-
-			const { claimId, id: billingId } = charge;
-
-			// Update state to remove the deleted charge
-			setClaimCharges((prevCharges) => ({
-				...prevCharges,
-				[serviceId]: prevCharges[serviceId]?.filter((_, index) => index !== chargeIndex)
-			}));
-
-			// Perform the delete operation
-			if (claimId && billingId) {
-				await deleteBillings(claimId, [billingId]);
-			}
-		} catch (error) {
-			console.error("Error deleting billing:", error);
-		}
-	};
-
-	const onAddRow = (service: ClaimService) => {
-		const benefit = getLegalBenefit(service.legalBenefitId);
-		const isHourly = benefit?.billingType === BillingType.Hourly;
-		setClaimCharges({
-			...claimCharges,
-			[service.serviceId!]: claimCharges[service.serviceId!]?.concat({
-				type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
-				discountedRate: networkRate,
-				standardRate: undefined,
-				hours: undefined,
-				serviceId: service.serviceId
+	const onDeleteRow = async (serviceIndex: number, chargeIndex: number) => {
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.map((s, sIndex) => {
+				if (sIndex === serviceIndex)
+					return {
+						...s,
+						billing: s.billing?.filter((_, cIndex) => cIndex !== chargeIndex)
+					};
+				return s;
 			})
 		});
 	};
 
-	const onBillingProviderTypeChange = (serviceId: number, index: number, value: string) => {
-		setClaimCharges({
-			...claimCharges,
-			[serviceId]: claimCharges[serviceId].map((item, i) =>
-				i === index
-					? {
-							...item,
-							type:
-								value === "attorney" ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.HourlyParalegal
-						}
-					: item
-			)
+	const onAddRow = (serviceIndex: number) => {
+		const benefit = localClaim.claimServices?.[serviceIndex]?.legalBenefitId
+			? getLegalBenefit(localClaim.claimServices[serviceIndex].legalBenefitId as number)
+			: undefined;
+		if (!benefit) {
+			return;
+		}
+		const isHourly = benefit.billingType === BillingType.Hourly;
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.map((s, sIndex) => {
+				if (sIndex === serviceIndex)
+					return {
+						...s,
+						billing: s.billing?.length
+							? s.billing?.concat({
+									claimId: localClaim.claimId!,
+									type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
+									discountedRate: isHourly ? networkRate : benefit.totalAmountCap,
+									standardRate: "",
+									hours: "",
+									serviceId: s.serviceId!
+								})
+							: [
+									{
+										claimId: localClaim.claimId!,
+										type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
+										discountedRate: isHourly ? networkRate : benefit.totalAmountCap,
+										standardRate: "",
+										hours: "",
+										serviceId: s.serviceId!
+									}
+								]
+					};
+				return s;
+			})
 		});
 	};
 
-	const onHoursChange = (serviceId: number, index: number, value: string) => {
-		setClaimCharges({
-			...claimCharges,
-			[serviceId]: claimCharges[serviceId].map((item, i) =>
-				i === index
-					? {
-							...item,
-							hours: value
-						}
-					: item
-			)
+	const onBillingProviderTypeChange = (serviceIndex: number, chargeIndex: number, value: string) => {
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.map((s, sIndex) => {
+				if (sIndex === serviceIndex)
+					return {
+						...s,
+						billing: s.billing?.map((c, cIndex) => {
+							if (cIndex === chargeIndex)
+								return {
+									...c,
+									type:
+										value === "attorney"
+											? ClaimServiceBillingType.HourlyAttorney
+											: ClaimServiceBillingType.HourlyParalegal
+								};
+							return c;
+						})
+					};
+				return s;
+			})
 		});
 	};
 
-	const onStandardChange = (serviceId: number, index: number, value: string) => {
-		setClaimCharges({
-			...claimCharges,
-			[serviceId]: claimCharges[serviceId].map((item, i) =>
-				i === index
-					? {
-							...item,
-							standardRate: value !== "" && value !== "0" ? value : undefined
-						}
-					: item
-			)
+	const onHoursChange = (serviceIndex: number, chargeIndex: number, value: string) => {
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.map((s, sIndex) => {
+				if (sIndex === serviceIndex)
+					return {
+						...s,
+						billing: s.billing?.map((c, cIndex) => {
+							if (cIndex === chargeIndex) return { ...c, hours: value };
+							return c;
+						})
+					};
+				return s;
+			})
+		});
+	};
+
+	const onStandardChange = (serviceIndex: number, chargeIndex: number, value: string) => {
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.map((s, sIndex) => {
+				if (sIndex === serviceIndex)
+					return {
+						...s,
+						billing: s.billing?.map((c, cIndex) => {
+							if (cIndex === chargeIndex) return { ...c, standardRate: value };
+							return c;
+						})
+					};
+				return s;
+			})
 		});
 	};
 
@@ -261,86 +228,109 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		const workingCopyClone: Claim = cloneDeep(localClaim);
 		workingCopyClone.otherNonCoveredFees = value;
 		setLocalClaim(workingCopyClone);
-		setOtherNonCoveredFees(value);
 	};
 
 	const onOtherNonCoveredServicesHours = (value: string) => {
 		const workingCopyClone: Claim = cloneDeep(localClaim);
 		workingCopyClone.otherNonCoveredHours = value;
 		setLocalClaim(workingCopyClone);
-		setOtherNonCoveredServicesHours(value);
 	};
 
 	/** Initial list of services and if any are hourly */
 	const [serviceOptions, hasHourlyService] = useMemo(() => {
 		let hasHourly = false;
-		const options = localClaim.claimServices.reduce(
-			(obj, item) => {
-				const benefit = getLegalBenefit(item.legalBenefitId);
-				const isHourly = benefit?.billingType === BillingType.Hourly;
-				if (isHourly) {
-					hasHourly = true;
-				}
-				// Service id should always be defined before getting to this step
-				if (item.serviceId) {
-					obj[item.serviceId.toString()] = benefit
-						? `${benefit.benefitTitle} ${benefit.matterBillingCode} for ${item.serviceProvidedFor}`
-						: " ";
-				}
-				return obj;
-			},
-			{ "": "" } as Record<string, string>
-		);
+		const options = localClaim.claimServices.map((item) => {
+			const benefit = item.legalBenefitId ? getLegalBenefit(item.legalBenefitId) : undefined;
+			const isHourly = benefit?.billingType === BillingType.Hourly;
+			if (isHourly) {
+				hasHourly = true;
+			}
+			// Service id should always be defined before getting to this step
+			return benefit ? `${benefit.benefitTitle} ${benefit.matterBillingCode} for ${item.serviceProvidedFor ?? ""}` : "";
+		});
 		return [options, hasHourly];
-	}, [benefits]);
+	}, [localClaim, localBenefits]);
 
 	/** Update local claim and recalculate total costs when charges change */
 	useEffect(() => {
 		const workingCopyClone = cloneDeep(localClaim);
-		const claimChargesClone = cloneDeep(claimCharges);
-		workingCopyClone.claimServices?.forEach((service) => {
-			if (service.serviceId) {
-				service.billing = claimChargesClone[service.serviceId] as ClaimServiceBilling[];
-			}
-		});
-		setLocalClaim(workingCopyClone);
 
 		let hoursTotal = currency(0);
 		let networkCostTotal = currency(0);
 		let standardCostTotal = currency(0);
-		Object.values(claimCharges)
-			.flatMap((item) => item)
-			.forEach((charge) => {
-				if (charge.type === "flat") {
-					if (charge.discountedRate) {
-						networkCostTotal = currency(networkCostTotal).add(currency(charge.discountedRate));
+		let isBillingUpdated = false;
+		workingCopyClone.claimServices
+			.flatMap((service) => {
+				// Initialize all services to have at least one charge, if not in admin mode
+				if (service.billing?.length) {
+					return service.billing;
+				} else {
+					const benefit = service.legalBenefitId ? getLegalBenefit(service.legalBenefitId) : undefined;
+					if (!benefit) {
+						return [];
 					}
-					if (charge.standardRate) {
-						standardCostTotal = currency(standardCostTotal).add(currency(charge.standardRate));
+					const isHourly = benefit.billingType === BillingType.Hourly;
+					// Only inject billing if not in admin mode, or admin mode for an non-hourly benefit
+					if (!isInAdminMode || (isInAdminMode && !isHourly)) {
+						isBillingUpdated = true;
+						service.billing = [
+							{
+								type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
+								discountedRate: isHourly ? networkRate : benefit.totalAmountCap,
+								standardRate: undefined,
+								hours: isHourly ? "" : undefined,
+								id: undefined,
+								serviceId: service.serviceId
+							}
+						];
+						return service.billing;
+					} else {
+						return [];
 					}
 				}
-				if (charge.type !== "flat") {
-					if (charge.hours) {
-						hoursTotal = currency(hoursTotal).add(charge.hours);
+			})
+			.forEach((charge) => {
+				if (charge) {
+					if (charge.type === "flat") {
+						if (charge.discountedRate) {
+							networkCostTotal = currency(networkCostTotal).add(currency(charge.discountedRate));
+						}
+						if (charge.standardRate) {
+							standardCostTotal = currency(standardCostTotal).add(currency(charge.standardRate));
+						}
 					}
-					if (charge.discountedRate && charge.hours) {
-						networkCostTotal = currency(networkCostTotal).add(currency(charge.discountedRate).multiply(charge.hours));
-					}
-					if (charge.standardRate && charge.hours) {
-						standardCostTotal = currency(standardCostTotal).add(currency(charge.standardRate).multiply(charge.hours));
+					if (charge.type !== "flat") {
+						if (charge.hours) {
+							hoursTotal = currency(hoursTotal).add(charge.hours);
+						}
+						if (charge.discountedRate && charge.hours) {
+							networkCostTotal = currency(networkCostTotal).add(currency(charge.discountedRate).multiply(charge.hours));
+						}
+						if (charge.standardRate && charge.hours) {
+							standardCostTotal = currency(standardCostTotal).add(currency(charge.standardRate).multiply(charge.hours));
+						}
 					}
 				}
 			});
 		setTotalHours(hoursTotal.toString());
 		setTotalNetworkCost(networkCostTotal.format());
 		setTotalStandardCost(standardCostTotal.format());
-	}, [claimCharges]);
+		if (isBillingUpdated) {
+			setLocalClaim(workingCopyClone);
+		}
+	}, [localClaim, localBenefits]);
 
 	// useEffect to initialize claimCharges
 	// Automatically reset claimCharges whenever claim changes
-	useEffect(() => {
-		setClaimCharges(initializeCharges());
-	}, [claim, benefits]);
+	// useEffect(() => {
+	// 	// Initialize other charges if they are blank
+	// 	if (claim.otherNonCoveredFees && otherNonCoveredFees === "") {
+	// 		setOtherNonCoveredFees(claim.otherNonCoveredFees);
+	// 	}
+	// 	if (claim.otherNonCoveredHours && otherNonCoveredServicesHours === "") {
+	// 		setOtherNonCoveredServicesHours(claim.otherNonCoveredHours);
+	// 	}
+	// }, [claim, localBenefits]);
 
 	/** Recalculate total sums when totals change */
 	useEffect(() => {
@@ -348,25 +338,25 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		let marketValueTotal = currency(totalStandardCost ?? 0);
 
 		let nonCoveredCosts = currency(0);
-		if (otherNonCoveredFees) {
-			nonCoveredCosts = currency(nonCoveredCosts).add(otherNonCoveredFees);
+		if (localClaim.otherNonCoveredFees) {
+			nonCoveredCosts = currency(nonCoveredCosts).add(localClaim.otherNonCoveredFees);
 		}
-		if (otherNonCoveredServicesHours) {
-			nonCoveredCosts = currency(nonCoveredCosts).add(otherNonCoveredServicesHours);
+		if (localClaim.otherNonCoveredHours) {
+			nonCoveredCosts = currency(nonCoveredCosts).add(localClaim.otherNonCoveredHours);
 		}
 
 		claimPlusNonCoveredItemsTotal = currency(claimPlusNonCoveredItemsTotal).add(nonCoveredCosts);
 		marketValueTotal = currency(marketValueTotal).add(nonCoveredCosts);
 		setClaimPlusNonCoveredItems(claimPlusNonCoveredItemsTotal.format());
 		setMarketValue(marketValueTotal.format());
-	}, [totalNetworkCost, totalStandardCost, otherNonCoveredFees, otherNonCoveredServicesHours]);
+	}, [localClaim, totalNetworkCost, totalStandardCost]);
 
 	return (
-		<Box p={4}>
+		<Box>
 			<TableContainer overflowX="auto">
 				<Table variant="unstyled" size="xs">
-					<Thead>
-						<Tr>
+					<Thead backgroundColor="gray.300">
+						<Tr h="44px">
 							<Th style={styles.tableHeaderCell} borderLeftRadius="4px" pl={2} maxW={{ base: "150px", md: "200px" }}>
 								Benefit Charges
 							</Th>
@@ -383,7 +373,10 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 							<Th maxW={{ base: "100px", md: "150px" }} style={styles.tableHeaderCell}>
 								Network Rate
 							</Th>
-							<Th maxW={{ base: "100px", md: "150px" }} style={styles.tableHeaderCell}>
+							<Th
+								maxW={{ base: "100px", md: "150px" }}
+								style={styles.tableHeaderCell}
+								borderRightRadius={!hasHourlyService ? "4px" : "0px"}>
 								Standard Rate&nbsp;
 								<Tooltip
 									label="Standard hourly rate that would be charged to a client with no Legal Plan."
@@ -397,122 +390,149 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 						</Tr>
 					</Thead>
 					<Tbody>
-						{localClaim.claimServices.map((service) =>
-							claimCharges[service.serviceId!]?.map((charge, chargeIndex, charges) => (
-								<>
-									<Tr>
-										<Td style={styles.tableBodyCell} pr={3}>
-											<Text pl={2} whiteSpace="break-spaces">
-												{chargeIndex === 0 && serviceOptions[charge.serviceId?.toString() ?? ""]}
-											</Text>
-										</Td>
-										{hasHourlyService && (
-											<>
-												<Td
-													style={styles.tableBodyCell}
-													pr={3}
-													width={charge.type !== ClaimServiceBillingType.Flat ? "40px" : "auto"}>
-													{charge.type !== ClaimServiceBillingType.Flat ? (
-														<DetailField
-															type="select"
-															fontSize="1rem"
-															variant="flushed"
-															minWidth="96px"
-															marginBottom="0px"
-															borderRadius="0"
-															isDeleteable={true}
-															isEdit={true}
-															displayValue={""}
-															onTextChange={(event) =>
-																onBillingProviderTypeChange(service.serviceId!, chargeIndex, event.target.value)
-															}
-															values={{ attorney: "Attorney", paralegal: "Paralegal" }}
-															allowNew={false}
-														/>
-													) : (
-														"N/A"
-													)}
+						{localClaim.claimServices.map((service, serviceIndex) =>
+							service.billing?.length
+								? service.billing.map((charge, chargeIndex, charges) => (
+										<>
+											<Tr height="38px">
+												<Td style={styles.tableBodyCell} pr={3}>
+													<Text pl={2} whiteSpace="break-spaces">
+														{chargeIndex === 0 && serviceOptions[serviceIndex]}
+													</Text>
 												</Td>
-												<Td
-													style={styles.tableBodyCell}
-													pr={3}
-													width={charge.type !== ClaimServiceBillingType.Flat ? "40px" : "auto"}>
-													{charge.type !== ClaimServiceBillingType.Flat ? (
-														<DetailField
-															displayValue="Hours"
-															isEdit={true}
-															variant="flushed"
-															type="decimal"
-															fontSize="1rem"
-															w="80px"
-															value={formatDecimal(charge.hours ?? "")}
-															onDecimalChange={(v) => onHoursChange(service.serviceId!, chargeIndex, v)}
-															precision={2}
-														/>
-													) : (
-														"N/A"
-													)}
-												</Td>
-											</>
-										)}
-										<Td style={styles.tableBodyCell}>
-											<DetailField
-												displayValue="Network Hourly Rate"
-												isEdit={true}
-												variant="flushed"
-												type="decimal"
-												fontSize="1rem"
-												maxW="100px"
-												minW="80px"
-												value={formatMoney(charge.discountedRate ?? "")}
-												precision={2}
-												isDisabled={true}
-											/>
-										</Td>
-										<Td style={styles.tableBodyCell}>
-											<DetailField
-												displayValue="Standard Hourly Rate"
-												isEdit={true}
-												variant="flushed"
-												type="decimal"
-												fontSize="1rem"
-												maxW="100px"
-												minW="80px"
-												value={formatMoney(charge.standardRate ?? "")}
-												onDecimalChange={(v) => onStandardChange(service.serviceId!, chargeIndex, v)}
-												precision={2}
-											/>
-										</Td>
-										{hasHourlyService && (
-											<Td style={styles.tableBodyCell} p="0px !important">
-												{chargeIndex !== 0 && (
-													<IconButton
-														minW="32px"
-														minH="32px"
-														height="32px"
-														colorScheme="blackAlpha"
-														variant="ghost"
-														aria-label="Remove Charge"
-														onClick={() => onDeleteRow(service.serviceId!, chargeIndex)}
-														icon={<MdDelete />}
-													/>
+												{hasHourlyService && (
+													<>
+														<Td
+															style={styles.tableBodyCell}
+															pr={3}
+															width={charge.type !== ClaimServiceBillingType.Flat ? "40px" : "auto"}>
+															{charge.type !== ClaimServiceBillingType.Flat ? (
+																<DetailField
+																	type="select"
+																	fontSize="1rem"
+																	variant="flushed"
+																	minWidth="96px"
+																	marginBottom="0px"
+																	borderRadius="0"
+																	isDeleteable={true}
+																	isEdit={true}
+																	displayValue={""}
+																	onTextChange={(event) =>
+																		onBillingProviderTypeChange(serviceIndex, chargeIndex, event.target.value)
+																	}
+																	values={{ attorney: "Attorney", paralegal: "Paralegal" }}
+																	allowNew={false}
+																/>
+															) : (
+																"N/A"
+															)}
+														</Td>
+														<Td
+															style={styles.tableBodyCell}
+															pr={3}
+															width={charge.type !== ClaimServiceBillingType.Flat ? "40px" : "auto"}>
+															{charge.type !== ClaimServiceBillingType.Flat ? (
+																<DetailField
+																	displayValue="Hours"
+																	isEdit={true}
+																	variant="flushed"
+																	type="decimal"
+																	fontSize="1rem"
+																	w="80px"
+																	value={formatDecimal(charge.hours ?? "")}
+																	onDecimalChange={(v) => onHoursChange(serviceIndex, chargeIndex, v)}
+																	precision={2}
+																/>
+															) : (
+																"N/A"
+															)}
+														</Td>
+													</>
 												)}
-											</Td>
-										)}
-									</Tr>
-									{charge.type !== ClaimServiceBillingType.Flat && chargeIndex === charges.length - 1 && (
-										<Tr>
-											<Td colSpan={hasHourlyService ? 6 : 3}>
-												<HStack justifyContent="end" mt={5} mb={5}>
-													<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(service)}>
-														Add Charge
-													</Button>
-												</HStack>
-											</Td>
-										</Tr>
-									)}
-								</>
-							))
+												<Td style={styles.tableBodyCell}>
+													<DetailField
+														displayValue="Network Hourly Rate"
+														isEdit={true}
+														variant="flushed"
+														type="decimal"
+														fontSize="1rem"
+														maxW="100px"
+														minW="80px"
+														value={formatMoney(charge.discountedRate ?? "")}
+														precision={2}
+														isDisabled={true}
+													/>
+												</Td>
+												<Td style={styles.tableBodyCell}>
+													<DetailField
+														displayValue="Standard Hourly Rate"
+														isEdit={true}
+														variant="flushed"
+														type="decimal"
+														fontSize="1rem"
+														maxW="100px"
+														minW="80px"
+														value={formatMoney(charge.standardRate ?? "")}
+														onDecimalChange={(v) => onStandardChange(serviceIndex, chargeIndex, v)}
+														precision={2}
+													/>
+												</Td>
+												{hasHourlyService && (
+													<Td style={styles.tableBodyCell} p="0px !important">
+														{(chargeIndex !== 0 || isInAdminMode) && (
+															<IconButton
+																minW="32px"
+																minH="32px"
+																height="32px"
+																colorScheme="blackAlpha"
+																variant="ghost"
+																aria-label="Remove Charge"
+																onClick={() => onDeleteRow(serviceIndex, chargeIndex)}
+																icon={<MdDelete />}
+															/>
+														)}
+													</Td>
+												)}
+											</Tr>
+											{charge.type !== ClaimServiceBillingType.Flat && chargeIndex === charges.length - 1 && (
+												<Tr>
+													<Td colSpan={hasHourlyService ? 6 : 3}>
+														<HStack justifyContent="end" mt={5} mb={5}>
+															<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(serviceIndex)}>
+																Add Charge
+															</Button>
+														</HStack>
+													</Td>
+												</Tr>
+											)}
+										</>
+									))
+								: localBenefits.length > serviceIndex &&
+									localBenefits[serviceIndex].billingType === BillingType.Hourly && (
+										<>
+											<Tr>
+												<Td style={styles.tableBodyCell} pr={3}>
+													<Text pl={2} whiteSpace="break-spaces">
+														{serviceOptions[serviceIndex]}
+													</Text>
+												</Td>
+												<Td colSpan={5}>
+													<Text textAlign="right" color="orange.500" fontStyle="italic">
+														Each service must have at least one charge
+													</Text>
+												</Td>
+											</Tr>
+											<Tr>
+												<Td colSpan={hasHourlyService ? 6 : 3}>
+													<HStack justifyContent="end" mt={5} mb={5}>
+														<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(serviceIndex)}>
+															Add Charge
+														</Button>
+													</HStack>
+												</Td>
+											</Tr>
+										</>
+									)
 						)}
 					</Tbody>
 				</Table>
@@ -529,11 +549,16 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 						<Table variant="unstyled" size="xs">
 							<Thead>
 								<Tr h="44px">
-									<Th style={styles.tableHeaderCell} borderLeftRadius="4px" borderRightRadius="4px" pl={2}>
+									<Th
+										backgroundColor="gray.300"
+										style={styles.tableHeaderCell}
+										borderLeftRadius="4px"
+										borderRightRadius="4px"
+										pl={2}>
 										Other Charges
 									</Th>
 									<Th w={3}></Th>
-									<Th style={styles.tableHeaderCell} borderRadius="4px" pl={2}>
+									<Th backgroundColor="gray.300" style={styles.tableHeaderCell} borderRadius="4px" pl={2}>
 										Totals
 									</Th>
 								</Tr>
@@ -557,7 +582,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 																fontSize="1rem"
 																maxW="100px"
 																minW="80px"
-																value={formatMoney(otherNonCoveredFees ?? "")}
+																value={formatMoney(localClaim.otherNonCoveredFees ?? "")}
 																onDecimalChange={onOtherNonCoveredFees}
 																precision={2}
 															/>
@@ -576,7 +601,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 																fontSize="1rem"
 																maxW="100px"
 																minW="80px"
-																value={formatMoney(otherNonCoveredServicesHours ?? "")}
+																value={formatMoney(localClaim.otherNonCoveredHours ?? "")}
 																onDecimalChange={onOtherNonCoveredServicesHours}
 																precision={2}
 															/>
@@ -678,16 +703,18 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 				</Box>
 			</HStack>
 
-			<Box mt={4}>
-				<StepperFooter
-					hasPreviousStep={true}
-					hasNextStep={true}
-					isNextDisabled={isNextDisabled()}
-					isSubmit={false}
-					onNext={() => handleNextClick()}
-					onPrevious={() => handlePreviousClick()}
-				/>
-			</Box>
+			{!isInAdminMode && (
+				<Box mt={4}>
+					<StepperFooter
+						hasPreviousStep={true}
+						hasNextStep={true}
+						isNextDisabled={isNextDisabled()}
+						isSubmit={false}
+						onNext={() => handleNextClick()}
+						onPrevious={() => handlePreviousClick()}
+					/>
+				</Box>
+			)}
 		</Box>
 	);
 };
@@ -702,8 +729,7 @@ const styles: { [id: string]: CSSProperties } = {
 		paddingRight: "10px",
 		paddingTop: "4px",
 		paddingBottom: "8px",
-		color: "gray.800",
-		backgroundColor: "white"
+		color: "gray.800"
 	},
 	tableBodyCell: {
 		verticalAlign: "bottom",

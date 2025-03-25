@@ -5,6 +5,8 @@ import { LegalBenefit, Claim } from "../types";
 import { convertBffClaimToLocalClaim } from "../helpers";
 import { getClaim, upsertClaim } from "../api/claims";
 import { getCase } from "..//api/cases";
+import { ClaimsStatus } from "../api/protos/messages/claims.message_pb";
+import { ClaimStatus } from "../consts";
 
 /**
  * Finds and returns a LegalBenefit by its id.
@@ -84,7 +86,7 @@ export const updateBenefitsUtil = async (
 			const exists = workingBenefits.find((b) => b.id === svc.legalBenefitId);
 			if (!exists) {
 				try {
-					const fetched = await fetchBenefit(svc.legalBenefitId);
+					const fetched = svc.legalBenefitId ? await fetchBenefit(svc.legalBenefitId) : undefined;
 					if (fetched) newBenefits.push(fetched);
 				} catch (err) {
 					// You might want to rethrow or handle errors here.

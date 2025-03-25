@@ -205,7 +205,7 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 					localClaim.finalDateOfService
 				);
 				setLgPolicyId(result.getLgPolicyId());
-				let isSuccess = await handleClaimUpsert(localClaim);
+				let isSuccess = await handleClaimUpsert(localClaim, false);
 				setIsLoadingPolicy(false);
 				if (isSuccess) handleStepClick(currentStep + 1);
 			} catch (err) {

@@ -195,10 +195,10 @@ export interface Claim {
 
 export interface ClaimServiceBilling {
 	id?: number;
-	claimId: number;
-	serviceId: number;
-	discountedRate: string;
-	standardRate: string;
+	claimId?: number;
+	serviceId?: number;
+	discountedRate?: string;
+	standardRate?: string;
 	hours?: string;
 	type?:
 		| ClaimServiceBillingType.Flat
@@ -208,9 +208,9 @@ export interface ClaimServiceBilling {
 
 export interface ClaimService {
 	serviceId?: number;
-	claimId: number;
-	legalBenefitId: number;
-	serviceProvidedFor: ClaimServiceProvidedFor;
+	claimId?: number;
+	legalBenefitId?: number;
+	serviceProvidedFor?: ClaimServiceProvidedFor;
 	billing?: Array<ClaimServiceBilling>;
 }
 

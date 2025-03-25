@@ -1,4 +1,17 @@
-import { Button, HStack, IconButton, Select, Table, TableContainer, Tbody, Td, Th, Thead, Tr } from "@chakra-ui/react";
+import {
+	Button,
+	HStack,
+	IconButton,
+	Select,
+	Table,
+	TableContainer,
+	Tbody,
+	Td,
+	Text,
+	Th,
+	Thead,
+	Tr
+} from "@chakra-ui/react";
 import { MultiValue } from "chakra-react-select";
 import { cloneDeep } from "lodash";
 import { FunctionComponent, ReactElement, useEffect, useMemo, useState } from "react";
@@ -6,18 +19,20 @@ import { MdDelete } from "react-icons/md";
 
 // Components
 import DetailField from "../../../shared/DetailElement/DetailField";
-import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
 // Utils
-import { listLegalBenefits } from "../../../utils/api/benefits";
 import { ClaimServiceProvidedFor } from "../../../utils/consts";
-import { Claim, ClaimService, GroupSelectOption, RecipientOptions } from "../../../utils/types";
+import { Claim, GroupSelectOption } from "../../../utils/types";
 
 // Protos
-import { LegalBenefit as BffLegalBenefit } from "../../../utils/api/protos/messages/benefits.message_pb";
 import { useClaim } from "../../../context-providers/claims-provider";
+import {
+	LegalBenefit as BffLegalBenefit,
+	BillingTypeEnum
+} from "../../../utils/api/protos/messages/benefits.message_pb";
+
 interface ServicesProps {
 	/**
 	 * Delegate to handle logic when User clicks the Previous button
@@ -27,6 +42,8 @@ interface ServicesProps {
 
 	handleStepClick: (index: number) => void;
 	currentStep: number;
+	/** If the component is in admin mode, where services & billing are edited together */
+	isInAdminMode?: boolean;
 }
 
 /**
@@ -40,98 +57,101 @@ interface ServicesProps {
  */
 const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): ReactElement => {
 	// Props
-	const { handleStepPrevious, handleStepClick, currentStep } = props;
+	const { handleStepPrevious, handleStepClick, currentStep, isInAdminMode } = props;
 	const { claim, localClaim, benefitsList, handleClaimUpsert, handleServiceDelete, setLocalClaim } = useClaim();
 
 	// State
 	const [legalBenefitsList, setLegalBenefitsList] = useState<GroupSelectOption[]>();
-	const [claimServices, setClaimServices] = useState<Partial<ClaimService>[]>(
-		claim.claimServices?.length
-			? claim.claimServices
-			: [{ legalBenefitId: undefined, claimId: claim.claimId, serviceProvidedFor: undefined }]
-	);
 	const [showConfirmationModal, setShowConfirmationModal] = useState(false);
 	const [serviceToRemove, setServiceToRemove] = useState<number | null>(null);
 
-	// Update the local claim when claimServices change.
+	// Initialize service on a new claim
 	useEffect(() => {
-		const workingCopy: Claim = cloneDeep(claim);
-		if (
-			claimServices.length &&
-			claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
-			localClaim.claimId
-		) {
-			workingCopy.claimServices = cloneDeep(claimServices as ClaimService[]);
-			setLocalClaim(workingCopy);
+		if (!localClaim?.claimServices?.length) {
+			setLocalClaim({
+				...localClaim,
+				claimServices: [{ legalBenefitId: undefined, claimId: claim.claimId, serviceProvidedFor: undefined }]
+			});
 		}
-	}, [claimServices]);
+	}, []);
 
 	// Determine if the "Next" button should be disabled.
 	const isNextDisabled = useMemo(() => {
-		const workingCopy: Claim = cloneDeep(claim);
-		if (
-			claimServices.length &&
-			claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
-			localClaim.claimId
-		) {
-			workingCopy.claimServices = cloneDeep(claimServices as ClaimService[]);
-			setLocalClaim(workingCopy);
-		}
 		return (
-			claimServices.length === 0 ||
-			claimServices.some((service) => !service.legalBenefitId || !service.serviceProvidedFor)
+			localClaim.claimServices.length === 0 ||
+			localClaim.claimServices.some((service) => !service.legalBenefitId || !service.serviceProvidedFor)
 		);
-	}, [claimServices]);
+	}, [localClaim]);
 
 	/**
 	 * Handles adding a service to the current working copy
 	 * Requires legalBenefit, serviceProvidedFor, and Claim ID to be non-empty
 	 */
 	const handleAddService = (): void => {
-		setClaimServices(
-			claimServices.concat({
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.concat({
 				legalBenefitId: undefined,
 				claimId: claim.claimId,
 				serviceProvidedFor: undefined
 			})
-		);
+		});
 	};
 
 	// Handle changes to a benefit selection.
-	const handleBenefitChange = (index: number, data: MultiValue<{ label: string; value: string }>): void => {
+	const handleBenefitChange = (serviceIndex: number, data: MultiValue<{ label: string; value: string }>): void => {
 		const matterBillingCode = data[0].value;
+		// Find the previous old benefit
+		const foundOldBenefit = benefitsList.find(
+			(masterBenefit: BffLegalBenefit) =>
+				masterBenefit.getId() === localClaim.claimServices[serviceIndex].legalBenefitId
+		);
+		// Find the new benefit
 		const foundBenefit = benefitsList?.find(
 			(masterBenefit: BffLegalBenefit) => masterBenefit.getMatterBillingCode() === matterBillingCode
 		);
-		if (foundBenefit && claimServices.length > index) {
-			setClaimServices(
-				claimServices.map((item, i) =>
-					i === index
+		// See if billings need to be cleared, like when the billing type changes to or from hourly
+		const clearBilling =
+			foundOldBenefit &&
+			foundBenefit &&
+			foundBenefit.getBillingtype() !== foundOldBenefit.getBillingtype() &&
+			(foundBenefit.getBillingtype() === BillingTypeEnum.HOURLY ||
+				foundOldBenefit.getBillingtype() === BillingTypeEnum.HOURLY);
+		if (foundBenefit && localClaim.claimServices.length > serviceIndex) {
+			setLocalClaim({
+				...localClaim,
+				claimServices: localClaim.claimServices.map((item, i) =>
+					i === serviceIndex
 						? {
 								...item,
+								claimId: localClaim.claimId!,
 								legalBenefitId: foundBenefit.getId(),
 								serviceProvidedFor: undefined,
 								serviceId: undefined,
-								billing: undefined
+								billing:
+									item.billing && !clearBilling
+										? item.billing.map((bill) => ({ ...bill, serviceId: undefined }))
+										: undefined
 							}
 						: item
 				)
-			);
+			});
 		}
 	};
 
 	// Compute an array to help prevent duplicate recipient selections.
 	const selectedBenefitRecipients = useMemo(() => {
-		return claimServices
+		return localClaim.claimServices
 			.filter((item) => item.serviceProvidedFor !== undefined)
 			.map((item) => (item.legalBenefitId ?? "") + "-" + (item.serviceProvidedFor?.toString() ?? ""));
-	}, [claimServices]);
+	}, [localClaim]);
 
 	// Handle changes to the recipient select.
 	const handleRecipientChange = (index: number, value: ClaimServiceProvidedFor | undefined): void => {
-		if (claimServices.length > index) {
-			setClaimServices(
-				claimServices.map((item, i) =>
+		if (localClaim.claimServices.length > index) {
+			setLocalClaim({
+				...localClaim,
+				claimServices: localClaim.claimServices.map((item, i) =>
 					i === index
 						? {
 								...item,
@@ -139,7 +159,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 							}
 						: item
 				)
-			);
+			});
 		}
 	};
 
@@ -149,17 +169,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 */
 	const handleNextClick = async () => {
 		try {
-			const workingCopy: Claim = cloneDeep(claim);
-			if (
-				claimServices.length &&
-				claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
-				localClaim.claimId
-			) {
-				workingCopy.claimServices = cloneDeep(claimServices as ClaimService[]);
-
-				setLocalClaim(workingCopy);
-			}
-			let isSuccess = await handleClaimUpsert(workingCopy);
+			const workingCopy: Claim = cloneDeep(localClaim);
+			let isSuccess = await handleClaimUpsert(workingCopy, false);
 			if (isSuccess) handleStepClick(currentStep + 1);
 		} catch (e) {
 			console.log("error in next click", e);
@@ -174,16 +185,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 */
 	const handlePreviousClick = async (): Promise<void> => {
 		try {
-			const workingCopyClone: Claim = cloneDeep(claim);
-			if (
-				claimServices.length &&
-				claimServices.every((service) => !!service.legalBenefitId && !!service.serviceProvidedFor) &&
-				localClaim.claimId
-			) {
-				workingCopyClone.claimServices = cloneDeep(claimServices as ClaimService[]);
-				setLocalClaim(workingCopyClone);
-			}
-			let isSuccess = await handleClaimUpsert(workingCopyClone);
+			const workingCopyClone: Claim = cloneDeep(localClaim);
+			let isSuccess = await handleClaimUpsert(workingCopyClone, false);
 			if (isSuccess) handleStepPrevious();
 		} catch (e) {
 			console.log("error in previous click", e);
@@ -197,22 +200,34 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	 * @param index Index of the Service to be removed
 	 */
 	const handleRemoveService = (index: number): void => {
-		const serviceToRemove = claimServices[index];
+		const serviceToRemove = localClaim.claimServices[index];
 		if (serviceToRemove && serviceToRemove.serviceId && claim.claimId) {
 			handleServiceDelete(claim.claimId, serviceToRemove.serviceId);
 		}
-		setClaimServices(claimServices.filter((_, i) => i !== index));
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.filter((_, i) => i !== index)
+		});
 		setShowConfirmationModal(false);
 		setServiceToRemove(null);
 	};
 
 	/**
-	 * Shows the confirmation modal and stores the index of the service to remove
+	 * Either shows the confirmation modal and stores the index of the service to remove, or immediately deletes local service
 	 * @param index Index of the service to remove
 	 */
-	const showRemoveConfirmationModal = (index: number) => {
-		setServiceToRemove(index);
-		setShowConfirmationModal(true);
+	const handleRemoveServiceClick = (index: number) => {
+		// If in admin mode, immediately process local delete
+		if (isInAdminMode) {
+			setLocalClaim({
+				...localClaim,
+				claimServices: localClaim.claimServices.filter((_, i) => i !== index)
+			});
+		} else {
+			// Otherwise prompt for permanent deletion
+			setServiceToRemove(index);
+			setShowConfirmationModal(true);
+		}
 	};
 
 	/**
@@ -294,10 +309,12 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 	// Only allow adding more rows if the first service's benefit is estate planning.
 	const canAddMoreServices = useMemo(() => {
-		if (!benefitsList || !claimServices[0]?.legalBenefitId) return false;
-		const firstBenefit = benefitsList.find((b: BffLegalBenefit) => b.getId() === claimServices[0].legalBenefitId);
+		if (!benefitsList || !localClaim.claimServices[0]?.legalBenefitId) return false;
+		const firstBenefit = benefitsList.find(
+			(b: BffLegalBenefit) => b.getId() === localClaim.claimServices[0].legalBenefitId
+		);
 		return firstBenefit ? firstBenefit.getIsestateplanning() : false;
-	}, [claimServices, benefitsList]);
+	}, [localClaim, benefitsList]);
 
 	return (
 		<>
@@ -311,27 +328,34 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			/>
 			<TableContainer>
 				<Table variant="unstyled" size="xs">
-					<Thead>
-						<Tr>
-							<Th minWidth="40%" textTransform="none" fontSize="1rem" fontWeight="500" pr={3}>
-								Legal Benefit
+					<Thead borderRadius="4px" backgroundColor="gray.300">
+						<Tr h="44px">
+							<Th
+								minWidth="40%"
+								textTransform="none"
+								fontSize="1rem"
+								fontWeight="500"
+								borderLeftRadius="4px"
+								pl={2}
+								pr={3}>
+								Service Legal Benefit{canAddMoreServices ? "s" : ""}
 							</Th>
 							<Th minWidth="50%" textTransform="none" fontSize="1rem" fontWeight="500">
 								Recipient
 							</Th>
-							<Th minWidth="10%"></Th>
+							<Th minWidth="10%" borderRightRadius="4px"></Th>
 						</Tr>
 					</Thead>
-					<Tbody>
-						{claimServices.map((svc, index) => {
+					<Tbody mt="5">
+						{localClaim.claimServices.map((svc, scvIndex) => {
 							const foundBenefit = benefitsList?.find(
 								(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
 							);
 							// For the first row, use the full list; for additional rows, restrict to estate planning options.
-							const optionsForRow = index === 0 ? legalBenefitsList : filteredLegalBenefitsList;
+							const optionsForRow = scvIndex === 0 ? legalBenefitsList : filteredLegalBenefitsList;
 							return (
-								<Tr key={index}>
-									<Td pr={3}>
+								<Tr key={scvIndex}>
+									<Td pl={2} pr={3}>
 										<DetailField
 											displayValue={foundBenefit?.getMatterTitle() || ""}
 											selectedOptions={[
@@ -343,7 +367,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 											options={optionsForRow}
 											isEdit={true}
 											type="chakra-select"
-											onMultiChange={(values) => handleBenefitChange(index, values)}
+											onMultiChange={(values) => handleBenefitChange(scvIndex, values)}
 										/>
 									</Td>
 									<Td>
@@ -354,7 +378,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 											borderColor={"gray.400"}
 											_hover={{ borderColor: "gray.300" }}
 											onChange={(event) =>
-												handleRecipientChange(index, event.target.value as ClaimServiceProvidedFor | undefined)
+												handleRecipientChange(scvIndex, event.target.value as ClaimServiceProvidedFor | undefined)
 											}
 											value={svc.serviceProvidedFor ?? ""}
 											marginBottom="8px"
@@ -377,7 +401,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 										</Select>
 									</Td>
 									<Td verticalAlign="top">
-										{index > 0 && (
+										{(scvIndex > 0 || (isInAdminMode && canAddMoreServices)) && (
 											<IconButton
 												minW="32px"
 												minH="32px"
@@ -385,7 +409,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 												colorScheme="blackAlpha"
 												variant="ghost"
 												aria-label="Remove Service"
-												onClick={() => showRemoveConfirmationModal(index)}
+												onClick={() => handleRemoveServiceClick(scvIndex)}
 												icon={<MdDelete />}
 											/>
 										)}
@@ -393,6 +417,15 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 								</Tr>
 							);
 						})}
+						{localClaim.claimServices.length === 0 && (
+							<Tr height="44px">
+								<Td colSpan={5}>
+									<Text textAlign="left" color="orange.500" fontStyle="italic">
+										There must be at least one service
+									</Text>
+								</Td>
+							</Tr>
+						)}
 					</Tbody>
 				</Table>
 			</TableContainer>
@@ -403,14 +436,16 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 					</Button>
 				</HStack>
 			)}
-			<StepperFooter
-				hasPreviousStep={true}
-				hasNextStep={true}
-				isNextDisabled={isNextDisabled}
-				isSubmit={false}
-				onNext={handleNextClick}
-				onPrevious={handlePreviousClick}
-			/>
+			{!isInAdminMode && (
+				<StepperFooter
+					hasPreviousStep={true}
+					hasNextStep={true}
+					isNextDisabled={isNextDisabled}
+					isSubmit={false}
+					onNext={handleNextClick}
+					onPrevious={handlePreviousClick}
+				/>
+			)}
 		</>
 	);
 };
