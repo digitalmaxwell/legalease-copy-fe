@@ -167,31 +167,30 @@ proto.benefits_messages.LegalBenefit.prototype.toObject = function(opt_includeIn
  */
 proto.benefits_messages.LegalBenefit.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    matterBillingCode: jspb.Message.getFieldWithDefault(msg, 2, ""),
-    matterTitle: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    matterBenefitDescription: jspb.Message.getFieldWithDefault(msg, 4, ""),
-    hourlyRate: (f = msg.getHourlyRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-    totalHours: (f = msg.getTotalHours()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-    totalAmount: (f = msg.getTotalAmount()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-    raterMaxRate: (f = msg.getRaterMaxRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
-    matterLimitations: jspb.Message.getFieldWithDefault(msg, 9, ""),
-    paidInFull: jspb.Message.getBooleanFieldWithDefault(msg, 10, false),
-    coversEligibleParents: jspb.Message.getBooleanFieldWithDefault(msg, 11, false),
-    usesPerYear: jspb.Message.getFieldWithDefault(msg, 12, 0),
-    matterSpecialInstructions: jspb.Message.getFieldWithDefault(msg, 13, ""),
-    providerInstructions: jspb.Message.getFieldWithDefault(msg, 14, ""),
-    isestateplanning: jspb.Message.getBooleanFieldWithDefault(msg, 25, false),
-    groupTitle: jspb.Message.getFieldWithDefault(msg, 26, ""),
-    primarymember: jspb.Message.getBooleanFieldWithDefault(msg, 17, false),
-    spouse: jspb.Message.getBooleanFieldWithDefault(msg, 18, false),
-    domesticpartner: jspb.Message.getBooleanFieldWithDefault(msg, 19, false),
-    dependantchild: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
-    elderparent: jspb.Message.getBooleanFieldWithDefault(msg, 21, false),
-    usesPerYearDefinition: jspb.Message.getFieldWithDefault(msg, 22, 0),
-    billingtype: jspb.Message.getFieldWithDefault(msg, 23, 0),
-    lgpolicyid: jspb.Message.getFieldWithDefault(msg, 24, 0),
-    isestateplanning: jspb.Message.getBooleanFieldWithDefault(msg, 25, false)
+id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+matterBillingCode: jspb.Message.getFieldWithDefault(msg, 2, ""),
+matterTitle: jspb.Message.getFieldWithDefault(msg, 3, ""),
+matterBenefitDescription: jspb.Message.getFieldWithDefault(msg, 4, ""),
+hourlyRate: (f = msg.getHourlyRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+totalHours: (f = msg.getTotalHours()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+totalAmount: (f = msg.getTotalAmount()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+raterMaxRate: (f = msg.getRaterMaxRate()) && google_type_decimal_pb.Decimal.toObject(includeInstance, f),
+matterLimitations: jspb.Message.getFieldWithDefault(msg, 9, ""),
+paidInFull: jspb.Message.getBooleanFieldWithDefault(msg, 10, false),
+coversEligibleParents: jspb.Message.getBooleanFieldWithDefault(msg, 11, false),
+usesPerYear: (f = jspb.Message.getField(msg, 12)) == null ? undefined : f,
+matterSpecialInstructions: jspb.Message.getFieldWithDefault(msg, 13, ""),
+providerInstructions: (f = jspb.Message.getField(msg, 14)) == null ? undefined : f,
+isestateplanning: jspb.Message.getBooleanFieldWithDefault(msg, 25, false),
+groupTitle: (f = jspb.Message.getField(msg, 26)) == null ? undefined : f,
+primarymember: jspb.Message.getBooleanFieldWithDefault(msg, 17, false),
+spouse: jspb.Message.getBooleanFieldWithDefault(msg, 18, false),
+domesticpartner: jspb.Message.getBooleanFieldWithDefault(msg, 19, false),
+dependantchild: jspb.Message.getBooleanFieldWithDefault(msg, 20, false),
+elderparent: jspb.Message.getBooleanFieldWithDefault(msg, 21, false),
+usesPerYearDefinition: (f = jspb.Message.getField(msg, 22)) == null ? undefined : f,
+billingtype: (f = jspb.Message.getField(msg, 23)) == null ? undefined : f,
+lgpolicyid: (f = jspb.Message.getField(msg, 24)) == null ? undefined : f
   };
 
   if (includeInstance) {
@@ -327,10 +326,6 @@ proto.benefits_messages.LegalBenefit.deserializeBinaryFromReader = function(msg,
     case 24:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setLgpolicyid(value);
-      break;
-    case 25:
-      var value = /** @type {boolean} */ (reader.readBool());
-      msg.setIsestateplanning(value);
       break;
     default:
       reader.skipField();
@@ -530,13 +525,6 @@ proto.benefits_messages.LegalBenefit.serializeBinaryToWriter = function(message,
   if (f != null) {
     writer.writeInt32(
       24,
-      f
-    );
-  }
-  f = message.getIsestateplanning();
-  if (f) {
-    writer.writeBool(
-      25,
       f
     );
   }
@@ -1156,24 +1144,6 @@ proto.benefits_messages.LegalBenefit.prototype.clearLgpolicyid = function() {
  */
 proto.benefits_messages.LegalBenefit.prototype.hasLgpolicyid = function() {
   return jspb.Message.getField(this, 24) != null;
-};
-
-
-/**
- * optional bool isEstatePlanning = 25;
- * @return {boolean}
- */
-proto.benefits_messages.LegalBenefit.prototype.getIsestateplanning = function() {
-  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 25, false));
-};
-
-
-/**
- * @param {boolean} value
- * @return {!proto.benefits_messages.LegalBenefit} returns this
- */
-proto.benefits_messages.LegalBenefit.prototype.setIsestateplanning = function(value) {
-  return jspb.Message.setProto3BooleanField(this, 25, value);
 };
 
 

@@ -96,9 +96,6 @@ export class LegalBenefit extends jspb.Message {
   hasLgpolicyid(): boolean;
   clearLgpolicyid(): LegalBenefit;
 
-  getIsestateplanning(): boolean;
-  setIsestateplanning(value: boolean): LegalBenefit;
-
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): LegalBenefit.AsObject;
   static toObject(includeInstance: boolean, msg: LegalBenefit): LegalBenefit.AsObject;
@@ -133,7 +130,6 @@ export namespace LegalBenefit {
     usesPerYearDefinition?: UsesPerYearDefinition,
     billingtype?: BillingTypeEnum,
     lgpolicyid?: number,
-    isestateplanning: boolean,
   }
 
   export enum RaterMaxRateCase { 

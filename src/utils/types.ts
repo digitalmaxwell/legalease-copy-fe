@@ -180,6 +180,8 @@ export interface Claim {
 	cancelReason?: string;
 	denyReason?: string;
 	dueInDays?: number;
+	submittedAt?: Date;
+	approvedAt?: Date;
 }
 
 // export interface ClaimServiceBillingRate {

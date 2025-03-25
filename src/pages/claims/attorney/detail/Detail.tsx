@@ -166,6 +166,14 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 															{
 																title: "Final Date of Service",
 																value: claim ? new Date(claim.finalDateOfService).toLocaleDateString() : ""
+															},
+															{
+																title: "Submitted",
+																value: claim?.submittedAt ? new Date(claim.submittedAt).toLocaleDateString() : ""
+															},
+															{
+																title: "Approved",
+																value: claim?.approvedAt ? new Date(claim.approvedAt).toLocaleDateString() : ""
 															}
 														]}
 														style={{ width: "100%" }}

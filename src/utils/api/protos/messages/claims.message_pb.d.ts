@@ -327,6 +327,11 @@ export class Claim extends jspb.Message {
   hasLampCaseId(): boolean;
   clearLampCaseId(): Claim;
 
+  getApprovedAt(): number;
+  setApprovedAt(value: number): Claim;
+  hasApprovedAt(): boolean;
+  clearApprovedAt(): Claim;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): Claim.AsObject;
   static toObject(includeInstance: boolean, msg: Claim): Claim.AsObject;
@@ -363,6 +368,7 @@ export namespace Claim {
     createdAt: number,
     updatedAt: number,
     lampCaseId?: number,
+    approvedAt?: number,
   }
 
   export enum IdCase { 
@@ -433,6 +439,11 @@ export namespace Claim {
   export enum LampCaseIdCase { 
     _LAMP_CASE_ID_NOT_SET = 0,
     LAMP_CASE_ID = 26,
+  }
+
+  export enum ApprovedAtCase { 
+    _APPROVED_AT_NOT_SET = 0,
+    APPROVED_AT = 27,
   }
 }
 

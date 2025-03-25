@@ -307,7 +307,9 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		otherNonCoveredFees: bffClaim.getBillingNonCoveredFees()?.getValue(),
 		otherNonCoveredHours: bffClaim.getBillingNonCoveredServicesHours()?.getValue(),
 		billingAdditionalFees: bffClaim.getClaimAndNonCoveredItemsTotal()?.getValue(),
-		billingtotal: bffClaim.getMarketValueTotal()?.getValue()
+		billingtotal: bffClaim.getMarketValueTotal()?.getValue(),
+		submittedAt:bffClaim.getSubmittedAt()  === 0 ? undefined : convertUnixTimestampToLocalDate(bffClaim.getSubmittedAt()),
+		approvedAt: bffClaim.getApprovedAt() === 0 ? undefined : convertUnixTimestampToLocalDate(bffClaim.getApprovedAt())
 	};
 
 	// For development purposes, please fill this out later
