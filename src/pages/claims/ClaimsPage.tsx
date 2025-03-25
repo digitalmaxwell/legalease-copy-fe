@@ -74,10 +74,10 @@ const columns: Array<DataTableColumn> = [
 	{
 		header: "LAMP Case ID",
 		id: "lampCaseId",
-		filterable: true,
+		filterable: false,
 		minWidth: "5ch",
 		isHidden: false,
-		isSortable: true
+		isSortable: false
 	},
 	{
 		header: "Claims Analyst",
@@ -98,10 +98,10 @@ const columns: Array<DataTableColumn> = [
 	{
 		header: "Attorney Name",
 		id: "attyName",
-		filterable: true,
+		filterable: false,
 		minWidth: "14ch",
 		isHidden: false,
-		isSortable: true
+		isSortable: false
 	},
 	{
 		header: "Member ID",
@@ -114,10 +114,10 @@ const columns: Array<DataTableColumn> = [
 	{
 		header: "Member Name",
 		id: "clientName",
-		filterable: true,
+		filterable: false,
 		minWidth: "20ch",
 		isHidden: false,
-		isSortable: true
+		isSortable: false
 	},
 	{
 		header: "Status",
