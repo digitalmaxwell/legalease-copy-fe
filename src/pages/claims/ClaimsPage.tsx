@@ -55,7 +55,7 @@ const columns: Array<DataTableColumn> = [
 		header: "Id",
 		id: "id",
 		filterable: true,
-		minWidth: "10ch",
+		minWidth: "5ch",
 		isHidden: false,
 		isSelectable: true,
 		linkable: true,
@@ -68,19 +68,36 @@ const columns: Array<DataTableColumn> = [
 		id: "caseId",
 		filterable: true,
 		isHidden: false,
-		isSortable: true
+		isSortable: true,
+		minWidth: "5ch"
 	},
 	{
 		header: "LAMP Case ID",
 		id: "lampCaseId",
 		filterable: true,
-		minWidth: "14ch",
+		minWidth: "5ch",
 		isHidden: false,
 		isSortable: true
 	},
 	{
+		header: "Claims Analyst",
+		id: "assignedAnalystName",
+		filterable: false,
+		minWidth: "14ch",
+		isHidden: false,
+		isSortable: false
+	},
+	{
 		header: "Attorney ID",
 		id: "attyId",
+		filterable: false,
+		minWidth: "14ch",
+		isHidden: false,
+		isSortable: false
+	},
+	{
+		header: "Attorney Name",
+		id: "attyName",
 		filterable: true,
 		minWidth: "14ch",
 		isHidden: false,
@@ -223,12 +240,16 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 						.map((claim: ApiClaim) => {
 							const atty: ClaimPerson | undefined = claim.getAtty();
 							const member: ClaimPerson | undefined = claim.getMember();
+							const assignedAnalyst: ClaimPerson | undefined = claim.getAssignedAnalyst();
 							if (atty && member) {
 								const newClaim: { [key: string]: string | number } = {
 									id: claim.getId(),
 									caseId: claim.getCaseId(),
 									lampCaseId: claim.getLampCaseId(),
 									attyId: atty.getId(),
+									attyName: atty.getName(),
+									assignedAnalystId: assignedAnalyst?.getId() ?? "N/A",
+									assignedAnalystName: assignedAnalyst?.getName() ?? "Unassigned",
 									memberId: member.getId(),
 									clientName: member.getName(),
 									createdAt: convertUnixTimestampToLocalDate(claim.getCreatedAt()).toLocaleString(),
