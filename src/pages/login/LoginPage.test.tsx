@@ -6,7 +6,6 @@ import { ChakraProvider } from "@chakra-ui/react";
 import { RpcError } from "grpc-web";
 import { JwtToken } from "../../utils/types";
 import sign from "jwt-encode";
-import exp from "constants";
 import { UserRole } from "../../utils/consts";
 
 describe("<LoginPage /> tests", () => {
@@ -125,14 +124,12 @@ describe("<LoginPage /> tests", () => {
 
 	test("incorrect login provides error", async () => {
 		// Arrange
-		const usernameValue: string = "user";
-		const passwordValue: string = "test";
 		const errorMessage = "Username or password is incorrect, please try again";
 
 		// Mock the login_ad function to return a parsed error message
 		jest.spyOn(authApi, "login_ad").mockRejectedValue(errorMessage);
 
-		const { container } = render(
+		render(
 			<ChakraProvider>
 				<Router />
 			</ChakraProvider>
@@ -163,6 +160,5 @@ describe("<LoginPage /> tests", () => {
 		// Ensure the submit button is still visible (i.e., the form is not stuck in a loading state)
 		const newSubmitBtn = screen.getByTestId(submitBtnTestId);
 		expect(newSubmitBtn).not.toBeNull();
-		console.log(newSubmitBtn);
 	});
 });

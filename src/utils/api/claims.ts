@@ -83,7 +83,9 @@ import {
 	ClaimsPendingInternalReviewRequest,
 	ClaimsPendingInternalReviewResponse,
 	ClaimsInReviewResponse,
-	ClaimsInReviewRequest
+	ClaimsInReviewRequest,
+	GetClaimDetailListingResponse,
+	GetClaimDetailListingRequest
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 
@@ -765,6 +767,22 @@ export const exportPaymentsToCsv = async (): Promise<ExportPaymentsToCsvResponse
 	return client
 		.exportPaymentsToCsv(request, {})
 		.then((response: ExportPaymentsToCsvResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const getClaimDetailListing = async (caseId: number): Promise<GetClaimDetailListingResponse> => {
+	const token: string = getApiToken();
+
+	const request: GetClaimDetailListingRequest = new GetClaimDetailListingRequest();
+	request.setCaseId(caseId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getClaimDetailListing(request, {})
+		.then((response: GetClaimDetailListingResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

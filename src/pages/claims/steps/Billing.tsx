@@ -109,7 +109,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			setLocalClaim(workingCopyClone);
 			handleStepPrevious();
 		} catch (e) {
-			console.log("error in previous click", e);
+			console.error("error in previous click", e);
 		}
 	};
 

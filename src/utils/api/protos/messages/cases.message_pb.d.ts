@@ -84,6 +84,121 @@ export namespace Case {
   }
 }
 
+export class LampCase extends jspb.Message {
+  getId(): number;
+  setId(value: number): LampCase;
+
+  getLegalmattercounty(): string;
+  setLegalmattercounty(value: string): LampCase;
+
+  getAreaoflaw(): string;
+  setAreaoflaw(value: string): LampCase;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): LampCase.AsObject;
+  static toObject(includeInstance: boolean, msg: LampCase): LampCase.AsObject;
+  static serializeBinaryToWriter(message: LampCase, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): LampCase;
+  static deserializeBinaryFromReader(message: LampCase, reader: jspb.BinaryReader): LampCase;
+}
+
+export namespace LampCase {
+  export type AsObject = {
+    id: number,
+    legalmattercounty: string,
+    areaoflaw: string,
+  }
+}
+
+export class ClaimsLampCase extends jspb.Message {
+  getCaseid(): number;
+  setCaseid(value: number): ClaimsLampCase;
+
+  getLampcaseid(): number;
+  setLampcaseid(value: number): ClaimsLampCase;
+  hasLampcaseid(): boolean;
+  clearLampcaseid(): ClaimsLampCase;
+
+  getMemberid(): number;
+  setMemberid(value: number): ClaimsLampCase;
+
+  getAttyid(): number;
+  setAttyid(value: number): ClaimsLampCase;
+
+  getProvidername(): string;
+  setProvidername(value: string): ClaimsLampCase;
+
+  getProvideremail(): string;
+  setProvideremail(value: string): ClaimsLampCase;
+
+  getProvidercity(): string;
+  setProvidercity(value: string): ClaimsLampCase;
+
+  getProviderstate(): string;
+  setProviderstate(value: string): ClaimsLampCase;
+
+  getProviderzip(): string;
+  setProviderzip(value: string): ClaimsLampCase;
+
+  getClientnamefirst(): string;
+  setClientnamefirst(value: string): ClaimsLampCase;
+
+  getClientnamelast(): string;
+  setClientnamelast(value: string): ClaimsLampCase;
+
+  getClientgroupid(): string;
+  setClientgroupid(value: string): ClaimsLampCase;
+
+  getClientemailaddress(): string;
+  setClientemailaddress(value: string): ClaimsLampCase;
+
+  getIntakedate(): number;
+  setIntakedate(value: number): ClaimsLampCase;
+
+  getReferralaccepteddate(): number;
+  setReferralaccepteddate(value: number): ClaimsLampCase;
+
+  getLegalmattercounty(): string;
+  setLegalmattercounty(value: string): ClaimsLampCase;
+
+  getAreaoflaw(): string;
+  setAreaoflaw(value: string): ClaimsLampCase;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsLampCase.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsLampCase): ClaimsLampCase.AsObject;
+  static serializeBinaryToWriter(message: ClaimsLampCase, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsLampCase;
+  static deserializeBinaryFromReader(message: ClaimsLampCase, reader: jspb.BinaryReader): ClaimsLampCase;
+}
+
+export namespace ClaimsLampCase {
+  export type AsObject = {
+    caseid: number,
+    lampcaseid?: number,
+    memberid: number,
+    attyid: number,
+    providername: string,
+    provideremail: string,
+    providercity: string,
+    providerstate: string,
+    providerzip: string,
+    clientnamefirst: string,
+    clientnamelast: string,
+    clientgroupid: string,
+    clientemailaddress: string,
+    intakedate: number,
+    referralaccepteddate: number,
+    legalmattercounty: string,
+    areaoflaw: string,
+  }
+
+  export enum LampcaseidCase { 
+    _LAMPCASEID_NOT_SET = 0,
+    LAMPCASEID = 2,
+  }
+}
+
 export class CaseListing extends jspb.Message {
   getCaseid(): number;
   setCaseid(value: number): CaseListing;
@@ -229,6 +344,82 @@ export class GetCaseResponse extends jspb.Message {
 export namespace GetCaseResponse {
   export type AsObject = {
     pb_case?: Case.AsObject,
+  }
+}
+
+export class GetLampCaseRequest extends jspb.Message {
+  getCaseId(): number;
+  setCaseId(value: number): GetLampCaseRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetLampCaseRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetLampCaseRequest): GetLampCaseRequest.AsObject;
+  static serializeBinaryToWriter(message: GetLampCaseRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetLampCaseRequest;
+  static deserializeBinaryFromReader(message: GetLampCaseRequest, reader: jspb.BinaryReader): GetLampCaseRequest;
+}
+
+export namespace GetLampCaseRequest {
+  export type AsObject = {
+    caseId: number,
+  }
+}
+
+export class GetLampCaseResponse extends jspb.Message {
+  getLampCase(): LampCase | undefined;
+  setLampCase(value?: LampCase): GetLampCaseResponse;
+  hasLampCase(): boolean;
+  clearLampCase(): GetLampCaseResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetLampCaseResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetLampCaseResponse): GetLampCaseResponse.AsObject;
+  static serializeBinaryToWriter(message: GetLampCaseResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetLampCaseResponse;
+  static deserializeBinaryFromReader(message: GetLampCaseResponse, reader: jspb.BinaryReader): GetLampCaseResponse;
+}
+
+export namespace GetLampCaseResponse {
+  export type AsObject = {
+    lampCase?: LampCase.AsObject,
+  }
+}
+
+export class GetClaimsLampCaseRequest extends jspb.Message {
+  getCaseId(): number;
+  setCaseId(value: number): GetClaimsLampCaseRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetClaimsLampCaseRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetClaimsLampCaseRequest): GetClaimsLampCaseRequest.AsObject;
+  static serializeBinaryToWriter(message: GetClaimsLampCaseRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetClaimsLampCaseRequest;
+  static deserializeBinaryFromReader(message: GetClaimsLampCaseRequest, reader: jspb.BinaryReader): GetClaimsLampCaseRequest;
+}
+
+export namespace GetClaimsLampCaseRequest {
+  export type AsObject = {
+    caseId: number,
+  }
+}
+
+export class GetClaimsLampCaseResponse extends jspb.Message {
+  getCase(): ClaimsLampCase | undefined;
+  setCase(value?: ClaimsLampCase): GetClaimsLampCaseResponse;
+  hasCase(): boolean;
+  clearCase(): GetClaimsLampCaseResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetClaimsLampCaseResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetClaimsLampCaseResponse): GetClaimsLampCaseResponse.AsObject;
+  static serializeBinaryToWriter(message: GetClaimsLampCaseResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetClaimsLampCaseResponse;
+  static deserializeBinaryFromReader(message: GetClaimsLampCaseResponse, reader: jspb.BinaryReader): GetClaimsLampCaseResponse;
+}
+
+export namespace GetClaimsLampCaseResponse {
+  export type AsObject = {
+    pb_case?: ClaimsLampCase.AsObject,
   }
 }
 

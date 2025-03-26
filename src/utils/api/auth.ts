@@ -72,7 +72,9 @@ export const login_ad = async (username: string, password: string): Promise<Logi
 	const client: ClaimsBFFControllerClient = getBffRequest();
 	return client
 		.loginAD(request, null)
-		.then((response: LoginResponse) => response)
+		.then((response: LoginResponse) => {
+			return response;
+		})
 		.catch((err) => {
 			console.error(err);
 			// throw err;

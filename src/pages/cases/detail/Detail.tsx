@@ -4,7 +4,7 @@ import { HiChevronLeft } from "react-icons/hi";
 import { Link, Location, generatePath, useLocation, useNavigate, useParams } from "react-router-dom";
 
 // Components
-import DataCardDisplay from "../../../shared/DataDisplay/DataDisplay";
+import DataCardDisplay, { DataItem } from "../../../shared/DataDisplay/DataDisplay";
 import LinkableTableCell from "../../../shared/DataTable/shared/LinkableTableCell";
 import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 import SectionHeader from "../../../shared/SectionHeader/SectionHeader";
@@ -15,34 +15,86 @@ import { Page } from "../../../shared/layout/index.styles";
 import { useAttorneyProvider } from "../../../context-providers/attorney-provider";
 
 // Protos
-import { ClaimsService } from "../../../utils/api/protos/messages/claims.message_pb";
+import { CaseClaimDetail } from "../../../utils/api/protos/messages/claims.message_pb";
 
 // Utils
 import { RouterPathMapping } from "../../../Router";
 import { ClaimStatus } from "../../../utils/consts";
-import { convertUnixTimestampToLocalDate } from "../../../utils/helpers";
-import { AttorneyClaimDetailListItem } from "../../../utils/types";
+import { convertUnixTimestampToLocalDate, getClaimStatusFromBffStatus } from "../../../utils/helpers";
 
 interface CaseDetailProps {}
 
 const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement => {
 	const { id } = useParams();
-	const { claimCase, claimList, handleFetchCase, handleFetchClaimsData } = useAttorneyProvider();
+	const { claimCase, claimList, handleFetchClaimDetails, handleFetchLampCase } = useAttorneyProvider();
 	const navigate = useNavigate();
 	const { state } = useLocation() as Location<{ from: string }>;
 	const [isInitialLoading, setInitialLoading] = useState(true);
 
+	const buildCaseInformation = (): ReactElement => {
+		const caseData: Array<DataItem> = [
+			{
+				title: "PASS Case ID",
+				value: `${claimCase?.getCaseid() || ""}`,
+				isurl: false
+			},
+			{
+				title: "LAMP Case ID",
+				value: `${claimCase?.getLampcaseid() || ""}`,
+				isurl: false
+			},
+			{
+				title: "Legal Matter Location",
+				value: `${claimCase?.getProvidercity() || ""}, ${claimCase?.getProviderstate() || ""}, ${claimCase?.getProviderzip() || ""}`,
+				isurl: false
+			}
+		];
+
+		if (claimCase?.hasLampcaseid()) {
+			caseData.push({
+				title: "Legal Matter County",
+				value: `${claimCase?.getLegalmattercounty() || ""}`,
+				isurl: false
+			});
+			caseData.push({
+				title: "Area of Law",
+				value: `${claimCase.getAreaoflaw() || ""}`,
+				isurl: false
+			});
+		}
+
+		caseData.push({
+			title: "Submitted On",
+			value: `${convertUnixTimestampToLocalDate(claimCase?.getIntakedate() || 0).toLocaleDateString("en-US")}`,
+			isurl: false
+		});
+		caseData.push({
+			title: "Accepted On",
+			value: `${convertUnixTimestampToLocalDate(claimCase?.getReferralaccepteddate() || 0).toLocaleDateString("en-US")}`,
+			isurl: false
+		});
+
+		return (
+			<DataCardDisplay
+				leftSideRows={claimCase?.hasLampcaseid() ? 3 : 2}
+				rightSideRows={claimCase?.hasLampcaseid() ? 3 : 2}
+				data={caseData}
+				style={{ width: "100%" }}
+			/>
+		);
+	};
+
 	useEffect(() => {
 		if (id) {
 			const parsedId = parseInt(id);
-			handleFetchCase(parsedId);
+			handleFetchLampCase(parsedId);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [id]);
 
 	useEffect(() => {
 		if (claimCase) {
-			handleFetchClaimsData(claimCase.getAttyid()).finally(() => setInitialLoading(false));
+			handleFetchClaimDetails().finally(() => setInitialLoading(false));
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [claimCase]);
@@ -78,38 +130,7 @@ const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement 
 							<Box>
 								<SectionHeader title="Case Information" width="100%" />
 								<Skeleton isLoaded={!!claimCase} endColor="gray.200">
-									<DataCardDisplay
-										leftSideRows={2}
-										rightSideRows={2}
-										data={[
-											{
-												title: "PASS Case ID",
-												value: `${claimCase?.getCaseid() || ""}`,
-												isurl: false
-											},
-											{
-												title: "LAMP Case ID",
-												value: `${claimCase?.getLampcaseid() || ""}`,
-												isurl: false
-											},
-											{
-												title: "Legal Matter Location",
-												value: `${claimCase?.getProvidercity() || ""}, ${claimCase?.getProviderstate() || ""}, ${claimCase?.getProviderzip() || ""}`,
-												isurl: false
-											},
-											{
-												title: "Submitted On",
-												value: `${convertUnixTimestampToLocalDate(claimCase?.getIntakedate() || 0).toLocaleString()}`,
-												isurl: false
-											},
-											{
-												title: "Accepted On",
-												value: `${convertUnixTimestampToLocalDate(claimCase?.getReferralaccepteddate() || 0).toLocaleString()}`,
-												isurl: false
-											}
-										]}
-										style={{ width: "100%" }}
-									/>
+									{buildCaseInformation()}
 								</Skeleton>
 							</Box>
 							<Box>
@@ -153,29 +174,30 @@ const AttorneyCaseDetail: FunctionComponent<CaseDetailProps> = (): ReactElement 
 										</Tr>
 									</Thead>
 									<Tbody>
-										{claimList.map((claim: AttorneyClaimDetailListItem) => (
-											<Tr key={claim.id}>
+										{claimList.map((claim: CaseClaimDetail) => (
+											<Tr key={claim.getId()}>
 												<Td>
 													<LinkableTableCell
-														Contents={claim.id}
+														Contents={claim.getId()}
 														To={generatePath(RouterPathMapping.Attorney_ClaimDetail, {
-															id: claim.id.toString()
+															id: claim.getId().toString()
 														})}
 													/>
 												</Td>
-												<Td>{claim.services.map((svc: ClaimsService) => svc.getLegalBenefitId()).join(", ")}</Td>
-												<Td>{claim.amount?.getValue() || ""}</Td>
+												<Td>{claim.getServiceList().join(", ")}</Td>
+												<Td>{claim.getTotalAmount()?.getValue()}</Td>
 												<Td>
-													{claim.submitted > 0 && convertUnixTimestampToLocalDate(claim.submitted).toLocaleDateString()}
+													{claim.getSubmittedAt() > 0 &&
+														convertUnixTimestampToLocalDate(claim.getSubmittedAt()).toLocaleDateString("en-US")}
 												</Td>
-												<Td>{claim.status}</Td>
+												<Td>{getClaimStatusFromBffStatus(claim.getStatus())}</Td>
 												<Td>
-													{claim.status === ClaimStatus.Draft && (
+													{getClaimStatusFromBffStatus(claim.getStatus()) === ClaimStatus.Draft && (
 														<Button
 															colorScheme="orange"
 															as={Link}
 															to={generatePath(RouterPathMapping.Attorney_ClaimIntake, {
-																id: claim.id.toString()
+																id: claim.getId().toString()
 															})}>
 															Continue
 														</Button>

@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ReactNode, ReactElement } from "react";
 import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition, DocumentCategory } from "./consts";
-import { ChecklistType, ClaimPerson, ClaimsService } from "./api/protos/messages/claims.message_pb";
-import { Decimal } from "./api/protos/google/type/decimal_pb";
+import { ChecklistType, ClaimPerson } from "./api/protos/messages/claims.message_pb";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -295,12 +294,4 @@ export interface NotesActivitiesDisplay {
 export interface ErrorResponse {
 	errorCode: string;
 	errorMessage: string;
-}
-
-export interface AttorneyClaimDetailListItem {
-	id: number;
-	services: Array<ClaimsService>;
-	amount: Decimal | undefined;
-	submitted: number;
-	status: ClaimStatus;
 }

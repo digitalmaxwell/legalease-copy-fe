@@ -11,7 +11,9 @@ import {
 	CasesListRequest,
 	CasesListResponse,
 	GetCaseRequest,
-	GetCaseResponse
+	GetCaseResponse,
+	GetClaimsLampCaseRequest,
+	GetClaimsLampCaseResponse
 } from "./protos/messages/cases.message_pb";
 
 export const searchMatchedCases = async (term: string, attyId?: number): Promise<CaseSearchResponse> => {
@@ -40,6 +42,21 @@ export const getCase = async (caseId: number): Promise<GetCaseResponse> => {
 	return client
 		.getCase(request, {})
 		.then((response: GetCaseResponse) => response)
+		.catch((err) => {
+			throw err;
+		});
+};
+
+export const getLampCase = async (caseId: number): Promise<GetClaimsLampCaseResponse> => {
+	const token: string = getApiToken();
+
+	const request: GetCaseRequest = new GetClaimsLampCaseRequest();
+	request.setCaseId(caseId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getClaimsLampCase(request, {})
+		.then((response: GetClaimsLampCaseResponse) => response)
 		.catch((err) => {
 			throw err;
 		});

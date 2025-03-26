@@ -2,7 +2,7 @@ import { Box, Text, BoxProps } from "@chakra-ui/react";
 import ClaimHyperlink from "../DetailElement/Elements/ClaimHyperlink";
 import { FunctionComponent, ReactElement } from "react";
 
-interface DataItem {
+export interface DataItem {
 	title: string;
 	isurl?: boolean;
 	url?: string;

@@ -447,6 +447,51 @@ export namespace Claim {
   }
 }
 
+export class CaseClaimDetail extends jspb.Message {
+  getId(): number;
+  setId(value: number): CaseClaimDetail;
+
+  getServiceList(): Array<string>;
+  setServiceList(value: Array<string>): CaseClaimDetail;
+  clearServiceList(): CaseClaimDetail;
+  addService(value: string, index?: number): CaseClaimDetail;
+
+  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
+  setTotalAmount(value?: messages_core_message_pb.Decimal): CaseClaimDetail;
+  hasTotalAmount(): boolean;
+  clearTotalAmount(): CaseClaimDetail;
+
+  getSubmittedAt(): number;
+  setSubmittedAt(value: number): CaseClaimDetail;
+  hasSubmittedAt(): boolean;
+  clearSubmittedAt(): CaseClaimDetail;
+
+  getStatus(): ClaimsStatus;
+  setStatus(value: ClaimsStatus): CaseClaimDetail;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CaseClaimDetail.AsObject;
+  static toObject(includeInstance: boolean, msg: CaseClaimDetail): CaseClaimDetail.AsObject;
+  static serializeBinaryToWriter(message: CaseClaimDetail, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CaseClaimDetail;
+  static deserializeBinaryFromReader(message: CaseClaimDetail, reader: jspb.BinaryReader): CaseClaimDetail;
+}
+
+export namespace CaseClaimDetail {
+  export type AsObject = {
+    id: number,
+    serviceList: Array<string>,
+    totalAmount?: messages_core_message_pb.Decimal.AsObject,
+    submittedAt?: number,
+    status: ClaimsStatus,
+  }
+
+  export enum SubmittedAtCase { 
+    _SUBMITTED_AT_NOT_SET = 0,
+    SUBMITTED_AT = 4,
+  }
+}
+
 export class UpsertClaimRequest extends jspb.Message {
   getClaim(): Claim | undefined;
   setClaim(value?: Claim): UpsertClaimRequest;
@@ -2591,6 +2636,44 @@ export class GetChecklistTemplateResponse extends jspb.Message {
 export namespace GetChecklistTemplateResponse {
   export type AsObject = {
     checklistItemsList: Array<Checklist.AsObject>,
+  }
+}
+
+export class GetClaimDetailListingRequest extends jspb.Message {
+  getCaseId(): number;
+  setCaseId(value: number): GetClaimDetailListingRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetClaimDetailListingRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetClaimDetailListingRequest): GetClaimDetailListingRequest.AsObject;
+  static serializeBinaryToWriter(message: GetClaimDetailListingRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetClaimDetailListingRequest;
+  static deserializeBinaryFromReader(message: GetClaimDetailListingRequest, reader: jspb.BinaryReader): GetClaimDetailListingRequest;
+}
+
+export namespace GetClaimDetailListingRequest {
+  export type AsObject = {
+    caseId: number,
+  }
+}
+
+export class GetClaimDetailListingResponse extends jspb.Message {
+  getClaimsList(): Array<CaseClaimDetail>;
+  setClaimsList(value: Array<CaseClaimDetail>): GetClaimDetailListingResponse;
+  clearClaimsList(): GetClaimDetailListingResponse;
+  addClaims(value?: CaseClaimDetail, index?: number): CaseClaimDetail;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetClaimDetailListingResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetClaimDetailListingResponse): GetClaimDetailListingResponse.AsObject;
+  static serializeBinaryToWriter(message: GetClaimDetailListingResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetClaimDetailListingResponse;
+  static deserializeBinaryFromReader(message: GetClaimDetailListingResponse, reader: jspb.BinaryReader): GetClaimDetailListingResponse;
+}
+
+export namespace GetClaimDetailListingResponse {
+  export type AsObject = {
+    claimsList: Array<CaseClaimDetail.AsObject>,
   }
 }
 
