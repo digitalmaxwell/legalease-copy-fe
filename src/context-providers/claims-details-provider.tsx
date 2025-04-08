@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { RpcError, StatusCode } from "grpc-web";
+import { RpcError } from "grpc-web";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 // Hooks
 import useClaimsToast from "../hooks/useToast";
 
 // Protos
-import { Case, GetCaseResponse } from "../utils/api/protos/messages/cases.message_pb";
+import { Case } from "../utils/api/protos/messages/cases.message_pb";
 import {
 	Activity,
 	ActivityType,
@@ -40,7 +40,8 @@ import {
 	postPendingProviderClaim,
 	postPendingVerificationClaim,
 	postPendingInternalReviewClaim,
-	postInReviewClaim
+	postInReviewClaim,
+	getIsPremiumPaid
 } from "../utils/api/claims";
 import { convertBffClaimToLocalClaim, convertBffLegalBenefitToLocalLegalBenefit } from "../utils/helpers";
 import { getLegalBenefitById } from "../utils/api/benefits";
@@ -62,6 +63,7 @@ export type ClaimDetailsContextType = {
 	isLoading: boolean;
 	hasMoreActivities: boolean;
 	hasMoreNotes: boolean;
+	isPremiumPaid: boolean | undefined;
 	handleFetchClaim: (claimId: number) => Promise<void>;
 	handleApproveClaim: () => Promise<void>;
 	handleDenyClaim: (denyReason: string) => Promise<void>;
@@ -87,6 +89,7 @@ export type ClaimDetailsContextType = {
 	handleFetchNotes: (claimId: number) => Promise<void>;
 	handleCreateNote: (claimId: number, note: string, noteTypeName: NoteTypeName) => Promise<void>;
 	handleLoadMoreNotes: () => void;
+	handleIsPremiumPaid: () => Promise<void>;
 	getServiceLabel: (claimService: any) => string;
 };
 
@@ -109,6 +112,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const [currentActivityPage, setCurrentActivityPage] = useState<number>(1);
 	const [hasMoreNotes, setHasMoreNotes] = useState<boolean>(true);
 	const [currentNotePage, setCurrentNotePage] = useState<number>(1);
+	const [isPremiumPaid, setIsPremiumPaid] = useState<boolean | undefined>(undefined);
 	const ACTIVITIES_PER_PAGE = 10;
 	const NOTES_PER_PAGE = 10;
 	const toast = useClaimsToast();
@@ -117,6 +121,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	useEffect(() => {
 		handleFetchAnalysts();
 		handleFetchActivityTypes();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	// Use shared updateBenefitsUtil to load legal benefits when the claim changes
@@ -140,6 +145,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			}
 		}
 		updateBenefitsInternal();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [claim]);
 
 	// Fetch activities with pagination
@@ -183,6 +189,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleError(toast, error as RpcError, "There was a problem fetching activities", "Error fetching activities");
 			}
 		},
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[claim?.claimId, currentActivityPage]
 	);
 
@@ -197,6 +204,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleFetchActivities(1);
 			}
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [claim?.claimId, handleFetchActivities]);
 
 	// Shared getServiceLabel using the utility
@@ -313,7 +321,6 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 
 			if (paginationResponse) {
 				const totalItems = paginationResponse.getTotal();
-				const totalPages = Math.ceil(totalItems / NOTES_PER_PAGE);
 				setHasMoreNotes(totalItems > NOTES_PER_PAGE);
 				setCurrentNotePage(2);
 			} else {
@@ -674,6 +681,22 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	}, [hasMoreNotes, claim?.claimId, currentNotePage]);
 
+	const handleIsPremiumPaid = async (): Promise<void> => {
+		try {
+			if (claim && claim.claimId) {
+				const response = await getIsPremiumPaid(claim.claimId);
+				setIsPremiumPaid(response.getIsPremiumPaid());
+			}
+		} catch (err) {
+			handleError(
+				toast,
+				err as RpcError,
+				"Unable to determine if Premium is Paid",
+				"Unable to determine if Premium is Paid"
+			);
+		}
+	};
+
 	useEffect(() => {
 		if (claim?.claimId) {
 			setNotes([]);
@@ -681,6 +704,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			setHasMoreNotes(true);
 			handleFetchNotes(claim.claimId);
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [claim?.claimId]);
 
 	return (
@@ -695,6 +719,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				isLoading,
 				hasMoreActivities,
 				hasMoreNotes,
+				isPremiumPaid,
 				handleFetchClaim,
 				handleApproveClaim,
 				handleDenyClaim,
@@ -715,7 +740,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleFetchNotes,
 				handleCreateNote,
 				handleLoadMoreNotes,
-				getServiceLabel
+				getServiceLabel,
+				handleIsPremiumPaid
 			}}>
 			{children}
 		</ClaimDetailsContext.Provider>

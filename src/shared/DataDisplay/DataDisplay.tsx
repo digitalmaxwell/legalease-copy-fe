@@ -7,6 +7,7 @@ export interface DataItem {
 	isurl?: boolean;
 	url?: string;
 	value: string;
+	childElements?: ReactElement;
 }
 
 interface DataCardDisplayProps {
@@ -32,7 +33,7 @@ const DataCardDisplay: FunctionComponent<DataCardDisplayProps> = (props: DataCar
 								<ClaimHyperlink linkHref={item.url} linkText={item.value} />
 							) : (
 								<Text color="gray.800" fontSize="16px" fontWeight="400" lineHeight="1.5" ml="4px">
-									{item.value}
+									{item.value} {item.childElements}
 								</Text>
 							)}
 						</Box>
@@ -53,7 +54,7 @@ const DataCardDisplay: FunctionComponent<DataCardDisplayProps> = (props: DataCar
 								{item.title}:
 							</Text>
 							<Text color="gray.800" fontSize="16px" fontWeight="400" lineHeight="1.5" ml="4px">
-								{item.value}
+								{item.value} {item.childElements}
 							</Text>
 						</Box>
 					))}

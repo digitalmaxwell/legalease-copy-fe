@@ -88,6 +88,7 @@ import {
 	GetClaimDetailListingRequest
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
+import { IsPremiumPaidRequest, IsPremiumPaidResponse } from "./protos/messages/members.message_pb";
 
 export const getClaim = async (claimId: number): Promise<ClaimsGetClaimResponse> => {
 	const token: string = getApiToken();
@@ -846,6 +847,22 @@ export const getClaimDetailListing = async (caseId: number): Promise<GetClaimDet
 	return client
 		.getClaimDetailListing(request, {})
 		.then((response: GetClaimDetailListingResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const getIsPremiumPaid = async (claimId: number): Promise<IsPremiumPaidResponse> => {
+	const token: string = getApiToken();
+
+	const request: IsPremiumPaidRequest = new IsPremiumPaidRequest();
+	request.setClaimId(claimId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.isPremiumPaid(request, {})
+		.then((response: IsPremiumPaidResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

@@ -1,5 +1,6 @@
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import {
+	Badge,
 	Box,
 	Button,
 	HStack,
@@ -69,6 +70,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		claim,
 		claimCase,
 		analysts,
+		isPremiumPaid,
 		handleFetchClaim,
 		handleAssignAnalyst,
 		handleApproveClaim,
@@ -82,8 +84,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		handlePendingProvider,
 		handlePendingVerification,
 		handlePendingInternalReview,
-		getServiceLabel
-		// benefits
+		getServiceLabel,
+		handleIsPremiumPaid
 	} = useClaimDetails();
 	const navigate = useNavigate();
 	const [isInitialLoading, setInitialLoading] = useState(true);
@@ -119,8 +121,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		setDenyReason("");
 	};
 
-	const getMenuList = (): ReactElement[] => {
-		const menuItems: ReactElement[] = [];
+	const getMenuList = (): Array<ReactElement> => {
+		const menuItems: Array<ReactElement> = [];
 		if (claim) {
 			if (claim.status === ClaimStatus.InReview) {
 				menuItems.push(
@@ -295,6 +297,28 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		return menuItems;
 	};
 
+	const getPaidBadge = (): ReactElement => {
+		if (typeof isPremiumPaid === "undefined") {
+			return <></>;
+		} else if (isPremiumPaid) {
+			return (
+				<Tooltip label="The Premium for this Claim has been Paid">
+					<Badge ml="1" colorScheme="green" style={{ verticalAlign: "initial" }}>
+						Premium Paid
+					</Badge>
+				</Tooltip>
+			);
+		} else {
+			return (
+				<Tooltip label="The Premium for this Claim has not been Paid">
+					<Badge ml="1" colorScheme="red" style={{ verticalAlign: "initial" }}>
+						Premium Not Paid
+					</Badge>
+				</Tooltip>
+			);
+		}
+	};
+
 	useEffect(() => {
 		if (id) {
 			const parsedId = parseInt(id);
@@ -302,6 +326,13 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [id]);
+
+	useEffect(() => {
+		if (claim && claim.claimId) {
+			handleIsPremiumPaid();
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [claim]);
 
 	const categorizedDocs = categorizeDocuments(claim?.documents ?? []);
 	return (
@@ -578,7 +609,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 
 															{
 																title: "Date of Initial Consultation",
-																value: claim ? new Date(claim.dateOfInitialConsultation).toLocaleDateString() : ""
+																value: claim ? `${new Date(claim.dateOfInitialConsultation).toLocaleDateString()}` : "",
+																childElements: getPaidBadge()
 															},
 															{
 																title: "Final Date of Service",

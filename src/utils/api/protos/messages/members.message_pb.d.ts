@@ -118,6 +118,40 @@ export namespace MemberLgPolicyId {
   }
 }
 
+export class MemberAssignedPlans extends jspb.Message {
+  getId(): number;
+  setId(value: number): MemberAssignedPlans;
+
+  getMemberId(): number;
+  setMemberId(value: number): MemberAssignedPlans;
+
+  getPassGroupId(): string;
+  setPassGroupId(value: string): MemberAssignedPlans;
+
+  getAssignedPlanId(): number;
+  setAssignedPlanId(value: number): MemberAssignedPlans;
+
+  getEffectiveDate(): number;
+  setEffectiveDate(value: number): MemberAssignedPlans;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): MemberAssignedPlans.AsObject;
+  static toObject(includeInstance: boolean, msg: MemberAssignedPlans): MemberAssignedPlans.AsObject;
+  static serializeBinaryToWriter(message: MemberAssignedPlans, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): MemberAssignedPlans;
+  static deserializeBinaryFromReader(message: MemberAssignedPlans, reader: jspb.BinaryReader): MemberAssignedPlans;
+}
+
+export namespace MemberAssignedPlans {
+  export type AsObject = {
+    id: number,
+    memberId: number,
+    passGroupId: string,
+    assignedPlanId: number,
+    effectiveDate: number,
+  }
+}
+
 export class PreferenceRequest extends jspb.Message {
   getJwt(): string;
   setJwt(value: string): PreferenceRequest;
@@ -404,6 +438,84 @@ export class GetCorePolicyIdByMemberIdResponse extends jspb.Message {
 export namespace GetCorePolicyIdByMemberIdResponse {
   export type AsObject = {
     memberLgPolicyIdsList: Array<MemberLgPolicyId.AsObject>,
+  }
+}
+
+export class GetCoreMemberAssignedPlansRequest extends jspb.Message {
+  getMemberId(): number;
+  setMemberId(value: number): GetCoreMemberAssignedPlansRequest;
+
+  getInitialConsultationDate(): number;
+  setInitialConsultationDate(value: number): GetCoreMemberAssignedPlansRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCoreMemberAssignedPlansRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCoreMemberAssignedPlansRequest): GetCoreMemberAssignedPlansRequest.AsObject;
+  static serializeBinaryToWriter(message: GetCoreMemberAssignedPlansRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCoreMemberAssignedPlansRequest;
+  static deserializeBinaryFromReader(message: GetCoreMemberAssignedPlansRequest, reader: jspb.BinaryReader): GetCoreMemberAssignedPlansRequest;
+}
+
+export namespace GetCoreMemberAssignedPlansRequest {
+  export type AsObject = {
+    memberId: number,
+    initialConsultationDate: number,
+  }
+}
+
+export class GetCoreMemberAssignedPlansResponse extends jspb.Message {
+  getAssignedPlansList(): Array<MemberAssignedPlans>;
+  setAssignedPlansList(value: Array<MemberAssignedPlans>): GetCoreMemberAssignedPlansResponse;
+  clearAssignedPlansList(): GetCoreMemberAssignedPlansResponse;
+  addAssignedPlans(value?: MemberAssignedPlans, index?: number): MemberAssignedPlans;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetCoreMemberAssignedPlansResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetCoreMemberAssignedPlansResponse): GetCoreMemberAssignedPlansResponse.AsObject;
+  static serializeBinaryToWriter(message: GetCoreMemberAssignedPlansResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetCoreMemberAssignedPlansResponse;
+  static deserializeBinaryFromReader(message: GetCoreMemberAssignedPlansResponse, reader: jspb.BinaryReader): GetCoreMemberAssignedPlansResponse;
+}
+
+export namespace GetCoreMemberAssignedPlansResponse {
+  export type AsObject = {
+    assignedPlansList: Array<MemberAssignedPlans.AsObject>,
+  }
+}
+
+export class IsPremiumPaidRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): IsPremiumPaidRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): IsPremiumPaidRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: IsPremiumPaidRequest): IsPremiumPaidRequest.AsObject;
+  static serializeBinaryToWriter(message: IsPremiumPaidRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): IsPremiumPaidRequest;
+  static deserializeBinaryFromReader(message: IsPremiumPaidRequest, reader: jspb.BinaryReader): IsPremiumPaidRequest;
+}
+
+export namespace IsPremiumPaidRequest {
+  export type AsObject = {
+    claimId: number,
+  }
+}
+
+export class IsPremiumPaidResponse extends jspb.Message {
+  getIsPremiumPaid(): boolean;
+  setIsPremiumPaid(value: boolean): IsPremiumPaidResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): IsPremiumPaidResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: IsPremiumPaidResponse): IsPremiumPaidResponse.AsObject;
+  static serializeBinaryToWriter(message: IsPremiumPaidResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): IsPremiumPaidResponse;
+  static deserializeBinaryFromReader(message: IsPremiumPaidResponse, reader: jspb.BinaryReader): IsPremiumPaidResponse;
+}
+
+export namespace IsPremiumPaidResponse {
+  export type AsObject = {
+    isPremiumPaid: boolean,
   }
 }
 
