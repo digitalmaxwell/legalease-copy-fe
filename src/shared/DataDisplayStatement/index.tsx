@@ -10,6 +10,7 @@ const DataCardDisplayStatement = ({
 	data,
 	style = {} // Default styles here
 }: DataCardDisplayStatementProps) => {
+	const isFlat = data?.data?.billingItems?.[0]?.hours === "N/A";
 	return (
 		<Box bg="offWhite" borderRadius="5px" flexShrink="0" {...style}>
 			<Flex direction="column" gap="8px" py={2}>
@@ -23,18 +24,27 @@ const DataCardDisplayStatement = ({
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
 								Recipient
 							</Th>
-							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
-								Provider Type
-							</Th>
-							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
-								Hours
-							</Th>
+							{!isFlat && (
+								<>
+									<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
+										Provider Type
+									</Th>
+									<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
+										Hours
+									</Th>
+								</>
+							)}
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
 								Network Rate
 							</Th>
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
 								Standard Rate
 							</Th>
+							{!isFlat && (
+								<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
+									Total
+								</Th>
+							)}
 						</Tr>
 					</Thead>
 					<Tbody>
@@ -47,18 +57,27 @@ const DataCardDisplayStatement = ({
 									<Td color="gray.800" fontSize="16px" fontWeight="400">
 										{item.recipient}
 									</Td>
-									<Td color="gray.800" fontSize="16px" fontWeight="400">
-										{item.providerType}
-									</Td>
-									<Td color="gray.800" fontSize="16px" fontWeight="400">
-										{item.hours}
-									</Td>
+									{!isFlat && (
+										<>
+											<Td color="gray.800" fontSize="16px" fontWeight="400">
+												{item.providerType}
+											</Td>
+											<Td color="gray.800" fontSize="16px" fontWeight="400">
+												{item.hours}
+											</Td>
+										</>
+									)}
 									<Td color="gray.800" fontSize="16px" fontWeight="400">
 										${item.networkRate}
 									</Td>
 									<Td color="gray.800" fontSize="16px" fontWeight="400">
 										${item.standardRate}
 									</Td>
+									{!isFlat && (
+										<Td color="gray.800" fontSize="16px" fontWeight="400">
+											${item.totalAmount}
+										</Td>
+									)}
 								</Tr>
 							))}
 					</Tbody>

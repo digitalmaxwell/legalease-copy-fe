@@ -31,6 +31,7 @@ import { Claim, ClaimServiceBillingType, LegalBenefit } from "../../../utils/typ
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
 import { getEnvValue } from "../../../utils/helpers";
+import { validateClaimsBilling } from "../../../utils/api/claims";
 
 interface BillingProps {
 	/**
@@ -64,28 +65,12 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const [totalHours, setTotalHours] = useState<string>("");
 	const [totalNetworkCost, setTotalNetworkCost] = useState<string>("");
 	const [totalStandardCost, setTotalStandardCost] = useState<string>("");
-	const [claimPlusNonCoveredItems, setClaimPlusNonCoveredItems] = useState<string>("");
-	const [marketValue, setMarketValue] = useState<string>("");
 
 	const networkRate = formatDecimal(getEnvValue(EnvKeys.NetworkRate));
 
-	/**
-	 * Determines whether the "Next" button is disabled
-	 * Condition is that working copy is different than original
-	 * @returns boolean
-	 */
-	const isNextDisabled = (): boolean => {
-		return !localClaim.claimServices
-			.flatMap((item) => item.billing)
-			.every(
-				(charge) =>
-					charge &&
-					charge.discountedRate &&
-					charge.standardRate &&
-					charge.type &&
-					(charge.type === "flat" || charge.hours)
-			);
-	};
+	const validationError = useMemo(() => {
+		return validateClaimsBilling(localClaim, localBenefits);
+	}, [localClaim, localBenefits]);
 
 	/**
 	 * Handles the logic when the "Next" button is clicked
@@ -93,6 +78,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	 */
 	const handleNextClick = async () => {
 		const workingCopyClone = cloneDeep(localClaim);
+		// Inject totals so server can validate them
 		let isSuccess = await handleClaimUpsert(workingCopyClone, true);
 		if (isSuccess) handleStepClick(currentStep + 1);
 	};
@@ -191,6 +177,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	};
 
 	const onHoursChange = (serviceIndex: number, chargeIndex: number, value: string) => {
+		const hours = parseFloat(value);
 		setLocalClaim({
 			...localClaim,
 			claimServices: localClaim.claimServices.map((s, sIndex) => {
@@ -198,7 +185,33 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 					return {
 						...s,
 						billing: s.billing?.map((c, cIndex) => {
-							if (cIndex === chargeIndex) return { ...c, hours: value };
+							const discountedRate = parseFloat(c.discountedRate ?? "");
+							const totalAmount = hours * discountedRate;
+							if (cIndex === chargeIndex) {
+								return { ...c, hours: value, totalAmount: totalAmount.toString() };
+							}
+							return c;
+						})
+					};
+				return s;
+			})
+		});
+	};
+
+	const onTotalChange = (serviceIndex: number, chargeIndex: number, value: string) => {
+		const total = parseFloat(value);
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.map((s, sIndex) => {
+				if (sIndex === serviceIndex)
+					return {
+						...s,
+						billing: s.billing?.map((c, cIndex) => {
+							if (cIndex === chargeIndex) {
+								const discountedRate = parseFloat(c.discountedRate ?? "");
+								const hours = total / discountedRate;
+								return { ...c, totalAmount: value, hours: hours.toString() };
+							}
 							return c;
 						})
 					};
@@ -313,24 +326,12 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 				}
 			});
 		setTotalHours(hoursTotal.toString());
-		setTotalNetworkCost(networkCostTotal.format());
-		setTotalStandardCost(standardCostTotal.format());
+		setTotalNetworkCost(networkCostTotal.format({ symbol: "" }));
+		setTotalStandardCost(standardCostTotal.format({ symbol: "" }));
 		if (isBillingUpdated) {
 			setLocalClaim(workingCopyClone);
 		}
 	}, [localClaim, localBenefits]);
-
-	// useEffect to initialize claimCharges
-	// Automatically reset claimCharges whenever claim changes
-	// useEffect(() => {
-	// 	// Initialize other charges if they are blank
-	// 	if (claim.otherNonCoveredFees && otherNonCoveredFees === "") {
-	// 		setOtherNonCoveredFees(claim.otherNonCoveredFees);
-	// 	}
-	// 	if (claim.otherNonCoveredHours && otherNonCoveredServicesHours === "") {
-	// 		setOtherNonCoveredServicesHours(claim.otherNonCoveredHours);
-	// 	}
-	// }, [claim, localBenefits]);
 
 	/** Recalculate total sums when totals change */
 	useEffect(() => {
@@ -347,8 +348,18 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 
 		claimPlusNonCoveredItemsTotal = currency(claimPlusNonCoveredItemsTotal).add(nonCoveredCosts);
 		marketValueTotal = currency(marketValueTotal).add(nonCoveredCosts);
-		setClaimPlusNonCoveredItems(claimPlusNonCoveredItemsTotal.format());
-		setMarketValue(marketValueTotal.format());
+
+		// If local claim is not updated, update there as well
+		if (
+			localClaim.billingtotal !== marketValueTotal.format({ symbol: "" }) ||
+			localClaim.billingAdditionalFees !== claimPlusNonCoveredItemsTotal.format({ symbol: "" })
+		) {
+			setLocalClaim({
+				...localClaim,
+				billingtotal: marketValueTotal.value.toFixed(2),
+				billingAdditionalFees: claimPlusNonCoveredItemsTotal.value.toFixed(2)
+			});
+		}
 	}, [localClaim, totalNetworkCost, totalStandardCost]);
 
 	return (
@@ -386,12 +397,22 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 									</span>
 								</Tooltip>
 							</Th>
-							{hasHourlyService && <Th style={styles.tableHeaderCell} p="0px !important" borderRightRadius="4px"></Th>}
+							{hasHourlyService && (
+								<>
+									<Th style={styles.tableHeaderCell} maxW={{ base: "80px", md: "120px" }}>
+										Total
+									</Th>
+									<Th style={styles.tableHeaderCell} p="0px !important" borderRightRadius="4px"></Th>
+								</>
+							)}
 						</Tr>
 					</Thead>
 					<Tbody>
-						{localClaim.claimServices.map((service, serviceIndex) =>
-							service.billing?.length
+						{localClaim.claimServices.map((service, serviceIndex) => {
+							const serviceBenefit = service.legalBenefitId ? getLegalBenefit(service.legalBenefitId) : undefined;
+							const serviceTotalAmount =
+								service.billing?.reduce((acc, i) => acc + parseFloat(i.totalAmount ?? "0"), 0) ?? 0;
+							return service.billing?.length
 								? service.billing.map((charge, chargeIndex, charges) => (
 										<>
 											<Tr height="38px">
@@ -478,20 +499,42 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													/>
 												</Td>
 												{hasHourlyService && (
-													<Td style={styles.tableBodyCell} p="0px !important">
-														{(chargeIndex !== 0 || isInAdminMode) && (
-															<IconButton
-																minW="32px"
-																minH="32px"
-																height="32px"
-																colorScheme="blackAlpha"
-																variant="ghost"
-																aria-label="Remove Charge"
-																onClick={() => onDeleteRow(serviceIndex, chargeIndex)}
-																icon={<MdDelete />}
+													<>
+														<Td style={styles.tableBodyCell}>
+															<DetailField
+																displayValue="Total Amount"
+																isEdit={true}
+																variant="flushed"
+																type="decimal"
+																fontSize="1rem"
+																maxW="100px"
+																minW="80px"
+																value={formatMoney(charge.totalAmount ?? "")}
+																onDecimalChange={(v) => onTotalChange(serviceIndex, chargeIndex, v)}
+																error={
+																	serviceBenefit?.totalAmountCap &&
+																	serviceTotalAmount > parseFloat(serviceBenefit.totalAmountCap)
+																		? `Exceeds service's max combined amount of $${parseFloat(serviceBenefit.totalAmountCap)}`
+																		: undefined
+																}
+																precision={2}
 															/>
-														)}
-													</Td>
+														</Td>
+														<Td style={styles.tableBodyCell} p="0px !important">
+															{(chargeIndex !== 0 || isInAdminMode) && (
+																<IconButton
+																	minW="32px"
+																	minH="32px"
+																	height="32px"
+																	colorScheme="blackAlpha"
+																	variant="ghost"
+																	aria-label="Remove Charge"
+																	onClick={() => onDeleteRow(serviceIndex, chargeIndex)}
+																	icon={<MdDelete />}
+																/>
+															)}
+														</Td>
+													</>
 												)}
 											</Tr>
 											{charge.type !== ClaimServiceBillingType.Flat && chargeIndex === charges.length - 1 && (
@@ -508,32 +551,32 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 										</>
 									))
 								: localBenefits.length > serviceIndex &&
-									localBenefits[serviceIndex].billingType === BillingType.Hourly && (
-										<>
-											<Tr>
-												<Td style={styles.tableBodyCell} pr={3}>
-													<Text pl={2} whiteSpace="break-spaces">
-														{serviceOptions[serviceIndex]}
-													</Text>
-												</Td>
-												<Td colSpan={5}>
-													<Text textAlign="right" color="orange.500" fontStyle="italic">
-														Each service must have at least one charge
-													</Text>
-												</Td>
-											</Tr>
-											<Tr>
-												<Td colSpan={hasHourlyService ? 6 : 3}>
-													<HStack justifyContent="end" mt={5} mb={5}>
-														<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(serviceIndex)}>
-															Add Charge
-														</Button>
-													</HStack>
-												</Td>
-											</Tr>
-										</>
-									)
-						)}
+										localBenefits[serviceIndex].billingType === BillingType.Hourly && (
+											<>
+												<Tr>
+													<Td style={styles.tableBodyCell} pr={3}>
+														<Text pl={2} whiteSpace="break-spaces">
+															{serviceOptions[serviceIndex]}
+														</Text>
+													</Td>
+													<Td colSpan={5}>
+														<Text textAlign="right" color="orange.500" fontStyle="italic">
+															Each service must have at least one charge
+														</Text>
+													</Td>
+												</Tr>
+												<Tr>
+													<Td colSpan={hasHourlyService ? 6 : 3}>
+														<HStack justifyContent="end" mt={5} mb={5}>
+															<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(serviceIndex)}>
+																Add Charge
+															</Button>
+														</HStack>
+													</Td>
+												</Tr>
+											</>
+										);
+						})}
 					</Tbody>
 				</Table>
 			</TableContainer>
@@ -631,7 +674,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													</Td>
 													<Td style={styles.tableTotalValue} pr={3}>
 														<Text fontWeight="500" color="orange.500">
-															{totalNetworkCost}
+															${totalNetworkCost}
 														</Text>
 													</Td>
 												</Tr>
@@ -655,7 +698,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													</Td>
 													<Td style={styles.tableTotalValue} pr={3}>
 														<Text fontWeight="500" color="orange.500">
-															{totalStandardCost}
+															${totalStandardCost}
 														</Text>
 													</Td>
 												</Tr>
@@ -665,7 +708,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													</Td>
 													<Td style={styles.tableTotalValue} pr={3}>
 														<Text fontWeight="500" color="orange.500">
-															{claimPlusNonCoveredItems}
+															{currency(localClaim.billingAdditionalFees ?? "0").format()}
 														</Text>
 													</Td>
 												</Tr>
@@ -689,7 +732,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													</Td>
 													<Td style={styles.tableTotalValue} pr={3}>
 														<Text fontWeight="500" color="orange.500">
-															{marketValue}
+															{currency(localClaim.billingtotal ?? "0").format()}
 														</Text>
 													</Td>
 												</Tr>
@@ -708,7 +751,8 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 					<StepperFooter
 						hasPreviousStep={true}
 						hasNextStep={true}
-						isNextDisabled={isNextDisabled()}
+						isNextDisabled={!!validationError}
+						nextTooltip={validationError}
 						isSubmit={false}
 						onNext={() => handleNextClick()}
 						onPrevious={() => handlePreviousClick()}

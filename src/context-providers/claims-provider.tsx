@@ -233,9 +233,11 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 					setLocalClaim(submittedClaim);
 				}
 			} else {
-				const noBillingClaim = {
+				const noBillingClaim: Claim = {
 					...updatedClaim,
 					claimServices: updatedClaim.claimServices.map((svc) => ({ ...svc, billing: [] })),
+					billingAdditionalFees: "0",
+					billingtotal: "0",
 					otherNonCoveredFees: undefined,
 					otherNonCoveredHours: undefined
 				};

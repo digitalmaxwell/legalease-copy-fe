@@ -19,6 +19,9 @@ import Services from "../steps/Services";
 import { useClaim } from "../../../context-providers/claims-provider";
 import useClaimsToast from "../../../hooks/useToast";
 
+// Types
+import { validateClaimsBilling } from "../../../utils/api/claims";
+
 interface ServiceBillingEditModalProps {
 	isOpen: boolean;
 	onCancel(): void;
@@ -29,38 +32,20 @@ export default function ServiceBillingEditModal({ isOpen, onCancel, onUpdate }: 
 	const { id } = useParams();
 	const toast = useClaimsToast();
 
-	const { claim, localClaim, setLocalClaim, handleFetchClaim, handleClaimUpsert } = useClaim();
+	const { claim, localClaim, localBenefits, setLocalClaim, handleFetchClaim, handleClaimUpsert } = useClaim();
+
+	const handleCancel = () => {
+		setLocalClaim(claim);
+		onCancel();
+	};
 
 	useEffect(() => {
 		handleFetchClaim(+(id ?? "0"));
 	}, []);
 
 	const validationError = useMemo(() => {
-		if (!localClaim.claimServices.length) {
-			return "Each service must have at least one charge";
-		}
-		if (localClaim.claimServices.some((service) => !service.legalBenefitId || !service.serviceProvidedFor)) {
-			return "Each service must be filled out";
-		}
-		if (localClaim.claimServices.some((service) => !service.billing?.length)) {
-			return "Each service must have at least one charge";
-		}
-		if (
-			localClaim.claimServices
-				.flatMap((item) => item.billing)
-				.some(
-					(charge) =>
-						!charge ||
-						!charge.discountedRate ||
-						!charge.standardRate ||
-						!charge.type ||
-						(charge.type !== "flat" && !charge.hours)
-				)
-		) {
-			return "Each charge must be filled out";
-		}
-		return "";
-	}, [localClaim]);
+		return validateClaimsBilling(localClaim, localBenefits);
+	}, [localClaim, localBenefits]);
 
 	const handleSubmitUpdate = async () => {
 		const isSuccess = await handleClaimUpsert(localClaim, true);
@@ -71,7 +56,7 @@ export default function ServiceBillingEditModal({ isOpen, onCancel, onUpdate }: 
 	};
 
 	return isOpen ? (
-		<Modal isOpen={isOpen} isCentered={true} onClose={onCancel} size="3xl" closeOnOverlayClick={false}>
+		<Modal isOpen={isOpen} isCentered={true} onClose={handleCancel} size="4xl" closeOnOverlayClick={false}>
 			<ModalOverlay />
 			<ModalContent fontWeight={"normal"}>
 				<ModalHeader paddingY="2">Edit Services & Billing</ModalHeader>
@@ -105,7 +90,7 @@ export default function ServiceBillingEditModal({ isOpen, onCancel, onUpdate }: 
 					/>
 				</ModalBody>
 				<ModalFooter>
-					<Button variant="ghost" mr="5" onClick={onCancel}>
+					<Button variant="ghost" mr="5" onClick={handleCancel}>
 						Cancel
 					</Button>
 					<Button variant="ghost" mr="5" onClick={() => setLocalClaim(claim)}>

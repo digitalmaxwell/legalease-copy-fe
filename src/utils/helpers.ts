@@ -251,7 +251,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 										type: ClaimServiceBillingType.HourlyAttorney,
 										standardRate: hourly.getStandardRate()?.getValue() ?? "",
 										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
-										hours: hourly.getHours()?.getValue()
+										hours: hourly.getHours()?.getValue(),
+										totalAmount: hourly.getTotalAmount()?.getValue() ?? ""
 									};
 
 									break;
@@ -262,7 +263,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 										type: ClaimServiceBillingType.HourlyParalegal,
 										standardRate: hourly.getStandardRate()?.getValue() ?? "",
 										discountedRate: hourly.getDiscountedRate()?.getValue() ?? "",
-										hours: hourly.getHours()?.getValue()
+										hours: hourly.getHours()?.getValue(),
+										totalAmount: hourly.getTotalAmount()?.getValue() ?? ""
 									};
 									break;
 								}
@@ -542,11 +544,16 @@ export function transformClaimToDisplayStatementData(
 				const hours = isFlatRate ? "N/A" : parseFloat(billingItem.hours ?? "0.00");
 				const networkRate = parseFloat(billingItem.discountedRate ?? "0.00");
 				const standardRate = parseFloat(billingItem.standardRate ?? "0.00");
+				const totalAmount = parseFloat(billingItem.totalAmount ?? "0.00");
+				// If flat rate, display total as the fixed network rate
+				const totalAmountString = isFlatRate
+					? networkRate.toFixed(2)
+					: parseFloat(billingItem.totalAmount ?? "0.00").toFixed(2);
 
 				// Accumulate totals
 				if (hours !== "N/A") {
 					totalHours += hours;
-					totalNetworkCost += hours * networkRate;
+					totalNetworkCost += totalAmount;
 					totalStandardCost += hours * standardRate;
 				}
 				if (hours === "N/A") {
@@ -561,7 +568,8 @@ export function transformClaimToDisplayStatementData(
 					providerType: providerType,
 					hours: hours === "N/A" ? "N/A" : hours.toFixed(2),
 					networkRate: networkRate.toFixed(2),
-					standardRate: standardRate.toFixed(2)
+					standardRate: standardRate.toFixed(2),
+					totalAmount: totalAmountString
 				};
 			})
 		);

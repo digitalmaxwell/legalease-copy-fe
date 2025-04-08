@@ -200,6 +200,7 @@ export interface ClaimServiceBilling {
 	serviceId?: number;
 	discountedRate?: string;
 	standardRate?: string;
+	totalAmount?: string;
 	hours?: string;
 	type?:
 		| ClaimServiceBillingType.Flat
@@ -265,6 +266,7 @@ export interface DisplayCardStatementProps {
 			hours: any;
 			networkRate: string;
 			standardRate: string;
+			totalAmount: string;
 		}[];
 		summary: {
 			otherNonCoveredFees: string;

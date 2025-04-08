@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // claims-provider-utils.ts
 import { RpcError, StatusCode } from "grpc-web";
-import { LegalBenefit, Claim } from "../types";
+
+// Utils
 import { convertBffClaimToLocalClaim } from "../helpers";
-import { getClaim, upsertClaim } from "../api/claims";
-import { getCase } from "..//api/cases";
-import { ClaimsStatus } from "../api/protos/messages/claims.message_pb";
-import { ClaimStatus } from "../consts";
+
+// Types
+import { Claim, LegalBenefit } from "../types";
 
 /**
  * Finds and returns a LegalBenefit by its id.

@@ -1,4 +1,4 @@
-import { Button, HStack } from "@chakra-ui/react";
+import { Button, HStack, Tooltip } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement } from "react";
 
 interface StepperFooterProps {
@@ -8,6 +8,7 @@ interface StepperFooterProps {
 	hasNextStep?: boolean;
 	isNextDisabled?: boolean;
 	isNextLoading?: boolean;
+	nextTooltip?: string;
 	isSubmit?: boolean;
 	isSubmitDisabled?: boolean;
 	isSubmitLoading?: boolean;
@@ -25,6 +26,7 @@ const StepperFooter: FunctionComponent<StepperFooterProps> = (props: StepperFoot
 		hasNextStep = true,
 		isNextDisabled = false,
 		isNextLoading = false,
+		nextTooltip = "",
 		isSubmit = false,
 		isSubmitDisabled = false,
 		isSubmitLoading = false,
@@ -48,13 +50,15 @@ const StepperFooter: FunctionComponent<StepperFooterProps> = (props: StepperFoot
 			)}
 			{hasNextStep && (
 				<HStack marginLeft="auto">
-					<Button
-						colorScheme="orange"
-						onClick={() => onNext && onNext()}
-						isDisabled={isNextDisabled || isNextLoading}
-						isLoading={isNextLoading}>
-						Next
-					</Button>
+					<Tooltip label={nextTooltip}>
+						<Button
+							colorScheme="orange"
+							onClick={() => onNext && onNext()}
+							isDisabled={isNextDisabled || isNextLoading}
+							isLoading={isNextLoading}>
+							Next
+						</Button>
+					</Tooltip>
 				</HStack>
 			)}
 			{isSubmit && (

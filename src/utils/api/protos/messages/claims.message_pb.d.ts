@@ -49,6 +49,11 @@ export class BillingHourly extends jspb.Message {
   hasHours(): boolean;
   clearHours(): BillingHourly;
 
+  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
+  setTotalAmount(value?: messages_core_message_pb.Decimal): BillingHourly;
+  hasTotalAmount(): boolean;
+  clearTotalAmount(): BillingHourly;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): BillingHourly.AsObject;
   static toObject(includeInstance: boolean, msg: BillingHourly): BillingHourly.AsObject;
@@ -63,6 +68,7 @@ export namespace BillingHourly {
     standardRate?: messages_core_message_pb.Decimal.AsObject,
     discountedRate?: messages_core_message_pb.Decimal.AsObject,
     hours?: messages_core_message_pb.Decimal.AsObject,
+    totalAmount?: messages_core_message_pb.Decimal.AsObject,
   }
 }
 

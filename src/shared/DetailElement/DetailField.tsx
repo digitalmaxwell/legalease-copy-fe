@@ -303,23 +303,25 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 			case "number":
 				return (
 					<Flex maxW="150px">
-						<NumberInput
-							borderColor={isError() ? "red" : "gray.400"}
-							_hover={{ borderColor: isError() ? "red" : "gray.300" }}
-							size="sm"
-							min={0}
-							borderRadius="3px"
-							{...props}
-							onChange={(value, valueNumber) =>
-								typeof onNumberChange === "function" && onNumberChange(valueNumber || 0)
-							}
-							isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
-							<NumberInputField />
-							<NumberInputStepper>
-								<NumberIncrementStepper borderColor={isError() ? "red" : "gray.400"} />
-								<NumberDecrementStepper borderColor={isError() ? "red" : "gray.400"} />
-							</NumberInputStepper>
-						</NumberInput>
+						<Tooltip label={error} isDisabled={!showErrorText} textAlign="center">
+							<NumberInput
+								borderColor={isError() ? "red" : "gray.400"}
+								_hover={{ borderColor: isError() ? "red" : "gray.300" }}
+								size="sm"
+								min={0}
+								borderRadius="3px"
+								{...props}
+								onChange={(value, valueNumber) =>
+									typeof onNumberChange === "function" && onNumberChange(valueNumber || 0)
+								}
+								isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
+								<NumberInputField />
+								<NumberInputStepper>
+									<NumberIncrementStepper borderColor={isError() ? "red" : "gray.400"} />
+									<NumberDecrementStepper borderColor={isError() ? "red" : "gray.400"} />
+								</NumberInputStepper>
+							</NumberInput>
+						</Tooltip>
 						{unit && (
 							<Text as="span" fontSize="sm" ml="3" lineHeight="32px" color={props.isDisabled ? "gray.400" : "revert"}>
 								{unit}
@@ -331,25 +333,27 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 			case "decimal":
 				return (
 					<Flex maxW="150px">
-						<NumberInput
-							borderColor={isError() ? "red" : "gray.400"}
-							_hover={{ borderColor: isError() ? "red" : "gray.300" }}
-							size="sm"
-							min={0}
-							borderRadius="3px"
-							{...props}
-							onChange={(value) => typeof onDecimalChange === "function" && onDecimalChange(value || "0")}
-							isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
-							<NumberInputField fontSize={props.fontSize ?? "initial"} />
-							<NumberInputStepper>
-								<NumberIncrementStepper
-									borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
-								/>
-								<NumberDecrementStepper
-									borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
-								/>
-							</NumberInputStepper>
-						</NumberInput>
+						<Tooltip label={error} isDisabled={!showErrorText} textAlign="center">
+							<NumberInput
+								borderColor={isError() ? "red" : "gray.400"}
+								_hover={{ borderColor: isError() ? "red" : "gray.300" }}
+								size="sm"
+								min={0}
+								borderRadius="3px"
+								{...props}
+								onChange={(value) => typeof onDecimalChange === "function" && onDecimalChange(value || "0")}
+								isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
+								<NumberInputField fontSize={props.fontSize ?? "initial"} />
+								<NumberInputStepper>
+									<NumberIncrementStepper
+										borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
+									/>
+									<NumberDecrementStepper
+										borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
+									/>
+								</NumberInputStepper>
+							</NumberInput>
+						</Tooltip>
 						{unit && (
 							<Text as="span" fontSize="sm" ml="3" lineHeight="32px" color={props.isDisabled ? "gray.400" : "revert"}>
 								{unit}

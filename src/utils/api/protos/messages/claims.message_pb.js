@@ -13,7 +13,13 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
+var global =
+    (typeof globalThis !== 'undefined' && globalThis) ||
+    (typeof window !== 'undefined' && window) ||
+    (typeof global !== 'undefined' && global) ||
+    (typeof self !== 'undefined' && self) ||
+    (function () { return this; }).call(null) ||
+    Function('return this')();
 
 var messages_file_message_pb = require('../messages/file.message_pb.js');
 goog.object.extend(proto, messages_file_message_pb);
@@ -2640,7 +2646,8 @@ proto.claims_messages.BillingHourly.toObject = function(includeInstance, msg) {
     providertype: jspb.Message.getFieldWithDefault(msg, 1, 0),
     standardRate: (f = msg.getStandardRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
     discountedRate: (f = msg.getDiscountedRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
-    hours: (f = msg.getHours()) && messages_core_message_pb.Decimal.toObject(includeInstance, f)
+    hours: (f = msg.getHours()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    totalAmount: (f = msg.getTotalAmount()) && messages_core_message_pb.Decimal.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -2695,6 +2702,11 @@ proto.claims_messages.BillingHourly.deserializeBinaryFromReader = function(msg, 
       var value = new messages_core_message_pb.Decimal;
       reader.readMessage(value,messages_core_message_pb.Decimal.deserializeBinaryFromReader);
       msg.setHours(value);
+      break;
+    case 5:
+      var value = new messages_core_message_pb.Decimal;
+      reader.readMessage(value,messages_core_message_pb.Decimal.deserializeBinaryFromReader);
+      msg.setTotalAmount(value);
       break;
     default:
       reader.skipField();
@@ -2752,6 +2764,14 @@ proto.claims_messages.BillingHourly.serializeBinaryToWriter = function(message, 
   if (f != null) {
     writer.writeMessage(
       4,
+      f,
+      messages_core_message_pb.Decimal.serializeBinaryToWriter
+    );
+  }
+  f = message.getTotalAmount();
+  if (f != null) {
+    writer.writeMessage(
+      5,
       f,
       messages_core_message_pb.Decimal.serializeBinaryToWriter
     );
@@ -2885,6 +2905,43 @@ proto.claims_messages.BillingHourly.prototype.clearHours = function() {
  */
 proto.claims_messages.BillingHourly.prototype.hasHours = function() {
   return jspb.Message.getField(this, 4) != null;
+};
+
+
+/**
+ * optional core_messages.Decimal total_amount = 5;
+ * @return {?proto.core_messages.Decimal}
+ */
+proto.claims_messages.BillingHourly.prototype.getTotalAmount = function() {
+  return /** @type{?proto.core_messages.Decimal} */ (
+    jspb.Message.getWrapperField(this, messages_core_message_pb.Decimal, 5));
+};
+
+
+/**
+ * @param {?proto.core_messages.Decimal|undefined} value
+ * @return {!proto.claims_messages.BillingHourly} returns this
+*/
+proto.claims_messages.BillingHourly.prototype.setTotalAmount = function(value) {
+  return jspb.Message.setWrapperField(this, 5, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.BillingHourly} returns this
+ */
+proto.claims_messages.BillingHourly.prototype.clearTotalAmount = function() {
+  return this.setTotalAmount(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.BillingHourly.prototype.hasTotalAmount = function() {
+  return jspb.Message.getField(this, 5) != null;
 };
 
 

@@ -2,7 +2,7 @@ import { getBffRequest } from "./base/api";
 
 // Types
 import { ClaimServiceProvidedFor } from "../consts";
-import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType } from "../types";
+import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, LegalBenefit } from "../types";
 
 // Helpers
 import { dateToInt64UTC, getApiToken, getBffStatusFromClaimStatus, parseRpcError } from "../helpers";
@@ -231,6 +231,11 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 							const hours = new Decimal();
 							hours.setValue(billing.hours!);
 							billingItem.setHours(hours);
+							b.setHourly(billingItem);
+
+							const totalAmount = new Decimal();
+							totalAmount.setValue(billing.totalAmount!);
+							billingItem.setTotalAmount(totalAmount);
 
 							b.setHourly(billingItem);
 							break;
@@ -256,6 +261,64 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 			console.error(err);
 			throw parseRpcError(err.message).errorMessage;
 		});
+};
+
+/**
+ * Validates local claim billing items before sending to the server, returning the first error encountered
+ * @param localClaim - the local claim to validate
+ * @param localBenefits - a list of local benefits available
+ * @returns string
+ */
+export const validateClaimsBilling = (localClaim: Claim, localBenefits: LegalBenefit[]): string | undefined => {
+	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
+		return localBenefits.find((benefitItem: LegalBenefit) => benefitItem.id === id);
+	};
+
+	if (!localClaim.claimServices.length) {
+		return "There must be at least one service";
+	}
+	if (localClaim.claimServices.some((service) => !service.legalBenefitId || !service.serviceProvidedFor)) {
+		return "Each service must be filled out";
+	}
+	if (localClaim.claimServices.some((service) => !service.billing?.length)) {
+		return "Each service must have at least one charge";
+	}
+	if (
+		localClaim.claimServices
+			.flatMap((item) => item.billing)
+			.some(
+				(charge) =>
+					!charge ||
+					!charge.discountedRate ||
+					!charge.standardRate ||
+					!charge.type ||
+					(charge.type !== "flat" && !charge.hours)
+			)
+	) {
+		return "Each charge must be filled out";
+	}
+	if (
+		localClaim.claimServices
+			.flatMap((item) => item.billing)
+			.some(
+				(charge) =>
+					(charge?.discountedRate && parseFloat(charge.discountedRate) <= 0) ||
+					(charge?.standardRate && parseFloat(charge.standardRate) <= 0) ||
+					(charge?.type !== "flat" && charge?.hours && parseFloat(charge.hours) <= 0)
+			)
+	) {
+		return "Each value must be a positive number";
+	}
+	if (
+		localClaim.claimServices.some((service) => {
+			const benefit = service.legalBenefitId ? getLegalBenefit(service.legalBenefitId) : undefined;
+			const totalAmount = service.billing?.reduce((acc, i) => acc + parseFloat(i.totalAmount ?? "0"), 0) ?? 0;
+			return benefit && benefit.totalAmountCap && totalAmount > parseFloat(benefit.totalAmountCap);
+		})
+	) {
+		return "Combined charges cannot exceed the service max amount";
+	}
+	return undefined;
 };
 
 export const upsertChecklistItem = async (
