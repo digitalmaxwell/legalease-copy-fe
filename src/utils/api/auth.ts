@@ -12,6 +12,10 @@ import {
 	LoginResponse,
 	RefreshTokenRequest,
 	RefreshTokenResponse,
+	RequestPasswordResetRequest,
+	RequestPasswordResetResponse,
+	ResetPasswordRequest,
+	ResetPasswordResponse,
 	RevokeTokenRequest,
 	RevokeTokenResponse
 } from "./protos/messages/auth.message_pb";
@@ -114,6 +118,40 @@ export const logout = async (userId: number, refreshToken: string): Promise<Revo
 	return client
 		.revokeToken(request, {})
 		.then((response: RevokeTokenResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postRequestPasswordReset = async (email: string): Promise<RequestPasswordResetResponse> => {
+	const request: RequestPasswordResetRequest = new RequestPasswordResetRequest();
+	request.setEmail(email);
+
+	const client: ClaimsBFFControllerClient = getBffRequest();
+	return client
+		.requestPasswordReset(request, null)
+		.then((response: RequestPasswordResetResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postResetPassword = async (
+	email: string,
+	password: string,
+	token: string
+): Promise<ResetPasswordResponse> => {
+	const request: ResetPasswordRequest = new ResetPasswordRequest();
+	request.setEmail(email);
+	request.setPassword(password);
+	request.setToken(token);
+
+	const client: ClaimsBFFControllerClient = getBffRequest();
+	return client
+		.resetPassword(request, null)
+		.then((response: ResetPasswordResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

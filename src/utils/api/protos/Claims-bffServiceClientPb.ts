@@ -174,6 +174,92 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorRevokeToken);
   }
 
+  methodDescriptorRequestPasswordReset = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/RequestPasswordReset',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.RequestPasswordResetRequest,
+    messages_auth_message_pb.RequestPasswordResetResponse,
+    (request: messages_auth_message_pb.RequestPasswordResetRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.RequestPasswordResetResponse.deserializeBinary
+  );
+
+  requestPasswordReset(
+    request: messages_auth_message_pb.RequestPasswordResetRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.RequestPasswordResetResponse>;
+
+  requestPasswordReset(
+    request: messages_auth_message_pb.RequestPasswordResetRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RequestPasswordResetResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.RequestPasswordResetResponse>;
+
+  requestPasswordReset(
+    request: messages_auth_message_pb.RequestPasswordResetRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.RequestPasswordResetResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/RequestPasswordReset',
+        request,
+        metadata || {},
+        this.methodDescriptorRequestPasswordReset,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/RequestPasswordReset',
+    request,
+    metadata || {},
+    this.methodDescriptorRequestPasswordReset);
+  }
+
+  methodDescriptorResetPassword = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/ResetPassword',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.ResetPasswordRequest,
+    messages_auth_message_pb.ResetPasswordResponse,
+    (request: messages_auth_message_pb.ResetPasswordRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.ResetPasswordResponse.deserializeBinary
+  );
+
+  resetPassword(
+    request: messages_auth_message_pb.ResetPasswordRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.ResetPasswordResponse>;
+
+  resetPassword(
+    request: messages_auth_message_pb.ResetPasswordRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.ResetPasswordResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.ResetPasswordResponse>;
+
+  resetPassword(
+    request: messages_auth_message_pb.ResetPasswordRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.ResetPasswordResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/ResetPassword',
+        request,
+        metadata || {},
+        this.methodDescriptorResetPassword,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/ResetPassword',
+    request,
+    metadata || {},
+    this.methodDescriptorResetPassword);
+  }
+
   methodDescriptorGet = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/Get',
     grpcWeb.MethodType.UNARY,

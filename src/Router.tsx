@@ -28,11 +28,15 @@ import { UserRole } from "./utils/consts";
 import { AttorneyProvider } from "./context-providers/attorney-provider";
 import AttorneyCaseDetail from "./pages/cases/detail/Detail";
 import { useAuth } from "./hooks/useAuth";
+import ForgotPassword from "./pages/login/ForgotPassword";
+import PasswordReset from "./pages/login/PasswordReset";
 
 export enum RouterPathMapping {
 	Root = "/",
 	Index = "/index",
 	Login = "/login",
+	ForgotPassword = "/forgot-password",
+	ResetPassword = "/reset-password",
 	Error = "/error",
 	ClaimsIndexDefault = "/claims",
 	ClaimsTab = "/claims/:tab",
@@ -159,6 +163,8 @@ function Router() {
 				</Route>
 				{/* Unauthenticated Pages */}
 				<Route path={RouterPathMapping.Login} element={<LoginPage />} />
+				<Route path={RouterPathMapping.ForgotPassword} element={<ForgotPassword />} />
+				<Route path={RouterPathMapping.ResetPassword} element={<PasswordReset />} />
 				<Route path={RouterPathMapping.AccessDenied} element={<RoleBasedAccessDenied />} />
 				<Route path={RouterPathMapping.Error} element={<FatalErrorPage />} />
 			</Routes>

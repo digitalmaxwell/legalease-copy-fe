@@ -5,13 +5,14 @@ import { FunctionComponent, ReactElement } from "react";
 interface ClaimHyperlinkProps {
 	linkText: string;
 	linkHref: string;
+	isExternal?: boolean;
 }
 
 const ClaimHyperlink: FunctionComponent<ClaimHyperlinkProps> = (props: ClaimHyperlinkProps): ReactElement => {
-	const { linkText, linkHref } = props;
+	const { linkText, linkHref, isExternal = true } = props;
 	return (
 		<Link
-			isExternal
+			isExternal={isExternal}
 			color="orange.600"
 			fontSize="16px"
 			fontWeight="400"

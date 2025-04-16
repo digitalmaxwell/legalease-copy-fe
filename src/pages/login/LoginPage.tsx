@@ -1,4 +1,4 @@
-import { Button, Flex, FormControl, Heading, Input } from "@chakra-ui/react";
+import { Button, Flex, FormControl, Heading, HStack, Input, Link } from "@chakra-ui/react";
 import React, { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -17,6 +17,7 @@ import { LoginResponse } from "../../utils/api/protos/messages/auth.message_pb";
 import { useAuth } from "../../hooks/useAuth";
 import useClaimsToast from "../../hooks/useToast";
 import { UserRole } from "../../utils/consts";
+import ClaimHyperlink from "../../shared/DetailElement/Elements/ClaimHyperlink";
 
 interface LoginPageProps {}
 
@@ -24,7 +25,6 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	// State
 	const [username, setUsername] = useState<string>("");
 	const [password, setPassword] = useState<string>("");
-	const [isAdLogin, setIsAdLogin] = useState<boolean>(true);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 
 	// Hooks
@@ -142,6 +142,13 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 						onClick={() => handleLogin()}>
 						Login
 					</Button>
+					<HStack>
+						<ClaimHyperlink
+							isExternal={false}
+							linkHref={RouterPathMapping.ForgotPassword}
+							linkText="Forgot Password?"
+						/>
+					</HStack>
 				</Flex>
 			</MainPageCard>
 		</Flex>

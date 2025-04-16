@@ -484,3 +484,75 @@ export namespace GetUserByIdResponse {
   }
 }
 
+export class RequestPasswordResetRequest extends jspb.Message {
+  getEmail(): string;
+  setEmail(value: string): RequestPasswordResetRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RequestPasswordResetRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: RequestPasswordResetRequest): RequestPasswordResetRequest.AsObject;
+  static serializeBinaryToWriter(message: RequestPasswordResetRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RequestPasswordResetRequest;
+  static deserializeBinaryFromReader(message: RequestPasswordResetRequest, reader: jspb.BinaryReader): RequestPasswordResetRequest;
+}
+
+export namespace RequestPasswordResetRequest {
+  export type AsObject = {
+    email: string,
+  }
+}
+
+export class RequestPasswordResetResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RequestPasswordResetResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: RequestPasswordResetResponse): RequestPasswordResetResponse.AsObject;
+  static serializeBinaryToWriter(message: RequestPasswordResetResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RequestPasswordResetResponse;
+  static deserializeBinaryFromReader(message: RequestPasswordResetResponse, reader: jspb.BinaryReader): RequestPasswordResetResponse;
+}
+
+export namespace RequestPasswordResetResponse {
+  export type AsObject = {
+  }
+}
+
+export class ResetPasswordRequest extends jspb.Message {
+  getPassword(): string;
+  setPassword(value: string): ResetPasswordRequest;
+
+  getEmail(): string;
+  setEmail(value: string): ResetPasswordRequest;
+
+  getToken(): string;
+  setToken(value: string): ResetPasswordRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ResetPasswordRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ResetPasswordRequest): ResetPasswordRequest.AsObject;
+  static serializeBinaryToWriter(message: ResetPasswordRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ResetPasswordRequest;
+  static deserializeBinaryFromReader(message: ResetPasswordRequest, reader: jspb.BinaryReader): ResetPasswordRequest;
+}
+
+export namespace ResetPasswordRequest {
+  export type AsObject = {
+    password: string,
+    email: string,
+    token: string,
+  }
+}
+
+export class ResetPasswordResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ResetPasswordResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ResetPasswordResponse): ResetPasswordResponse.AsObject;
+  static serializeBinaryToWriter(message: ResetPasswordResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ResetPasswordResponse;
+  static deserializeBinaryFromReader(message: ResetPasswordResponse, reader: jspb.BinaryReader): ResetPasswordResponse;
+}
+
+export namespace ResetPasswordResponse {
+  export type AsObject = {
+  }
+}
+
