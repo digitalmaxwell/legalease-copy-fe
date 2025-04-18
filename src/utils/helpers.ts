@@ -15,15 +15,15 @@ import {
 import {
 	Claim,
 	ClaimDocument,
-	FileIdentifier as LocalFileIdentifier,
-	ClaimService,
+	FileIdentifier as FileIdentifierType,
 	ClaimServiceBilling,
 	JwtToken,
 	LegalBenefit,
 	DisplayCardStatementProps,
 	ClaimServiceBillingType,
 	ErrorResponse,
-	ChecklistItem
+	ChecklistItem,
+	ClaimService
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
@@ -284,11 +284,17 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		const document = doc.getFile();
 		let category = documentCategoryTypeToLocal(doc.getCategory());
 
-		let file: LocalFileIdentifier = {
+		let file: FileIdentifierType = {
 			fileId: document?.getFileId() ?? "",
 			fileName: document?.getFileName() ?? ""
 		};
-		return { file, category } as ClaimDocument;
+
+		// Make sure isDeleted is explicitly included in the returned object
+		return {
+			file,
+			category,
+			isDeleted: doc.getIsDeleted()
+		} as ClaimDocument;
 	});
 
 	let convertedClaim: Partial<Claim> = {
@@ -647,22 +653,9 @@ export const handleDocClick = async (file_id: string, toast: any, openNewTab = t
 	}
 };
 
-export const categorizeDocuments = (documents: ClaimDocument[]) => {
-	return documents.reduce(
-		(acc, doc) => {
-			const documentItem: LocalFileIdentifier = {
-				fileId: doc.file.fileId,
-				fileName: doc.file.fileName
-			};
-
-			if (!acc[doc.category]) acc[doc.category] = [];
-			acc[doc.category].push(documentItem);
-
-			return acc;
-		},
-		{} as Record<string, LocalFileIdentifier[]>
-	);
-};
+export interface LocalFileIdentifier extends FileIdentifierType {
+	isDeleted?: boolean;
+}
 
 /** A helper function that capitalizes the first letter of the string */
 export const capitalizeFirstLetter = (str: string | undefined) => {
@@ -729,4 +722,28 @@ export const parseRpcError = (errorMessage: string): ErrorResponse => {
 			errorMessage: "An unknown error occurred. Please try again later."
 		};
 	}
+};
+
+/**
+ * Debounce function to limit the rate at which a function can fire
+ * @param fn The function to debounce
+ * @param delay The delay in milliseconds
+ * @returns A debounced version of the function
+ */
+export const debounce = <T extends (...args: any[]) => any>(
+	fn: T,
+	delay: number
+): ((...args: Parameters<T>) => void) => {
+	let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+	return (...args: Parameters<T>): void => {
+		if (timeoutId) {
+			clearTimeout(timeoutId);
+		}
+
+		timeoutId = setTimeout(() => {
+			fn(...args);
+			timeoutId = null;
+		}, delay);
+	};
 };

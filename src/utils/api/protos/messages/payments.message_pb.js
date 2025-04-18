@@ -13,7 +13,13 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
+var global =
+    (typeof globalThis !== 'undefined' && globalThis) ||
+    (typeof window !== 'undefined' && window) ||
+    (typeof global !== 'undefined' && global) ||
+    (typeof self !== 'undefined' && self) ||
+    (function () { return this; }).call(null) ||
+    Function('return this')();
 
 goog.exportSymbol('proto.payments_messages.PaymentsBill', null, global);
 goog.exportSymbol('proto.payments_messages.PaymentsGetBillForCaseRequest', null, global);
@@ -179,10 +185,10 @@ proto.payments_messages.PaymentsVendor.prototype.toObject = function(opt_include
  */
 proto.payments_messages.PaymentsVendor.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    companyName: jspb.Message.getFieldWithDefault(msg, 2, ""),
-    legalName: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    entityTitle: jspb.Message.getFieldWithDefault(msg, 4, "")
+id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+companyName: jspb.Message.getFieldWithDefault(msg, 2, ""),
+legalName: jspb.Message.getFieldWithDefault(msg, 3, ""),
+entityTitle: jspb.Message.getFieldWithDefault(msg, 4, "")
   };
 
   if (includeInstance) {
@@ -399,8 +405,8 @@ proto.payments_messages.PaymentsBill.prototype.toObject = function(opt_includeIn
  */
 proto.payments_messages.PaymentsBill.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    status: jspb.Message.getFieldWithDefault(msg, 2, "")
+id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+status: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -559,7 +565,7 @@ proto.payments_messages.PaymentsGetVendorRequest.prototype.toObject = function(o
  */
 proto.payments_messages.PaymentsGetVendorRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -689,7 +695,7 @@ proto.payments_messages.PaymentsGetVendorResponse.prototype.toObject = function(
  */
 proto.payments_messages.PaymentsGetVendorResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    vendor: (f = msg.getVendor()) && proto.payments_messages.PaymentsVendor.toObject(includeInstance, f)
+vendor: (f = msg.getVendor()) && proto.payments_messages.PaymentsVendor.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -840,7 +846,7 @@ proto.payments_messages.PaymentsGetBillForCaseRequest.prototype.toObject = funct
  */
 proto.payments_messages.PaymentsGetBillForCaseRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0)
+id: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -970,7 +976,7 @@ proto.payments_messages.PaymentsGetBillForCaseResponse.prototype.toObject = func
  */
 proto.payments_messages.PaymentsGetBillForCaseResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    bill: (f = msg.getBill()) && proto.payments_messages.PaymentsBill.toObject(includeInstance, f)
+bill: (f = msg.getBill()) && proto.payments_messages.PaymentsBill.toObject(includeInstance, f)
   };
 
   if (includeInstance) {

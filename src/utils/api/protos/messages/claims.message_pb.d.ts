@@ -134,6 +134,9 @@ export class ClaimsDocument extends jspb.Message {
   getCategory(): DocumentCategory;
   setCategory(value: DocumentCategory): ClaimsDocument;
 
+  getIsDeleted(): boolean;
+  setIsDeleted(value: boolean): ClaimsDocument;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsDocument.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsDocument): ClaimsDocument.AsObject;
@@ -146,6 +149,7 @@ export namespace ClaimsDocument {
   export type AsObject = {
     file?: messages_file_message_pb.FileIdentifier.AsObject,
     category: DocumentCategory,
+    isDeleted: boolean,
   }
 }
 
@@ -1402,6 +1406,78 @@ export class RemoveAssociatedDocumentResponse extends jspb.Message {
 }
 
 export namespace RemoveAssociatedDocumentResponse {
+  export type AsObject = {
+  }
+}
+
+export class RecoverAssociatedDocumentRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): RecoverAssociatedDocumentRequest;
+
+  getFileId(): string;
+  setFileId(value: string): RecoverAssociatedDocumentRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RecoverAssociatedDocumentRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: RecoverAssociatedDocumentRequest): RecoverAssociatedDocumentRequest.AsObject;
+  static serializeBinaryToWriter(message: RecoverAssociatedDocumentRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RecoverAssociatedDocumentRequest;
+  static deserializeBinaryFromReader(message: RecoverAssociatedDocumentRequest, reader: jspb.BinaryReader): RecoverAssociatedDocumentRequest;
+}
+
+export namespace RecoverAssociatedDocumentRequest {
+  export type AsObject = {
+    claimId: number,
+    fileId: string,
+  }
+}
+
+export class RecoverAssociatedDocumentResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RecoverAssociatedDocumentResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: RecoverAssociatedDocumentResponse): RecoverAssociatedDocumentResponse.AsObject;
+  static serializeBinaryToWriter(message: RecoverAssociatedDocumentResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RecoverAssociatedDocumentResponse;
+  static deserializeBinaryFromReader(message: RecoverAssociatedDocumentResponse, reader: jspb.BinaryReader): RecoverAssociatedDocumentResponse;
+}
+
+export namespace RecoverAssociatedDocumentResponse {
+  export type AsObject = {
+  }
+}
+
+export class PermanentlyRemoveAssociatedDocumentRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): PermanentlyRemoveAssociatedDocumentRequest;
+
+  getFileId(): string;
+  setFileId(value: string): PermanentlyRemoveAssociatedDocumentRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PermanentlyRemoveAssociatedDocumentRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: PermanentlyRemoveAssociatedDocumentRequest): PermanentlyRemoveAssociatedDocumentRequest.AsObject;
+  static serializeBinaryToWriter(message: PermanentlyRemoveAssociatedDocumentRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PermanentlyRemoveAssociatedDocumentRequest;
+  static deserializeBinaryFromReader(message: PermanentlyRemoveAssociatedDocumentRequest, reader: jspb.BinaryReader): PermanentlyRemoveAssociatedDocumentRequest;
+}
+
+export namespace PermanentlyRemoveAssociatedDocumentRequest {
+  export type AsObject = {
+    claimId: number,
+    fileId: string,
+  }
+}
+
+export class PermanentlyRemoveAssociatedDocumentResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PermanentlyRemoveAssociatedDocumentResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: PermanentlyRemoveAssociatedDocumentResponse): PermanentlyRemoveAssociatedDocumentResponse.AsObject;
+  static serializeBinaryToWriter(message: PermanentlyRemoveAssociatedDocumentResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PermanentlyRemoveAssociatedDocumentResponse;
+  static deserializeBinaryFromReader(message: PermanentlyRemoveAssociatedDocumentResponse, reader: jspb.BinaryReader): PermanentlyRemoveAssociatedDocumentResponse;
+}
+
+export namespace PermanentlyRemoveAssociatedDocumentResponse {
   export type AsObject = {
   }
 }

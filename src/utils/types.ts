@@ -2,6 +2,7 @@
 import { ReactNode, ReactElement } from "react";
 import { BillingType, ClaimServiceProvidedFor, ClaimStatus, UsesPerYearDefinition, DocumentCategory } from "./consts";
 import { ChecklistType, ClaimPerson } from "./api/protos/messages/claims.message_pb";
+import { StatusCode } from "grpc-web";
 
 export type KVP = {
 	[key: string]: string | number;
@@ -149,6 +150,7 @@ export interface FileIdentifier {
 export interface ClaimDocument {
 	file: FileIdentifier;
 	category: DocumentCategory;
+	isDeleted?: boolean;
 }
 
 export interface ChecklistItem {
@@ -297,3 +299,17 @@ export interface ErrorResponse {
 	errorCode: string;
 	errorMessage: string;
 }
+
+export interface DocumentOperationResult {
+	success?: boolean;
+	error?: {
+		code?: StatusCode;
+		message: string;
+	};
+}
+
+export interface RemoveDocumentResult extends DocumentOperationResult {}
+
+export interface RecoverDocumentResult extends DocumentOperationResult {}
+
+export interface PermanentlyRemoveDocumentResult extends DocumentOperationResult {}

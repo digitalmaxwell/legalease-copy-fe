@@ -21,7 +21,10 @@ import {
 	postAssociateDocs,
 	postDisassociateDocs,
 	postSubmitClaim,
-	upsertClaim
+	upsertClaim,
+	removeDocument,
+	recoverDocument,
+	permanentlyRemoveDocument
 } from "../utils/api/claims";
 import { getPolicyIdByMemberId } from "../utils/api/members";
 import {
@@ -36,9 +39,17 @@ import {
 	handleFetchCaseUtil,
 	updateBenefitsUtil
 } from "../utils/provider/claims-provider-util";
-import { Claim, LegalBenefit } from "../utils/types";
+import {
+	Claim,
+	LegalBenefit,
+	RemoveDocumentResult,
+	RecoverDocumentResult,
+	PermanentlyRemoveDocumentResult
+} from "../utils/types";
+import { ClaimStatus } from "../utils/consts";
 
-interface ClaimContextType {
+// Export the interface so it can be imported by other components
+export interface ClaimContextType {
 	/** The current claim saved to the server, other than initial value */
 	claim: Claim;
 	/** The local working copy of the claim that will be submitted to the server */
@@ -49,6 +60,7 @@ interface ClaimContextType {
 	isLoading: boolean;
 	lgPolicyId?: number;
 	claimCase: Case | undefined;
+	pendingDeletions: Set<string>;
 	setIsLoading: (loading: boolean) => void;
 	setLgPolicyId: (policyId: number) => void;
 	setLocalClaim: (claim: Claim) => void;
@@ -60,16 +72,20 @@ interface ClaimContextType {
 	handleSubmitClaim: () => Promise<void>;
 	handleServiceDelete: (claimId: number, serviceId: number) => Promise<void>;
 	getServiceLabel: (claimService: any) => string;
+	handleRemoveDocument: (claimId: number, fileId: string) => Promise<RemoveDocumentResult>;
+	handleRecoverDocument: (claimId: number, fileId: string) => Promise<RecoverDocumentResult>;
+	handlePermanentlyRemoveDocument: (claimId: number, fileId: string) => Promise<PermanentlyRemoveDocumentResult>;
 }
 
 interface ClaimProviderProps {
 	children: React.ReactNode;
 }
 
-const ClaimContext = createContext<ClaimContextType | undefined>(undefined);
+// Export the ClaimContext so it can be imported by other components
+export const ClaimContext = createContext<ClaimContextType | undefined>(undefined);
 
 export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
-	const { getUser } = useAuth();
+	const { getUser, handleJwtRefresh } = useAuth();
 	const [claim, setClaim] = useState<Claim>(initEmptyClaim());
 	const [localClaim, setLocalClaim] = useState<Claim>(claim);
 	const [claimCase, setClaimCase] = useState<Case | undefined>();
@@ -77,6 +93,7 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 	const [benefitsList, setBenefitsList] = useState<BffLegalBenefit[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [lgPolicyId, setLgPolicyId] = useState<number>();
+	const [pendingDeletions, setPendingDeletions] = useState<Set<string>>(new Set());
 	const toast = useClaimsToast();
 	const { caseId } = useParams();
 	const user = getUser();
@@ -300,12 +317,16 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				} else {
 					handleError(toast, error as RpcError, "Failed to associate document", "Error associating document");
 				}
+				// Rethrow the error so the calling code knows the operation failed
+				throw error;
 			} finally {
 				setIsLoading(false);
 			}
 		} else {
 			handleError(toast, undefined, "Claim ID is not set", "Error associating document because Claim ID is not set");
 			setIsLoading(false);
+			// Throw a new error so the calling code knows the operation failed
+			throw new Error("Claim ID is not set");
 		}
 	};
 
@@ -329,6 +350,289 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				"Attempted to remove a Document associated to a Claim with no ID!"
 			);
 			setIsLoading(false);
+		}
+	};
+
+	const handleRemoveDocument = async (claimId: number, fileId: string): Promise<RemoveDocumentResult> => {
+		// Check if the operation is already in progress
+		if (pendingDeletions.has(fileId)) {
+			return {
+				error: {
+					message: "Operation in progress. Please wait for the current operation to complete."
+				}
+			};
+		}
+
+		// Basic validation
+		if (!claimId) {
+			console.error("Document removal failed: Missing claim ID");
+			return { error: { message: "Claim ID is missing" } };
+		}
+
+		if (!fileId) {
+			console.error("Document removal failed: Missing file ID");
+			return { error: { message: "File ID is missing" } };
+		}
+
+		// Check claim status
+		if (
+			claim.status !== ClaimStatus.Draft &&
+			claim.status !== ClaimStatus.InReview &&
+			claim.status !== ClaimStatus.PendingVerification &&
+			claim.status !== ClaimStatus.PendingProvider &&
+			claim.status !== ClaimStatus.PendingInternalReview
+		) {
+			console.error(`Document modification not allowed for claim status: ${claim.status}`);
+			return {
+				error: {
+					code: StatusCode.FAILED_PRECONDITION,
+					message: `Documents can only be modified for claims in supported statuses. This claim is in ${claim.status} status.`
+				}
+			};
+		}
+
+		// Find the document to remove
+		const doc = claim.documents.find((d) => d.file?.fileId === fileId);
+		if (!doc) {
+			console.error(`Document with ID ${fileId} not found in claim data`);
+			return {
+				error: {
+					code: StatusCode.NOT_FOUND,
+					message: "Document not found in current claim data"
+				}
+			};
+		}
+
+		// Track this operation as pending
+		setPendingDeletions((prev) => new Set([...prev, fileId]));
+
+		// Store original state to revert if needed
+		const originalClaimState = { ...claim };
+
+		// Update UI optimistically
+		const updatedDocuments = claim.documents.map((d) => (d.file?.fileId === fileId ? { ...d, isDeleted: true } : d));
+
+		setClaim({
+			...claim,
+			documents: updatedDocuments
+		});
+
+		try {
+			// Make the API call
+			await removeDocument(claimId, fileId);
+			return { success: true };
+		} catch (error) {
+			// Revert the optimistic update
+			setClaim(originalClaimState);
+
+			// Extract error details
+			const rpcError = error as RpcError;
+			console.error("Error removing document:", {
+				error: rpcError,
+				code: rpcError?.code,
+				message: rpcError?.message,
+				fileId,
+				claimId
+			});
+
+			// Return a structured error response
+			return {
+				error: {
+					code: rpcError?.code,
+					message: rpcError?.message || "An unexpected error occurred"
+				}
+			};
+		} finally {
+			// Always clear the pending state
+			setPendingDeletions((prev) => {
+				const newSet = new Set([...prev]);
+				newSet.delete(fileId);
+				return newSet;
+			});
+		}
+	};
+
+	const handleRecoverDocument = async (claimId: number, fileId: string): Promise<RecoverDocumentResult> => {
+		// Check if the operation is already in progress
+		if (pendingDeletions.has(fileId)) {
+			return {
+				error: {
+					message: "Operation in progress. Please wait for the current operation to complete."
+				}
+			};
+		}
+
+		// Basic validation
+		if (!claimId) {
+			console.error("Document recovery failed: Missing claim ID");
+			return { error: { message: "Claim ID is missing" } };
+		}
+
+		if (!fileId) {
+			console.error("Document recovery failed: Missing file ID");
+			return { error: { message: "File ID is missing" } };
+		}
+
+		// Check claim status
+		if (
+			claim.status !== ClaimStatus.Draft &&
+			claim.status !== ClaimStatus.InReview &&
+			claim.status !== ClaimStatus.PendingVerification &&
+			claim.status !== ClaimStatus.PendingProvider &&
+			claim.status !== ClaimStatus.PendingInternalReview
+		) {
+			console.error(`Document modification not allowed for claim status: ${claim.status}`);
+			return {
+				error: {
+					code: StatusCode.FAILED_PRECONDITION,
+					message: `Documents can only be modified for claims in supported statuses. This claim is in ${claim.status} status.`
+				}
+			};
+		}
+
+		// Find the document to recover
+		const doc = claim.documents.find((d) => d.file?.fileId === fileId);
+		if (!doc) {
+			console.error(`Document with ID ${fileId} not found in claim data`);
+			return {
+				error: {
+					code: StatusCode.NOT_FOUND,
+					message: "Document not found in current claim data"
+				}
+			};
+		}
+
+		// Track this operation as pending
+		setPendingDeletions((prev) => new Set([...prev, fileId]));
+
+		// Store original state to revert if needed
+		const originalClaimState = { ...claim };
+
+		// Update UI optimistically
+		const updatedDocuments = claim.documents.map((d) => (d.file?.fileId === fileId ? { ...d, isDeleted: false } : d));
+
+		setClaim({
+			...claim,
+			documents: updatedDocuments
+		});
+
+		try {
+			// Make the API call
+			await recoverDocument(claimId, fileId);
+			return { success: true };
+		} catch (error) {
+			// Revert the optimistic update
+			setClaim(originalClaimState);
+
+			// Extract error details
+			const rpcError = error as RpcError;
+			console.error("Error recovering document:", {
+				error: rpcError,
+				code: rpcError?.code,
+				message: rpcError?.message,
+				fileId,
+				claimId
+			});
+
+			// Return a structured error response
+			return {
+				error: {
+					code: rpcError?.code,
+					message: rpcError?.message || "An unexpected error occurred"
+				}
+			};
+		} finally {
+			// Always clear the pending state
+			setPendingDeletions((prev) => {
+				const newSet = new Set([...prev]);
+				newSet.delete(fileId);
+				return newSet;
+			});
+		}
+	};
+
+	const handlePermanentlyRemoveDocument = async (
+		claimId: number,
+		fileId: string
+	): Promise<PermanentlyRemoveDocumentResult> => {
+		// Check if the operation is already in progress
+		if (pendingDeletions.has(fileId)) {
+			return {
+				error: {
+					message: "Operation in progress. Please wait for the current operation to complete."
+				}
+			};
+		}
+
+		// Basic validation
+		if (!claimId) {
+			console.error("Document permanent removal failed: Missing claim ID");
+			return { error: { message: "Claim ID is missing" } };
+		}
+
+		if (!fileId) {
+			console.error("Document permanent removal failed: Missing file ID");
+			return { error: { message: "File ID is missing" } };
+		}
+
+		// Find the document to permanently remove
+		const doc = claim.documents.find((d) => d.file?.fileId === fileId);
+		if (!doc) {
+			console.error(`Document with ID ${fileId} not found in claim data`);
+			return {
+				error: {
+					code: StatusCode.NOT_FOUND,
+					message: "Document not found in current claim data"
+				}
+			};
+		}
+
+		// Track this operation as pending
+		setPendingDeletions((prev) => new Set([...prev, fileId]));
+
+		// Store original state to revert if needed
+		const originalClaimState = { ...claim };
+
+		// Update UI optimistically - remove the document from the list
+		const updatedDocuments = claim.documents.filter((d) => d.file?.fileId !== fileId);
+
+		setClaim({
+			...claim,
+			documents: updatedDocuments
+		});
+
+		try {
+			// Make the API call
+			await permanentlyRemoveDocument(claimId, fileId);
+			return { success: true };
+		} catch (error) {
+			// Revert the optimistic update
+			setClaim(originalClaimState);
+
+			// Extract error details
+			const rpcError = error as RpcError;
+			console.error("Error permanently removing document:", {
+				error: rpcError,
+				code: rpcError?.code,
+				message: rpcError?.message,
+				fileId,
+				claimId
+			});
+
+			// Return a structured error response
+			return {
+				error: {
+					code: rpcError?.code,
+					message: rpcError?.message || "An unexpected error occurred"
+				}
+			};
+		} finally {
+			// Always clear the pending state
+			setPendingDeletions((prev) => {
+				const newSet = new Set([...prev]);
+				newSet.delete(fileId);
+				return newSet;
+			});
 		}
 	};
 
@@ -383,6 +687,7 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				benefitsList,
 				isLoading,
 				lgPolicyId,
+				pendingDeletions,
 				setIsLoading,
 				setLgPolicyId,
 				setLocalClaim,
@@ -393,7 +698,10 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				handleSubmitClaim,
 				handleServiceDelete,
 				handleFetchCase,
-				getServiceLabel
+				getServiceLabel,
+				handleRemoveDocument,
+				handleRecoverDocument,
+				handlePermanentlyRemoveDocument
 			}}>
 			{children}
 		</ClaimContext.Provider>

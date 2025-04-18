@@ -1,10 +1,10 @@
 import { Box } from "@chakra-ui/react";
-import { FunctionComponent, ReactElement, useState } from "react";
+import { FunctionComponent, ReactElement, ReactNode, useState } from "react";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 
 interface LayoutWrapperProps {
-	children: ReactElement;
+	children: ReactNode;
 }
 
 const LayoutWrapper: FunctionComponent<LayoutWrapperProps> = (props: LayoutWrapperProps): ReactElement => {

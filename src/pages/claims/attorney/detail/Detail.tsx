@@ -31,7 +31,7 @@ import { useClaimDetails } from "../../../../context-providers/claims-details-pr
 // Utils
 import { RouterPathMapping } from "../../../../Router";
 import { ClaimStatus, DocumentCategory } from "../../../../utils/consts";
-import { categorizeDocuments, transformClaimToDisplayStatementData } from "../../../../utils/helpers";
+import { transformClaimToDisplayStatementData } from "../../../../utils/helpers";
 
 interface ClaimsDetailProps {}
 
@@ -59,7 +59,6 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [id]);
 
-	const categorizedDocs = categorizeDocuments(claim?.documents ?? []);
 	return (
 		<LayoutWrapper>
 			<HStack height="100%" overflow="hidden" gap="0">
@@ -197,12 +196,8 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 												<SectionHeader title="Documents" width="100%" />
 												<Skeleton isLoaded={!!claim} endColor="gray.200">
 													<DataCardDisplayDocs
-														invoices={categorizedDocs[DocumentCategory.Invoices] || []}
-														supportingDocuments={categorizedDocs[DocumentCategory.SupportingDocuments] || []}
-														additionalDocuments={
-															categorizedDocs[DocumentCategory.ProofOfFullTimeSchoolEnrollment] || []
-														}
 														style={{ width: "100%", alignItems: "start", textAlign: "left" }}
+														isPermanentDeleteEnabled={false}
 													/>
 												</Skeleton>
 											</Box>

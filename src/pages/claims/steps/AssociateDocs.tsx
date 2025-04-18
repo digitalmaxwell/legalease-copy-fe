@@ -28,12 +28,22 @@ interface AssociateDocsProps {
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
 	const { handleStepPrevious, handleStepClick, currentStep } = props;
 
-	const { claim, handleDocumentAssociation, handleDocumentDisassociation } = useClaim();
+	const { claim, handleDocumentAssociation, handleDocumentDisassociation, handlePermanentlyRemoveDocument } =
+		useClaim();
 
 	const showProofOfSchool = claim.claimServices.find(
 		(s) => s.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild
 	);
 	const toast = useClaimsToast();
+
+	// Function to permanently remove a document in the claims intake flow
+	const handlePermanentDocumentRemoval = (fileId: string) => {
+		if (claim.claimId) {
+			handlePermanentlyRemoveDocument(claim.claimId, fileId);
+		} else {
+			toast("Error", "Claim ID is missing", "error");
+		}
+	};
 
 	const useOnDrop = (category: DocumentCategory) => {
 		return useCallback((acceptedFiles: Array<File>) => {
@@ -125,8 +135,9 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 												ml={1}
 												fontSize="1.5rem"
 												aria-label="Remove Document"
-												onClick={() => handleDocumentDisassociation(doc.file.fileId)}
+												onClick={() => handlePermanentDocumentRemoval(doc.file.fileId)}
 												icon={<TiDelete />}
+												title="Permanently delete document"
 											/>
 										</li>
 									</Box>

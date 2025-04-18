@@ -13,7 +13,13 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
+var global =
+    (typeof globalThis !== 'undefined' && globalThis) ||
+    (typeof window !== 'undefined' && window) ||
+    (typeof global !== 'undefined' && global) ||
+    (typeof self !== 'undefined' && self) ||
+    (function () { return this; }).call(null) ||
+    Function('return this')();
 
 goog.exportSymbol('proto.members_messages.GeneratePreferenceTokenRequest', null, global);
 goog.exportSymbol('proto.members_messages.GeneratePreferenceTokenResponse', null, global);
@@ -598,7 +604,7 @@ proto.members_messages.ListByPreferenceRequest.prototype.toObject = function(opt
  */
 proto.members_messages.ListByPreferenceRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    prefType: jspb.Message.getFieldWithDefault(msg, 1, 0)
+prefType: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -829,7 +835,7 @@ proto.members_messages.GeneratePreferenceTokenRequest.prototype.toObject = funct
  */
 proto.members_messages.GeneratePreferenceTokenRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    memberId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+memberId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -959,7 +965,7 @@ proto.members_messages.GeneratePreferenceTokenResponse.prototype.toObject = func
  */
 proto.members_messages.GeneratePreferenceTokenResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    token: jspb.Message.getFieldWithDefault(msg, 1, "")
+token: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -1089,8 +1095,8 @@ proto.members_messages.Preference.prototype.toObject = function(opt_includeInsta
  */
 proto.members_messages.Preference.toObject = function(includeInstance, msg) {
   var f, obj = {
-    prefType: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    value: jspb.Message.getBooleanFieldWithDefault(msg, 2, false)
+prefType: jspb.Message.getFieldWithDefault(msg, 1, 0),
+value: jspb.Message.getBooleanFieldWithDefault(msg, 2, false)
   };
 
   if (includeInstance) {
@@ -1249,9 +1255,9 @@ proto.members_messages.MemberLgPolicyId.prototype.toObject = function(opt_includ
  */
 proto.members_messages.MemberLgPolicyId.toObject = function(includeInstance, msg) {
   var f, obj = {
-    lgPolicyId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    assignedPlanId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-    effectiveDate: jspb.Message.getFieldWithDefault(msg, 3, 0)
+lgPolicyId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+assignedPlanId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+effectiveDate: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -1439,11 +1445,11 @@ proto.members_messages.MemberAssignedPlans.prototype.toObject = function(opt_inc
  */
 proto.members_messages.MemberAssignedPlans.toObject = function(includeInstance, msg) {
   var f, obj = {
-    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    memberId: jspb.Message.getFieldWithDefault(msg, 2, 0),
-    passGroupId: jspb.Message.getFieldWithDefault(msg, 3, ""),
-    assignedPlanId: jspb.Message.getFieldWithDefault(msg, 4, 0),
-    effectiveDate: jspb.Message.getFieldWithDefault(msg, 5, 0)
+id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+memberId: jspb.Message.getFieldWithDefault(msg, 2, 0),
+passGroupId: jspb.Message.getFieldWithDefault(msg, 3, ""),
+assignedPlanId: jspb.Message.getFieldWithDefault(msg, 4, 0),
+effectiveDate: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {
@@ -1696,8 +1702,8 @@ proto.members_messages.PreferenceRequest.prototype.toObject = function(opt_inclu
  */
 proto.members_messages.PreferenceRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    jwt: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    prefsList: jspb.Message.toObjectList(msg.getPrefsList(),
+jwt: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f,
+prefsList: jspb.Message.toObjectList(msg.getPrefsList(),
     proto.members_messages.Preference.toObject, includeInstance)
   };
 
@@ -2005,9 +2011,9 @@ proto.members_messages.PreferenceByTokenRequest.prototype.toObject = function(op
  */
 proto.members_messages.PreferenceByTokenRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    token: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    email: jspb.Message.getFieldWithDefault(msg, 2, ""),
-    prefsList: jspb.Message.toObjectList(msg.getPrefsList(),
+token: jspb.Message.getFieldWithDefault(msg, 1, ""),
+email: jspb.Message.getFieldWithDefault(msg, 2, ""),
+prefsList: jspb.Message.toObjectList(msg.getPrefsList(),
     proto.members_messages.Preference.toObject, includeInstance)
   };
 
@@ -2319,8 +2325,8 @@ proto.members_messages.RegeneratePreferenceTokenRequest.prototype.toObject = fun
  */
 proto.members_messages.RegeneratePreferenceTokenRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    token: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    email: jspb.Message.getFieldWithDefault(msg, 2, "")
+token: jspb.Message.getFieldWithDefault(msg, 1, ""),
+email: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -2479,7 +2485,7 @@ proto.members_messages.RegeneratePreferenceTokenResponse.prototype.toObject = fu
  */
 proto.members_messages.RegeneratePreferenceTokenResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    token: jspb.Message.getFieldWithDefault(msg, 1, "")
+token: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -2609,7 +2615,7 @@ proto.members_messages.GetAssignedPlanIdByMemberIdRequest.prototype.toObject = f
  */
 proto.members_messages.GetAssignedPlanIdByMemberIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    memberId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+memberId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -2739,7 +2745,7 @@ proto.members_messages.GetAssignedPlanIdByMemberIdResponse.prototype.toObject = 
  */
 proto.members_messages.GetAssignedPlanIdByMemberIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    assignedPlanId: jspb.Message.getFieldWithDefault(msg, 1, "")
+assignedPlanId: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -2869,8 +2875,8 @@ proto.members_messages.VerifyAssignedPlanIdByMemberIdRequest.prototype.toObject 
  */
 proto.members_messages.VerifyAssignedPlanIdByMemberIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    memberId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    assignedPlanId: jspb.Message.getFieldWithDefault(msg, 2, "")
+memberId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+assignedPlanId: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -3029,7 +3035,7 @@ proto.members_messages.VerifyAssignedPlanIdByMemberIdResponse.prototype.toObject
  */
 proto.members_messages.VerifyAssignedPlanIdByMemberIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    valid: jspb.Message.getBooleanFieldWithDefault(msg, 1, false)
+valid: jspb.Message.getBooleanFieldWithDefault(msg, 1, false)
   };
 
   if (includeInstance) {
@@ -3159,9 +3165,9 @@ proto.members_messages.GetPolicyIdByMemberIdRequest.prototype.toObject = functio
  */
 proto.members_messages.GetPolicyIdByMemberIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    memberId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    dateOfInitialConsultation: jspb.Message.getFieldWithDefault(msg, 2, 0),
-    finalDateOfService: jspb.Message.getFieldWithDefault(msg, 3, 0)
+memberId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+dateOfInitialConsultation: jspb.Message.getFieldWithDefault(msg, 2, 0),
+finalDateOfService: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -3349,8 +3355,8 @@ proto.members_messages.GetPolicyIdByMemberIdResponse.prototype.toObject = functi
  */
 proto.members_messages.GetPolicyIdByMemberIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    lgPolicyId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    assignedPlanId: jspb.Message.getFieldWithDefault(msg, 2, 0)
+lgPolicyId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+assignedPlanId: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -3509,7 +3515,7 @@ proto.members_messages.GetCorePolicyIdByMemberIdRequest.prototype.toObject = fun
  */
 proto.members_messages.GetCorePolicyIdByMemberIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    memberId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+memberId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -3646,7 +3652,7 @@ proto.members_messages.GetCorePolicyIdByMemberIdResponse.prototype.toObject = fu
  */
 proto.members_messages.GetCorePolicyIdByMemberIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    memberLgPolicyIdsList: jspb.Message.toObjectList(msg.getMemberLgPolicyIdsList(),
+memberLgPolicyIdsList: jspb.Message.toObjectList(msg.getMemberLgPolicyIdsList(),
     proto.members_messages.MemberLgPolicyId.toObject, includeInstance)
   };
 
@@ -3799,8 +3805,8 @@ proto.members_messages.GetCoreMemberAssignedPlansRequest.prototype.toObject = fu
  */
 proto.members_messages.GetCoreMemberAssignedPlansRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    memberId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-    initialConsultationDate: jspb.Message.getFieldWithDefault(msg, 2, 0)
+memberId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+initialConsultationDate: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -3966,7 +3972,7 @@ proto.members_messages.GetCoreMemberAssignedPlansResponse.prototype.toObject = f
  */
 proto.members_messages.GetCoreMemberAssignedPlansResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    assignedPlansList: jspb.Message.toObjectList(msg.getAssignedPlansList(),
+assignedPlansList: jspb.Message.toObjectList(msg.getAssignedPlansList(),
     proto.members_messages.MemberAssignedPlans.toObject, includeInstance)
   };
 
@@ -4119,7 +4125,7 @@ proto.members_messages.IsPremiumPaidRequest.prototype.toObject = function(opt_in
  */
 proto.members_messages.IsPremiumPaidRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+claimId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -4249,7 +4255,7 @@ proto.members_messages.IsPremiumPaidResponse.prototype.toObject = function(opt_i
  */
 proto.members_messages.IsPremiumPaidResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    isPremiumPaid: jspb.Message.getBooleanFieldWithDefault(msg, 1, false)
+isPremiumPaid: jspb.Message.getBooleanFieldWithDefault(msg, 1, false)
   };
 
   if (includeInstance) {

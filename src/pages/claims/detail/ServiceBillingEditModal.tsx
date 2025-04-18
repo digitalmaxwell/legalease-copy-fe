@@ -24,20 +24,14 @@ import { validateClaimsBilling } from "../../../utils/api/claims";
 
 interface ServiceBillingEditModalProps {
 	isOpen: boolean;
-	onCancel(): void;
-	onUpdate(): void;
+	onClose(): void;
 }
 
-export default function ServiceBillingEditModal({ isOpen, onCancel, onUpdate }: ServiceBillingEditModalProps) {
+export default function ServiceBillingEditModal({ isOpen, onClose }: ServiceBillingEditModalProps) {
 	const { id } = useParams();
 	const toast = useClaimsToast();
 
 	const { claim, localClaim, localBenefits, setLocalClaim, handleFetchClaim, handleClaimUpsert } = useClaim();
-
-	const handleCancel = () => {
-		setLocalClaim(claim);
-		onCancel();
-	};
 
 	useEffect(() => {
 		handleFetchClaim(+(id ?? "0"));
@@ -51,12 +45,12 @@ export default function ServiceBillingEditModal({ isOpen, onCancel, onUpdate }: 
 		const isSuccess = await handleClaimUpsert(localClaim, true);
 		if (isSuccess) {
 			toast(undefined, "Services & Billing updated successfully", "success");
-			onUpdate();
+			onClose();
 		}
 	};
 
 	return isOpen ? (
-		<Modal isOpen={isOpen} isCentered={true} onClose={handleCancel} size="4xl" closeOnOverlayClick={false}>
+		<Modal isOpen={isOpen} isCentered={true} onClose={onClose} size="3xl" closeOnOverlayClick={false}>
 			<ModalOverlay />
 			<ModalContent fontWeight={"normal"}>
 				<ModalHeader paddingY="2">Edit Services & Billing</ModalHeader>
@@ -90,7 +84,7 @@ export default function ServiceBillingEditModal({ isOpen, onCancel, onUpdate }: 
 					/>
 				</ModalBody>
 				<ModalFooter>
-					<Button variant="ghost" mr="5" onClick={handleCancel}>
+					<Button variant="ghost" mr="5" onClick={onClose}>
 						Cancel
 					</Button>
 					<Button variant="ghost" mr="5" onClick={() => setLocalClaim(claim)}>

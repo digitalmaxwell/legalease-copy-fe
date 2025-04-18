@@ -21,11 +21,7 @@ import useClaimsToast from "../../../hooks/useToast";
 
 // Utils
 import { DocumentCategory, EnvKeys, UserRole, footerStyles } from "../../../utils/consts";
-import {
-	categorizeDocuments,
-	createExternalLinkFromEnv,
-	transformClaimToDisplayStatementData
-} from "../../../utils/helpers";
+import { createExternalLinkFromEnv, transformClaimToDisplayStatementData } from "../../../utils/helpers";
 
 interface ConfirmationProps {
 	/**
@@ -60,8 +56,6 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 		const d = new Date(date);
 		return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
 	};
-
-	const categorizedDocs = categorizeDocuments(claim.documents);
 
 	useEffect(() => {
 		if (!claimCase && claim && claim.caseId) {
@@ -114,11 +108,7 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 
 				<Box width="100%" mb={5}>
 					<SectionHeader title="Documents" onEdit={() => handleEditStep(3)} />
-					<DataCardDisplayDocs
-						invoices={categorizedDocs[DocumentCategory.Invoices] || []}
-						supportingDocuments={categorizedDocs[DocumentCategory.SupportingDocuments] || []}
-						additionalDocuments={categorizedDocs[DocumentCategory.ProofOfFullTimeSchoolEnrollment] || []}
-					/>
+					<DataCardDisplayDocs isPermanentDeleteEnabled={true} />
 				</Box>
 			</VStack>
 			<StickyFooter normalStyles={footerStyles} stickyStyles={footerStyles}>

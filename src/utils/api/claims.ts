@@ -6,6 +6,7 @@ import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, Lega
 
 // Helpers
 import { dateToInt64UTC, getApiToken, getBffStatusFromClaimStatus, parseRpcError } from "../helpers";
+import { RpcError, StatusCode } from "grpc-web";
 
 // Hooks
 import { IParams } from "../../shared/DataTable/hooks/useSearchParams";
@@ -76,6 +77,10 @@ import {
 	UpsertClaimResponse,
 	RemoveAssociatedDocumentRequest,
 	RemoveAssociatedDocumentResponse,
+	RecoverAssociatedDocumentRequest,
+	RecoverAssociatedDocumentResponse,
+	PermanentlyRemoveAssociatedDocumentRequest,
+	PermanentlyRemoveAssociatedDocumentResponse,
 	ClaimsPendingProviderResponse,
 	ClaimsPendingProviderRequest,
 	ClaimsPendingVerificationRequest,
@@ -526,6 +531,124 @@ export const postDisassociateDocs = async (
 			console.error(err);
 			throw err;
 		});
+};
+
+// Cache to prevent duplicate operations
+const pendingDocumentOperations = new Map<
+	string,
+	Promise<
+		RemoveAssociatedDocumentResponse | RecoverAssociatedDocumentResponse | PermanentlyRemoveAssociatedDocumentResponse
+	>
+>();
+
+export const removeDocument = async (claimId: number, fileId: string): Promise<RemoveAssociatedDocumentResponse> => {
+	// Create a cache key based on claim and file IDs
+	const cacheKey = `remove-doc-${claimId}-${fileId}`;
+
+	// If there's already a request in progress for this document, return that promise
+	if (pendingDocumentOperations.has(cacheKey)) {
+		console.log(`Reusing in-progress remove document request: ${cacheKey}`);
+		return pendingDocumentOperations.get(cacheKey)!;
+	}
+
+	console.log(`API call: Remove document for claim ID: ${claimId}, file ID: ${fileId}`);
+
+	const request: RemoveAssociatedDocumentRequest = new RemoveAssociatedDocumentRequest();
+	request.setClaimId(claimId);
+	request.setFileId(fileId);
+
+	try {
+		const token: string = getApiToken();
+		const client: ClaimsBFFControllerClient = getBffRequest(token);
+
+		// Create the promise and store it in the cache before awaiting results
+		const removePromise = client.removeAssociatedDocument(request, {});
+		pendingDocumentOperations.set(cacheKey, removePromise);
+
+		// Return the response directly
+		return await removePromise;
+	} catch (err) {
+		console.error("Error in removeDocument API call:", err);
+		throw err;
+	} finally {
+		// Clean up the cache
+		pendingDocumentOperations.delete(cacheKey);
+	}
+};
+
+export const recoverDocument = async (claimId: number, fileId: string): Promise<RecoverAssociatedDocumentResponse> => {
+	// Create a cache key based on claim and file IDs
+	const cacheKey = `recover-doc-${claimId}-${fileId}`;
+
+	// If there's already a request in progress for this document, return that promise
+	if (pendingDocumentOperations.has(cacheKey)) {
+		console.log(`Reusing in-progress recover document request: ${cacheKey}`);
+		return pendingDocumentOperations.get(cacheKey)!;
+	}
+
+	console.log(`API call: Recover document for claim ID: ${claimId}, file ID: ${fileId}`);
+
+	const request: RecoverAssociatedDocumentRequest = new RecoverAssociatedDocumentRequest();
+	request.setClaimId(claimId);
+	request.setFileId(fileId);
+
+	try {
+		// Get token
+		const token: string = getApiToken();
+		const client: ClaimsBFFControllerClient = getBffRequest(token);
+
+		// Create the promise and store it in the cache before awaiting results
+		const recoverPromise = client.recoverAssociatedDocument(request, {});
+		pendingDocumentOperations.set(cacheKey, recoverPromise);
+
+		// Return the response directly
+		return await recoverPromise;
+	} catch (err) {
+		console.error("Error in recoverDocument API call:", err);
+		throw err;
+	} finally {
+		// Clean up the cache
+		pendingDocumentOperations.delete(cacheKey);
+	}
+};
+
+export const permanentlyRemoveDocument = async (
+	claimId: number,
+	fileId: string
+): Promise<PermanentlyRemoveAssociatedDocumentResponse> => {
+	// Create a cache key based on claim and file IDs
+	const cacheKey = `permanently-remove-doc-${claimId}-${fileId}`;
+
+	// If there's already a request in progress for this document, return that promise
+	if (pendingDocumentOperations.has(cacheKey)) {
+		console.log(`Reusing in-progress permanently remove document request: ${cacheKey}`);
+		return pendingDocumentOperations.get(cacheKey)!;
+	}
+
+	console.log(`API call: Permanently remove document for claim ID: ${claimId}, file ID: ${fileId}`);
+
+	const request: PermanentlyRemoveAssociatedDocumentRequest = new PermanentlyRemoveAssociatedDocumentRequest();
+	request.setClaimId(claimId);
+	request.setFileId(fileId);
+
+	try {
+		// Get token
+		const token: string = getApiToken();
+		const client: ClaimsBFFControllerClient = getBffRequest(token);
+
+		// Create the promise and store it in the cache before awaiting results
+		const removePromise = client.permanentlyRemoveAssociatedDocument(request, {});
+		pendingDocumentOperations.set(cacheKey, removePromise);
+
+		// Return the response directly
+		return await removePromise;
+	} catch (err) {
+		console.error("Error in permanentlyRemoveDocument API call:", err);
+		throw err;
+	} finally {
+		// Clean up the cache
+		pendingDocumentOperations.delete(cacheKey);
+	}
 };
 
 export const postSubmitClaim = async (claimsId: number): Promise<ClaimsSubmitResponse> => {
