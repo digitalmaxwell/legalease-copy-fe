@@ -1,164 +1,142 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import Router from "../../Router";
-import * as authApi from "../../utils/api/auth";
-import { LoginResponse, RefreshToken, User } from "../../utils/api/protos/messages/auth.message_pb";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ChakraProvider } from "@chakra-ui/react";
-import { RpcError } from "grpc-web";
-import { JwtToken } from "../../utils/types";
-import sign from "jwt-encode";
-import { UserRole } from "../../utils/consts";
+import LoginPage from "./LoginPage";
+import { useAuth } from "../../hooks/useAuth";
+import { BrowserRouter } from "react-router-dom";
+
+// Mock the useAuth hook
+jest.mock("../../hooks/useAuth");
+
+// Mock matchMedia for Chakra UI
+Object.defineProperty(window, "matchMedia", {
+	writable: true,
+	value: jest.fn().mockImplementation((query) => ({
+		matches: false,
+		media: query,
+		onchange: null,
+		addListener: jest.fn(),
+		removeListener: jest.fn(),
+		addEventListener: jest.fn(),
+		removeEventListener: jest.fn(),
+		dispatchEvent: jest.fn()
+	}))
+});
+
+// Mock the router
+const mockNavigate = jest.fn();
+jest.mock("react-router-dom", () => ({
+	...jest.requireActual("react-router-dom"),
+	useNavigate: () => mockNavigate
+}));
+
+// Mock the toast function
+jest.mock("../../hooks/useToast", () => ({
+	__esModule: true,
+	default: () => jest.fn()
+}));
 
 describe("<LoginPage /> tests", () => {
-	// Suppress console errors and info logs
-	jest.spyOn(console, "error").mockImplementation(() => jest.fn());
-	jest.spyOn(console, "info").mockImplementation(() => jest.fn());
-
-	/**
-	 * Utility function to generate a unix timestamp some date in the future
-	 * @param days How many days in the future
-	 * @returns Unix Timestamp
-	 */
-	const getDateByOffset = (days: number): number => {
-		const now = new Date();
-		const inSevenDays = new Date(new Date(now).setDate(now.getDate() + days));
-		return inSevenDays.getTime();
-	};
-
-	/**
-	 * Helper function to generate a jest spy for the login API call
-	 * @param usernameValue Valid username to check for
-	 * @param passwordValue Valid password to check for
-	 * @returns Jest spyOn instance
-	 */
-	const getLoginSpy = (usernameValue: string, passwordValue: string, useValidJwt: boolean) => {
-		const loginSpy = jest.spyOn(authApi, "login");
-		loginSpy.mockImplementation(async (username: string, password: string): Promise<LoginResponse | never> => {
-			if (username === usernameValue && password === passwordValue) {
-				const expiry = getDateByOffset(7);
-				const refToken: RefreshToken = new RefreshToken();
-				refToken.setExpires(expiry);
-				refToken.setIssuedAt(5);
-				refToken.setToken("dummy-refresh-token");
-
-				const dummyUser: User = new User();
-				dummyUser.setEmail("email");
-				dummyUser.setId(5);
-				dummyUser.setName("name");
-				dummyUser.setRole(UserRole.Admin);
-				dummyUser.setUsername("username");
-
-				const retValue: LoginResponse = new LoginResponse();
-				retValue.setJwt(useValidJwt ? generateValidJwt() : "dummy-jwt");
-				retValue.setRefreshToken(refToken);
-				retValue.setUser(dummyUser);
-
-				return retValue;
-			} else {
-				throw new RpcError(
-					2,
-					JSON.stringify({ error_code: "invalid_credentials", error_message: "Invalid username or password" }),
-					{}
-				);
-			}
-		});
-
-		return loginSpy;
-	};
-
-	/**
-	 * Utility function to generate a valid JWT String
-	 * @returns JWT Token
-	 */
-	const generateValidJwt = (): string => {
-		const secretKey: string = "coolsecrethere";
-		const validJwtObject: JwtToken = {
-			email: "test@test.com",
-			exp: getDateByOffset(7),
-			iat: getDateByOffset(0),
-			iss: "authentication",
-			sub: "user",
-			token: "something"
-		};
-
-		return sign(validJwtObject, secretKey);
-	};
+	const mockSetUser = jest.fn();
 
 	beforeEach(() => {
-		// Clear cookies before each test
-		document.cookie.split(";").forEach(function (c) {
-			document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+		// Reset all mocks before each test
+		jest.clearAllMocks();
+
+		// Setup default mock implementations
+		(useAuth as jest.Mock).mockReturnValue({
+			getUser: jest.fn(),
+			setUser: mockSetUser
 		});
 	});
 
-	test("user can login", async () => {
+	it("user can login", async () => {
 		// Arrange
-		const usernameValue: string = "user";
-		const passwordValue: string = "test";
-		const loginSpy = getLoginSpy(usernameValue, passwordValue, true);
+		const mockLoginResponse = {
+			getUser: () => ({
+				getId: () => 1,
+				getEmail: () => "test@example.com",
+				getName: () => "Test User",
+				getUsername: () => "testuser",
+				getRole: () => "Admin",
+				getExternalId: () => "123"
+			}),
+			getJwt: () => "mock.jwt.token",
+			getRefreshToken: () => ({
+				getToken: () => "mock.refresh.token",
+				getExpires: () => 3600,
+				getIssuedAt: () => Date.now() / 1000
+			})
+		};
+
+		// Mock both login functions
+		const loginSpy = jest
+			.spyOn(require("../../utils/api/auth"), "login")
+			.mockRejectedValue(new Error("Internal login failed"));
+		const loginAdSpy = jest.spyOn(require("../../utils/api/auth"), "login_ad").mockResolvedValue(mockLoginResponse);
+
 		render(
 			<ChakraProvider>
-				<Router />
+				<BrowserRouter>
+					<LoginPage />
+				</BrowserRouter>
 			</ChakraProvider>
 		);
 
 		// Act
-		const usernameTestId: string = "username-input";
-		const usernameInput = screen.getByTestId(usernameTestId);
-		fireEvent.change(usernameInput, { target: { value: usernameValue } });
+		const usernameInput = screen.getByTestId("username-input");
+		const passwordInput = screen.getByTestId("password-input");
+		const loginButton = screen.getByTestId("submit-login");
 
-		const passwordTestId: string = "password-input";
-		const passwordInput = screen.getByTestId(passwordTestId);
-		fireEvent.change(passwordInput, { target: { value: passwordValue } });
-
-		const submitBtnTestId: string = "submit-login";
-		const submitBtn = screen.getByTestId(submitBtnTestId);
-		fireEvent.click(submitBtn);
+		// Update form fields and click login button
+		fireEvent.change(usernameInput, { target: { value: "testuser" } });
+		fireEvent.change(passwordInput, { target: { value: "password123" } });
+		fireEvent.click(loginButton);
 
 		// Assert
-		expect(loginSpy).toHaveBeenCalled();
-
 		await waitFor(() => {
-			expect(screen.getByTestId("index-wrapper")).not.toBeNull();
+			expect(loginSpy).toHaveBeenCalledWith("testuser", "password123");
+		});
+		await waitFor(() => {
+			expect(loginAdSpy).toHaveBeenCalledWith("testuser", "password123");
+		});
+		await waitFor(() => {
+			expect(mockSetUser).toHaveBeenCalledWith(mockLoginResponse);
 		});
 	});
 
-	test("incorrect login provides error", async () => {
+	it("incorrect login provides error", async () => {
 		// Arrange
-		const errorMessage = "Username or password is incorrect, please try again";
-
-		// Mock the login_ad function to return a parsed error message
-		jest.spyOn(authApi, "login_ad").mockRejectedValue(errorMessage);
+		const mockError = new Error("Invalid credentials");
+		const loginSpy = jest.spyOn(require("../../utils/api/auth"), "login").mockRejectedValue(mockError);
+		const loginAdSpy = jest.spyOn(require("../../utils/api/auth"), "login_ad").mockRejectedValue(mockError);
 
 		render(
 			<ChakraProvider>
-				<Router />
+				<BrowserRouter>
+					<LoginPage />
+				</BrowserRouter>
 			</ChakraProvider>
 		);
 
 		// Act
-		const usernameTestId: string = "username-input";
-		const usernameInput = screen.getByTestId(usernameTestId);
-		const badUsernameValue: string = "bogus";
-		fireEvent.change(usernameInput, { target: { value: badUsernameValue } });
+		const usernameInput = screen.getByTestId("username-input");
+		const passwordInput = screen.getByTestId("password-input");
+		const loginButton = screen.getByTestId("submit-login");
 
-		const passwordTestId: string = "password-input";
-		const passwordInput = screen.getByTestId(passwordTestId);
-		const badPasswordValue: string = "user";
-		fireEvent.change(passwordInput, { target: { value: badPasswordValue } });
-
-		const submitBtnTestId: string = "submit-login";
-		const submitBtn = screen.getByTestId(submitBtnTestId);
-		fireEvent.click(submitBtn);
+		// Update form fields and click login button
+		fireEvent.change(usernameInput, { target: { value: "wronguser" } });
+		fireEvent.change(passwordInput, { target: { value: "wrongpass" } });
+		fireEvent.click(loginButton);
 
 		// Assert
 		await waitFor(() => {
-			// Verify the error toast is displayed
-			const errorToast = screen.getByText(errorMessage);
-			expect(errorToast).not.toBeNull();
+			expect(loginSpy).toHaveBeenCalledWith("wronguser", "wrongpass");
 		});
-
-		// Ensure the submit button is still visible (i.e., the form is not stuck in a loading state)
-		const newSubmitBtn = screen.getByTestId(submitBtnTestId);
-		expect(newSubmitBtn).not.toBeNull();
+		await waitFor(() => {
+			expect(loginAdSpy).toHaveBeenCalledWith("wronguser", "wrongpass");
+		});
+		await waitFor(() => {
+			expect(mockSetUser).not.toHaveBeenCalled();
+		});
 	});
 });

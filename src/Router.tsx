@@ -1,8 +1,9 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 
 // Privacy Protector
 import PrivateRoute from "./PrivateRoute";
 // import RestrictedRoute from "./RestrictedRoute";
+import { useEffect, useRef, useState } from "react";
 
 // Pages
 import AttorneyClaimsPage from "./pages/claims/attorney/AttorneyClaimsPage";
@@ -67,10 +68,37 @@ const RoleBasedAccessDenied = () => {
 	return <AccessDeniedPage navigateTo={navigateTo} />;
 };
 
+/**
+ * Root component that handles authentication checking and redirection
+ */
+const RootRoute = () => {
+	const { getUser } = useAuth();
+	const navigate = useNavigate();
+	const user = getUser();
+
+	// Use a simpler approach with a single useEffect that runs only once
+	useEffect(() => {
+		const destination = user
+			? user.role?.split(",").includes(UserRole.Provider)
+				? RouterPathMapping.AttorneyCases
+				: RouterPathMapping.ClaimsIndexDefault
+			: RouterPathMapping.Login;
+		// Use React Router navigation instead of window.location
+		navigate(destination, { replace: true });
+		// Only run this effect once
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
+
+	// Return null as this component only handles redirection
+	return null;
+};
+
 function Router() {
 	return (
 		<BrowserRouter>
 			<Routes>
+				{/* Public Root Route - Handles authentication checking and redirection */}
+				<Route path={RouterPathMapping.Root} element={<RootRoute />} />
 				{/* Authenticated Private Routes */}
 				<Route element={<PrivateRoute />}>
 					{/* Admin Claims Portal Pages */}
@@ -86,7 +114,6 @@ function Router() {
 								]}
 							/>
 						}>
-						<Route path={RouterPathMapping.Root} element={<Navigate to={"/index"} />} />
 						<Route path={RouterPathMapping.Index} element={<IndexPage />} />
 
 						{/* Primary Claims Routes */}

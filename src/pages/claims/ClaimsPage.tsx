@@ -82,10 +82,10 @@ const columns: Array<DataTableColumn> = [
 	{
 		header: "Claims Analyst",
 		id: "assignedAnalystName",
-		filterable: false,
+		filterable: true,
 		minWidth: "14ch",
 		isHidden: false,
-		isSortable: false
+		isSortable: true
 	},
 	{
 		header: "Attorney ID",
@@ -249,7 +249,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 									attyId: atty.getId(),
 									attyName: atty.getName(),
 									assignedAnalystId: assignedAnalyst?.getId() ?? "N/A",
-									assignedAnalystName: assignedAnalyst?.getName() ?? "Unassigned",
+									assignedAnalystName: assignedAnalyst?.getName() ?? "",
 									memberId: member.getId(),
 									clientName: member.getName(),
 									createdAt: convertUnixTimestampToLocalDate(claim.getCreatedAt()).toLocaleString(),

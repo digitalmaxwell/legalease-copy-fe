@@ -1,4 +1,4 @@
-import { Button, Flex, FormControl, Heading, HStack, Input, Link } from "@chakra-ui/react";
+import { Alert, AlertIcon, Button, Flex, FormControl, Heading, HStack, Link, Input } from "@chakra-ui/react";
 import React, { FunctionComponent, ReactElement, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -26,12 +26,21 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	const [username, setUsername] = useState<string>("");
 	const [password, setPassword] = useState<string>("");
 	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const [showSessionExpired, setShowSessionExpired] = useState<boolean>(false);
 
 	// Hooks
 	const navigate = useNavigate();
 	const { getUser, setUser } = useAuth();
 	const user = getUser();
 	const toast = useClaimsToast();
+
+	// Check for last visited page in localStorage
+	useEffect(() => {
+		const lastVisitedPage = localStorage.getItem("lastVisitedPage");
+		if (lastVisitedPage) {
+			setShowSessionExpired(true);
+		}
+	}, []);
 
 	/**
 	 * Handles updating username/password state variables
@@ -83,20 +92,33 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 	};
 
 	/**
-	 * Hook responsible for navigating away from the page when a User object is found
-	 * Will also reroute if manually navigated to, so this page is only available for
-	 * unauthenticated users
+	 * Handle redirection after successful login
 	 */
 	useEffect(() => {
 		if (user) {
-			if (user.role?.split(",").includes(UserRole.Provider)) {
-				navigate(RouterPathMapping.AttorneyCases);
+			// Check if there's a stored last visited page
+			const lastVisitedPage = localStorage.getItem("lastVisitedPage");
+			// Determine where to navigate
+			let destination;
+			if (
+				lastVisitedPage &&
+				lastVisitedPage !== "/login" &&
+				!lastVisitedPage.includes("login") &&
+				lastVisitedPage !== "/index"
+			) {
+				destination = lastVisitedPage;
+				// Clear the stored page
+				localStorage.removeItem("lastVisitedPage");
 			} else {
-				navigate(RouterPathMapping.Root);
+				// Default navigation based on role
+				destination = user.role?.split(",").includes(UserRole.Provider)
+					? RouterPathMapping.AttorneyCases
+					: RouterPathMapping.ClaimsIndexDefault;
 			}
+			// Use React Router navigation
+			navigate(destination, { replace: true });
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [user]);
+	}, [user, navigate]);
 
 	return (
 		<Flex flexDirection={"column"} justifyContent="center" alignItems={"center"} p={7} w="100%">
@@ -105,6 +127,12 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 				<Heading mb={"5"} textAlign="center" color="secondary">
 					Sign In
 				</Heading>
+				{showSessionExpired && (
+					<Alert status="warning" mb={4}>
+						<AlertIcon />
+						Your session has expired. Please log in again.
+					</Alert>
+				)}
 				<Flex flexDirection={"column"} alignItems="center">
 					<FormControl maxW={400}>
 						<Input

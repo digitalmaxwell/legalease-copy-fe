@@ -11,12 +11,14 @@ export const useClaimsToast = () => {
 	 * @param description A string describing the problem
 	 * @param status typeof: "info" | "warning" | "success" | "error" | "loading" | undefined
 	 * @param duration Milliseconds to show the toast
+	 * @param onCloseComplete A function to call when the toast is closed
 	 */
 	const toast = (
 		title: string | undefined,
 		description: string | undefined,
 		status: "error" | "loading" | "success" | "info" | "warning" | undefined,
-		duration?: number
+		duration?: number,
+		onCloseComplete?: () => void
 	) => {
 		chakraToast({
 			title: title,
@@ -24,7 +26,8 @@ export const useClaimsToast = () => {
 			status: status,
 			duration: duration ?? 9000,
 			isClosable: true,
-			position: "top"
+			position: "top",
+			onCloseComplete: onCloseComplete
 		});
 	};
 
