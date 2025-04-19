@@ -4044,7 +4044,7 @@ proto.claims_messages.ClaimPerson.prototype.setName = function(value) {
  * @private {!Array<number>}
  * @const
  */
-proto.claims_messages.Claim.repeatedFields_ = [8,17,19];
+proto.claims_messages.Claim.repeatedFields_ = [8,16,18];
 
 
 
@@ -4192,72 +4192,67 @@ proto.claims_messages.Claim.deserializeBinaryFromReader = function(msg, reader) 
     case 11:
       var value = new messages_core_message_pb.Decimal;
       reader.readMessage(value,messages_core_message_pb.Decimal.deserializeBinaryFromReader);
-      msg.setClaimAndNonCoveredItemsTotal(value);
-      break;
-    case 12:
-      var value = new messages_core_message_pb.Decimal;
-      reader.readMessage(value,messages_core_message_pb.Decimal.deserializeBinaryFromReader);
       msg.setMarketValueTotal(value);
       break;
-    case 13:
+    case 12:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setDueInDays(value);
       break;
-    case 14:
+    case 13:
       var value = /** @type {!proto.claims_messages.ClaimsStatus} */ (reader.readEnum());
       msg.setStatus(value);
       break;
-    case 15:
+    case 14:
       var value = /** @type {string} */ (reader.readString());
       msg.setCancelReason(value);
       break;
-    case 16:
+    case 15:
       var value = /** @type {string} */ (reader.readString());
       msg.setDenyReason(value);
       break;
-    case 17:
+    case 16:
       var value = new proto.claims_messages.ClaimsDocument;
       reader.readMessage(value,proto.claims_messages.ClaimsDocument.deserializeBinaryFromReader);
       msg.addDocuments(value);
       break;
-    case 18:
+    case 17:
       var value = /** @type {string} */ (reader.readString());
       msg.setPassGroupId(value);
       break;
-    case 19:
+    case 18:
       var value = new proto.claims_messages.Checklist;
       reader.readMessage(value,proto.claims_messages.Checklist.deserializeBinaryFromReader);
       msg.addChecklistItems(value);
       break;
-    case 20:
+    case 19:
       var value = /** @type {boolean} */ (reader.readBool());
       msg.setChecklistComplete(value);
       break;
-    case 21:
+    case 20:
       var value = /** @type {number} */ (reader.readInt64());
       msg.setSubmittedAt(value);
       break;
-    case 22:
+    case 21:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setSubmittedByUserId(value);
       break;
-    case 23:
+    case 22:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setCreatedByUserId(value);
       break;
-    case 24:
+    case 23:
       var value = /** @type {number} */ (reader.readInt64());
       msg.setCreatedAt(value);
       break;
-    case 25:
+    case 24:
       var value = /** @type {number} */ (reader.readInt64());
       msg.setUpdatedAt(value);
       break;
-    case 26:
+    case 25:
       var value = /** @type {number} */ (reader.readInt32());
       msg.setLampCaseId(value);
       break;
-    case 27:
+    case 26:
       var value = /** @type {number} */ (reader.readInt64());
       msg.setApprovedAt(value);
       break;
@@ -4366,7 +4361,7 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
       messages_core_message_pb.Decimal.serializeBinaryToWriter
     );
   }
-  f = message.getClaimAndNonCoveredItemsTotal();
+  f = message.getMarketValueTotal();
   if (f != null) {
     writer.writeMessage(
       11,
@@ -4374,24 +4369,23 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
       messages_core_message_pb.Decimal.serializeBinaryToWriter
     );
   }
-  f = message.getMarketValueTotal();
-  if (f != null) {
-    writer.writeMessage(
-      12,
-      f,
-      messages_core_message_pb.Decimal.serializeBinaryToWriter
-    );
-  }
-  f = /** @type {number} */ (jspb.Message.getField(message, 13));
+  f = /** @type {number} */ (jspb.Message.getField(message, 12));
   if (f != null) {
     writer.writeInt32(
+      12,
+      f
+    );
+  }
+  f = /** @type {!proto.claims_messages.ClaimsStatus} */ (jspb.Message.getField(message, 13));
+  if (f != null) {
+    writer.writeEnum(
       13,
       f
     );
   }
-  f = /** @type {!proto.claims_messages.ClaimsStatus} */ (jspb.Message.getField(message, 14));
+  f = /** @type {string} */ (jspb.Message.getField(message, 14));
   if (f != null) {
-    writer.writeEnum(
+    writer.writeString(
       14,
       f
     );
@@ -4403,32 +4397,25 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
       f
     );
   }
-  f = /** @type {string} */ (jspb.Message.getField(message, 16));
-  if (f != null) {
-    writer.writeString(
-      16,
-      f
-    );
-  }
   f = message.getDocumentsList();
   if (f.length > 0) {
     writer.writeRepeatedMessage(
-      17,
+      16,
       f,
       proto.claims_messages.ClaimsDocument.serializeBinaryToWriter
     );
   }
-  f = /** @type {string} */ (jspb.Message.getField(message, 18));
+  f = /** @type {string} */ (jspb.Message.getField(message, 17));
   if (f != null) {
     writer.writeString(
-      18,
+      17,
       f
     );
   }
   f = message.getChecklistItemsList();
   if (f.length > 0) {
     writer.writeRepeatedMessage(
-      19,
+      18,
       f,
       proto.claims_messages.Checklist.serializeBinaryToWriter
     );
@@ -4436,13 +4423,20 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
   f = message.getChecklistComplete();
   if (f) {
     writer.writeBool(
+      19,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 20));
+  if (f != null) {
+    writer.writeInt64(
       20,
       f
     );
   }
   f = /** @type {number} */ (jspb.Message.getField(message, 21));
   if (f != null) {
-    writer.writeInt64(
+    writer.writeInt32(
       21,
       f
     );
@@ -4454,38 +4448,31 @@ proto.claims_messages.Claim.serializeBinaryToWriter = function(message, writer) 
       f
     );
   }
-  f = /** @type {number} */ (jspb.Message.getField(message, 23));
-  if (f != null) {
-    writer.writeInt32(
-      23,
-      f
-    );
-  }
   f = message.getCreatedAt();
   if (f !== 0) {
     writer.writeInt64(
-      24,
+      23,
       f
     );
   }
   f = message.getUpdatedAt();
   if (f !== 0) {
     writer.writeInt64(
+      24,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 25));
+  if (f != null) {
+    writer.writeInt32(
       25,
       f
     );
   }
   f = /** @type {number} */ (jspb.Message.getField(message, 26));
   if (f != null) {
-    writer.writeInt32(
-      26,
-      f
-    );
-  }
-  f = /** @type {number} */ (jspb.Message.getField(message, 27));
-  if (f != null) {
     writer.writeInt64(
-      27,
+      26,
       f
     );
   }
@@ -4806,10 +4793,10 @@ proto.claims_messages.Claim.prototype.hasBillingNonCoveredServicesHours = functi
 
 
 /**
- * optional core_messages.Decimal claim_and_non_covered_items_total = 11;
+ * optional core_messages.Decimal market_value_total = 11;
  * @return {?proto.core_messages.Decimal}
  */
-proto.claims_messages.Claim.prototype.getClaimAndNonCoveredItemsTotal = function() {
+proto.claims_messages.Claim.prototype.getMarketValueTotal = function() {
   return /** @type{?proto.core_messages.Decimal} */ (
     jspb.Message.getWrapperField(this, messages_core_message_pb.Decimal, 11));
 };
@@ -4819,45 +4806,8 @@ proto.claims_messages.Claim.prototype.getClaimAndNonCoveredItemsTotal = function
  * @param {?proto.core_messages.Decimal|undefined} value
  * @return {!proto.claims_messages.Claim} returns this
 */
-proto.claims_messages.Claim.prototype.setClaimAndNonCoveredItemsTotal = function(value) {
-  return jspb.Message.setWrapperField(this, 11, value);
-};
-
-
-/**
- * Clears the message field making it undefined.
- * @return {!proto.claims_messages.Claim} returns this
- */
-proto.claims_messages.Claim.prototype.clearClaimAndNonCoveredItemsTotal = function() {
-  return this.setClaimAndNonCoveredItemsTotal(undefined);
-};
-
-
-/**
- * Returns whether this field is set.
- * @return {boolean}
- */
-proto.claims_messages.Claim.prototype.hasClaimAndNonCoveredItemsTotal = function() {
-  return jspb.Message.getField(this, 11) != null;
-};
-
-
-/**
- * optional core_messages.Decimal market_value_total = 12;
- * @return {?proto.core_messages.Decimal}
- */
-proto.claims_messages.Claim.prototype.getMarketValueTotal = function() {
-  return /** @type{?proto.core_messages.Decimal} */ (
-    jspb.Message.getWrapperField(this, messages_core_message_pb.Decimal, 12));
-};
-
-
-/**
- * @param {?proto.core_messages.Decimal|undefined} value
- * @return {!proto.claims_messages.Claim} returns this
-*/
 proto.claims_messages.Claim.prototype.setMarketValueTotal = function(value) {
-  return jspb.Message.setWrapperField(this, 12, value);
+  return jspb.Message.setWrapperField(this, 11, value);
 };
 
 
@@ -4875,16 +4825,16 @@ proto.claims_messages.Claim.prototype.clearMarketValueTotal = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasMarketValueTotal = function() {
-  return jspb.Message.getField(this, 12) != null;
+  return jspb.Message.getField(this, 11) != null;
 };
 
 
 /**
- * optional int32 due_in_days = 13;
+ * optional int32 due_in_days = 12;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getDueInDays = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 13, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 12, 0));
 };
 
 
@@ -4893,7 +4843,7 @@ proto.claims_messages.Claim.prototype.getDueInDays = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setDueInDays = function(value) {
-  return jspb.Message.setField(this, 13, value);
+  return jspb.Message.setField(this, 12, value);
 };
 
 
@@ -4902,7 +4852,7 @@ proto.claims_messages.Claim.prototype.setDueInDays = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearDueInDays = function() {
-  return jspb.Message.setField(this, 13, undefined);
+  return jspb.Message.setField(this, 12, undefined);
 };
 
 
@@ -4911,16 +4861,16 @@ proto.claims_messages.Claim.prototype.clearDueInDays = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasDueInDays = function() {
-  return jspb.Message.getField(this, 13) != null;
+  return jspb.Message.getField(this, 12) != null;
 };
 
 
 /**
- * optional ClaimsStatus status = 14;
+ * optional ClaimsStatus status = 13;
  * @return {!proto.claims_messages.ClaimsStatus}
  */
 proto.claims_messages.Claim.prototype.getStatus = function() {
-  return /** @type {!proto.claims_messages.ClaimsStatus} */ (jspb.Message.getFieldWithDefault(this, 14, 0));
+  return /** @type {!proto.claims_messages.ClaimsStatus} */ (jspb.Message.getFieldWithDefault(this, 13, 0));
 };
 
 
@@ -4929,7 +4879,7 @@ proto.claims_messages.Claim.prototype.getStatus = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setStatus = function(value) {
-  return jspb.Message.setField(this, 14, value);
+  return jspb.Message.setField(this, 13, value);
 };
 
 
@@ -4938,7 +4888,7 @@ proto.claims_messages.Claim.prototype.setStatus = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearStatus = function() {
-  return jspb.Message.setField(this, 14, undefined);
+  return jspb.Message.setField(this, 13, undefined);
 };
 
 
@@ -4947,16 +4897,16 @@ proto.claims_messages.Claim.prototype.clearStatus = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasStatus = function() {
-  return jspb.Message.getField(this, 14) != null;
+  return jspb.Message.getField(this, 13) != null;
 };
 
 
 /**
- * optional string cancel_reason = 15;
+ * optional string cancel_reason = 14;
  * @return {string}
  */
 proto.claims_messages.Claim.prototype.getCancelReason = function() {
-  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 15, ""));
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 14, ""));
 };
 
 
@@ -4965,7 +4915,7 @@ proto.claims_messages.Claim.prototype.getCancelReason = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setCancelReason = function(value) {
-  return jspb.Message.setField(this, 15, value);
+  return jspb.Message.setField(this, 14, value);
 };
 
 
@@ -4974,7 +4924,7 @@ proto.claims_messages.Claim.prototype.setCancelReason = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearCancelReason = function() {
-  return jspb.Message.setField(this, 15, undefined);
+  return jspb.Message.setField(this, 14, undefined);
 };
 
 
@@ -4983,16 +4933,16 @@ proto.claims_messages.Claim.prototype.clearCancelReason = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasCancelReason = function() {
-  return jspb.Message.getField(this, 15) != null;
+  return jspb.Message.getField(this, 14) != null;
 };
 
 
 /**
- * optional string deny_reason = 16;
+ * optional string deny_reason = 15;
  * @return {string}
  */
 proto.claims_messages.Claim.prototype.getDenyReason = function() {
-  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 16, ""));
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 15, ""));
 };
 
 
@@ -5001,7 +4951,7 @@ proto.claims_messages.Claim.prototype.getDenyReason = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setDenyReason = function(value) {
-  return jspb.Message.setField(this, 16, value);
+  return jspb.Message.setField(this, 15, value);
 };
 
 
@@ -5010,7 +4960,7 @@ proto.claims_messages.Claim.prototype.setDenyReason = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearDenyReason = function() {
-  return jspb.Message.setField(this, 16, undefined);
+  return jspb.Message.setField(this, 15, undefined);
 };
 
 
@@ -5019,17 +4969,17 @@ proto.claims_messages.Claim.prototype.clearDenyReason = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasDenyReason = function() {
-  return jspb.Message.getField(this, 16) != null;
+  return jspb.Message.getField(this, 15) != null;
 };
 
 
 /**
- * repeated ClaimsDocument documents = 17;
+ * repeated ClaimsDocument documents = 16;
  * @return {!Array<!proto.claims_messages.ClaimsDocument>}
  */
 proto.claims_messages.Claim.prototype.getDocumentsList = function() {
   return /** @type{!Array<!proto.claims_messages.ClaimsDocument>} */ (
-    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.ClaimsDocument, 17));
+    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.ClaimsDocument, 16));
 };
 
 
@@ -5038,7 +4988,7 @@ proto.claims_messages.Claim.prototype.getDocumentsList = function() {
  * @return {!proto.claims_messages.Claim} returns this
 */
 proto.claims_messages.Claim.prototype.setDocumentsList = function(value) {
-  return jspb.Message.setRepeatedWrapperField(this, 17, value);
+  return jspb.Message.setRepeatedWrapperField(this, 16, value);
 };
 
 
@@ -5048,7 +4998,7 @@ proto.claims_messages.Claim.prototype.setDocumentsList = function(value) {
  * @return {!proto.claims_messages.ClaimsDocument}
  */
 proto.claims_messages.Claim.prototype.addDocuments = function(opt_value, opt_index) {
-  return jspb.Message.addToRepeatedWrapperField(this, 17, opt_value, proto.claims_messages.ClaimsDocument, opt_index);
+  return jspb.Message.addToRepeatedWrapperField(this, 16, opt_value, proto.claims_messages.ClaimsDocument, opt_index);
 };
 
 
@@ -5062,11 +5012,11 @@ proto.claims_messages.Claim.prototype.clearDocumentsList = function() {
 
 
 /**
- * optional string pass_group_id = 18;
+ * optional string pass_group_id = 17;
  * @return {string}
  */
 proto.claims_messages.Claim.prototype.getPassGroupId = function() {
-  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 18, ""));
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 17, ""));
 };
 
 
@@ -5075,7 +5025,7 @@ proto.claims_messages.Claim.prototype.getPassGroupId = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setPassGroupId = function(value) {
-  return jspb.Message.setField(this, 18, value);
+  return jspb.Message.setField(this, 17, value);
 };
 
 
@@ -5084,7 +5034,7 @@ proto.claims_messages.Claim.prototype.setPassGroupId = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearPassGroupId = function() {
-  return jspb.Message.setField(this, 18, undefined);
+  return jspb.Message.setField(this, 17, undefined);
 };
 
 
@@ -5093,17 +5043,17 @@ proto.claims_messages.Claim.prototype.clearPassGroupId = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasPassGroupId = function() {
-  return jspb.Message.getField(this, 18) != null;
+  return jspb.Message.getField(this, 17) != null;
 };
 
 
 /**
- * repeated Checklist checklist_items = 19;
+ * repeated Checklist checklist_items = 18;
  * @return {!Array<!proto.claims_messages.Checklist>}
  */
 proto.claims_messages.Claim.prototype.getChecklistItemsList = function() {
   return /** @type{!Array<!proto.claims_messages.Checklist>} */ (
-    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.Checklist, 19));
+    jspb.Message.getRepeatedWrapperField(this, proto.claims_messages.Checklist, 18));
 };
 
 
@@ -5112,7 +5062,7 @@ proto.claims_messages.Claim.prototype.getChecklistItemsList = function() {
  * @return {!proto.claims_messages.Claim} returns this
 */
 proto.claims_messages.Claim.prototype.setChecklistItemsList = function(value) {
-  return jspb.Message.setRepeatedWrapperField(this, 19, value);
+  return jspb.Message.setRepeatedWrapperField(this, 18, value);
 };
 
 
@@ -5122,7 +5072,7 @@ proto.claims_messages.Claim.prototype.setChecklistItemsList = function(value) {
  * @return {!proto.claims_messages.Checklist}
  */
 proto.claims_messages.Claim.prototype.addChecklistItems = function(opt_value, opt_index) {
-  return jspb.Message.addToRepeatedWrapperField(this, 19, opt_value, proto.claims_messages.Checklist, opt_index);
+  return jspb.Message.addToRepeatedWrapperField(this, 18, opt_value, proto.claims_messages.Checklist, opt_index);
 };
 
 
@@ -5136,11 +5086,11 @@ proto.claims_messages.Claim.prototype.clearChecklistItemsList = function() {
 
 
 /**
- * optional bool checklist_complete = 20;
+ * optional bool checklist_complete = 19;
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.getChecklistComplete = function() {
-  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 20, false));
+  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 19, false));
 };
 
 
@@ -5149,16 +5099,16 @@ proto.claims_messages.Claim.prototype.getChecklistComplete = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setChecklistComplete = function(value) {
-  return jspb.Message.setProto3BooleanField(this, 20, value);
+  return jspb.Message.setProto3BooleanField(this, 19, value);
 };
 
 
 /**
- * optional int64 submitted_at = 21;
+ * optional int64 submitted_at = 20;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getSubmittedAt = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 21, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 20, 0));
 };
 
 
@@ -5167,7 +5117,7 @@ proto.claims_messages.Claim.prototype.getSubmittedAt = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setSubmittedAt = function(value) {
-  return jspb.Message.setField(this, 21, value);
+  return jspb.Message.setField(this, 20, value);
 };
 
 
@@ -5176,7 +5126,7 @@ proto.claims_messages.Claim.prototype.setSubmittedAt = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearSubmittedAt = function() {
-  return jspb.Message.setField(this, 21, undefined);
+  return jspb.Message.setField(this, 20, undefined);
 };
 
 
@@ -5185,16 +5135,16 @@ proto.claims_messages.Claim.prototype.clearSubmittedAt = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasSubmittedAt = function() {
-  return jspb.Message.getField(this, 21) != null;
+  return jspb.Message.getField(this, 20) != null;
 };
 
 
 /**
- * optional int32 submitted_by_user_id = 22;
+ * optional int32 submitted_by_user_id = 21;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getSubmittedByUserId = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 22, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 21, 0));
 };
 
 
@@ -5203,7 +5153,7 @@ proto.claims_messages.Claim.prototype.getSubmittedByUserId = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setSubmittedByUserId = function(value) {
-  return jspb.Message.setField(this, 22, value);
+  return jspb.Message.setField(this, 21, value);
 };
 
 
@@ -5212,7 +5162,7 @@ proto.claims_messages.Claim.prototype.setSubmittedByUserId = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearSubmittedByUserId = function() {
-  return jspb.Message.setField(this, 22, undefined);
+  return jspb.Message.setField(this, 21, undefined);
 };
 
 
@@ -5221,16 +5171,16 @@ proto.claims_messages.Claim.prototype.clearSubmittedByUserId = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasSubmittedByUserId = function() {
-  return jspb.Message.getField(this, 22) != null;
+  return jspb.Message.getField(this, 21) != null;
 };
 
 
 /**
- * optional int32 created_by_user_id = 23;
+ * optional int32 created_by_user_id = 22;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getCreatedByUserId = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 23, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 22, 0));
 };
 
 
@@ -5239,7 +5189,7 @@ proto.claims_messages.Claim.prototype.getCreatedByUserId = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setCreatedByUserId = function(value) {
-  return jspb.Message.setField(this, 23, value);
+  return jspb.Message.setField(this, 22, value);
 };
 
 
@@ -5248,7 +5198,7 @@ proto.claims_messages.Claim.prototype.setCreatedByUserId = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearCreatedByUserId = function() {
-  return jspb.Message.setField(this, 23, undefined);
+  return jspb.Message.setField(this, 22, undefined);
 };
 
 
@@ -5257,16 +5207,16 @@ proto.claims_messages.Claim.prototype.clearCreatedByUserId = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasCreatedByUserId = function() {
-  return jspb.Message.getField(this, 23) != null;
+  return jspb.Message.getField(this, 22) != null;
 };
 
 
 /**
- * optional int64 created_at = 24;
+ * optional int64 created_at = 23;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getCreatedAt = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 24, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 23, 0));
 };
 
 
@@ -5275,16 +5225,16 @@ proto.claims_messages.Claim.prototype.getCreatedAt = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setCreatedAt = function(value) {
-  return jspb.Message.setProto3IntField(this, 24, value);
+  return jspb.Message.setProto3IntField(this, 23, value);
 };
 
 
 /**
- * optional int64 updated_at = 25;
+ * optional int64 updated_at = 24;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getUpdatedAt = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 25, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 24, 0));
 };
 
 
@@ -5293,16 +5243,16 @@ proto.claims_messages.Claim.prototype.getUpdatedAt = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setUpdatedAt = function(value) {
-  return jspb.Message.setProto3IntField(this, 25, value);
+  return jspb.Message.setProto3IntField(this, 24, value);
 };
 
 
 /**
- * optional int32 lamp_case_id = 26;
+ * optional int32 lamp_case_id = 25;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getLampCaseId = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 26, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 25, 0));
 };
 
 
@@ -5311,7 +5261,7 @@ proto.claims_messages.Claim.prototype.getLampCaseId = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setLampCaseId = function(value) {
-  return jspb.Message.setField(this, 26, value);
+  return jspb.Message.setField(this, 25, value);
 };
 
 
@@ -5320,7 +5270,7 @@ proto.claims_messages.Claim.prototype.setLampCaseId = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearLampCaseId = function() {
-  return jspb.Message.setField(this, 26, undefined);
+  return jspb.Message.setField(this, 25, undefined);
 };
 
 
@@ -5329,16 +5279,16 @@ proto.claims_messages.Claim.prototype.clearLampCaseId = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasLampCaseId = function() {
-  return jspb.Message.getField(this, 26) != null;
+  return jspb.Message.getField(this, 25) != null;
 };
 
 
 /**
- * optional int64 approved_at = 27;
+ * optional int64 approved_at = 26;
  * @return {number}
  */
 proto.claims_messages.Claim.prototype.getApprovedAt = function() {
-  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 27, 0));
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 26, 0));
 };
 
 
@@ -5347,7 +5297,7 @@ proto.claims_messages.Claim.prototype.getApprovedAt = function() {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.setApprovedAt = function(value) {
-  return jspb.Message.setField(this, 27, value);
+  return jspb.Message.setField(this, 26, value);
 };
 
 
@@ -5356,7 +5306,7 @@ proto.claims_messages.Claim.prototype.setApprovedAt = function(value) {
  * @return {!proto.claims_messages.Claim} returns this
  */
 proto.claims_messages.Claim.prototype.clearApprovedAt = function() {
-  return jspb.Message.setField(this, 27, undefined);
+  return jspb.Message.setField(this, 26, undefined);
 };
 
 
@@ -5365,7 +5315,7 @@ proto.claims_messages.Claim.prototype.clearApprovedAt = function() {
  * @return {boolean}
  */
 proto.claims_messages.Claim.prototype.hasApprovedAt = function() {
-  return jspb.Message.getField(this, 27) != null;
+  return jspb.Message.getField(this, 26) != null;
 };
 
 

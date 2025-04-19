@@ -4127,7 +4127,7 @@ proto.auth_messages.RequestPasswordResetRequest.prototype.toObject = function(op
  */
 proto.auth_messages.RequestPasswordResetRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    email: jspb.Message.getFieldWithDefault(msg, 1, "")
+email: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -4358,9 +4358,9 @@ proto.auth_messages.ResetPasswordRequest.prototype.toObject = function(opt_inclu
  */
 proto.auth_messages.ResetPasswordRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    password: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    email: jspb.Message.getFieldWithDefault(msg, 2, ""),
-    token: jspb.Message.getFieldWithDefault(msg, 3, "")
+password: jspb.Message.getFieldWithDefault(msg, 1, ""),
+email: jspb.Message.getFieldWithDefault(msg, 2, ""),
+token: jspb.Message.getFieldWithDefault(msg, 3, "")
   };
 
   if (includeInstance) {

@@ -143,12 +143,6 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 		bffClaim.setBillingNonCoveredServicesHours(val);
 	}
 
-	if (claim.billingAdditionalFees) {
-		const val = new Decimal();
-		val.setValue(claim.billingAdditionalFees);
-		bffClaim.setClaimAndNonCoveredItemsTotal(val);
-	}
-
 	if (claim.billingtotal) {
 		const val = new Decimal();
 		val.setValue(claim.billingtotal);

@@ -120,14 +120,6 @@ const DataCardDisplayStatement = ({
 						</Flex>
 						<Flex justify="space-between" width="100%">
 							<Text fontWeight="600" color="gray.800" fontSize="16px">
-								Total Network Cost:
-							</Text>
-							<Text fontWeight="400" color="gray.800" fontSize="16px">
-								${data?.data.summary.totalNetworkCost}
-							</Text>
-						</Flex>
-						<Flex justify="space-between" width="100%">
-							<Text fontWeight="600" color="gray.800" fontSize="16px">
 								Total Standard Cost:
 							</Text>
 							<Text fontWeight="400" color="gray.800" fontSize="16px">
@@ -136,18 +128,18 @@ const DataCardDisplayStatement = ({
 						</Flex>
 						<Flex justify="space-between" width="100%">
 							<Text fontWeight="600" color="gray.800" fontSize="16px">
-								Claim + Non-Covered Items:
-							</Text>
-							<Text fontWeight="400" color="gray.800" fontSize="16px">
-								${data?.data.summary.claimAndNonCoveredItems}
-							</Text>
-						</Flex>
-						<Flex justify="space-between" width="100%">
-							<Text fontWeight="600" color="gray.800" fontSize="16px">
 								Market Value:
 							</Text>
 							<Text fontWeight="400" color="gray.800" fontSize="16px">
 								${data?.data.summary.marketValue}
+							</Text>
+						</Flex>
+						<Flex justify="space-between" width="100%">
+							<Text fontWeight="600" color="gray.800" fontSize="16px">
+								Total Network Cost:
+							</Text>
+							<Text fontWeight="400" color="gray.800" fontSize="16px">
+								${data?.data.summary.totalNetworkCost}
 							</Text>
 						</Flex>
 					</VStack>

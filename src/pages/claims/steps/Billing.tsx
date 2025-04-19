@@ -670,16 +670,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												</Tr>
 												<Tr>
 													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
-														Total Network Cost
-													</Td>
-													<Td style={styles.tableTotalValue} pr={3}>
-														<Text fontWeight="500" color="orange.500">
-															${totalNetworkCost}
-														</Text>
-													</Td>
-												</Tr>
-												<Tr>
-													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
 														Total Standard Cost{" "}
 														<Tooltip
 															label="Total attorney and paralegal charges for non-Legal Plan members at standard hourly rates."
@@ -704,16 +694,6 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												</Tr>
 												<Tr>
 													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
-														Claim + Non-Covered Items
-													</Td>
-													<Td style={styles.tableTotalValue} pr={3}>
-														<Text fontWeight="500" color="orange.500">
-															{currency(localClaim.billingAdditionalFees ?? "0").format()}
-														</Text>
-													</Td>
-												</Tr>
-												<Tr>
-													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
 														Market Value{" "}
 														<Tooltip
 															label="Shows the total value of the services if the client did not have a Legal Plan."
@@ -733,6 +713,16 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													<Td style={styles.tableTotalValue} pr={3}>
 														<Text fontWeight="500" color="orange.500">
 															{currency(localClaim.billingtotal ?? "0").format()}
+														</Text>
+													</Td>
+												</Tr>
+												<Tr>
+													<Td style={styles.tableTotalLabel} pl={2} pr={3}>
+														Total Network Cost
+													</Td>
+													<Td style={styles.tableTotalValue} pr={3}>
+														<Text fontWeight="500" color="orange.500">
+															${totalNetworkCost}
 														</Text>
 													</Td>
 												</Tr>

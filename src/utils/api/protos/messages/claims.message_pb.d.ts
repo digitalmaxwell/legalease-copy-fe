@@ -263,11 +263,6 @@ export class Claim extends jspb.Message {
   hasBillingNonCoveredServicesHours(): boolean;
   clearBillingNonCoveredServicesHours(): Claim;
 
-  getClaimAndNonCoveredItemsTotal(): messages_core_message_pb.Decimal | undefined;
-  setClaimAndNonCoveredItemsTotal(value?: messages_core_message_pb.Decimal): Claim;
-  hasClaimAndNonCoveredItemsTotal(): boolean;
-  clearClaimAndNonCoveredItemsTotal(): Claim;
-
   getMarketValueTotal(): messages_core_message_pb.Decimal | undefined;
   setMarketValueTotal(value?: messages_core_message_pb.Decimal): Claim;
   hasMarketValueTotal(): boolean;
@@ -362,7 +357,6 @@ export namespace Claim {
     servicesList: Array<ClaimsService.AsObject>,
     billingNonCoveredFees?: messages_core_message_pb.Decimal.AsObject,
     billingNonCoveredServicesHours?: messages_core_message_pb.Decimal.AsObject,
-    claimAndNonCoveredItemsTotal?: messages_core_message_pb.Decimal.AsObject,
     marketValueTotal?: messages_core_message_pb.Decimal.AsObject,
     dueInDays?: number,
     status?: ClaimsStatus,
@@ -396,64 +390,59 @@ export namespace Claim {
     BILLING_NON_COVERED_SERVICES_HOURS = 10,
   }
 
-  export enum ClaimAndNonCoveredItemsTotalCase { 
-    _CLAIM_AND_NON_COVERED_ITEMS_TOTAL_NOT_SET = 0,
-    CLAIM_AND_NON_COVERED_ITEMS_TOTAL = 11,
-  }
-
   export enum MarketValueTotalCase { 
     _MARKET_VALUE_TOTAL_NOT_SET = 0,
-    MARKET_VALUE_TOTAL = 12,
+    MARKET_VALUE_TOTAL = 11,
   }
 
   export enum DueInDaysCase { 
     _DUE_IN_DAYS_NOT_SET = 0,
-    DUE_IN_DAYS = 13,
+    DUE_IN_DAYS = 12,
   }
 
   export enum StatusCase { 
     _STATUS_NOT_SET = 0,
-    STATUS = 14,
+    STATUS = 13,
   }
 
   export enum CancelReasonCase { 
     _CANCEL_REASON_NOT_SET = 0,
-    CANCEL_REASON = 15,
+    CANCEL_REASON = 14,
   }
 
   export enum DenyReasonCase { 
     _DENY_REASON_NOT_SET = 0,
-    DENY_REASON = 16,
+    DENY_REASON = 15,
   }
 
   export enum PassGroupIdCase { 
     _PASS_GROUP_ID_NOT_SET = 0,
-    PASS_GROUP_ID = 18,
+    PASS_GROUP_ID = 17,
   }
 
   export enum SubmittedAtCase { 
     _SUBMITTED_AT_NOT_SET = 0,
-    SUBMITTED_AT = 21,
+    SUBMITTED_AT = 20,
   }
 
   export enum SubmittedByUserIdCase { 
     _SUBMITTED_BY_USER_ID_NOT_SET = 0,
-    SUBMITTED_BY_USER_ID = 22,
+    SUBMITTED_BY_USER_ID = 21,
   }
 
   export enum CreatedByUserIdCase { 
     _CREATED_BY_USER_ID_NOT_SET = 0,
-    CREATED_BY_USER_ID = 23,
+    CREATED_BY_USER_ID = 22,
   }
 
   export enum LampCaseIdCase { 
     _LAMP_CASE_ID_NOT_SET = 0,
-    LAMP_CASE_ID = 26,
+    LAMP_CASE_ID = 25,
   }
 
   export enum ApprovedAtCase { 
     _APPROVED_AT_NOT_SET = 0,
-    APPROVED_AT = 27,
+    APPROVED_AT = 26,
   }
 }
 
