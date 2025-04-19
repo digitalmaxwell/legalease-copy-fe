@@ -8,6 +8,7 @@ import { MainPageCard } from "../../shared/layout/index.styles";
 import { postResetPassword } from "../../utils/api/auth";
 import { ResetPasswordResponse } from "../../utils/api/protos/messages/auth.message_pb";
 import { RouterPathMapping } from "../../Router";
+import { isPasswordValid } from "../../utils/helpers";
 
 interface PasswordResetProps {}
 
@@ -40,12 +41,7 @@ const PasswordReset: FunctionComponent<PasswordResetProps> = (props: PasswordRes
 			toast("Error", "Both Passwords must match.", "error");
 			return;
 		}
-		if (
-			newPassword.length < 8 ||
-			newPassword.length > 64 ||
-			confirmPassword.length < 8 ||
-			confirmPassword.length > 64
-		) {
+		if (!isPasswordValid(newPassword) || !isPasswordValid(confirmPassword)) {
 			toast("Error", "Your password must be at least 8 characters long and no more than 64 characters.", "error");
 			return;
 		}

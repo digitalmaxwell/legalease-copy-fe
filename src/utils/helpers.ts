@@ -747,3 +747,12 @@ export const debounce = <T extends (...args: any[]) => any>(
 		}, delay);
 	};
 };
+
+/**
+ * Helper function to validate if a password meets the required criteria
+ * @param password The password to validate
+ * @returns boolean indicating if the password is valid
+ */
+export const isPasswordValid = (password: string): boolean => {
+	return password.length >= 8 && password.length <= 64;
+};
