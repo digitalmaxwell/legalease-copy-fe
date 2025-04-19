@@ -65,7 +65,7 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 		if (currentPath !== "/login" && currentPath !== "/index") {
 			localStorage.setItem("lastVisitedPage", currentPath);
 		}
-		toast("Error", "Your session has expired. Please log in again.", "error", 4500, () => {
+		toast("Error", "Your session has expired. Please log in again.", "error", 4500, "session-expired", () => {
 			removeCookies();
 			setIsLoading(false);
 			navigate("/login", { replace: true });
