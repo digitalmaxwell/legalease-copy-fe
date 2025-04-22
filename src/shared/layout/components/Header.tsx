@@ -9,7 +9,8 @@ import {
 	Menu,
 	MenuButton,
 	MenuItem,
-	MenuList
+	MenuList,
+	Text
 } from "@chakra-ui/react";
 import logo from "../../../assets/images/logo.png";
 import { FunctionComponent, ReactElement } from "react";
@@ -27,9 +28,10 @@ interface HeaderProps {}
  * Handles the header bar displayed at the top of the common layout
  */
 const Header: FunctionComponent<HeaderProps> = (props: HeaderProps): ReactElement => {
-	const { getCookies, removeCookies } = useAuth();
+	const { getUser, getCookies, removeCookies } = useAuth();
 	const toast = useClaimsToast();
 	const navigate = useNavigate();
+	const user: User | undefined = getUser();
 
 	const handleLogout = async (): Promise<void> => {
 		const foundCookies: ClaimsCookies | undefined = getCookies();
@@ -77,6 +79,12 @@ const Header: FunctionComponent<HeaderProps> = (props: HeaderProps): ReactElemen
 								marginLeft={"auto"}
 							/>
 							<MenuList>
+								<MenuItem isDisabled={true}>
+									<Box>
+										<Text>{user?.name}</Text>
+										<Text fontSize="sm">{user?.role}</Text>
+									</Box>
+								</MenuItem>
 								<MenuItem onClick={() => handleLogout()}>Log out</MenuItem>
 							</MenuList>
 						</Menu>
