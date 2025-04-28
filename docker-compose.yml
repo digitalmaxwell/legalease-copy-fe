@@ -5,7 +5,7 @@ services:
     container_name: claims-fe
     build:
       context: .
-    image: repo.lglpln.com:5050/internal/claims-fe/claims-fe-image:${TAG}
+    image: registry.gitlab.com/le-devteam/claims-fe/claims-fe-${ENVIRONMENT}:${TAG}
     env_file:
       - .env
     ports:

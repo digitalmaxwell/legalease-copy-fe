@@ -69,12 +69,14 @@ publish:
   script:
     # CI_COMMIT_SHA tag
     - echo "TAG=$CI_COMMIT_SHA" >> .env
+    - echo "ENVIRONMENT=$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" >> .env
     - docker-compose build --pull
     - docker images
     - docker-compose push
 
     # LATEST tag
     - echo "TAG=latest" >> .env
+    - echo "ENVIRONMENT=$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" >> .env
     - docker-compose build --pull
     - docker images
     - docker-compose push
