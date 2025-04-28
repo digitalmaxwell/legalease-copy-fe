@@ -301,6 +301,15 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 	};
 
 	const handleDocumentAssociation = async (bytes: Uint8Array, newFile: File, category: DocumentCategory) => {
+		console.log("File size: ", newFile.size);
+
+		const MAX_FILE_SIZE = 252658240; // 245MB in bytes
+		if (newFile.size > MAX_FILE_SIZE) {
+			console.error("File size exceeds the maximum limit of 245MB");
+			toast("Error", `File size exceeds the maximum limit of 245MB. Please upload a smaller file.`, "error");
+			// Don't set isLoading to true since we're rejecting the upload immediately
+			throw new Error(`File size exceeds the maximum limit of 245MB`);
+		}
 		setIsLoading(true);
 		if (claim.claimId) {
 			try {
