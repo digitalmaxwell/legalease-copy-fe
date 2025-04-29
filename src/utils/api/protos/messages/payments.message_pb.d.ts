@@ -1,5 +1,6 @@
 import * as jspb from 'google-protobuf'
 
+import * as messages_core_message_pb from '../messages/core.message_pb';
 
 
 export class PaymentsVendor extends jspb.Message {
@@ -36,8 +37,30 @@ export class PaymentsBill extends jspb.Message {
   getId(): number;
   setId(value: number): PaymentsBill;
 
-  getStatus(): string;
-  setStatus(value: string): PaymentsBill;
+  getCaseId(): number;
+  setCaseId(value: number): PaymentsBill;
+  hasCaseId(): boolean;
+  clearCaseId(): PaymentsBill;
+
+  getStatus(): PaymentsBillStatus;
+  setStatus(value: PaymentsBillStatus): PaymentsBill;
+  hasStatus(): boolean;
+  clearStatus(): PaymentsBill;
+
+  getTotal(): messages_core_message_pb.Decimal | undefined;
+  setTotal(value?: messages_core_message_pb.Decimal): PaymentsBill;
+  hasTotal(): boolean;
+  clearTotal(): PaymentsBill;
+
+  getMemo(): string;
+  setMemo(value: string): PaymentsBill;
+  hasMemo(): boolean;
+  clearMemo(): PaymentsBill;
+
+  getCreatedAt(): number;
+  setCreatedAt(value: number): PaymentsBill;
+  hasCreatedAt(): boolean;
+  clearCreatedAt(): PaymentsBill;
 
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): PaymentsBill.AsObject;
@@ -50,7 +73,36 @@ export class PaymentsBill extends jspb.Message {
 export namespace PaymentsBill {
   export type AsObject = {
     id: number,
-    status: string,
+    caseId?: number,
+    status?: PaymentsBillStatus,
+    total?: messages_core_message_pb.Decimal.AsObject,
+    memo?: string,
+    createdAt?: number,
+  }
+
+  export enum CaseIdCase { 
+    _CASE_ID_NOT_SET = 0,
+    CASE_ID = 2,
+  }
+
+  export enum StatusCase { 
+    _STATUS_NOT_SET = 0,
+    STATUS = 3,
+  }
+
+  export enum TotalCase { 
+    _TOTAL_NOT_SET = 0,
+    TOTAL = 4,
+  }
+
+  export enum MemoCase { 
+    _MEMO_NOT_SET = 0,
+    MEMO = 5,
+  }
+
+  export enum CreatedAtCase { 
+    _CREATED_AT_NOT_SET = 0,
+    CREATED_AT = 6,
   }
 }
 
@@ -92,41 +144,47 @@ export namespace PaymentsGetVendorResponse {
   }
 }
 
-export class PaymentsGetBillForCaseRequest extends jspb.Message {
+export class PaymentsGetBillsForCaseRequest extends jspb.Message {
   getId(): number;
-  setId(value: number): PaymentsGetBillForCaseRequest;
+  setId(value: number): PaymentsGetBillsForCaseRequest;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): PaymentsGetBillForCaseRequest.AsObject;
-  static toObject(includeInstance: boolean, msg: PaymentsGetBillForCaseRequest): PaymentsGetBillForCaseRequest.AsObject;
-  static serializeBinaryToWriter(message: PaymentsGetBillForCaseRequest, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): PaymentsGetBillForCaseRequest;
-  static deserializeBinaryFromReader(message: PaymentsGetBillForCaseRequest, reader: jspb.BinaryReader): PaymentsGetBillForCaseRequest;
+  toObject(includeInstance?: boolean): PaymentsGetBillsForCaseRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: PaymentsGetBillsForCaseRequest): PaymentsGetBillsForCaseRequest.AsObject;
+  static serializeBinaryToWriter(message: PaymentsGetBillsForCaseRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PaymentsGetBillsForCaseRequest;
+  static deserializeBinaryFromReader(message: PaymentsGetBillsForCaseRequest, reader: jspb.BinaryReader): PaymentsGetBillsForCaseRequest;
 }
 
-export namespace PaymentsGetBillForCaseRequest {
+export namespace PaymentsGetBillsForCaseRequest {
   export type AsObject = {
     id: number,
   }
 }
 
-export class PaymentsGetBillForCaseResponse extends jspb.Message {
-  getBill(): PaymentsBill | undefined;
-  setBill(value?: PaymentsBill): PaymentsGetBillForCaseResponse;
-  hasBill(): boolean;
-  clearBill(): PaymentsGetBillForCaseResponse;
+export class PaymentsGetBillsForCaseResponse extends jspb.Message {
+  getBillList(): Array<PaymentsBill>;
+  setBillList(value: Array<PaymentsBill>): PaymentsGetBillsForCaseResponse;
+  clearBillList(): PaymentsGetBillsForCaseResponse;
+  addBill(value?: PaymentsBill, index?: number): PaymentsBill;
 
   serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): PaymentsGetBillForCaseResponse.AsObject;
-  static toObject(includeInstance: boolean, msg: PaymentsGetBillForCaseResponse): PaymentsGetBillForCaseResponse.AsObject;
-  static serializeBinaryToWriter(message: PaymentsGetBillForCaseResponse, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): PaymentsGetBillForCaseResponse;
-  static deserializeBinaryFromReader(message: PaymentsGetBillForCaseResponse, reader: jspb.BinaryReader): PaymentsGetBillForCaseResponse;
+  toObject(includeInstance?: boolean): PaymentsGetBillsForCaseResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: PaymentsGetBillsForCaseResponse): PaymentsGetBillsForCaseResponse.AsObject;
+  static serializeBinaryToWriter(message: PaymentsGetBillsForCaseResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PaymentsGetBillsForCaseResponse;
+  static deserializeBinaryFromReader(message: PaymentsGetBillsForCaseResponse, reader: jspb.BinaryReader): PaymentsGetBillsForCaseResponse;
 }
 
-export namespace PaymentsGetBillForCaseResponse {
+export namespace PaymentsGetBillsForCaseResponse {
   export type AsObject = {
-    bill?: PaymentsBill.AsObject,
+    billList: Array<PaymentsBill.AsObject>,
   }
 }
 
+export enum PaymentsBillStatus { 
+  PAYMENTS_STATUS_OPEN = 0,
+  PAYMENTS_STATUS_PAID_IN_FULL = 1,
+  PAYMENTS_STATUS_CANCELLED = 2,
+  PAYMENTS_STATUS_REJECTED = 3,
+}

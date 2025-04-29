@@ -24,6 +24,7 @@ import Notes from "../../../../shared/Notes";
 import SectionHeader from "../../../../shared/SectionHeader/SectionHeader";
 import LayoutWrapper from "../../../../shared/layout";
 import { Page } from "../../../../shared/layout/index.styles";
+import ClaimPaymentsTable from "../../payments/ClaimPaymentsTable";
 
 // Providers
 import { useClaimDetails } from "../../../../context-providers/claims-details-provider";
@@ -207,10 +208,7 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 										{/* Policy Content */}
 										<Box>Policy content goes here...</Box>
 									</TabPanel>
-									<TabPanel>
-										{/* Payments Content */}
-										<Box>Payments content goes here...</Box>
-									</TabPanel>
+									<TabPanel>{claim && claim.caseId && <ClaimPaymentsTable caseId={claim?.caseId} />}</TabPanel>
 									<TabPanel>
 										{/* Notes Content-> pass claimID for  */}
 										<Notes />

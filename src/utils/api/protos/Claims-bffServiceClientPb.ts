@@ -23,6 +23,7 @@ import * as messages_cases_message_pb from './messages/cases.message_pb';
 import * as messages_claims_message_pb from './messages/claims.message_pb';
 import * as messages_file_message_pb from './messages/file.message_pb';
 import * as messages_members_message_pb from './messages/members.message_pb';
+import * as messages_payments_message_pb from './messages/payments.message_pb';
 import * as messages_providers_message_pb from './messages/providers.message_pb';
 
 
@@ -1935,6 +1936,49 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorGetProvider);
+  }
+
+  methodDescriptorGetBillsForCase = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetBillsForCase',
+    grpcWeb.MethodType.UNARY,
+    messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
+    messages_payments_message_pb.PaymentsGetBillsForCaseResponse,
+    (request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest) => {
+      return request.serializeBinary();
+    },
+    messages_payments_message_pb.PaymentsGetBillsForCaseResponse.deserializeBinary
+  );
+
+  getBillForCase(
+    request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_payments_message_pb.PaymentsGetBillsForCaseResponse>;
+
+  getBillForCase(
+    request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_payments_message_pb.PaymentsGetBillsForCaseResponse) => void): grpcWeb.ClientReadableStream<messages_payments_message_pb.PaymentsGetBillsForCaseResponse>;
+
+  getBillForCase(
+    request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_payments_message_pb.PaymentsGetBillsForCaseResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetBillsForCase',
+        request,
+        metadata || {},
+        this.methodDescriptorGetBillsForCase,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetBillsForCase',
+    request,
+    metadata || {},
+    this.methodDescriptorGetBillsForCase);
   }
 
   methodDescriptorListLegalBenefits = new grpcWeb.MethodDescriptor(

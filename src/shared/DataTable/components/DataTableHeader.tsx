@@ -155,6 +155,7 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 					<Td
 						paddingInlineStart={2}
 						paddingInlineEnd={2}
+						border="none"
 						style={{
 							padding: "8px"
 						}}>
@@ -170,6 +171,7 @@ const DataTableHeader: FunctionComponent<DataTableHeaderProps> = (props: DataTab
 						key={column.id}
 						fontWeight="black"
 						verticalAlign="top"
+						border="none"
 						display={column.isHidden ? "none" : "table-cell"}
 						paddingInlineStart={2}
 						paddingInlineEnd={2}

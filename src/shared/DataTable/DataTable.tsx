@@ -77,6 +77,12 @@ interface DataTableProps {
 	shouldShowFilterToggle?: boolean;
 
 	/**
+	 * Should the table display buttons for pagination?
+	 * Defaults to TRUE
+	 */
+	shouldShowPagination?: boolean;
+
+	/**
 	 * Should the Table display the Advanced Search Toggle?
 	 * Defaults to TRUE
 	 * TODO: Remove this when Advanced Search implementation is finished
@@ -183,6 +189,7 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 		shouldShowDisabled = false,
 		shouldShowSelection = true,
 		shouldShowFilterToggle = true,
+		shouldShowPagination = true,
 		// advancedSearchEnabled = true,
 		refetchTrigger,
 		// exportHandler,
@@ -362,12 +369,14 @@ const DataTable: FunctionComponent<DataTableProps> = (props: DataTableProps): Re
 						))}
 					</Tbody>
 				</Table>
-				<DataTablePagination
-					currentPage={currentPage}
-					limit={currentLimit}
-					meta={data.meta}
-					setCurrentPage={setCurrentPage}
-				/>
+				{shouldShowPagination && (
+					<DataTablePagination
+						currentPage={currentPage}
+						limit={currentLimit}
+						meta={data.meta}
+						setCurrentPage={setCurrentPage}
+					/>
+				)}
 			</TableContainer>
 		</Box>
 	);

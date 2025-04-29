@@ -82,47 +82,47 @@ export class PaymentsServiceClient {
     this.methodDescriptorGetVendor);
   }
 
-  methodDescriptorGetBillForCase = new grpcWeb.MethodDescriptor(
-    '/payments_api.PaymentsService/GetBillForCase',
+  methodDescriptorGetBillsForCase = new grpcWeb.MethodDescriptor(
+    '/payments_api.PaymentsService/GetBillsForCase',
     grpcWeb.MethodType.UNARY,
-    messages_payments_message_pb.PaymentsGetBillForCaseRequest,
-    messages_payments_message_pb.PaymentsGetBillForCaseResponse,
-    (request: messages_payments_message_pb.PaymentsGetBillForCaseRequest) => {
+    messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
+    messages_payments_message_pb.PaymentsGetBillsForCaseResponse,
+    (request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest) => {
       return request.serializeBinary();
     },
-    messages_payments_message_pb.PaymentsGetBillForCaseResponse.deserializeBinary
+    messages_payments_message_pb.PaymentsGetBillsForCaseResponse.deserializeBinary
   );
 
   getBillForCase(
-    request: messages_payments_message_pb.PaymentsGetBillForCaseRequest,
-    metadata: grpcWeb.Metadata | null): Promise<messages_payments_message_pb.PaymentsGetBillForCaseResponse>;
+    request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_payments_message_pb.PaymentsGetBillsForCaseResponse>;
 
   getBillForCase(
-    request: messages_payments_message_pb.PaymentsGetBillForCaseRequest,
+    request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
-               response: messages_payments_message_pb.PaymentsGetBillForCaseResponse) => void): grpcWeb.ClientReadableStream<messages_payments_message_pb.PaymentsGetBillForCaseResponse>;
+               response: messages_payments_message_pb.PaymentsGetBillsForCaseResponse) => void): grpcWeb.ClientReadableStream<messages_payments_message_pb.PaymentsGetBillsForCaseResponse>;
 
   getBillForCase(
-    request: messages_payments_message_pb.PaymentsGetBillForCaseRequest,
+    request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,
-               response: messages_payments_message_pb.PaymentsGetBillForCaseResponse) => void) {
+               response: messages_payments_message_pb.PaymentsGetBillsForCaseResponse) => void) {
     if (callback !== undefined) {
       return this.client_.rpcCall(
         this.hostname_ +
-          '/payments_api.PaymentsService/GetBillForCase',
+          '/payments_api.PaymentsService/GetBillsForCase',
         request,
         metadata || {},
-        this.methodDescriptorGetBillForCase,
+        this.methodDescriptorGetBillsForCase,
         callback);
     }
     return this.client_.unaryCall(
     this.hostname_ +
-      '/payments_api.PaymentsService/GetBillForCase',
+      '/payments_api.PaymentsService/GetBillsForCase',
     request,
     metadata || {},
-    this.methodDescriptorGetBillForCase);
+    this.methodDescriptorGetBillsForCase);
   }
 
 }

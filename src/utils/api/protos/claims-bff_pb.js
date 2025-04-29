@@ -31,6 +31,8 @@ var messages_cases_message_pb = require('./messages/cases.message_pb.js');
 goog.object.extend(proto, messages_cases_message_pb);
 var messages_providers_message_pb = require('./messages/providers.message_pb.js');
 goog.object.extend(proto, messages_providers_message_pb);
+var messages_payments_message_pb = require('./messages/payments.message_pb.js');
+goog.object.extend(proto, messages_payments_message_pb);
 var messages_benefits_message_pb = require('./messages/benefits.message_pb.js');
 goog.object.extend(proto, messages_benefits_message_pb);
 var messages_members_message_pb = require('./messages/members.message_pb.js');
