@@ -17,7 +17,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import useClaimsToast from "../../../hooks/useToast";
 
 // Utils
-import { getBillForCase } from "../../../utils/api/payments";
+import { getBillsForCase } from "../../../utils/api/payments";
 import { PaymentsBillStatus } from "../../../utils/api/protos/messages/payments.message_pb";
 import { EnvKeys, UserRole, dummyPaginatedApiResponse } from "../../../utils/consts";
 import {
@@ -116,7 +116,7 @@ const ClaimPaymentsTable: FunctionComponent<ClaimPaymentsTableProps> = (
 	 */
 	const handleFetchData = (): void => {
 		setIsLoading(true);
-		getBillForCase(props.caseId)
+		getBillsForCase(props.caseId)
 			.then((response) => {
 				// Build response data
 				const returnedPaymentsData: Array<{ [key: string]: string | number }> = response.getBillList()?.map((bill) => ({

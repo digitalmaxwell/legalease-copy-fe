@@ -215,6 +215,7 @@ export interface ClaimService {
 	claimId?: number;
 	legalBenefitId?: number;
 	serviceProvidedFor?: ClaimServiceProvidedFor;
+	recipientAge?: number;
 	billing?: Array<ClaimServiceBilling>;
 }
 

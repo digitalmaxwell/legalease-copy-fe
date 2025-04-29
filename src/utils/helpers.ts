@@ -220,6 +220,7 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 			claimId: bffSvc.getClaimId(),
 			legalBenefitId: bffSvc.getLegalBenefitId(),
 			serviceProvidedFor: getServiceProvidedFor(bffSvc.getServiceProvidedFor()),
+			recipientAge: bffSvc.hasRecipientAge() ? bffSvc.getRecipientAge() : undefined,
 			serviceId: bffSvc.getId(),
 			billing: bffSvc
 				.getBillingList()
@@ -569,7 +570,9 @@ export function transformClaimToDisplayStatementData(
 				return {
 					serviceId: service.serviceId, // Keep the service ID
 					service: getServiceLabel(service), // Get service name + billing code
-					recipient: service.serviceProvidedFor?.toString() ?? "",
+					recipient: service.serviceProvidedFor
+						? service.serviceProvidedFor.toString() + (service.recipientAge ? ` (Age ${service.recipientAge})` : "")
+						: "",
 					providerType: providerType,
 					hours: hours === "N/A" ? "N/A" : hours.toFixed(2),
 					networkRate: networkRate.toFixed(2),

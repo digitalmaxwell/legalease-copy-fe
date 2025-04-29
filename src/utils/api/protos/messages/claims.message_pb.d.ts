@@ -173,6 +173,11 @@ export class ClaimsService extends jspb.Message {
   clearBillingList(): ClaimsService;
   addBilling(value?: Billing, index?: number): Billing;
 
+  getRecipientAge(): number;
+  setRecipientAge(value: number): ClaimsService;
+  hasRecipientAge(): boolean;
+  clearRecipientAge(): ClaimsService;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsService.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsService): ClaimsService.AsObject;
@@ -188,11 +193,17 @@ export namespace ClaimsService {
     legalBenefitId: number,
     serviceProvidedFor: MemberType,
     billingList: Array<Billing.AsObject>,
+    recipientAge: number | undefined,
   }
 
   export enum IdCase { 
     _ID_NOT_SET = 0,
     ID = 1,
+  }
+
+  export enum RecipientAgeCase { 
+    _RECIPIENT_AGE_NOT_SET = 0,
+    RECIPIENT_AGE = 6,
   }
 }
 

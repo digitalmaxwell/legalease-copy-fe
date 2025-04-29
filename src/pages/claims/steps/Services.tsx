@@ -79,7 +79,12 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const isNextDisabled = useMemo(() => {
 		return (
 			localClaim.claimServices.length === 0 ||
-			localClaim.claimServices.some((service) => !service.legalBenefitId || !service.serviceProvidedFor)
+			localClaim.claimServices.some(
+				(service) =>
+					!service.legalBenefitId ||
+					!service.serviceProvidedFor ||
+					(service.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild && !service.recipientAge)
+			)
 		);
 	}, [localClaim]);
 
@@ -93,7 +98,8 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 			claimServices: localClaim.claimServices.concat({
 				legalBenefitId: undefined,
 				claimId: claim.claimId,
-				serviceProvidedFor: undefined
+				serviceProvidedFor: undefined,
+				recipientAge: undefined
 			})
 		});
 	};
@@ -127,6 +133,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 								claimId: localClaim.claimId!,
 								legalBenefitId: foundBenefit.getId(),
 								serviceProvidedFor: undefined,
+								recipientAge: undefined,
 								serviceId: undefined,
 								billing:
 									item.billing && !clearBilling
@@ -155,7 +162,25 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 					i === index
 						? {
 								...item,
-								serviceProvidedFor: value
+								serviceProvidedFor: value,
+								recipientAge: undefined
+							}
+						: item
+				)
+			});
+		}
+	};
+
+	// Handle changes to the recipient select.
+	const handleRecipientAgeChange = (index: number, value: number | undefined): void => {
+		if (localClaim.claimServices.length > index) {
+			setLocalClaim({
+				...localClaim,
+				claimServices: localClaim.claimServices.map((item, i) =>
+					i === index
+						? {
+								...item,
+								recipientAge: value
 							}
 						: item
 				)
@@ -343,6 +368,11 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 							<Th minWidth="50%" textTransform="none" fontSize="1rem" fontWeight="500">
 								Recipient
 							</Th>
+							{selectedBenefitRecipients.join(",").includes(ClaimServiceProvidedFor.DependentChild) && (
+								<Th minWidth="50%" textTransform="none" fontSize="1rem" fontWeight="500">
+									Age
+								</Th>
+							)}
 							<Th minWidth="10%" borderRightRadius="4px"></Th>
 						</Tr>
 					</Thead>
@@ -370,7 +400,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 											onMultiChange={(values) => handleBenefitChange(scvIndex, values)}
 										/>
 									</Td>
-									<Td>
+									<Td pr={3}>
 										<Select
 											size="sm"
 											variant="flushed"
@@ -400,6 +430,24 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 											))}
 										</Select>
 									</Td>
+									{selectedBenefitRecipients.join(",").includes(ClaimServiceProvidedFor.DependentChild) && (
+										<Td width="100px">
+											<DetailField
+												displayValue="Age"
+												hidden={svc.serviceProvidedFor !== ClaimServiceProvidedFor.DependentChild}
+												isEdit={true}
+												variant="flushed"
+												type="number"
+												fontSize="1rem"
+												maxW="100px"
+												minW="80px"
+												marginBottom="8px"
+												value={svc.recipientAge?.toString().length ? svc.recipientAge : ""}
+												precision={2}
+												onNumberChange={(v: number) => handleRecipientAgeChange(scvIndex, v)}
+											/>
+										</Td>
+									)}
 									<Td verticalAlign="top">
 										{(scvIndex > 0 || (isInAdminMode && canAddMoreServices)) && (
 											<IconButton

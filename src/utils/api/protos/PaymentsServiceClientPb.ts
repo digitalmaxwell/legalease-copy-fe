@@ -93,17 +93,17 @@ export class PaymentsServiceClient {
     messages_payments_message_pb.PaymentsGetBillsForCaseResponse.deserializeBinary
   );
 
-  getBillForCase(
+  getBillsForCase(
     request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
     metadata: grpcWeb.Metadata | null): Promise<messages_payments_message_pb.PaymentsGetBillsForCaseResponse>;
 
-  getBillForCase(
+  getBillsForCase(
     request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
     metadata: grpcWeb.Metadata | null,
     callback: (err: grpcWeb.RpcError,
                response: messages_payments_message_pb.PaymentsGetBillsForCaseResponse) => void): grpcWeb.ClientReadableStream<messages_payments_message_pb.PaymentsGetBillsForCaseResponse>;
 
-  getBillForCase(
+  getBillsForCase(
     request: messages_payments_message_pb.PaymentsGetBillsForCaseRequest,
     metadata: grpcWeb.Metadata | null,
     callback?: (err: grpcWeb.RpcError,

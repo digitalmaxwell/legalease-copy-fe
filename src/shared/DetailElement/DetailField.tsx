@@ -315,10 +315,14 @@ const DetailField: FunctionComponent<DetailFieldProps> = (props: DetailFieldProp
 									typeof onNumberChange === "function" && onNumberChange(valueNumber || 0)
 								}
 								isValidCharacter={(value) => acceptedDecimalInput.test(value)}>
-								<NumberInputField />
+								<NumberInputField fontSize={props.fontSize ?? "initial"} />
 								<NumberInputStepper>
-									<NumberIncrementStepper borderColor={isError() ? "red" : "gray.400"} />
-									<NumberDecrementStepper borderColor={isError() ? "red" : "gray.400"} />
+									<NumberIncrementStepper
+										borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
+									/>
+									<NumberDecrementStepper
+										borderColor={props.variant === "flushed" ? "transparent" : isError() ? "red" : "gray.400"}
+									/>
 								</NumberInputStepper>
 							</NumberInput>
 						</Tooltip>

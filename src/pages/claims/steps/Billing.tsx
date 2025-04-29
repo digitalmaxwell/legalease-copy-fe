@@ -259,7 +259,9 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 				hasHourly = true;
 			}
 			// Service id should always be defined before getting to this step
-			return benefit ? `${benefit.benefitTitle} ${benefit.matterBillingCode} for ${item.serviceProvidedFor ?? ""}` : "";
+			return benefit
+				? `${benefit.benefitTitle} ${benefit.matterBillingCode} for ${item.serviceProvidedFor ?? ""}${item.recipientAge != null ? " (Age " + item.recipientAge + ")" : ""}`
+				: "";
 		});
 		return [options, hasHourly];
 	}, [localClaim, localBenefits]);

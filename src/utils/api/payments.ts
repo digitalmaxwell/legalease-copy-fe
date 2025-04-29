@@ -7,7 +7,7 @@ import { getBffRequest } from "./base/api";
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
 import { PaymentsGetBillsForCaseRequest, PaymentsGetBillsForCaseResponse } from "./protos/messages/payments.message_pb";
 
-export const getBillForCase = async (caseId: number): Promise<PaymentsGetBillsForCaseResponse> => {
+export const getBillsForCase = async (caseId: number): Promise<PaymentsGetBillsForCaseResponse> => {
 	const token: string = getApiToken();
 
 	const request = new PaymentsGetBillsForCaseRequest();
@@ -15,7 +15,7 @@ export const getBillForCase = async (caseId: number): Promise<PaymentsGetBillsFo
 
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
-		.getBillForCase(request, {})
+		.getBillsForCase(request, {})
 		.then((response: PaymentsGetBillsForCaseResponse) => response)
 		.catch((err: RpcError) => {
 			console.error(err);

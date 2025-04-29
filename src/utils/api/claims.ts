@@ -176,6 +176,10 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 					break;
 			}
 
+			if (svc.recipientAge) {
+				bffService.setRecipientAge(svc.recipientAge);
+			}
+
 			if (svc.billing) {
 				const billingList: Billing[] = [];
 				svc.billing.forEach((billing: ClaimServiceBilling) => {
@@ -277,7 +281,14 @@ export const validateClaimsBilling = (localClaim: Claim, localBenefits: LegalBen
 	if (!localClaim.claimServices.length) {
 		return "There must be at least one service";
 	}
-	if (localClaim.claimServices.some((service) => !service.legalBenefitId || !service.serviceProvidedFor)) {
+	if (
+		localClaim.claimServices.some(
+			(service) =>
+				!service.legalBenefitId ||
+				!service.serviceProvidedFor ||
+				(service.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild && !service.recipientAge)
+		)
+	) {
 		return "Each service must be filled out";
 	}
 	if (localClaim.claimServices.some((service) => !service.billing?.length)) {
