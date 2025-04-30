@@ -15,6 +15,7 @@ import IndexPage from "./pages/index/IndexPage";
 import LoginPage from "./pages/login/LoginPage";
 import AttorneyCasesPage from "./pages/cases/attorney/AttorneyCasesPage";
 import PaymentsPage from "./pages/payments/PaymentsPage";
+import ReportsPage from "./pages/reports/ReportsPage";
 import AccessDeniedPage from "./pages/error/AccessDeniedPage";
 
 // Providers
@@ -45,6 +46,7 @@ export enum RouterPathMapping {
 	ClaimIntake = "/claim/:id/intake",
 	ClaimDetail = "/claim/:id/detail",
 	Payments = "/payments",
+	Reports = "/reports",
 	AccessDenied = "/access-denied",
 	AttorneyCases = "/attorney/cases",
 	// Attorney Routes
@@ -148,6 +150,10 @@ function Router() {
 						/>
 						{/* Payments Routes */}
 						<Route path={RouterPathMapping.Payments} element={<PaymentsPage />} />
+						{/* Reports Routes - Restricted to ClaimsManager */}
+						<Route element={<RestrictedRoute roles={[UserRole.ClaimsManager]} />}>
+							<Route path={RouterPathMapping.Reports} element={<ReportsPage />} />
+						</Route>
 					</Route>
 
 					{/* Attorney Routes */}

@@ -1,6 +1,6 @@
 import { Button, Flex, Grid, HStack, Heading, Tooltip, VStack } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement } from "react";
-import { FaFileInvoiceDollar, FaMoneyCheckAlt } from "react-icons/fa";
+import { FaFileInvoiceDollar, FaMoneyCheckAlt, FaChartBar } from "react-icons/fa";
 import { HiBriefcase, HiChevronDoubleLeft, HiChevronDoubleRight, HiHome, HiFolder } from "react-icons/hi";
 
 // Components
@@ -30,6 +30,7 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 		UserRole.ClaimsManager,
 		UserRole.Payments
 	]);
+	const isClaimsManager = hasRole([UserRole.ClaimsManager]);
 	const isAttorney = hasRole([UserRole.Provider]);
 
 	/**
@@ -81,6 +82,14 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 								path={"/payments"}
 								sidebarOpen={sidebarOpen}
 							/>
+							{isClaimsManager && (
+								<NavItem
+									label="Reports"
+									icon={<FaChartBar fontSize="25px" />}
+									path={"/reports"}
+									sidebarOpen={sidebarOpen}
+								/>
+							)}
 						</>
 					)}
 					{isAttorney && (
