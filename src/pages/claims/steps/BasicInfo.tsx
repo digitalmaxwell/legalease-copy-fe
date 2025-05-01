@@ -57,10 +57,10 @@ const BasicInfo: FunctionComponent<BasicInfoProps> = (props: BasicInfoProps): Re
 
 	// State
 	const [dateOfInitialConsultation, setDateOfInitialConsultation] = useState<string>(
-		claim.dateOfInitialConsultation.toISOString().split("T")[0]
+		claim?.dateOfInitialConsultation?.toISOString().split("T")[0] ?? ""
 	);
 	const [finalDateOfService, setFinalDateOfService] = useState<string>(
-		claim.finalDateOfService.toISOString().split("T")[0]
+		claim?.finalDateOfService?.toISOString().split("T")[0] ?? ""
 	);
 	const [isLoadingPolicy, setIsLoadingPolicy] = useState(false);
 

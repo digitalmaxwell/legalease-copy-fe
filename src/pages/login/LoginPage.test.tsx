@@ -3,24 +3,10 @@ import { ChakraProvider } from "@chakra-ui/react";
 import LoginPage from "./LoginPage";
 import { useAuth } from "../../hooks/useAuth";
 import { BrowserRouter } from "react-router-dom";
+import { actWrap } from "../../utils/test-utils";
 
 // Mock the useAuth hook
 jest.mock("../../hooks/useAuth");
-
-// Mock matchMedia for Chakra UI
-Object.defineProperty(window, "matchMedia", {
-	writable: true,
-	value: jest.fn().mockImplementation((query) => ({
-		matches: false,
-		media: query,
-		onchange: null,
-		addListener: jest.fn(),
-		removeListener: jest.fn(),
-		addEventListener: jest.fn(),
-		removeEventListener: jest.fn(),
-		dispatchEvent: jest.fn()
-	}))
-});
 
 // Mock the router
 const mockNavigate = jest.fn();
@@ -74,13 +60,15 @@ describe("<LoginPage /> tests", () => {
 			.mockRejectedValue(new Error("Internal login failed"));
 		const loginAdSpy = jest.spyOn(require("../../utils/api/auth"), "login_ad").mockResolvedValue(mockLoginResponse);
 
-		render(
-			<ChakraProvider>
-				<BrowserRouter>
-					<LoginPage />
-				</BrowserRouter>
-			</ChakraProvider>
-		);
+		await actWrap(async () => {
+			render(
+				<ChakraProvider>
+					<BrowserRouter>
+						<LoginPage />
+					</BrowserRouter>
+				</ChakraProvider>
+			);
+		});
 
 		// Act
 		const usernameInput = screen.getByTestId("username-input");
@@ -88,9 +76,11 @@ describe("<LoginPage /> tests", () => {
 		const loginButton = screen.getByTestId("submit-login");
 
 		// Update form fields and click login button
-		fireEvent.change(usernameInput, { target: { value: "testuser" } });
-		fireEvent.change(passwordInput, { target: { value: "password123" } });
-		fireEvent.click(loginButton);
+		await actWrap(async () => {
+			fireEvent.change(usernameInput, { target: { value: "testuser" } });
+			fireEvent.change(passwordInput, { target: { value: "password123" } });
+			fireEvent.click(loginButton);
+		});
 
 		// Assert
 		await waitFor(() => {
@@ -110,13 +100,15 @@ describe("<LoginPage /> tests", () => {
 		const loginSpy = jest.spyOn(require("../../utils/api/auth"), "login").mockRejectedValue(mockError);
 		const loginAdSpy = jest.spyOn(require("../../utils/api/auth"), "login_ad").mockRejectedValue(mockError);
 
-		render(
-			<ChakraProvider>
-				<BrowserRouter>
-					<LoginPage />
-				</BrowserRouter>
-			</ChakraProvider>
-		);
+		await actWrap(async () => {
+			render(
+				<ChakraProvider>
+					<BrowserRouter>
+						<LoginPage />
+					</BrowserRouter>
+				</ChakraProvider>
+			);
+		});
 
 		// Act
 		const usernameInput = screen.getByTestId("username-input");
@@ -124,9 +116,11 @@ describe("<LoginPage /> tests", () => {
 		const loginButton = screen.getByTestId("submit-login");
 
 		// Update form fields and click login button
-		fireEvent.change(usernameInput, { target: { value: "wronguser" } });
-		fireEvent.change(passwordInput, { target: { value: "wrongpass" } });
-		fireEvent.click(loginButton);
+		await actWrap(async () => {
+			fireEvent.change(usernameInput, { target: { value: "wronguser" } });
+			fireEvent.change(passwordInput, { target: { value: "wrongpass" } });
+			fireEvent.click(loginButton);
+		});
 
 		// Assert
 		await waitFor(() => {
