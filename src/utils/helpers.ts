@@ -210,6 +210,8 @@ const getServiceProvidedFor = (memberType: MemberType): ClaimServiceProvidedFor 
 			return ClaimServiceProvidedFor.DependentChild;
 		case MemberType.ELDER_PARENT:
 			return ClaimServiceProvidedFor.ElderParent;
+		case MemberType.OTHER:
+			return ClaimServiceProvidedFor.Other;
 	}
 };
 

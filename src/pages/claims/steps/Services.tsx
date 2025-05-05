@@ -381,6 +381,7 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 							const foundBenefit = benefitsList?.find(
 								(masterBenefit: BffLegalBenefit) => masterBenefit.getId() === svc.legalBenefitId
 							);
+
 							// For the first row, use the full list; for additional rows, restrict to estate planning options.
 							const optionsForRow = scvIndex === 0 ? legalBenefitsList : filteredLegalBenefitsList;
 							return (
@@ -417,17 +418,22 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 											<option key={""} value={""}>
 												&nbsp;
 											</option>
-											{Object.values(ClaimServiceProvidedFor).map((value) => (
-												<option
-													disabled={
-														value !== svc.serviceProvidedFor &&
-														selectedBenefitRecipients.includes((svc.legalBenefitId ?? "") + "-" + value)
-													}
-													key={value}
-													value={value}>
-													{value}
-												</option>
-											))}
+											{Object.values(ClaimServiceProvidedFor)
+												.filter(
+													(value) =>
+														value !== ClaimServiceProvidedFor.Other || foundBenefit?.getMatterBillingCode() === "790M"
+												)
+												.map((value) => (
+													<option
+														disabled={
+															value !== svc.serviceProvidedFor &&
+															selectedBenefitRecipients.includes((svc.legalBenefitId ?? "") + "-" + value)
+														}
+														key={value}
+														value={value}>
+														{value}
+													</option>
+												))}
 										</Select>
 									</Td>
 									{selectedBenefitRecipients.join(",").includes(ClaimServiceProvidedFor.DependentChild) && (

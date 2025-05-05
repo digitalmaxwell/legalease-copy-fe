@@ -193,7 +193,7 @@ export namespace ClaimsService {
     legalBenefitId: number,
     serviceProvidedFor: MemberType,
     billingList: Array<Billing.AsObject>,
-    recipientAge: number | undefined,
+    recipientAge?: number,
   }
 
   export enum IdCase { 
@@ -2765,6 +2765,7 @@ export enum MemberType {
   DOMESTIC_PARTNER = 2,
   DEPENDANT_CHILD = 3,
   ELDER_PARENT = 4,
+  OTHER = 5,
 }
 export enum BillingProviderType { 
   ATTORNEY = 0,

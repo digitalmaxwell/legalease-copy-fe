@@ -174,6 +174,9 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 				case ClaimServiceProvidedFor.Spouse:
 					bffService.setServiceProvidedFor(MemberType.SPOUSE);
 					break;
+				case ClaimServiceProvidedFor.Other:
+					bffService.setServiceProvidedFor(MemberType.OTHER);
+					break;
 			}
 
 			if (svc.recipientAge) {

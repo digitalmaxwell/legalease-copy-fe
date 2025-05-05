@@ -54,7 +54,8 @@ export enum ClaimServiceProvidedFor {
 	Spouse = "Spouse",
 	DomesticPartner = "Domestic Partner",
 	DependentChild = "Dependent Child",
-	ElderParent = "Elder Parent"
+	ElderParent = "Elder Parent",
+	Other = "Other"
 }
 
 export enum BillingType {

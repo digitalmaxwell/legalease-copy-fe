@@ -229,9 +229,9 @@ proto.file_messages.File.prototype.toObject = function(opt_includeInstance) {
  */
 proto.file_messages.File.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileName: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    mimeType: jspb.Message.getFieldWithDefault(msg, 2, ""),
-    content: msg.getContent_asB64()
+fileName: jspb.Message.getFieldWithDefault(msg, 1, ""),
+mimeType: jspb.Message.getFieldWithDefault(msg, 2, ""),
+content: msg.getContent_asB64()
   };
 
   if (includeInstance) {
@@ -443,8 +443,8 @@ proto.file_messages.FileIdentifier.prototype.toObject = function(opt_includeInst
  */
 proto.file_messages.FileIdentifier.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileName: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    fileId: jspb.Message.getFieldWithDefault(msg, 2, "")
+fileName: jspb.Message.getFieldWithDefault(msg, 1, ""),
+fileId: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -603,7 +603,7 @@ proto.file_messages.UploadFileRequest.prototype.toObject = function(opt_includeI
  */
 proto.file_messages.UploadFileRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    file: (f = msg.getFile()) && proto.file_messages.File.toObject(includeInstance, f)
+file: (f = msg.getFile()) && proto.file_messages.File.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -754,7 +754,7 @@ proto.file_messages.UploadFileResponse.prototype.toObject = function(opt_include
  */
 proto.file_messages.UploadFileResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileId: (f = msg.getFileId()) && proto.file_messages.FileIdentifier.toObject(includeInstance, f)
+fileId: (f = msg.getFileId()) && proto.file_messages.FileIdentifier.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -905,7 +905,7 @@ proto.file_messages.DownloadFileRequest.prototype.toObject = function(opt_includ
  */
 proto.file_messages.DownloadFileRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileId: jspb.Message.getFieldWithDefault(msg, 1, "")
+fileId: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -1035,7 +1035,7 @@ proto.file_messages.DownloadFileResponse.prototype.toObject = function(opt_inclu
  */
 proto.file_messages.DownloadFileResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-    file: (f = msg.getFile()) && proto.file_messages.File.toObject(includeInstance, f)
+file: (f = msg.getFile()) && proto.file_messages.File.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -1186,7 +1186,7 @@ proto.file_messages.RemoveFileRequest.prototype.toObject = function(opt_includeI
  */
 proto.file_messages.RemoveFileRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-    fileId: jspb.Message.getFieldWithDefault(msg, 1, "")
+fileId: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
