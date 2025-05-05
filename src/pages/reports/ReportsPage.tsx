@@ -121,6 +121,13 @@ const ReportsPage: FunctionComponent<ReportsPageProps> = (props: ReportsPageProp
 			return selectedMonthName === monthName;
 		};
 
+		// Check if a month is active (if it is current or past)
+		const isMonthActive = (month: number): boolean => {
+			const currentMonth = new Date().getMonth();
+			const currentYear = new Date().getFullYear();
+			return currentViewYear < currentYear || (currentViewYear === currentYear && month <= currentMonth);
+		};
+
 		return (
 			<VStack spacing={0} align="stretch">
 				<Flex justify="space-between" align="center" p={2}>
@@ -134,10 +141,11 @@ const ReportsPage: FunctionComponent<ReportsPageProps> = (props: ReportsPageProp
 							key={month.value}
 							p={2}
 							textAlign="center"
-							cursor="pointer"
+							cursor={isMonthActive(month.value) ? "pointer" : "not-allowed"}
 							bg={isMonthSelected(month.value) ? "gray.100" : "white"}
 							_hover={{ bg: "gray.50" }}
-							onClick={() => handleMonthSelect(month.value)}>
+							opacity={isMonthActive(month.value) ? "1" : "0.5"}
+							onClick={() => isMonthActive(month.value) && handleMonthSelect(month.value)}>
 							{month.name}
 						</Box>
 					))}
@@ -155,7 +163,9 @@ const ReportsPage: FunctionComponent<ReportsPageProps> = (props: ReportsPageProp
 							<Flex width="100%" justifyContent="center" alignItems="center">
 								<HStack spacing={6} mb={6} align="flex-end">
 									<Box>
-										<Text mb={2}>Report</Text>
+										<Text fontSize="0.9rem" color="gray.500" fontWeight={500} mb={1}>
+											Report
+										</Text>
 										<Select value={reportType} onChange={handleReportTypeChange} w="180px" icon={<ChevronDownIcon />}>
 											<option value="claims-report">Claims Report</option>
 											<option value="payments-report">Payments Report</option>
@@ -164,7 +174,9 @@ const ReportsPage: FunctionComponent<ReportsPageProps> = (props: ReportsPageProp
 									</Box>
 
 									<Box>
-										<Text mb={2}>Month</Text>
+										<Text fontSize="0.9rem" color="gray.500" fontWeight={500} mb={1}>
+											Month
+										</Text>
 										<Popover
 											isOpen={isOpen}
 											onClose={onClose}
