@@ -307,8 +307,8 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			.forEach((charge) => {
 				if (charge) {
 					if (charge.type === "flat") {
-						if (charge.discountedRate) {
-							networkCostTotal = currency(networkCostTotal).add(currency(charge.discountedRate));
+						if (charge.totalAmount) {
+							networkCostTotal = currency(networkCostTotal).add(currency(charge.totalAmount));
 						}
 						if (charge.standardRate) {
 							standardCostTotal = currency(standardCostTotal).add(currency(charge.standardRate));
@@ -384,29 +384,25 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 								</>
 							)}
 							<Th maxW={{ base: "100px", md: "150px" }} style={styles.tableHeaderCell}>
-								Network Rate
+								{hasHourlyService ? "Network Rate" : "Network Maximum"}
 							</Th>
-							<Th
-								maxW={{ base: "100px", md: "150px" }}
-								style={styles.tableHeaderCell}
-								borderRightRadius={!hasHourlyService ? "4px" : "0px"}>
-								Standard Rate&nbsp;
+							<Th maxW={{ base: "100px", md: "150px" }} style={styles.tableHeaderCell}>
+								{hasHourlyService ? "Standard Rate" : "Standard Flat Fee"}&nbsp;
 								<Tooltip
-									label="Standard hourly rate that would be charged to a client with no Legal Plan."
+									label={
+										(hasHourlyService ? "The standard hourly rate" : "The standard flat fee") +
+										" that would be charged to a client with no Legal Plan."
+									}
 									placement="bottom">
 									<span>
 										<MdInfoOutline style={{ display: "inline-block", fontSize: "16px", verticalAlign: "bottom" }} />
 									</span>
 								</Tooltip>
 							</Th>
-							{hasHourlyService && (
-								<>
-									<Th style={styles.tableHeaderCell} maxW={{ base: "80px", md: "120px" }}>
-										Total
-									</Th>
-									<Th style={styles.tableHeaderCell} p="0px !important" borderRightRadius="4px"></Th>
-								</>
-							)}
+							<Th style={styles.tableHeaderCell} maxW={{ base: "80px", md: "120px" }}>
+								Total
+							</Th>
+							<Th style={styles.tableHeaderCell} p="0px !important" borderRightRadius="4px"></Th>
 						</Tr>
 					</Thead>
 					<Tbody>
@@ -500,44 +496,40 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 														precision={2}
 													/>
 												</Td>
-												{hasHourlyService && (
-													<>
-														<Td style={styles.tableBodyCell}>
-															<DetailField
-																displayValue="Total Amount"
-																isEdit={true}
-																variant="flushed"
-																type="decimal"
-																fontSize="1rem"
-																maxW="100px"
-																minW="80px"
-																value={formatMoney(charge.totalAmount ?? "")}
-																onDecimalChange={(v) => onTotalChange(serviceIndex, chargeIndex, v)}
-																error={
-																	serviceBenefit?.totalAmountCap &&
-																	serviceTotalAmount > parseFloat(serviceBenefit.totalAmountCap)
-																		? `Exceeds service's max combined amount of $${parseFloat(serviceBenefit.totalAmountCap)}`
-																		: undefined
-																}
-																precision={2}
-															/>
-														</Td>
-														<Td style={styles.tableBodyCell} p="0px !important">
-															{(chargeIndex !== 0 || isInAdminMode) && (
-																<IconButton
-																	minW="32px"
-																	minH="32px"
-																	height="32px"
-																	colorScheme="blackAlpha"
-																	variant="ghost"
-																	aria-label="Remove Charge"
-																	onClick={() => onDeleteRow(serviceIndex, chargeIndex)}
-																	icon={<MdDelete />}
-																/>
-															)}
-														</Td>
-													</>
-												)}
+												<Td style={styles.tableBodyCell}>
+													<DetailField
+														displayValue="Total Amount"
+														isEdit={true}
+														variant="flushed"
+														type="decimal"
+														fontSize="1rem"
+														maxW="100px"
+														minW="80px"
+														value={formatMoney(charge.totalAmount ?? "")}
+														onDecimalChange={(v) => onTotalChange(serviceIndex, chargeIndex, v)}
+														error={
+															serviceBenefit?.totalAmountCap &&
+															serviceTotalAmount > parseFloat(serviceBenefit.totalAmountCap)
+																? `Exceeds service's max combined amount of $${parseFloat(serviceBenefit.totalAmountCap)}`
+																: undefined
+														}
+														precision={2}
+													/>
+												</Td>
+												<Td style={styles.tableBodyCell} p="0px !important">
+													{(chargeIndex !== 0 || isInAdminMode) && (
+														<IconButton
+															minW="32px"
+															minH="32px"
+															height="32px"
+															colorScheme="blackAlpha"
+															variant="ghost"
+															aria-label="Remove Charge"
+															onClick={() => onDeleteRow(serviceIndex, chargeIndex)}
+															icon={<MdDelete />}
+														/>
+													)}
+												</Td>
 											</Tr>
 											{charge.type !== ClaimServiceBillingType.Flat && chargeIndex === charges.length - 1 && (
 												<Tr>

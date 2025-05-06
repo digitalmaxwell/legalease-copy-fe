@@ -15,6 +15,11 @@ export class BillingFlat extends jspb.Message {
   hasDiscountedRate(): boolean;
   clearDiscountedRate(): BillingFlat;
 
+  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
+  setTotalAmount(value?: messages_core_message_pb.Decimal): BillingFlat;
+  hasTotalAmount(): boolean;
+  clearTotalAmount(): BillingFlat;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): BillingFlat.AsObject;
   static toObject(includeInstance: boolean, msg: BillingFlat): BillingFlat.AsObject;
@@ -27,6 +32,7 @@ export namespace BillingFlat {
   export type AsObject = {
     standardRate?: messages_core_message_pb.Decimal.AsObject,
     discountedRate?: messages_core_message_pb.Decimal.AsObject,
+    totalAmount?: messages_core_message_pb.Decimal.AsObject,
   }
 }
 

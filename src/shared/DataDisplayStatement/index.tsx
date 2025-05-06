@@ -35,16 +35,14 @@ const DataCardDisplayStatement = ({
 								</>
 							)}
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
-								Network Rate
+								{!isFlat ? "Network Rate" : "Network Maximum"}
 							</Th>
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
-								Standard Rate
+								{!isFlat ? "Standard Rate" : "Standard Flat Fee"}
 							</Th>
-							{!isFlat && (
-								<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
-									Total
-								</Th>
-							)}
+							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
+								Total
+							</Th>
 						</Tr>
 					</Thead>
 					<Tbody>
@@ -73,11 +71,9 @@ const DataCardDisplayStatement = ({
 									<Td color="gray.800" fontSize="16px" fontWeight="400">
 										${item.standardRate}
 									</Td>
-									{!isFlat && (
-										<Td color="gray.800" fontSize="16px" fontWeight="400">
-											${item.totalAmount}
-										</Td>
-									)}
+									<Td color="gray.800" fontSize="16px" fontWeight="400">
+										${item.totalAmount}
+									</Td>
 								</Tr>
 							))}
 					</Tbody>

@@ -97,17 +97,17 @@ proto.fulfillment_api.RenderPolicyRequest.prototype.toObject = function(opt_incl
  */
 proto.fulfillment_api.RenderPolicyRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-planid: jspb.Message.getFieldWithDefault(msg, 1, 0),
-firstname: jspb.Message.getFieldWithDefault(msg, 2, ""),
-lastname: jspb.Message.getFieldWithDefault(msg, 3, ""),
-address1: jspb.Message.getFieldWithDefault(msg, 4, ""),
-address2: jspb.Message.getFieldWithDefault(msg, 5, ""),
-city: jspb.Message.getFieldWithDefault(msg, 6, ""),
-state: jspb.Message.getFieldWithDefault(msg, 7, ""),
-zipcode: jspb.Message.getFieldWithDefault(msg, 8, ""),
-lapidnumber: jspb.Message.getFieldWithDefault(msg, 9, ""),
-startdate: jspb.Message.getFieldWithDefault(msg, 10, ""),
-csid: (f = jspb.Message.getField(msg, 11)) == null ? undefined : f
+    planid: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    firstname: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    lastname: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    address1: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    address2: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    city: jspb.Message.getFieldWithDefault(msg, 6, ""),
+    state: jspb.Message.getFieldWithDefault(msg, 7, ""),
+    zipcode: jspb.Message.getFieldWithDefault(msg, 8, ""),
+    lapidnumber: jspb.Message.getFieldWithDefault(msg, 9, ""),
+    startdate: jspb.Message.getFieldWithDefault(msg, 10, ""),
+    csid: jspb.Message.getFieldWithDefault(msg, 11, "")
   };
 
   if (includeInstance) {
@@ -545,7 +545,7 @@ proto.fulfillment_api.RenderPolicyResponse.prototype.toObject = function(opt_inc
  */
 proto.fulfillment_api.RenderPolicyResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-fileandpath: jspb.Message.getFieldWithDefault(msg, 1, "")
+    fileandpath: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {

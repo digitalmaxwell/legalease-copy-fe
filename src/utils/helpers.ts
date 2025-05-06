@@ -241,7 +241,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 								...ids,
 								type: ClaimServiceBillingType.Flat,
 								discountedRate: flat?.getDiscountedRate()?.getValue() ?? "",
-								standardRate: flat?.getStandardRate()?.getValue() ?? ""
+								standardRate: flat?.getStandardRate()?.getValue() ?? "",
+								totalAmount: flat?.getTotalAmount()?.getValue() ?? ""
 							};
 							break;
 						}
@@ -553,10 +554,7 @@ export function transformClaimToDisplayStatementData(
 				const networkRate = parseFloat(billingItem.discountedRate ?? "0.00");
 				const standardRate = parseFloat(billingItem.standardRate ?? "0.00");
 				const totalAmount = parseFloat(billingItem.totalAmount ?? "0.00");
-				// If flat rate, display total as the fixed network rate
-				const totalAmountString = isFlatRate
-					? networkRate.toFixed(2)
-					: parseFloat(billingItem.totalAmount ?? "0.00").toFixed(2);
+				const totalAmountString = parseFloat(billingItem.totalAmount ?? "0.00").toFixed(2);
 
 				// Accumulate totals
 				if (hours !== "N/A") {
@@ -565,7 +563,7 @@ export function transformClaimToDisplayStatementData(
 					totalStandardCost += hours * standardRate;
 				}
 				if (hours === "N/A") {
-					totalNetworkCost += networkRate;
+					totalNetworkCost += totalAmount;
 					totalStandardCost += standardRate;
 				}
 

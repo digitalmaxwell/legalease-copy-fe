@@ -97,7 +97,7 @@ proto.core_messages.Decimal.prototype.toObject = function(opt_includeInstance) {
  */
 proto.core_messages.Decimal.toObject = function(includeInstance, msg) {
   var f, obj = {
-value: jspb.Message.getFieldWithDefault(msg, 1, "")
+    value: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -227,11 +227,11 @@ proto.core_messages.PaginationResponse.prototype.toObject = function(opt_include
  */
 proto.core_messages.PaginationResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-total: jspb.Message.getFieldWithDefault(msg, 1, 0),
-limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
-currentPage: jspb.Message.getFieldWithDefault(msg, 3, 0),
-firstPage: jspb.Message.getFieldWithDefault(msg, 4, 0),
-lastPage: jspb.Message.getFieldWithDefault(msg, 5, 0)
+    total: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    limit: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    currentPage: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    firstPage: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    lastPage: jspb.Message.getFieldWithDefault(msg, 5, 0)
   };
 
   if (includeInstance) {

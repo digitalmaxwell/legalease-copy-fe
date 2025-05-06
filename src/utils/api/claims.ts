@@ -210,6 +210,12 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 								billingItem.setStandardRate(standardRate);
 							}
 
+							if (billing.totalAmount) {
+								const totalAmount = new Decimal();
+								totalAmount.setValue(billing.totalAmount!);
+								billingItem.setTotalAmount(totalAmount);
+							}
+
 							b.setFlat(billingItem);
 							break;
 						}
@@ -305,6 +311,7 @@ export const validateClaimsBilling = (localClaim: Claim, localBenefits: LegalBen
 					!charge ||
 					!charge.discountedRate ||
 					!charge.standardRate ||
+					!charge.totalAmount ||
 					!charge.type ||
 					(charge.type !== "flat" && !charge.hours)
 			)
