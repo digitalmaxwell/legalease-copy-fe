@@ -90,6 +90,7 @@ deploy-staging:
     - touch .env
     # attach env vars via template file
     - envsubst < .env.tmpl > .env
+    - echo $PAT | docker login $CI_REGISTRY -u$REGISTRY_USER --password-stdin
     - echo "TAG=$CI_COMMIT_SHA" >> .env
     - echo "ENVIRONMENT=staging" >> .env
   script:
@@ -121,6 +122,7 @@ deploy-prod:
     - touch .env
     # attach env vars via template file
     - envsubst < .env.tmpl > .env
+    - echo $PAT | docker login $CI_REGISTRY -u$REGISTRY_USER --password-stdin
     - echo "TAG=$CI_COMMIT_SHA" >> .env
     - echo "ENVIRONMENT=production" >> .env
   script:
