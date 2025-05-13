@@ -7,7 +7,7 @@ stages:
   - test
   - publish
   - deploy-staging
-  # - deploy-prod
+  - deploy-prod
 
 image:
   name: docker:23.0.5
@@ -56,7 +56,7 @@ publish:
     refs:
       - merge_requests
     variables:
-      - $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "production"
+      - $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "development" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "production"
   before_script:
     - apk add --no-cache gettext
     - touch .env.tmpl
@@ -74,13 +74,6 @@ publish:
     - docker images
     - docker-compose push
 
-    # LATEST tag
-    - echo "TAG=latest" >> .env
-    - echo "ENVIRONMENT=$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" >> .env
-    - docker-compose build --pull
-    - docker images
-    - docker-compose push
-
 deploy-staging:
   stage: deploy-staging
   only:
@@ -88,6 +81,37 @@ deploy-staging:
       - merge_requests
     variables:
       - $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"
+  when: manual
+  before_script:
+    - apk add --no-cache gettext yq
+    - touch .env.tmpl
+    # grab all env vars from .env.example and create a tmp template file
+    - grep -Ev '#' .env.example | awk NF | for x in `cut -d "=" -f 1`; do echo "$x=\${$x}" >> .env.tmpl; done;
+    - touch .env
+    # attach env vars via template file
+    - envsubst < .env.tmpl > .env
+    - echo "TAG=$CI_COMMIT_SHA" >> .env
+    - echo "ENVIRONMENT=staging" >> .env
+  script:
+    - |+
+      for image in $(docker compose config | yq '.services.*.image' | tr '\n' ' ')
+      do
+        latest="${image/:$CI_COMMIT_SHA/:latest}"
+        echo "Tagging image: $image as $latest"
+        docker tag $image $latest
+        echo "Pushing image: $latest"
+        docker push $latest
+        echo "$latest pushed"
+      done
+    - echo "Done."
+
+deploy-prod:
+  stage: deploy-prod
+  only:
+    refs:
+      - merge_requests
+    variables:
+      - $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "production"
   when: manual
   before_script:
     - apk add --no-cache gettext
@@ -98,40 +122,16 @@ deploy-staging:
     # attach env vars via template file
     - envsubst < .env.tmpl > .env
     - echo "TAG=$CI_COMMIT_SHA" >> .env
-    - echo "ENVIRONMENT=staging" >> .env
-    - apk add --update openssh-client bash
-    - eval $(ssh-agent -s)
-    - bash -c 'ssh-add <(echo "$SSH_PRIVATE_KEY")'
-    - mkdir -p ~/.ssh
-    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - echo "ENVIRONMENT=production" >> .env
   script:
-    - scp docker-compose.yml monouser@claims.lglpln.com:~/claims-fe/docker-compose.yml
-    - scp .env monouser@claims.lglpln.com:~/claims-fe/.env
-    - ssh monouser@claims.lglpln.com "cd claims-fe && docker login $CI_REGISTRY -u $REGISTRY_USER -p $PAT && docker compose pull && docker compose up -d"
-# deploy-prod:
-#   stage: deploy-prod
-#   only:
-#     refs:
-#       - merge_requests
-#     variables:
-#       - $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "production"
-#   when: manual
-#   before_script:
-#     - apk add --no-cache gettext
-#     - touch .env.tmpl
-#     # grab all env vars from .env.example and create a tmp template file
-#     - grep -Ev '#' .env.example | awk NF | for x in `cut -d "=" -f 1`; do echo "$x=\${$x}" >> .env.tmpl; done;
-#     - touch .env
-#     # attach env vars via template file
-#     - envsubst < .env.tmpl > .env
-#     - echo "TAG=$CI_COMMIT_SHA" >> .env
-#     - echo "ENVIRONMENT=production" >> .env
-#     - apk add --update openssh-client bash
-#     - eval $(ssh-agent -s)
-#     - bash -c 'ssh-add <(echo "$SSH_PRIVATE_KEY")'
-#     - mkdir -p ~/.ssh
-#     - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
-#   script:
-#     - scp docker-compose.yml monouser@claims.lglpln.com:~/claims-fe/docker-compose.yml
-#     - scp .env monouser@claims.lglpln.com:~/claims-fe/.env
-#     - ssh monouser@claims.lglpln.com "cd claims-fe && docker login $CI_REGISTRY -u $REGISTRY_USER -p $PAT && docker compose pull && docker compose up -d"
+    - |+
+      for image in $(docker compose config | yq '.services.*.image' | tr '\n' ' ')
+      do
+        latest="${image/:$CI_COMMIT_SHA/:latest}"
+        echo "Tagging image: $image as $latest"
+        docker tag $image $latest
+        echo "Pushing image: $latest"
+        docker push $latest
+        echo "$latest pushed"
+      done
+    - echo "Done."
