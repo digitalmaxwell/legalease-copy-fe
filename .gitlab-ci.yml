@@ -94,6 +94,7 @@ deploy-staging:
     - echo "TAG=$CI_COMMIT_SHA" >> .env
     - echo "ENVIRONMENT=staging" >> .env
   script:
+    - docker-compose pull
     - |+
       for image in $(docker compose config | yq '.services.*.image' | tr '\n' ' ')
       do
@@ -126,6 +127,7 @@ deploy-prod:
     - echo "TAG=$CI_COMMIT_SHA" >> .env
     - echo "ENVIRONMENT=production" >> .env
   script:
+    - docker-compose pull
     - |+
       for image in $(docker compose config | yq '.services.*.image' | tr '\n' ' ')
       do
