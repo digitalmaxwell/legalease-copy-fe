@@ -1,4 +1,4 @@
-FROM node:alpine AS dependencies
+FROM node:alpine
 
 RUN mkdir -p /home/node/frontend && chown -R node:node /home/node/frontend
 WORKDIR /home/node/frontend
@@ -8,14 +8,8 @@ COPY --chown=node:node package*.json ./
 COPY --chown=node:node . .
 RUN npm install
 
-# deps / build
-FROM dependencies AS builder
-WORKDIR /home/node/frontend
-USER node
-RUN npm run build
+# Expose the port the app runs on
+EXPOSE 3000
 
-# prod run
-FROM nginx:1.24.0-alpine AS production
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /home/node/frontend/build /usr/share/nginx/html
-CMD ["nginx", "-g", "daemon off;"]
+# Define the command to run the app
+CMD ["npm", "start"]
