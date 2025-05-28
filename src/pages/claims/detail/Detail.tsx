@@ -18,14 +18,7 @@ import {
 	Tabs,
 	Textarea,
 	Tooltip,
-	VStack,
-	Modal,
-	ModalOverlay,
-	ModalContent,
-	ModalHeader,
-	ModalCloseButton,
-	ModalBody,
-	ModalFooter
+	VStack
 } from "@chakra-ui/react";
 import { FunctionComponent, ReactElement, useEffect, useState, useRef } from "react";
 import { HiChevronLeft } from "react-icons/hi";
@@ -53,7 +46,7 @@ import { ClaimProvider } from "../../../context-providers/claims-provider";
 
 // Utils
 import { RouterPathMapping } from "../../../Router";
-import { ClaimStatus, DocumentCategory, EnvKeys } from "../../../utils/consts";
+import { ClaimStatus, EnvKeys } from "../../../utils/consts";
 import { createExternalLinkFromEnv, transformClaimToDisplayStatementData } from "../../../utils/helpers";
 
 interface ClaimsDetailProps {}

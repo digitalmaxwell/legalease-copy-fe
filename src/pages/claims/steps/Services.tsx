@@ -23,7 +23,7 @@ import ConfirmationModal from "../../../shared/Modals/ConfirmationModal";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 
 // Utils
-import { ClaimServiceProvidedFor } from "../../../utils/consts";
+import { ClaimServiceProvidedFor, claimsRoles, UserRole } from "../../../utils/consts";
 import { Claim, GroupSelectOption } from "../../../utils/types";
 
 // Protos
@@ -32,6 +32,7 @@ import {
 	LegalBenefit as BffLegalBenefit,
 	BillingTypeEnum
 } from "../../../utils/api/protos/messages/benefits.message_pb";
+import { useAuth } from "../../../hooks/useAuth";
 
 interface ServicesProps {
 	/**
@@ -65,6 +66,9 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 	const [showConfirmationModal, setShowConfirmationModal] = useState(false);
 	const [serviceToRemove, setServiceToRemove] = useState<number | null>(null);
 
+	const { getUser } = useAuth();
+	const currentUser = getUser();
+
 	// Initialize service on a new claim
 	useEffect(() => {
 		if (!localClaim?.claimServices?.length) {
@@ -77,14 +81,25 @@ const Services: FunctionComponent<ServicesProps> = (props: ServicesProps): React
 
 	// Determine if the "Next" button should be disabled.
 	const isNextDisabled = useMemo(() => {
+		let isClaimsUser: boolean = false;
+		currentUser?.role.split(",").forEach((role: string) => {
+			if (claimsRoles.includes(role)) {
+				isClaimsUser = true;
+			}
+		});
 		return (
 			localClaim.claimServices.length === 0 ||
-			localClaim.claimServices.some(
-				(service) =>
-					!service.legalBenefitId ||
-					!service.serviceProvidedFor ||
-					(service.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild && !service.recipientAge)
-			)
+			localClaim.claimServices.some((service) => {
+				if (!isClaimsUser) {
+					return (
+						!service.legalBenefitId ||
+						!service.serviceProvidedFor ||
+						(service.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild && !service.recipientAge)
+					);
+				} else {
+					return !service.legalBenefitId || !service.serviceProvidedFor;
+				}
+			})
 		);
 	}, [localClaim]);
 

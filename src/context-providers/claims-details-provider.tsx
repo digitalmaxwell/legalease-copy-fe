@@ -16,7 +16,7 @@ import {
 } from "../utils/api/protos/messages/claims.message_pb";
 
 // Types
-import { Claim, LegalBenefit, NotesActivitiesDisplay } from "../utils/types";
+import { Claim, ClaimService, LegalBenefit, NotesActivitiesDisplay, User } from "../utils/types";
 
 // Utils
 import { getCase } from "../utils/api/cases";
@@ -52,6 +52,8 @@ import {
 	handleFetchCaseUtil,
 	handleClaimUpsertUtil
 } from "../utils/provider/claims-provider-util";
+import { useAuth } from "../hooks/useAuth";
+import { ClaimServiceProvidedFor } from "../utils/consts";
 
 export type ClaimDetailsContextType = {
 	claim: Claim | undefined;
@@ -116,6 +118,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const ACTIVITIES_PER_PAGE = 10;
 	const NOTES_PER_PAGE = 10;
 	const toast = useClaimsToast();
+	const { getUser } = useAuth();
 
 	// On mount, fetch initial data (analysts and activity types)
 	useEffect(() => {
@@ -381,9 +384,18 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const handleApproveClaim = async (): Promise<void> => {
 		setIsLoading(true);
 		try {
-			if (claim && claim.claimId) {
-				if (!claim?.checklistComplete) {
+			const currentUser: User | undefined = getUser();
+			if (claim && claim.claimId && currentUser) {
+				const isMissingRecipientAge: boolean = claim.claimServices.some((svc: ClaimService) => {
+					return svc.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild && !svc.recipientAge;
+				});
+				if (!claim.checklistComplete) {
 					const errorMessage = "Checklist is not complete.";
+					console.error(errorMessage);
+					toast("Error", errorMessage, "error");
+					throw new Error(errorMessage);
+				} else if (isMissingRecipientAge) {
+					const errorMessage: string = "Missing Recipient Age.";
 					console.error(errorMessage);
 					toast("Error", errorMessage, "error");
 					throw new Error(errorMessage);

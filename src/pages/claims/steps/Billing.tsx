@@ -26,12 +26,13 @@ import currency from "currency.js";
 import { BillingType, EnvKeys } from "../../../utils/consts";
 
 // Types
-import { Claim, ClaimServiceBillingType, LegalBenefit } from "../../../utils/types";
+import { Claim, ClaimServiceBillingType, LegalBenefit, User } from "../../../utils/types";
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
 import { getEnvValue } from "../../../utils/helpers";
 import { validateClaimsBilling } from "../../../utils/api/claims";
+import { useAuth } from "../../../hooks/useAuth";
 
 interface BillingProps {
 	/**
@@ -61,6 +62,8 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	};
 
 	const { localClaim, localBenefits, setLocalClaim, handleClaimUpsert } = useClaim();
+	const { getUser } = useAuth();
+	const currentUser: User | undefined = getUser();
 
 	const [totalHours, setTotalHours] = useState<string>("");
 	const [totalNetworkCost, setTotalNetworkCost] = useState<string>("");
@@ -69,7 +72,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	const networkRate = formatDecimal(getEnvValue(EnvKeys.NetworkRate));
 
 	const validationError = useMemo(() => {
-		return validateClaimsBilling(localClaim, localBenefits);
+		if (currentUser) return validateClaimsBilling(localClaim, localBenefits, currentUser);
 	}, [localClaim, localBenefits]);
 
 	/**

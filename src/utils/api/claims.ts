@@ -1,8 +1,8 @@
 import { getBffRequest } from "./base/api";
 
 // Types
-import { ClaimServiceProvidedFor } from "../consts";
-import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, LegalBenefit } from "../types";
+import { ClaimServiceProvidedFor, claimsRoles, UserRole } from "../consts";
+import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, LegalBenefit, User } from "../types";
 
 // Helpers
 import { dateToInt64UTC, getApiToken, getBffStatusFromClaimStatus, parseRpcError } from "../helpers";
@@ -278,11 +278,17 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 
 /**
  * Validates local claim billing items before sending to the server, returning the first error encountered
+ * @TODO: I noticed there's a function in the API file that doesn't make an API call. What's a pattern?
+ * @TODO: I noticed there's a function in the API file that doesn't make an API call. What's a pattern?
  * @param localClaim - the local claim to validate
  * @param localBenefits - a list of local benefits available
  * @returns string
  */
-export const validateClaimsBilling = (localClaim: Claim, localBenefits: LegalBenefit[]): string | undefined => {
+export const validateClaimsBilling = (
+	localClaim: Claim,
+	localBenefits: LegalBenefit[],
+	currentUser: User
+): string | undefined => {
 	const getLegalBenefit = (id: number): LegalBenefit | undefined => {
 		return localBenefits.find((benefitItem: LegalBenefit) => benefitItem.id === id);
 	};
@@ -290,14 +296,26 @@ export const validateClaimsBilling = (localClaim: Claim, localBenefits: LegalBen
 	if (!localClaim.claimServices.length) {
 		return "There must be at least one service";
 	}
-	if (
-		localClaim.claimServices.some(
-			(service) =>
+
+	let isClaimsUser: boolean = false;
+	currentUser?.role.split(",").forEach((role: string) => {
+		if (claimsRoles.includes(role)) {
+			isClaimsUser = true;
+		}
+	});
+
+	const isServicesInvalid: boolean = localClaim.claimServices.some((service) => {
+		if (!isClaimsUser) {
+			return (
 				!service.legalBenefitId ||
 				!service.serviceProvidedFor ||
 				(service.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild && !service.recipientAge)
-		)
-	) {
+			);
+		} else {
+			return !service.legalBenefitId || !service.serviceProvidedFor;
+		}
+	});
+	if (isServicesInvalid) {
 		return "Each service must be filled out";
 	}
 	if (localClaim.claimServices.some((service) => !service.billing?.length)) {

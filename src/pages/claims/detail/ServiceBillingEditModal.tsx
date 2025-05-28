@@ -21,6 +21,8 @@ import useClaimsToast from "../../../hooks/useToast";
 
 // Types
 import { validateClaimsBilling } from "../../../utils/api/claims";
+import { useAuth } from "../../../hooks/useAuth";
+import { User } from "../../../utils/types";
 
 interface ServiceBillingEditModalProps {
 	isOpen: boolean;
@@ -32,13 +34,15 @@ export default function ServiceBillingEditModal({ isOpen, onClose }: ServiceBill
 	const toast = useClaimsToast();
 
 	const { claim, localClaim, localBenefits, setLocalClaim, handleFetchClaim, handleClaimUpsert } = useClaim();
+	const { getUser } = useAuth();
+	const currentUser: User | undefined = getUser();
 
 	useEffect(() => {
 		handleFetchClaim(+(id ?? "0"));
 	}, []);
 
 	const validationError = useMemo(() => {
-		return validateClaimsBilling(localClaim, localBenefits);
+		if (currentUser) return validateClaimsBilling(localClaim, localBenefits, currentUser);
 	}, [localClaim, localBenefits]);
 
 	const handleSubmitUpdate = async () => {

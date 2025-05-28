@@ -15,7 +15,7 @@ import { EnvKeys, UserRole } from "../utils/consts";
 import { getCurrentUser, refreshToken } from "../utils/api/auth";
 import { getEnvValue } from "../utils/helpers";
 
-interface IAuth {
+export interface IAuth {
 	/**
 	 * Utility function to return the currently logged in user
 	 * @returns User object or undefined if it doesn't exist

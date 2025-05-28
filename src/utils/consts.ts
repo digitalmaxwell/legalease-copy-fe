@@ -99,3 +99,9 @@ export const footerStyles: React.CSSProperties = {
 	flexDirection: "row",
 	justifyContent: "flex-start"
 };
+
+export const claimsRoles: Array<string> = [
+	UserRole.ClaimsAnalyst,
+	UserRole.ClaimsManager,
+	UserRole.ClaimsAdministrator
+];

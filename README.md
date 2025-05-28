@@ -36,6 +36,13 @@ npm run test
 
 For an explanation of CLI options and flags, refer to the [documentation](https://jestjs.io/docs/cli)
 
+This project also makes use of Test Snapshots. The aforemetioned command will run the Snapshot Tests as well.
+To update the Snapshots, you can use:
+
+```node
+npm run test -- -u
+```
+
 ### Debugging Tests
 
 Debugging is fairly straight forward. Open your terminal and open a new `Javascript Debug Terminal` window. Set your breakpoints and, from the project root, run `npm run test --watch`.
