@@ -334,383 +334,379 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 
 	return (
 		<LayoutWrapper>
-			<ClaimProvider>
-				<HStack height="100%" overflow="hidden" gap="0">
-					{isInitialLoading && <LoadingSpinner />}
-					<ConfirmationModal
-						isOpen={isApproveClaimModalOpen}
-						size="3xl"
-						message="Are you sure you want to approve this claim?"
-						continueText="Confirm"
-						onContinue={() => handleApproveClaim().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<CustomModal
-						isOpen={isDenyClaimModalOpen}
-						size="3xl"
-						content={
-							<Textarea
-								placeholder="Deny Reason..."
-								value={denyReason}
-								onChange={(event) => setDenyReason(event.target.value)}
-							/>
-						}
-						continueText="Deny"
-						onContinue={() => handleDenyClaim(denyReason.trim()).then(() => resetModals())}
-						continueDisabled={denyReason.trim().length === 0}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isInReviewModalOpen}
-						size="3xl"
-						message="Are you sure you want to queue this claim as in review?"
-						continueText="Confirm"
-						onContinue={() => handleInReview().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<CustomModal
-						isOpen={isCancelClaimModalOpen}
-						size="3xl"
-						content={
-							<Textarea
-								placeholder="Cancellation Reason..."
-								value={cancelReason}
-								onChange={(event) => setCancelReason(event.target.value)}
-								borderColor="gray.200"
-							/>
-						}
-						continueText="Cancel"
-						onContinue={() => handleCancelClaim(cancelReason.trim()).then(() => resetModals())}
-						continueDisabled={cancelReason.trim().length === 0}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isUncancelClaimModalOpen}
-						size="3xl"
-						message="Are you sure you want to un-cancel this claim?"
-						continueText="Confirm"
-						onContinue={() => handleUncancelClaim().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isQueueClaimForPaymentModalOpen}
-						size="3xl"
-						message="Are you sure you want to queue this claim for payment?"
-						continueText="Confirm"
-						onContinue={() => handleQueueClaimForPayment().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isClosePaidClaimModalOpen}
-						size="3xl"
-						message="Are you sure you want to close this claim as paid?"
-						continueText="Confirm"
-						onContinue={() => handleClosePaidClaim().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isCloseNotPaidClaimModalOpen}
-						size="3xl"
-						message="Are you sure you want to close this claim as not paid?"
-						continueText="Confirm"
-						onContinue={() => handleCloseNotPaidClaim().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isPendingProviderModalOpen}
-						size="3xl"
-						message="Are you sure you want to queue this claim as pending provider review?"
-						continueText="Confirm"
-						onContinue={() => handlePendingProvider().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isPendingVerificationModalOpen}
-						size="3xl"
-						message="Are you sure you want to queue this claim as pending verification?"
-						continueText="Confirm"
-						onContinue={() => handlePendingVerification().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<ConfirmationModal
-						isOpen={isPendingInternalReviewModalOpen}
-						size="3xl"
-						message="Are you sure you want to queue this claim as pending internal review?"
-						continueText="Confirm"
-						onContinue={() => handlePendingInternalReview().then(() => resetModals())}
-						onCancel={() => resetModals()}
-					/>
-					<ServiceBillingEditModal
-						isOpen={isServiceBillingEditModalOpen}
-						onClose={() => {
-							resetModals();
-							handleFetchClaim(parseInt(id ?? ""));
-						}}
-					/>
-					<Box width="100%" height="100%" overflow="auto">
-						<Box mx={8}>
-							<Page>
-								{/* Header Section */}
-								<HStack alignItems="center" width="99%" margin="0 auto">
-									<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/claims")} mr="80px">
-										Back
-									</Button>
-									<Heading fontSize="21px" fontWeight="700" color="gray.700" flex={1} textAlign="center">
-										Claim {id ? "#" + id : ""} {claim?.caseId ? "for Case #" + claim?.caseId : ""}
-										{claim?.atty ? (claim?.caseId ? ", " : "for ") : ""}
-										{claim?.atty ? "Attorney #" + claim?.atty.getId() : ""}
-									</Heading>
-									<Box maxWidth="200px" display="flex" flexDirection="column" alignItems="flex-end">
-										<Box display="flex" justifyContent="right" mb="2">
-											<Menu variant="outline" gutter={0}>
-												<MenuButton
-													as={Button}
-													rightIcon={<ChevronDownIcon fontSize="xl" marginRight="0" />}
-													variant="outline"
-													borderColor={"gray.500"}
-													size="xs"
-													fontSize="sm"
-													fontWeight={500}
-													paddingRight="5px"
-													borderRadius="3px">
-													{claim?.status}
-												</MenuButton>
-												<MenuList fontSize="14px" padding="0" borderRadius="2px" minWidth="120px">
-													{getMenuList()}
-												</MenuList>
-											</Menu>
-										</Box>
-										<Select
-											size="xs"
-											borderColor={"gray.500"}
-											_hover={{ borderColor: "gray.400" }}
-											marginBottom="8px"
-											borderRadius="3px"
-											fontSize="sm"
-											fontWeight={500}
-											onChange={(event) => handleAssignAnalyst(+event.target.value)}
-											value={
-												Object.keys(claim?.assignedAnalyst ?? {}).length
-													? claim?.assignedAnalyst?.getId().toString() ?? ""
-													: ""
-											}>
-											{(claim?.assignedAnalyst == null || Object.keys(claim?.assignedAnalyst).length === 0) && (
-												<option key={""} value={"None"} selected>
-													None
-												</option>
-											)}
-											{analysts &&
-												analysts.map((key) => (
-													<option
-														key={key.getId()}
-														value={key.getId()}
-														disabled={
-															Object.keys(claim?.assignedAnalyst ?? {}).length > 0 &&
-															key.getId() === claim?.assignedAnalyst?.getId()
-														}>
-														{key.getName()}
-													</option>
-												))}
-										</Select>
-										{claim?.status === ClaimStatus.Draft && (
-											<Button
-												size="sm"
-												colorScheme="orange"
-												padding={2}
-												onClick={() =>
-													navigate(
-														generatePath(RouterPathMapping.ClaimIntake, {
-															id: claim.claimId?.toString() ?? null
-														})
-													)
-												}>
-												Continue
-											</Button>
-										)}
+			<HStack height="100%" overflow="hidden" gap="0">
+				{isInitialLoading && <LoadingSpinner />}
+				<ConfirmationModal
+					isOpen={isApproveClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to approve this claim?"
+					continueText="Confirm"
+					onContinue={() => handleApproveClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<CustomModal
+					isOpen={isDenyClaimModalOpen}
+					size="3xl"
+					content={
+						<Textarea
+							placeholder="Deny Reason..."
+							value={denyReason}
+							onChange={(event) => setDenyReason(event.target.value)}
+						/>
+					}
+					continueText="Deny"
+					onContinue={() => handleDenyClaim(denyReason.trim()).then(() => resetModals())}
+					continueDisabled={denyReason.trim().length === 0}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isInReviewModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as in review?"
+					continueText="Confirm"
+					onContinue={() => handleInReview().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<CustomModal
+					isOpen={isCancelClaimModalOpen}
+					size="3xl"
+					content={
+						<Textarea
+							placeholder="Cancellation Reason..."
+							value={cancelReason}
+							onChange={(event) => setCancelReason(event.target.value)}
+							borderColor="gray.200"
+						/>
+					}
+					continueText="Cancel"
+					onContinue={() => handleCancelClaim(cancelReason.trim()).then(() => resetModals())}
+					continueDisabled={cancelReason.trim().length === 0}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isUncancelClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to un-cancel this claim?"
+					continueText="Confirm"
+					onContinue={() => handleUncancelClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isQueueClaimForPaymentModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim for payment?"
+					continueText="Confirm"
+					onContinue={() => handleQueueClaimForPayment().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isClosePaidClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to close this claim as paid?"
+					continueText="Confirm"
+					onContinue={() => handleClosePaidClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isCloseNotPaidClaimModalOpen}
+					size="3xl"
+					message="Are you sure you want to close this claim as not paid?"
+					continueText="Confirm"
+					onContinue={() => handleCloseNotPaidClaim().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isPendingProviderModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as pending provider review?"
+					continueText="Confirm"
+					onContinue={() => handlePendingProvider().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isPendingVerificationModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as pending verification?"
+					continueText="Confirm"
+					onContinue={() => handlePendingVerification().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ConfirmationModal
+					isOpen={isPendingInternalReviewModalOpen}
+					size="3xl"
+					message="Are you sure you want to queue this claim as pending internal review?"
+					continueText="Confirm"
+					onContinue={() => handlePendingInternalReview().then(() => resetModals())}
+					onCancel={() => resetModals()}
+				/>
+				<ServiceBillingEditModal
+					isOpen={isServiceBillingEditModalOpen}
+					onClose={() => {
+						resetModals();
+						handleFetchClaim(parseInt(id ?? ""));
+					}}
+				/>
+				<Box width="100%" height="100%" overflow="auto">
+					<Box mx={8}>
+						<Page>
+							{/* Header Section */}
+							<HStack alignItems="center" width="99%" margin="0 auto">
+								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/claims")} mr="80px">
+									Back
+								</Button>
+								<Heading fontSize="21px" fontWeight="700" color="gray.700" flex={1} textAlign="center">
+									Claim {id ? "#" + id : ""} {claim?.caseId ? "for Case #" + claim?.caseId : ""}
+									{claim?.atty ? (claim?.caseId ? ", " : "for ") : ""}
+									{claim?.atty ? "Attorney #" + claim?.atty.getId() : ""}
+								</Heading>
+								<Box maxWidth="200px" display="flex" flexDirection="column" alignItems="flex-end">
+									<Box display="flex" justifyContent="right" mb="2">
+										<Menu variant="outline" gutter={0}>
+											<MenuButton
+												as={Button}
+												rightIcon={<ChevronDownIcon fontSize="xl" marginRight="0" />}
+												variant="outline"
+												borderColor={"gray.500"}
+												size="xs"
+												fontSize="sm"
+												fontWeight={500}
+												paddingRight="5px"
+												borderRadius="3px">
+												{claim?.status}
+											</MenuButton>
+											<MenuList fontSize="14px" padding="0" borderRadius="2px" minWidth="120px">
+												{getMenuList()}
+											</MenuList>
+										</Menu>
 									</Box>
-								</HStack>
+									<Select
+										size="xs"
+										borderColor={"gray.500"}
+										_hover={{ borderColor: "gray.400" }}
+										marginBottom="8px"
+										borderRadius="3px"
+										fontSize="sm"
+										fontWeight={500}
+										onChange={(event) => handleAssignAnalyst(+event.target.value)}
+										value={
+											Object.keys(claim?.assignedAnalyst ?? {}).length
+												? claim?.assignedAnalyst?.getId().toString() ?? ""
+												: ""
+										}>
+										{(claim?.assignedAnalyst == null || Object.keys(claim?.assignedAnalyst).length === 0) && (
+											<option key={""} value={"None"} selected>
+												None
+											</option>
+										)}
+										{analysts &&
+											analysts.map((key) => (
+												<option
+													key={key.getId()}
+													value={key.getId()}
+													disabled={
+														Object.keys(claim?.assignedAnalyst ?? {}).length > 0 &&
+														key.getId() === claim?.assignedAnalyst?.getId()
+													}>
+													{key.getName()}
+												</option>
+											))}
+									</Select>
+									{claim?.status === ClaimStatus.Draft && (
+										<Button
+											size="sm"
+											colorScheme="orange"
+											padding={2}
+											onClick={() =>
+												navigate(
+													generatePath(RouterPathMapping.ClaimIntake, {
+														id: claim.claimId?.toString() ?? null
+													})
+												)
+											}>
+											Continue
+										</Button>
+									)}
+								</Box>
+							</HStack>
 
-								{/* Tab Navigation */}
-								<Tabs colorScheme="orange" align="center" width="100%" margin="5px auto">
-									<TabList
-										display="flex"
-										justifyContent="center"
-										gap="22px"
-										borderColor="chakra-border-color"
-										borderBottomWidth="2px"
-										borderBottomStyle="solid">
-										{["Details", "Policy", "Payments", "Notes"].map((tab) => (
-											<Tab
-												key={tab}
-												fontSize="18px"
-												fontWeight="400"
-												lineHeight="normal"
-												textAlign="center"
-												color="gray.700"
-												mb="-2px"
-												position="relative"
-												_selected={{
-													color: "orange.600", // Selected color
-													borderBottom: "2px solid",
-													borderBottomColor: "orange.600"
-												}}>
-												{tab}
-											</Tab>
-										))}
-									</TabList>
+							{/* Tab Navigation */}
+							<Tabs colorScheme="orange" align="center" width="100%" margin="5px auto">
+								<TabList
+									display="flex"
+									justifyContent="center"
+									gap="22px"
+									borderColor="chakra-border-color"
+									borderBottomWidth="2px"
+									borderBottomStyle="solid">
+									{["Details", "Policy", "Payments", "Notes"].map((tab) => (
+										<Tab
+											key={tab}
+											fontSize="18px"
+											fontWeight="400"
+											lineHeight="normal"
+											textAlign="center"
+											color="gray.700"
+											mb="-2px"
+											position="relative"
+											_selected={{
+												color: "orange.600", // Selected color
+												borderBottom: "2px solid",
+												borderBottomColor: "orange.600"
+											}}>
+											{tab}
+										</Tab>
+									))}
+								</TabList>
 
-									<TabPanels>
-										<TabPanel p={0} pt={4}>
-											<VStack spacing={5} align="stretch">
-												{/* Checklist Section */}
-												{claim && ChecklistStatuses.indexOf(claim.status) > -1 && (
-													<Box>
-														<SectionHeader title="Checklist" width="100%" />
-														<Box bg="offWhite" borderRadius="5px" px={4} py={2}>
-															<Checklist />
-														</Box>
+								<TabPanels>
+									<TabPanel p={0} pt={4}>
+										<VStack spacing={5} align="stretch">
+											{/* Checklist Section */}
+											{claim && ChecklistStatuses.indexOf(claim.status) > -1 && (
+												<Box>
+													<SectionHeader title="Checklist" width="100%" />
+													<Box bg="offWhite" borderRadius="5px" px={4} py={2}>
+														<Checklist />
 													</Box>
-												)}
-												{/* Claim Information Section */}
-												<Box>
-													<SectionHeader title="Claim Information" width="100%" />
-													<Skeleton isLoaded={!!claim} endColor="gray.200">
-														<DataCardDisplay
-															data={[
-																{
-																	title: "PASS Case",
-																	value: `#${claim?.caseId}`,
-																	isurl: true,
-																	url: createExternalLinkFromEnv(EnvKeys.PassUrl, claim?.caseId || "")
-																},
-																{
-																	title: "LAMP Case",
-																	value: `#${claimCase?.getLampcaseid()}`,
-																	isurl: true,
-																	url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
-																},
-																{
-																	title: "Member",
-																	value: `${claim?.member?.getName()} #${claim?.member?.getId()}`,
-																	isurl: true,
-																	url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim?.member?.getId() || "")
-																},
-																{
-																	title: "Attorney",
-																	value: `${claim?.atty?.getName()} #${claim?.atty?.getId()}`,
-																	isurl: true,
-																	url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim?.atty?.getId() || "")
-																},
-
-																{
-																	title: "Date of Initial Consultation",
-																	value: claim
-																		? `${new Date(claim.dateOfInitialConsultation).toLocaleDateString()}`
-																		: "",
-																	childElements: getPaidBadge()
-																},
-																{
-																	title: "Final Date of Service",
-																	value: claim ? new Date(claim.finalDateOfService).toLocaleDateString() : ""
-																},
-																{
-																	title: "Submitted",
-																	value: claim?.submittedAt ? new Date(claim.submittedAt).toLocaleDateString() : ""
-																},
-																{
-																	title: "Approved",
-																	value: claim?.approvedAt ? new Date(claim.approvedAt).toLocaleDateString() : ""
-																}
-															]}
-															style={{ width: "100%" }}
-														/>
-													</Skeleton>
 												</Box>
+											)}
+											{/* Claim Information Section */}
+											<Box>
+												<SectionHeader title="Claim Information" width="100%" />
+												<Skeleton isLoaded={!!claim} endColor="gray.200">
+													<DataCardDisplay
+														data={[
+															{
+																title: "PASS Case",
+																value: `#${claim?.caseId}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.PassUrl, claim?.caseId || "")
+															},
+															{
+																title: "LAMP Case",
+																value: `#${claimCase?.getLampcaseid()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.LampCaseUrl, claimCase?.getLampcaseid() || "")
+															},
+															{
+																title: "Member",
+																value: `${claim?.member?.getName()} #${claim?.member?.getId()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.MemberPassUrl, claim?.member?.getId() || "")
+															},
+															{
+																title: "Attorney",
+																value: `${claim?.atty?.getName()} #${claim?.atty?.getId()}`,
+																isurl: true,
+																url: createExternalLinkFromEnv(EnvKeys.LampAttorneyUrl, claim?.atty?.getId() || "")
+															},
 
-												{/* Services & Billing Section */}
-												<Box>
-													<SectionHeader
-														title="Services & Billing"
-														width="100%"
-														showEditButton={
-															claim?.status &&
-															[
-																ClaimStatus.InReview,
-																ClaimStatus.PendingInternalReview,
-																ClaimStatus.PendingProvider,
-																ClaimStatus.PendingVerification
-															].includes(claim.status)
-														}
-														onEditButtonClick={() => setIsServiceBillingEditModalOpen(true)}
-													/>
-													<Skeleton isLoaded={!!claim} endColor="gray.200">
-														<DataCardDisplayStatement
-															data={claim ? transformClaimToDisplayStatementData(claim, getServiceLabel) : undefined}
-															style={{ width: "100%" }}
-														/>
-													</Skeleton>
-												</Box>
-
-												{/* Documents Section */}
-												<Box mt="32px">
-													<SectionHeader
-														title={"Documents"}
-														width="100%"
-														showEditButton={
-															claim?.status &&
-															[
-																ClaimStatus.Draft,
-																ClaimStatus.InReview,
-																ClaimStatus.PendingInternalReview,
-																ClaimStatus.PendingProvider,
-																ClaimStatus.PendingVerification
-															].includes(claim.status)
-														}
-														onEditButtonClick={() => {
-															if (docEditButtonRef.current) {
-																docEditButtonRef.current.click();
+															{
+																title: "Date of Initial Consultation",
+																value: claim ? `${new Date(claim.dateOfInitialConsultation).toLocaleDateString()}` : "",
+																childElements: getPaidBadge()
+															},
+															{
+																title: "Final Date of Service",
+																value: claim ? new Date(claim.finalDateOfService).toLocaleDateString() : ""
+															},
+															{
+																title: "Submitted",
+																value: claim?.submittedAt ? new Date(claim.submittedAt).toLocaleDateString() : ""
+															},
+															{
+																title: "Approved",
+																value: claim?.approvedAt ? new Date(claim.approvedAt).toLocaleDateString() : ""
 															}
-														}}
+														]}
+														style={{ width: "100%" }}
 													/>
-													{claim && (
-														<DataCardDisplayDocs
-															showEditButton={true}
-															useExternalEditButton={true}
-															buttonRef={docEditButtonRef}
-															isPermanentDeleteEnabled={false}
-														/>
-													)}
-												</Box>
-											</VStack>
-										</TabPanel>
-										<TabPanel>
-											{/* Policy Content */}
-											<Box>Policy content goes here...</Box>
-										</TabPanel>
-										<TabPanel>{claim && claim.caseId && <ClaimPaymentsTable caseId={claim?.caseId} />}</TabPanel>
-										<TabPanel>
-											{/* Notes Content-> pass claimID for  */}
-											<Notes />
-										</TabPanel>
-									</TabPanels>
-								</Tabs>
-							</Page>
-						</Box>
-					</Box>
-					<ActivityPane />
-				</HStack>
+												</Skeleton>
+											</Box>
 
-				{/* Service Billing Edit Modal */}
-				{isServiceBillingEditModalOpen && claim && (
-					<ServiceBillingEditModal
-						isOpen={isServiceBillingEditModalOpen}
-						onClose={() => {
-							resetModals();
-							handleFetchClaim(parseInt(id ?? ""));
-						}}
-					/>
-				)}
-			</ClaimProvider>
+											{/* Services & Billing Section */}
+											<Box>
+												<SectionHeader
+													title="Services & Billing"
+													width="100%"
+													showEditButton={
+														claim?.status &&
+														[
+															ClaimStatus.InReview,
+															ClaimStatus.PendingInternalReview,
+															ClaimStatus.PendingProvider,
+															ClaimStatus.PendingVerification
+														].includes(claim.status)
+													}
+													onEditButtonClick={() => setIsServiceBillingEditModalOpen(true)}
+												/>
+												<Skeleton isLoaded={!!claim} endColor="gray.200">
+													<DataCardDisplayStatement
+														data={claim ? transformClaimToDisplayStatementData(claim, getServiceLabel) : undefined}
+														style={{ width: "100%" }}
+													/>
+												</Skeleton>
+											</Box>
+
+											{/* Documents Section */}
+											<Box mt="32px">
+												<SectionHeader
+													title={"Documents"}
+													width="100%"
+													showEditButton={
+														claim?.status &&
+														[
+															ClaimStatus.Draft,
+															ClaimStatus.InReview,
+															ClaimStatus.PendingInternalReview,
+															ClaimStatus.PendingProvider,
+															ClaimStatus.PendingVerification
+														].includes(claim.status)
+													}
+													onEditButtonClick={() => {
+														if (docEditButtonRef.current) {
+															docEditButtonRef.current.click();
+														}
+													}}
+												/>
+												{claim && (
+													<DataCardDisplayDocs
+														showEditButton={true}
+														useExternalEditButton={true}
+														buttonRef={docEditButtonRef}
+														isPermanentDeleteEnabled={false}
+													/>
+												)}
+											</Box>
+										</VStack>
+									</TabPanel>
+									<TabPanel>
+										{/* Policy Content */}
+										<Box>Policy content goes here...</Box>
+									</TabPanel>
+									<TabPanel>{claim && claim.caseId && <ClaimPaymentsTable caseId={claim?.caseId} />}</TabPanel>
+									<TabPanel>
+										{/* Notes Content-> pass claimID for  */}
+										<Notes />
+									</TabPanel>
+								</TabPanels>
+							</Tabs>
+						</Page>
+					</Box>
+				</Box>
+				<ActivityPane />
+			</HStack>
+
+			{/* Service Billing Edit Modal */}
+			{isServiceBillingEditModalOpen && claim && (
+				<ServiceBillingEditModal
+					isOpen={isServiceBillingEditModalOpen}
+					onClose={() => {
+						resetModals();
+						handleFetchClaim(parseInt(id ?? ""));
+					}}
+				/>
+			)}
 		</LayoutWrapper>
 	);
 };

@@ -143,9 +143,11 @@ function Router() {
 						<Route
 							path={RouterPathMapping.ClaimDetail}
 							element={
-								<ClaimDetailsProvider>
-									<ClaimsDetail />
-								</ClaimDetailsProvider>
+								<ClaimProvider>
+									<ClaimDetailsProvider>
+										<ClaimsDetail />
+									</ClaimDetailsProvider>
+								</ClaimProvider>
 							}
 						/>
 						{/* Payments Routes */}
@@ -179,9 +181,11 @@ function Router() {
 						<Route
 							path={RouterPathMapping.Attorney_ClaimDetail}
 							element={
-								<ClaimDetailsProvider>
-									<AttorneyClaimsDetail />
-								</ClaimDetailsProvider>
+								<ClaimProvider>
+									<ClaimDetailsProvider>
+										<AttorneyClaimsDetail />
+									</ClaimDetailsProvider>
+								</ClaimProvider>
 							}
 						/>
 						<Route

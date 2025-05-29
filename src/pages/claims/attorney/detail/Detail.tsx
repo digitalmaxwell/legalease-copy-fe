@@ -28,6 +28,7 @@ import ClaimPaymentsTable from "../../payments/ClaimPaymentsTable";
 
 // Providers
 import { useClaimDetails } from "../../../../context-providers/claims-details-provider";
+import { ClaimProvider } from "../../../../context-providers/claims-provider";
 
 // Utils
 import { RouterPathMapping } from "../../../../Router";
