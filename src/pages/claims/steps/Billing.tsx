@@ -20,13 +20,14 @@ import { MdDelete, MdInfoOutline } from "react-icons/md";
 // Components
 import DetailField from "../../../shared/DetailElement/DetailField";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
+import HighFixedValueCaseStatus from "../../../components/claims/HighFixedValueCaseStatus";
 
 // Utils
 import currency from "currency.js";
 import { BillingType, EnvKeys } from "../../../utils/consts";
 
 // Types
-import { Claim, ClaimServiceBillingType, LegalBenefit, User } from "../../../utils/types";
+import { Claim, ClaimServiceBillingType, LegalBenefit, ClaimService, User } from "../../../utils/types";
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
@@ -71,9 +72,87 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 
 	const networkRate = formatDecimal(getEnvValue(EnvKeys.NetworkRate));
 
+	// Identify which services are High Fixed Value benefits
+	const serviceTypes = useMemo(() => {
+		return localClaim.claimServices.map((service) => {
+			const benefit = service.legalBenefitId ? getLegalBenefit(service.legalBenefitId) : undefined;
+
+			// Determine if this is a high fixed value benefit (either by billing type or specific test ID)
+			const isHighFixedValueByType = benefit?.billingType === BillingType.FixedHighValue;
+			const isHighFixedValue = isHighFixedValueByType;
+
+			return {
+				isHighFixedValue: isHighFixedValue,
+				isHourly: benefit?.billingType === BillingType.Hourly
+			};
+		});
+	}, [localClaim.claimServices, localBenefits]);
+
+	// Handle case status updates for High Fixed Value benefits
+	const updateCaseStatus = (serviceIndex: number, field: string, value: boolean) => {
+		setLocalClaim({
+			...localClaim,
+			claimServices: localClaim.claimServices.map((s, sIndex) => {
+				if (sIndex === serviceIndex) {
+					// If field is finalDisposition and value is true,
+					// reset all other flags since we're marking as 100% complete
+					if (field === "finalDisposition" && value === true) {
+						return {
+							...s,
+							finalDisposition: true,
+							consultationCompleted: false,
+							officeWorkCompleted: false,
+							negotiationCorrespondenceCompleted: false,
+							lawsuitCaseFiledRespondedCompleted: false,
+							courtAppearanceCompleted: false,
+							caseFullyCompleted: false
+						};
+					}
+
+					// Update individual fields
+					return {
+						...s,
+						[field]: value
+					};
+				}
+				return s;
+			})
+		});
+	};
+
+	// Calculate High Fixed Value percentage for a service
+	const calculateHighFixedValuePercentage = (service: ClaimService): number => {
+		if (service.finalDisposition) {
+			return 100;
+		}
+
+		let highestPercentage = 0;
+
+		if (service.consultationCompleted) highestPercentage = Math.max(highestPercentage, 5);
+		if (service.officeWorkCompleted) highestPercentage = Math.max(highestPercentage, 15);
+		if (service.negotiationCorrespondenceCompleted) highestPercentage = Math.max(highestPercentage, 25);
+		if (service.lawsuitCaseFiledRespondedCompleted) highestPercentage = Math.max(highestPercentage, 50);
+		if (service.courtAppearanceCompleted) highestPercentage = Math.max(highestPercentage, 80);
+		if (service.caseFullyCompleted) highestPercentage = Math.max(highestPercentage, 100);
+
+		return highestPercentage;
+	};
+
 	const validationError = useMemo(() => {
+		// Check if any High Fixed Value services have 0% completion
+		const hasZeroPercentageHighFixedValue = localClaim.claimServices.some((service, index) => {
+			if (serviceTypes[index]?.isHighFixedValue) {
+				return calculateHighFixedValuePercentage(service) === 0;
+			}
+			return false;
+		});
+
+		if (hasZeroPercentageHighFixedValue) {
+			return "High Fixed Value services must have at least one case work item completed";
+		}
+
 		if (currentUser) return validateClaimsBilling(localClaim, localBenefits, currentUser);
-	}, [localClaim, localBenefits]);
+	}, [localClaim, localBenefits, serviceTypes]);
 
 	/**
 	 * Handles the logic when the "Next" button is clicked
@@ -124,6 +203,22 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			return;
 		}
 		const isHourly = benefit.billingType === BillingType.Hourly;
+		const isHighFixedValue = serviceTypes[serviceIndex]?.isHighFixedValue;
+
+		const billingType = isHourly
+			? ClaimServiceBillingType.HourlyAttorney
+			: isHighFixedValue
+				? ClaimServiceBillingType.FlatHigh
+				: ClaimServiceBillingType.Flat;
+
+		if (isHighFixedValue) {
+			console.log(`Adding High Fixed Value Billing Row - Service ${serviceIndex}:`, {
+				benefitId: localClaim.claimServices[serviceIndex].legalBenefitId,
+				benefitTotalAmountCap: benefit.totalAmountCap,
+				discountedRate: benefit.totalAmountCap
+			});
+		}
+
 		setLocalClaim({
 			...localClaim,
 			claimServices: localClaim.claimServices.map((s, sIndex) => {
@@ -133,19 +228,19 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 						billing: s.billing?.length
 							? s.billing?.concat({
 									claimId: localClaim.claimId!,
-									type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
+									type: billingType,
 									discountedRate: isHourly ? networkRate : benefit.totalAmountCap,
 									standardRate: "",
-									hours: "",
+									hours: isHourly ? "" : undefined,
 									serviceId: s.serviceId!
 								})
 							: [
 									{
 										claimId: localClaim.claimId!,
-										type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
+										type: billingType,
 										discountedRate: isHourly ? networkRate : benefit.totalAmountCap,
 										standardRate: "",
-										hours: "",
+										hours: isHourly ? "" : undefined,
 										serviceId: s.serviceId!
 									}
 								]
@@ -253,21 +348,26 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 	};
 
 	/** Initial list of services and if any are hourly */
-	const [serviceOptions, hasHourlyService] = useMemo(() => {
+	const [serviceOptions, hasHourlyService, hasHighFixedValueService] = useMemo(() => {
 		let hasHourly = false;
-		const options = localClaim.claimServices.map((item) => {
+		let hasHighFixedValue = false;
+		const options = localClaim.claimServices.map((item, index) => {
 			const benefit = item.legalBenefitId ? getLegalBenefit(item.legalBenefitId) : undefined;
 			const isHourly = benefit?.billingType === BillingType.Hourly;
+			const isHighFixedValue = serviceTypes[index]?.isHighFixedValue;
 			if (isHourly) {
 				hasHourly = true;
+			}
+			if (isHighFixedValue) {
+				hasHighFixedValue = true;
 			}
 			// Service id should always be defined before getting to this step
 			return benefit
 				? `${benefit.benefitTitle} ${benefit.matterBillingCode} for ${item.serviceProvidedFor ?? ""}${item.recipientAge != null ? " (Age " + item.recipientAge + ")" : ""}`
 				: "";
 		});
-		return [options, hasHourly];
-	}, [localClaim, localBenefits]);
+		return [options, hasHourly, hasHighFixedValue];
+	}, [localClaim, localBenefits, serviceTypes]);
 
 	/** Update local claim and recalculate total costs when charges change */
 	useEffect(() => {
@@ -278,9 +378,33 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		let standardCostTotal = currency(0);
 		let isBillingUpdated = false;
 		workingCopyClone.claimServices
-			.flatMap((service) => {
+			.flatMap((service, serviceIndex) => {
 				// Initialize all services to have at least one charge, if not in admin mode
 				if (service.billing?.length) {
+					// For High Fixed Value benefits, update the total based on the percentage
+					if (serviceTypes[serviceIndex]?.isHighFixedValue) {
+						const percentage = calculateHighFixedValuePercentage(service) / 100;
+						service.billing.forEach((charge) => {
+							if (charge && charge.discountedRate) {
+								const networkMax = parseFloat(charge.discountedRate);
+								const calculatedTotal = (networkMax * percentage).toFixed(2);
+
+								console.log(`High Fixed Value Billing - Service ${serviceIndex}:`, {
+									networkMax,
+									percentage: percentage * 100 + "%",
+									calculatedTotal,
+									currentTotal: charge.totalAmount,
+									service: service
+								});
+
+								// Check if totalAmount needs updating
+								if (charge.totalAmount !== calculatedTotal) {
+									charge.totalAmount = calculatedTotal;
+									isBillingUpdated = true;
+								}
+							}
+						});
+					}
 					return service.billing;
 				} else {
 					const benefit = service.legalBenefitId ? getLegalBenefit(service.legalBenefitId) : undefined;
@@ -288,15 +412,39 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 						return [];
 					}
 					const isHourly = benefit.billingType === BillingType.Hourly;
+					const isHighFixedValue = serviceTypes[serviceIndex]?.isHighFixedValue;
+
 					// Only inject billing if not in admin mode, or admin mode for an non-hourly benefit
 					if (!isInAdminMode || (isInAdminMode && !isHourly)) {
 						isBillingUpdated = true;
+
+						// Calculate total amount for High Fixed Value based on percentage
+						let totalAmount;
+						if (isHighFixedValue) {
+							const percentage = calculateHighFixedValuePercentage(service) / 100;
+							const networkMax = parseFloat(benefit.totalAmountCap || "0");
+							totalAmount = (networkMax * percentage).toFixed(2);
+
+							console.log(`Creating High Fixed Value Billing - Service ${serviceIndex}:`, {
+								benefitId: service.legalBenefitId,
+								benefitTotalAmountCap: benefit.totalAmountCap,
+								networkMax,
+								percentage: percentage * 100 + "%",
+								calculatedTotal: totalAmount
+							});
+						}
+
 						service.billing = [
 							{
-								type: isHourly ? ClaimServiceBillingType.HourlyAttorney : ClaimServiceBillingType.Flat,
+								type: isHourly
+									? ClaimServiceBillingType.HourlyAttorney
+									: isHighFixedValue
+										? ClaimServiceBillingType.FlatHigh
+										: ClaimServiceBillingType.Flat,
 								discountedRate: isHourly ? networkRate : benefit.totalAmountCap,
 								standardRate: undefined,
 								hours: isHourly ? "" : undefined,
+								totalAmount: isHighFixedValue ? totalAmount : undefined,
 								id: undefined,
 								serviceId: service.serviceId
 							}
@@ -309,15 +457,17 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 			})
 			.forEach((charge) => {
 				if (charge) {
-					if (charge.type === "flat") {
-						if (charge.totalAmount) {
-							networkCostTotal = currency(networkCostTotal).add(currency(charge.totalAmount));
+					if (charge.type === ClaimServiceBillingType.Flat || charge.type === ClaimServiceBillingType.FlatHigh) {
+						if (charge.totalAmount || charge.discountedRate) {
+							networkCostTotal = currency(networkCostTotal).add(
+								currency(charge.totalAmount || charge.discountedRate || "0")
+							);
 						}
 						if (charge.standardRate) {
 							standardCostTotal = currency(standardCostTotal).add(currency(charge.standardRate));
 						}
 					}
-					if (charge.type !== "flat") {
+					if (charge.type !== ClaimServiceBillingType.Flat && charge.type !== ClaimServiceBillingType.FlatHigh) {
 						if (charge.hours) {
 							hoursTotal = currency(hoursTotal).add(charge.hours);
 						}
@@ -336,7 +486,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 		if (isBillingUpdated) {
 			setLocalClaim(workingCopyClone);
 		}
-	}, [localClaim, localBenefits]);
+	}, [localClaim, localBenefits, serviceTypes]);
 
 	/** Recalculate total sums when totals change */
 	useEffect(() => {
@@ -369,6 +519,18 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 
 	return (
 		<Box>
+			{/* Render High Fixed Value Case Status sections */}
+			{localClaim.claimServices.map((service, serviceIndex) =>
+				serviceTypes[serviceIndex]?.isHighFixedValue ? (
+					<HighFixedValueCaseStatus
+						key={`high-fixed-value-${serviceIndex}`}
+						service={service}
+						serviceIndex={serviceIndex}
+						updateCaseStatus={updateCaseStatus}
+					/>
+				) : null
+			)}
+
 			<TableContainer overflowX="auto">
 				<Table variant="unstyled" size="xs">
 					<Thead backgroundColor="gray.300">
@@ -427,8 +589,14 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 														<Td
 															style={styles.tableBodyCell}
 															pr={3}
-															width={charge.type !== ClaimServiceBillingType.Flat ? "40px" : "auto"}>
-															{charge.type !== ClaimServiceBillingType.Flat ? (
+															width={
+																charge.type !== ClaimServiceBillingType.Flat &&
+																charge.type !== ClaimServiceBillingType.FlatHigh
+																	? "40px"
+																	: "auto"
+															}>
+															{charge.type !== ClaimServiceBillingType.Flat &&
+															charge.type !== ClaimServiceBillingType.FlatHigh ? (
 																<DetailField
 																	type="select"
 																	fontSize="1rem"
@@ -452,8 +620,14 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 														<Td
 															style={styles.tableBodyCell}
 															pr={3}
-															width={charge.type !== ClaimServiceBillingType.Flat ? "40px" : "auto"}>
-															{charge.type !== ClaimServiceBillingType.Flat ? (
+															width={
+																charge.type !== ClaimServiceBillingType.Flat &&
+																charge.type !== ClaimServiceBillingType.FlatHigh
+																	? "40px"
+																	: "auto"
+															}>
+															{charge.type !== ClaimServiceBillingType.Flat &&
+															charge.type !== ClaimServiceBillingType.FlatHigh ? (
 																<DetailField
 																	displayValue="Hours"
 																	isEdit={true}
@@ -473,7 +647,9 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												)}
 												<Td style={styles.tableBodyCell}>
 													<DetailField
-														displayValue="Network Hourly Rate"
+														displayValue={
+															serviceTypes[serviceIndex]?.isHighFixedValue ? "Network Maximum" : "Network Hourly Rate"
+														}
 														isEdit={true}
 														variant="flushed"
 														type="decimal"
@@ -487,7 +663,11 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 												</Td>
 												<Td style={styles.tableBodyCell}>
 													<DetailField
-														displayValue="Standard Hourly Rate"
+														displayValue={
+															serviceTypes[serviceIndex]?.isHighFixedValue
+																? "Standard Flat Fee"
+																: "Standard Hourly Rate"
+														}
 														isEdit={true}
 														variant="flushed"
 														type="decimal"
@@ -499,52 +679,89 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 														precision={2}
 													/>
 												</Td>
-												<Td style={styles.tableBodyCell}>
-													<DetailField
-														displayValue="Total Amount"
-														isEdit={true}
-														variant="flushed"
-														type="decimal"
-														fontSize="1rem"
-														maxW="100px"
-														minW="80px"
-														value={formatMoney(charge.totalAmount ?? "")}
-														onDecimalChange={(v) => onTotalChange(serviceIndex, chargeIndex, v)}
-														error={
-															serviceBenefit?.totalAmountCap &&
-															serviceTotalAmount > parseFloat(serviceBenefit.totalAmountCap)
-																? `Exceeds service's max combined amount of $${parseFloat(serviceBenefit.totalAmountCap)}`
-																: undefined
-														}
-														precision={2}
-													/>
-												</Td>
-												<Td style={styles.tableBodyCell} p="0px !important">
-													{(chargeIndex !== 0 || isInAdminMode) && (
-														<IconButton
-															minW="32px"
-															minH="32px"
-															height="32px"
-															colorScheme="blackAlpha"
-															variant="ghost"
-															aria-label="Remove Charge"
-															onClick={() => onDeleteRow(serviceIndex, chargeIndex)}
-															icon={<MdDelete />}
-														/>
-													)}
-												</Td>
-											</Tr>
-											{charge.type !== ClaimServiceBillingType.Flat && chargeIndex === charges.length - 1 && (
-												<Tr>
-													<Td colSpan={hasHourlyService ? 6 : 3}>
-														<HStack justifyContent="end" mt={5} mb={5}>
-															<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(serviceIndex)}>
-																Add Charge
-															</Button>
-														</HStack>
+												<>
+													<Td style={styles.tableBodyCell}>
+														{serviceTypes[serviceIndex]?.isHighFixedValue ? (
+															<Box display="flex" alignItems="center" gap={2}>
+																<Text fontWeight="500">
+																	$
+																	{(
+																		(parseFloat(charge.discountedRate ?? "0") *
+																			calculateHighFixedValuePercentage(localClaim.claimServices[serviceIndex])) /
+																		100
+																	).toFixed(2)}
+																</Text>
+																<Tooltip
+																	label={`The highest level of work done on this case was "${(() => {
+																		const service = localClaim.claimServices[serviceIndex];
+																		if (service.caseFullyCompleted) return "Case Completed";
+																		if (service.courtAppearanceCompleted) return "Court Appearance(s)";
+																		if (service.lawsuitCaseFiledRespondedCompleted)
+																			return "Lawsuit/Case Filed or Responded To";
+																		if (service.negotiationCorrespondenceCompleted) return "Negotiation/Correspondence";
+																		if (service.officeWorkCompleted) return "Office Work";
+																		if (service.consultationCompleted) return "Consultation";
+																		return "None";
+																	})()}". The payout for this level of work is the Network Maximum × Case work percentage = Total. $${parseFloat(charge.discountedRate ?? "0").toFixed(0)} × ${calculateHighFixedValuePercentage(localClaim.claimServices[serviceIndex])}% = $${((parseFloat(charge.discountedRate ?? "0") * calculateHighFixedValuePercentage(localClaim.claimServices[serviceIndex])) / 100).toFixed(2)}.`}
+																	placement="top"
+																	hasArrow
+																	bg="gray.700"
+																	color="white">
+																	<Box display="inline-flex" alignItems="center">
+																		<MdInfoOutline style={{ fontSize: "16px", cursor: "pointer" }} />
+																	</Box>
+																</Tooltip>
+															</Box>
+														) : (
+															<DetailField
+																displayValue="Total Amount"
+																isEdit={true}
+																variant="flushed"
+																type="decimal"
+																fontSize="1rem"
+																maxW="100px"
+																minW="80px"
+																value={formatMoney(charge.totalAmount ?? "")}
+																onDecimalChange={(v) => onTotalChange(serviceIndex, chargeIndex, v)}
+																error={
+																	serviceBenefit?.totalAmountCap &&
+																	serviceTotalAmount > parseFloat(serviceBenefit.totalAmountCap)
+																		? `Exceeds service's max combined amount of $${parseFloat(serviceBenefit.totalAmountCap)}`
+																		: undefined
+																}
+																precision={2}
+															/>
+														)}
 													</Td>
-												</Tr>
-											)}
+													<Td style={styles.tableBodyCell} p="0px !important">
+														{(chargeIndex !== 0 || isInAdminMode) && (
+															<IconButton
+																minW="32px"
+																minH="32px"
+																height="32px"
+																colorScheme="blackAlpha"
+																variant="ghost"
+																aria-label="Remove Charge"
+																onClick={() => onDeleteRow(serviceIndex, chargeIndex)}
+																icon={<MdDelete />}
+															/>
+														)}
+													</Td>
+												</>
+											</Tr>
+											{charge.type !== ClaimServiceBillingType.Flat &&
+												charge.type !== ClaimServiceBillingType.FlatHigh &&
+												chargeIndex === charges.length - 1 && (
+													<Tr>
+														<Td colSpan={hasHourlyService || hasHighFixedValueService ? 6 : 3}>
+															<HStack justifyContent="end" mt={5} mb={5}>
+																<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(serviceIndex)}>
+																	Add Charge
+																</Button>
+															</HStack>
+														</Td>
+													</Tr>
+												)}
 										</>
 									))
 								: localBenefits.length > serviceIndex &&
@@ -563,7 +780,7 @@ const Billing: FunctionComponent<BillingProps> = (props: BillingProps): ReactEle
 													</Td>
 												</Tr>
 												<Tr>
-													<Td colSpan={hasHourlyService ? 6 : 3}>
+													<Td colSpan={hasHourlyService || hasHighFixedValueService ? 6 : 3}>
 														<HStack justifyContent="end" mt={5} mb={5}>
 															<Button colorScheme="blackAlpha" size="sm" onClick={() => onAddRow(serviceIndex)}>
 																Add Charge

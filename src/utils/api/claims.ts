@@ -1,7 +1,7 @@
 import { getBffRequest } from "./base/api";
 
 // Types
-import { ClaimServiceProvidedFor, claimsRoles, UserRole } from "../consts";
+import { ClaimServiceProvidedFor, BillingType, claimsRoles, UserRole } from "../consts";
 import { Claim, ClaimService, ClaimServiceBilling, ClaimServiceBillingType, LegalBenefit, User } from "../types";
 
 // Helpers
@@ -19,6 +19,7 @@ import {
 	ClaimsService as BffClaimService,
 	Billing,
 	BillingFlat,
+	BillingFlatHigh,
 	BillingHourly,
 	BillingProviderType,
 	ChecklistType,
@@ -183,6 +184,18 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 				bffService.setRecipientAge(svc.recipientAge);
 			}
 
+			// Set High Fixed Value case status fields
+			if (svc.finalDisposition !== undefined) bffService.setFinalDisposition(svc.finalDisposition);
+			if (svc.consultationCompleted !== undefined) bffService.setConsultationCompleted(svc.consultationCompleted);
+			if (svc.officeWorkCompleted !== undefined) bffService.setOfficeWorkCompleted(svc.officeWorkCompleted);
+			if (svc.negotiationCorrespondenceCompleted !== undefined)
+				bffService.setNegotiationCorrespondenceCompleted(svc.negotiationCorrespondenceCompleted);
+			if (svc.lawsuitCaseFiledRespondedCompleted !== undefined)
+				bffService.setLawsuitCaseFiledRespondedCompleted(svc.lawsuitCaseFiledRespondedCompleted);
+			if (svc.courtAppearanceCompleted !== undefined)
+				bffService.setCourtAppearanceCompleted(svc.courtAppearanceCompleted);
+			if (svc.caseFullyCompleted !== undefined) bffService.setCaseFullyCompleted(svc.caseFullyCompleted);
+
 			if (svc.billing) {
 				const billingList: Billing[] = [];
 				svc.billing.forEach((billing: ClaimServiceBilling) => {
@@ -217,6 +230,31 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 							}
 
 							b.setFlat(billingItem);
+							break;
+						}
+						case ClaimServiceBillingType.FlatHigh: {
+							const billingItem = new BillingFlatHigh();
+
+							if (billing.discountedRate) {
+								const discountedRate = new Decimal();
+								discountedRate.setValue(billing.discountedRate);
+								billingItem.setDiscountedRate(discountedRate);
+							}
+
+							if (billing.standardRate) {
+								const standardRate = new Decimal();
+								standardRate.setValue(billing.standardRate);
+								billingItem.setStandardRate(standardRate);
+							}
+
+							// For FlatHigh, send the total amount if provided
+							if (billing.totalAmount) {
+								const totalAmount = new Decimal();
+								totalAmount.setValue(billing.totalAmount);
+								billingItem.setTotalAmount(totalAmount);
+							}
+
+							b.setFlatHigh(billingItem);
 							break;
 						}
 						case ClaimServiceBillingType.HourlyAttorney:
@@ -269,7 +307,9 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.upsertClaim(request, {})
-		.then((response: UpsertClaimResponse) => response)
+		.then((response: UpsertClaimResponse) => {
+			return response;
+		})
 		.catch((err) => {
 			console.error(err);
 			throw parseRpcError(err.message).errorMessage;
@@ -331,7 +371,9 @@ export const validateClaimsBilling = (
 					!charge.standardRate ||
 					!charge.totalAmount ||
 					!charge.type ||
-					(charge.type !== "flat" && !charge.hours)
+					(charge.type !== ClaimServiceBillingType.Flat &&
+						charge.type !== ClaimServiceBillingType.FlatHigh &&
+						!charge.hours)
 			)
 	) {
 		return "Each charge must be filled out";
@@ -343,7 +385,10 @@ export const validateClaimsBilling = (
 				(charge) =>
 					(charge?.discountedRate && parseFloat(charge.discountedRate) <= 0) ||
 					(charge?.standardRate && parseFloat(charge.standardRate) <= 0) ||
-					(charge?.type !== "flat" && charge?.hours && parseFloat(charge.hours) <= 0)
+					(charge?.type !== ClaimServiceBillingType.Flat &&
+						charge?.type !== ClaimServiceBillingType.FlatHigh &&
+						charge?.hours &&
+						parseFloat(charge.hours) <= 0)
 			)
 	) {
 		return "Each value must be a positive number";

@@ -224,6 +224,17 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 			serviceProvidedFor: getServiceProvidedFor(bffSvc.getServiceProvidedFor()),
 			recipientAge: bffSvc.hasRecipientAge() ? bffSvc.getRecipientAge() : undefined,
 			serviceId: bffSvc.getId(),
+			finalDisposition: bffSvc.hasFinalDisposition() ? bffSvc.getFinalDisposition() : undefined,
+			consultationCompleted: bffSvc.hasConsultationCompleted() ? bffSvc.getConsultationCompleted() : undefined,
+			officeWorkCompleted: bffSvc.hasOfficeWorkCompleted() ? bffSvc.getOfficeWorkCompleted() : undefined,
+			negotiationCorrespondenceCompleted: bffSvc.hasNegotiationCorrespondenceCompleted()
+				? bffSvc.getNegotiationCorrespondenceCompleted()
+				: undefined,
+			lawsuitCaseFiledRespondedCompleted: bffSvc.hasLawsuitCaseFiledRespondedCompleted()
+				? bffSvc.getLawsuitCaseFiledRespondedCompleted()
+				: undefined,
+			courtAppearanceCompleted: bffSvc.hasCourtAppearanceCompleted() ? bffSvc.getCourtAppearanceCompleted() : undefined,
+			caseFullyCompleted: bffSvc.hasCaseFullyCompleted() ? bffSvc.getCaseFullyCompleted() : undefined,
 			billing: bffSvc
 				.getBillingList()
 				.map((b: Billing) => {
@@ -236,13 +247,28 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 
 					switch (b.getBillingCase()) {
 						case Billing.BillingCase.FLAT: {
-							const flat = b.getFlat();
+							const hours = "N/A";
+							const totalAmount = b.getFlat()?.getTotalAmount()?.getValue() ?? "0.00";
 							newBilling = {
 								...ids,
 								type: ClaimServiceBillingType.Flat,
-								discountedRate: flat?.getDiscountedRate()?.getValue() ?? "",
-								standardRate: flat?.getStandardRate()?.getValue() ?? "",
-								totalAmount: flat?.getTotalAmount()?.getValue() ?? ""
+								discountedRate: b.getFlat()?.getDiscountedRate()?.getValue() ?? "0.00",
+								standardRate: b.getFlat()?.getStandardRate()?.getValue() ?? "0.00",
+								hours,
+								totalAmount
+							};
+							break;
+						}
+						case Billing.BillingCase.FLAT_HIGH: {
+							const hours = "N/A";
+							const totalAmount = b.getFlatHigh()?.getTotalAmount()?.getValue() ?? "0.00";
+							newBilling = {
+								...ids,
+								type: ClaimServiceBillingType.FlatHigh,
+								discountedRate: b.getFlatHigh()?.getDiscountedRate()?.getValue() ?? "0.00",
+								standardRate: b.getFlatHigh()?.getStandardRate()?.getValue() ?? "0.00",
+								hours,
+								totalAmount
 							};
 							break;
 						}
@@ -537,11 +563,30 @@ export function transformClaimToDisplayStatementData(
 	let totalNetworkCost = 0;
 	let totalStandardCost = 0;
 
+	// Helper function to calculate High Fixed Value percentage
+	const calculateHighFixedValuePercentage = (service: any): number => {
+		if (service.finalDisposition) {
+			return 100;
+		}
+
+		let highestPercentage = 0;
+
+		if (service.consultationCompleted) highestPercentage = Math.max(highestPercentage, 5);
+		if (service.officeWorkCompleted) highestPercentage = Math.max(highestPercentage, 15);
+		if (service.negotiationCorrespondenceCompleted) highestPercentage = Math.max(highestPercentage, 25);
+		if (service.lawsuitCaseFiledRespondedCompleted) highestPercentage = Math.max(highestPercentage, 50);
+		if (service.courtAppearanceCompleted) highestPercentage = Math.max(highestPercentage, 80);
+		if (service.caseFullyCompleted) highestPercentage = Math.max(highestPercentage, 100);
+
+		return highestPercentage;
+	};
+
 	const billingItems = claim.claimServices
 		.filter((service) => !!service.billing)
 		.flatMap((service) =>
 			service.billing!.map((billingItem) => {
-				const isFlatRate = billingItem.type === ClaimServiceBillingType.Flat;
+				const isFlatRate =
+					billingItem.type === ClaimServiceBillingType.Flat || billingItem.type === ClaimServiceBillingType.FlatHigh;
 				const providerType = isFlatRate
 					? "N/A"
 					: billingItem.type === ClaimServiceBillingType.HourlyAttorney
@@ -553,8 +598,35 @@ export function transformClaimToDisplayStatementData(
 				const hours = isFlatRate ? "N/A" : parseFloat(billingItem.hours ?? "0.00");
 				const networkRate = parseFloat(billingItem.discountedRate ?? "0.00");
 				const standardRate = parseFloat(billingItem.standardRate ?? "0.00");
-				const totalAmount = parseFloat(billingItem.totalAmount ?? "0.00");
-				const totalAmountString = parseFloat(billingItem.totalAmount ?? "0.00").toFixed(2);
+
+				// Check if this is a High Fixed Value benefit and get the percentage
+				let highFixedValueInfo = "";
+				let totalAmount = parseFloat(billingItem.totalAmount ?? "0.00");
+
+				// Get the benefit to check its type
+				const benefit = claim.claimServices.find((s) => s.serviceId === service.serviceId);
+				if (benefit && billingItem.type === ClaimServiceBillingType.FlatHigh) {
+					// If it's a High Fixed Value benefit with any completion status fields set
+					const hasHighFixedValueFields =
+						benefit.finalDisposition !== undefined ||
+						benefit.consultationCompleted !== undefined ||
+						benefit.officeWorkCompleted !== undefined ||
+						benefit.negotiationCorrespondenceCompleted !== undefined ||
+						benefit.lawsuitCaseFiledRespondedCompleted !== undefined ||
+						benefit.courtAppearanceCompleted !== undefined ||
+						benefit.caseFullyCompleted !== undefined;
+
+					if (hasHighFixedValueFields) {
+						const percentage = calculateHighFixedValuePercentage(benefit);
+						highFixedValueInfo = ` (${percentage}% complete)`;
+
+						// For High Fixed Value, recalculate the total as percentage * network rate
+						totalAmount = (networkRate * percentage) / 100;
+					}
+				}
+
+				// If flat rate, display total as the fixed network rate
+				const totalAmountString = totalAmount.toFixed(2);
 
 				// Accumulate totals
 				if (hours !== "N/A") {
@@ -569,7 +641,7 @@ export function transformClaimToDisplayStatementData(
 
 				return {
 					serviceId: service.serviceId, // Keep the service ID
-					service: getServiceLabel(service), // Get service name + billing code
+					service: getServiceLabel(service) + highFixedValueInfo, // Append High Fixed Value info
 					recipient: service.serviceProvidedFor
 						? service.serviceProvidedFor.toString() + (service.recipientAge ? ` (Age ${service.recipientAge})` : "")
 						: "",

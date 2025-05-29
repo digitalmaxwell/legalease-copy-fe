@@ -484,6 +484,44 @@ export namespace GetUserByIdResponse {
   }
 }
 
+export class GetUserByExternalIdRequest extends jspb.Message {
+  getExternalId(): string;
+  setExternalId(value: string): GetUserByExternalIdRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetUserByExternalIdRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetUserByExternalIdRequest): GetUserByExternalIdRequest.AsObject;
+  static serializeBinaryToWriter(message: GetUserByExternalIdRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetUserByExternalIdRequest;
+  static deserializeBinaryFromReader(message: GetUserByExternalIdRequest, reader: jspb.BinaryReader): GetUserByExternalIdRequest;
+}
+
+export namespace GetUserByExternalIdRequest {
+  export type AsObject = {
+    externalId: string,
+  }
+}
+
+export class GetUserByExternalIdResponse extends jspb.Message {
+  getUser(): User | undefined;
+  setUser(value?: User): GetUserByExternalIdResponse;
+  hasUser(): boolean;
+  clearUser(): GetUserByExternalIdResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetUserByExternalIdResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetUserByExternalIdResponse): GetUserByExternalIdResponse.AsObject;
+  static serializeBinaryToWriter(message: GetUserByExternalIdResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetUserByExternalIdResponse;
+  static deserializeBinaryFromReader(message: GetUserByExternalIdResponse, reader: jspb.BinaryReader): GetUserByExternalIdResponse;
+}
+
+export namespace GetUserByExternalIdResponse {
+  export type AsObject = {
+    user?: User.AsObject,
+  }
+}
+
 export class RequestPasswordResetRequest extends jspb.Message {
   getEmail(): string;
   setEmail(value: string): RequestPasswordResetRequest;

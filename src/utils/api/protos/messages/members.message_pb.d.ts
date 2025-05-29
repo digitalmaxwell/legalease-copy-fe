@@ -102,6 +102,11 @@ export class MemberLgPolicyId extends jspb.Message {
   getEffectiveDate(): number;
   setEffectiveDate(value: number): MemberLgPolicyId;
 
+  getCancellationDate(): number;
+  setCancellationDate(value: number): MemberLgPolicyId;
+  hasCancellationDate(): boolean;
+  clearCancellationDate(): MemberLgPolicyId;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): MemberLgPolicyId.AsObject;
   static toObject(includeInstance: boolean, msg: MemberLgPolicyId): MemberLgPolicyId.AsObject;
@@ -115,6 +120,12 @@ export namespace MemberLgPolicyId {
     lgPolicyId: number,
     assignedPlanId: number,
     effectiveDate: number,
+    cancellationDate?: number,
+  }
+
+  export enum CancellationDateCase { 
+    _CANCELLATION_DATE_NOT_SET = 0,
+    CANCELLATION_DATE = 4,
   }
 }
 

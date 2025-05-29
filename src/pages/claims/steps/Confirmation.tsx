@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, VStack } from "@chakra-ui/react";
-import { FunctionComponent, ReactElement, useEffect } from "react";
+import { FunctionComponent, ReactElement, useEffect, useMemo } from "react";
 import { generatePath, useLocation, Location, useNavigate } from "react-router-dom";
 
 // Components
@@ -20,7 +20,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import useClaimsToast from "../../../hooks/useToast";
 
 // Utils
-import { DocumentCategory, EnvKeys, UserRole, footerStyles } from "../../../utils/consts";
+import { BillingType, DocumentCategory, EnvKeys, UserRole, footerStyles } from "../../../utils/consts";
 import { createExternalLinkFromEnv, transformClaimToDisplayStatementData } from "../../../utils/helpers";
 
 interface ConfirmationProps {
@@ -35,7 +35,7 @@ interface ConfirmationProps {
 
 const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationProps): ReactElement => {
 	const { handleStepPrevious, handleClaimSubmit, handleEditStep } = props;
-	const { claim, claimCase, handleFetchCase, getServiceLabel } = useClaim();
+	const { claim, claimCase, handleFetchCase, getServiceLabel, localBenefits } = useClaim();
 	const toast = useClaimsToast();
 	const navigate = useNavigate();
 	const { hasRole } = useAuth();
@@ -57,12 +57,37 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 		return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
 	};
 
+	// Helper function to get legal benefit by ID
+	const getLegalBenefit = (id: number) => {
+		return localBenefits.find((benefitItem) => benefitItem.id === id);
+	};
+
+	// Determine if there are any High Fixed Value services using the same logic as billing step
+	const hasHighFixedValueServices = useMemo(() => {
+		return claim.claimServices.some((service) => {
+			const benefit = service.legalBenefitId ? getLegalBenefit(service.legalBenefitId) : undefined;
+			return benefit?.billingType === BillingType.FixedHighValue;
+		});
+	}, [claim.claimServices, localBenefits]);
+
 	useEffect(() => {
 		if (!claimCase && claim && claim.caseId) {
 			handleFetchCase(claim.caseId);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [claimCase, claim]);
+
+	// Transform claim data and add High Fixed Value service detection
+	const displayStatementData = useMemo(() => {
+		const baseData = transformClaimToDisplayStatementData(claim, getServiceLabel);
+		return {
+			...baseData,
+			data: {
+				...baseData.data,
+				hasHighFixedValueServices: hasHighFixedValueServices
+			}
+		};
+	}, [claim, getServiceLabel, hasHighFixedValueServices]);
 
 	return (
 		<>
@@ -103,7 +128,7 @@ const Confirmation: FunctionComponent<ConfirmationProps> = (props: ConfirmationP
 
 				<Box width="100%">
 					<SectionHeader title="Services & Billing" onEdit={() => handleEditStep(1)} />
-					<DataCardDisplayStatement data={transformClaimToDisplayStatementData(claim, getServiceLabel)} />
+					<DataCardDisplayStatement data={displayStatementData} />
 				</Box>
 
 				<Box width="100%" mb={5}>

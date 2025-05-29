@@ -117,7 +117,11 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 					if (!billingItem.standardRate) {
 						billingItem.standardRate = "0.00";
 					}
-					if (billingItem.type !== ClaimServiceBillingType.Flat && !billingItem.hours) {
+					if (
+						billingItem.type !== ClaimServiceBillingType.Flat &&
+						billingItem.type !== ClaimServiceBillingType.FlatHigh &&
+						!billingItem.hours
+					) {
 						billingItem.hours = "0.00";
 					}
 				}
@@ -162,7 +166,9 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 							parseFloat(billing.discountedRate) <= 0 ||
 							!billing.standardRate ||
 							parseFloat(billing.standardRate) <= 0 ||
-							(billing.type !== ClaimServiceBillingType.Flat && (!billing.hours || parseFloat(billing.hours) <= 0))
+							(billing.type !== ClaimServiceBillingType.Flat &&
+								billing.type !== ClaimServiceBillingType.FlatHigh &&
+								(!billing.hours || parseFloat(billing.hours) <= 0))
 					)
 			)
 		) {

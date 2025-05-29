@@ -340,6 +340,49 @@ export class AuthServiceClient {
     this.methodDescriptorGetUserById);
   }
 
+  methodDescriptorGetUserByExternalId = new grpcWeb.MethodDescriptor(
+    '/auth_api.AuthService/GetUserByExternalId',
+    grpcWeb.MethodType.UNARY,
+    messages_auth_message_pb.GetUserByExternalIdRequest,
+    messages_auth_message_pb.GetUserByExternalIdResponse,
+    (request: messages_auth_message_pb.GetUserByExternalIdRequest) => {
+      return request.serializeBinary();
+    },
+    messages_auth_message_pb.GetUserByExternalIdResponse.deserializeBinary
+  );
+
+  getUserByExternalId(
+    request: messages_auth_message_pb.GetUserByExternalIdRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_auth_message_pb.GetUserByExternalIdResponse>;
+
+  getUserByExternalId(
+    request: messages_auth_message_pb.GetUserByExternalIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.GetUserByExternalIdResponse) => void): grpcWeb.ClientReadableStream<messages_auth_message_pb.GetUserByExternalIdResponse>;
+
+  getUserByExternalId(
+    request: messages_auth_message_pb.GetUserByExternalIdRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_auth_message_pb.GetUserByExternalIdResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/auth_api.AuthService/GetUserByExternalId',
+        request,
+        metadata || {},
+        this.methodDescriptorGetUserByExternalId,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/auth_api.AuthService/GetUserByExternalId',
+    request,
+    metadata || {},
+    this.methodDescriptorGetUserByExternalId);
+  }
+
   methodDescriptorRequestPasswordReset = new grpcWeb.MethodDescriptor(
     '/auth_api.AuthService/RequestPasswordReset',
     grpcWeb.MethodType.UNARY,

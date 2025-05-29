@@ -15,6 +15,7 @@ export enum SortDirection {
 
 export enum ClaimServiceBillingType {
 	Flat = "flat",
+	FlatHigh = "flat-high",
 	HourlyAttorney = "hourly-attorney",
 	HourlyParalegal = "hourly-paralegal"
 }
@@ -206,17 +207,26 @@ export interface ClaimServiceBilling {
 	hours?: string;
 	type?:
 		| ClaimServiceBillingType.Flat
+		| ClaimServiceBillingType.FlatHigh
 		| ClaimServiceBillingType.HourlyAttorney
 		| ClaimServiceBillingType.HourlyParalegal;
 }
 
 export interface ClaimService {
-	serviceId?: number;
-	claimId?: number;
 	legalBenefitId?: number;
 	serviceProvidedFor?: ClaimServiceProvidedFor;
+	billing?: ClaimServiceBilling[];
+	serviceId?: number;
+	claimId?: number;
 	recipientAge?: number;
-	billing?: Array<ClaimServiceBilling>;
+	// New High Fixed Value case completion fields
+	finalDisposition?: boolean;
+	consultationCompleted?: boolean;
+	officeWorkCompleted?: boolean;
+	negotiationCorrespondenceCompleted?: boolean;
+	lawsuitCaseFiledRespondedCompleted?: boolean;
+	courtAppearanceCompleted?: boolean;
+	caseFullyCompleted?: boolean;
 }
 
 // It seems that this won't be directly used but we'll abuse polymorphism on the specific
@@ -282,6 +292,7 @@ export interface DisplayCardStatementProps {
 			claimAndNonCoveredItems: string;
 			marketValue: string;
 		};
+		hasHighFixedValueServices?: boolean;
 	};
 }
 

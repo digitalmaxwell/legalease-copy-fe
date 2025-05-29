@@ -4,38 +4,6 @@ import * as messages_file_message_pb from '../messages/file.message_pb';
 import * as messages_core_message_pb from '../messages/core.message_pb';
 
 
-export class BillingFlat extends jspb.Message {
-  getStandardRate(): messages_core_message_pb.Decimal | undefined;
-  setStandardRate(value?: messages_core_message_pb.Decimal): BillingFlat;
-  hasStandardRate(): boolean;
-  clearStandardRate(): BillingFlat;
-
-  getDiscountedRate(): messages_core_message_pb.Decimal | undefined;
-  setDiscountedRate(value?: messages_core_message_pb.Decimal): BillingFlat;
-  hasDiscountedRate(): boolean;
-  clearDiscountedRate(): BillingFlat;
-
-  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
-  setTotalAmount(value?: messages_core_message_pb.Decimal): BillingFlat;
-  hasTotalAmount(): boolean;
-  clearTotalAmount(): BillingFlat;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): BillingFlat.AsObject;
-  static toObject(includeInstance: boolean, msg: BillingFlat): BillingFlat.AsObject;
-  static serializeBinaryToWriter(message: BillingFlat, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): BillingFlat;
-  static deserializeBinaryFromReader(message: BillingFlat, reader: jspb.BinaryReader): BillingFlat;
-}
-
-export namespace BillingFlat {
-  export type AsObject = {
-    standardRate?: messages_core_message_pb.Decimal.AsObject,
-    discountedRate?: messages_core_message_pb.Decimal.AsObject,
-    totalAmount?: messages_core_message_pb.Decimal.AsObject,
-  }
-}
-
 export class BillingHourly extends jspb.Message {
   getProvidertype(): BillingProviderType;
   setProvidertype(value: BillingProviderType): BillingHourly;
@@ -78,6 +46,70 @@ export namespace BillingHourly {
   }
 }
 
+export class BillingFlat extends jspb.Message {
+  getStandardRate(): messages_core_message_pb.Decimal | undefined;
+  setStandardRate(value?: messages_core_message_pb.Decimal): BillingFlat;
+  hasStandardRate(): boolean;
+  clearStandardRate(): BillingFlat;
+
+  getDiscountedRate(): messages_core_message_pb.Decimal | undefined;
+  setDiscountedRate(value?: messages_core_message_pb.Decimal): BillingFlat;
+  hasDiscountedRate(): boolean;
+  clearDiscountedRate(): BillingFlat;
+
+  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
+  setTotalAmount(value?: messages_core_message_pb.Decimal): BillingFlat;
+  hasTotalAmount(): boolean;
+  clearTotalAmount(): BillingFlat;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): BillingFlat.AsObject;
+  static toObject(includeInstance: boolean, msg: BillingFlat): BillingFlat.AsObject;
+  static serializeBinaryToWriter(message: BillingFlat, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): BillingFlat;
+  static deserializeBinaryFromReader(message: BillingFlat, reader: jspb.BinaryReader): BillingFlat;
+}
+
+export namespace BillingFlat {
+  export type AsObject = {
+    standardRate?: messages_core_message_pb.Decimal.AsObject,
+    discountedRate?: messages_core_message_pb.Decimal.AsObject,
+    totalAmount?: messages_core_message_pb.Decimal.AsObject,
+  }
+}
+
+export class BillingFlatHigh extends jspb.Message {
+  getStandardRate(): messages_core_message_pb.Decimal | undefined;
+  setStandardRate(value?: messages_core_message_pb.Decimal): BillingFlatHigh;
+  hasStandardRate(): boolean;
+  clearStandardRate(): BillingFlatHigh;
+
+  getDiscountedRate(): messages_core_message_pb.Decimal | undefined;
+  setDiscountedRate(value?: messages_core_message_pb.Decimal): BillingFlatHigh;
+  hasDiscountedRate(): boolean;
+  clearDiscountedRate(): BillingFlatHigh;
+
+  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
+  setTotalAmount(value?: messages_core_message_pb.Decimal): BillingFlatHigh;
+  hasTotalAmount(): boolean;
+  clearTotalAmount(): BillingFlatHigh;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): BillingFlatHigh.AsObject;
+  static toObject(includeInstance: boolean, msg: BillingFlatHigh): BillingFlatHigh.AsObject;
+  static serializeBinaryToWriter(message: BillingFlatHigh, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): BillingFlatHigh;
+  static deserializeBinaryFromReader(message: BillingFlatHigh, reader: jspb.BinaryReader): BillingFlatHigh;
+}
+
+export namespace BillingFlatHigh {
+  export type AsObject = {
+    standardRate?: messages_core_message_pb.Decimal.AsObject,
+    discountedRate?: messages_core_message_pb.Decimal.AsObject,
+    totalAmount?: messages_core_message_pb.Decimal.AsObject,
+  }
+}
+
 export class Billing extends jspb.Message {
   getId(): number;
   setId(value: number): Billing;
@@ -100,6 +132,11 @@ export class Billing extends jspb.Message {
   hasHourly(): boolean;
   clearHourly(): Billing;
 
+  getFlatHigh(): BillingFlatHigh | undefined;
+  setFlatHigh(value?: BillingFlatHigh): Billing;
+  hasFlatHigh(): boolean;
+  clearFlatHigh(): Billing;
+
   getBillingCase(): Billing.BillingCase;
 
   serializeBinary(): Uint8Array;
@@ -117,12 +154,14 @@ export namespace Billing {
     serviceId: number,
     flat?: BillingFlat.AsObject,
     hourly?: BillingHourly.AsObject,
+    flatHigh?: BillingFlatHigh.AsObject,
   }
 
   export enum BillingCase { 
     BILLING_NOT_SET = 0,
     FLAT = 4,
     HOURLY = 5,
+    FLAT_HIGH = 6,
   }
 
   export enum IdCase { 
@@ -184,6 +223,41 @@ export class ClaimsService extends jspb.Message {
   hasRecipientAge(): boolean;
   clearRecipientAge(): ClaimsService;
 
+  getFinalDisposition(): boolean;
+  setFinalDisposition(value: boolean): ClaimsService;
+  hasFinalDisposition(): boolean;
+  clearFinalDisposition(): ClaimsService;
+
+  getConsultationCompleted(): boolean;
+  setConsultationCompleted(value: boolean): ClaimsService;
+  hasConsultationCompleted(): boolean;
+  clearConsultationCompleted(): ClaimsService;
+
+  getOfficeWorkCompleted(): boolean;
+  setOfficeWorkCompleted(value: boolean): ClaimsService;
+  hasOfficeWorkCompleted(): boolean;
+  clearOfficeWorkCompleted(): ClaimsService;
+
+  getNegotiationCorrespondenceCompleted(): boolean;
+  setNegotiationCorrespondenceCompleted(value: boolean): ClaimsService;
+  hasNegotiationCorrespondenceCompleted(): boolean;
+  clearNegotiationCorrespondenceCompleted(): ClaimsService;
+
+  getLawsuitCaseFiledRespondedCompleted(): boolean;
+  setLawsuitCaseFiledRespondedCompleted(value: boolean): ClaimsService;
+  hasLawsuitCaseFiledRespondedCompleted(): boolean;
+  clearLawsuitCaseFiledRespondedCompleted(): ClaimsService;
+
+  getCourtAppearanceCompleted(): boolean;
+  setCourtAppearanceCompleted(value: boolean): ClaimsService;
+  hasCourtAppearanceCompleted(): boolean;
+  clearCourtAppearanceCompleted(): ClaimsService;
+
+  getCaseFullyCompleted(): boolean;
+  setCaseFullyCompleted(value: boolean): ClaimsService;
+  hasCaseFullyCompleted(): boolean;
+  clearCaseFullyCompleted(): ClaimsService;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): ClaimsService.AsObject;
   static toObject(includeInstance: boolean, msg: ClaimsService): ClaimsService.AsObject;
@@ -200,6 +274,13 @@ export namespace ClaimsService {
     serviceProvidedFor: MemberType,
     billingList: Array<Billing.AsObject>,
     recipientAge?: number,
+    finalDisposition?: boolean,
+    consultationCompleted?: boolean,
+    officeWorkCompleted?: boolean,
+    negotiationCorrespondenceCompleted?: boolean,
+    lawsuitCaseFiledRespondedCompleted?: boolean,
+    courtAppearanceCompleted?: boolean,
+    caseFullyCompleted?: boolean,
   }
 
   export enum IdCase { 
@@ -210,6 +291,41 @@ export namespace ClaimsService {
   export enum RecipientAgeCase { 
     _RECIPIENT_AGE_NOT_SET = 0,
     RECIPIENT_AGE = 6,
+  }
+
+  export enum FinalDispositionCase { 
+    _FINAL_DISPOSITION_NOT_SET = 0,
+    FINAL_DISPOSITION = 7,
+  }
+
+  export enum ConsultationCompletedCase { 
+    _CONSULTATION_COMPLETED_NOT_SET = 0,
+    CONSULTATION_COMPLETED = 8,
+  }
+
+  export enum OfficeWorkCompletedCase { 
+    _OFFICE_WORK_COMPLETED_NOT_SET = 0,
+    OFFICE_WORK_COMPLETED = 9,
+  }
+
+  export enum NegotiationCorrespondenceCompletedCase { 
+    _NEGOTIATION_CORRESPONDENCE_COMPLETED_NOT_SET = 0,
+    NEGOTIATION_CORRESPONDENCE_COMPLETED = 10,
+  }
+
+  export enum LawsuitCaseFiledRespondedCompletedCase { 
+    _LAWSUIT_CASE_FILED_RESPONDED_COMPLETED_NOT_SET = 0,
+    LAWSUIT_CASE_FILED_RESPONDED_COMPLETED = 11,
+  }
+
+  export enum CourtAppearanceCompletedCase { 
+    _COURT_APPEARANCE_COMPLETED_NOT_SET = 0,
+    COURT_APPEARANCE_COMPLETED = 12,
+  }
+
+  export enum CaseFullyCompletedCase { 
+    _CASE_FULLY_COMPLETED_NOT_SET = 0,
+    CASE_FULLY_COMPLETED = 13,
   }
 }
 

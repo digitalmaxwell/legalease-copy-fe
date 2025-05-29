@@ -11,6 +11,8 @@ const DataCardDisplayStatement = ({
 	style = {} // Default styles here
 }: DataCardDisplayStatementProps) => {
 	const isFlat = data?.data?.billingItems?.[0]?.hours === "N/A";
+	const hasHighFixedValueServices = data?.data?.hasHighFixedValueServices || false;
+
 	return (
 		<Box bg="offWhite" borderRadius="5px" flexShrink="0" {...style}>
 			<Flex direction="column" gap="8px" py={2}>
@@ -35,10 +37,10 @@ const DataCardDisplayStatement = ({
 								</>
 							)}
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
-								{!isFlat ? "Network Rate" : "Network Maximum"}
+								{!isFlat && !hasHighFixedValueServices ? "Network Rate" : "Network Maximum"}
 							</Th>
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
-								{!isFlat ? "Standard Rate" : "Standard Flat Fee"}
+								{!isFlat && !hasHighFixedValueServices ? "Standard Rate" : "Standard Flat Fee"}
 							</Th>
 							<Th color="gray.800" fontSize="16px" fontWeight="600" textTransform="none">
 								Total
