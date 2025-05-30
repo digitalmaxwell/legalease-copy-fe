@@ -280,6 +280,13 @@ export interface DisplayCardStatementProps {
 			networkRate: string;
 			standardRate: string;
 			totalAmount: string;
+			isHighFixedValue?: boolean;
+			tooltipData?: {
+				highestWorkLevel: string;
+				networkMaximum: string;
+				percentage: number;
+				calculatedTotal: string;
+			};
 		}[];
 		summary: {
 			otherNonCoveredFees: string;

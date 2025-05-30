@@ -25,9 +25,7 @@ const HighFixedValueCaseStatus = ({ service, serviceIndex, updateCaseStatus }: H
 					</Button>
 					<Button
 						size="md"
-						colorScheme={
-							service.finalDisposition === false || service.finalDisposition === undefined ? "orange" : "blackAlpha"
-						}
+						colorScheme={service.finalDisposition === false ? "orange" : "blackAlpha"}
 						variant="solid"
 						onClick={() => updateCaseStatus(serviceIndex, "finalDisposition", false)}>
 						No
@@ -35,7 +33,7 @@ const HighFixedValueCaseStatus = ({ service, serviceIndex, updateCaseStatus }: H
 				</Stack>
 			</FormControl>
 
-			{service.finalDisposition !== true && (
+			{service.finalDisposition === false && (
 				<>
 					<Divider mb={4} />
 					<FormControl>

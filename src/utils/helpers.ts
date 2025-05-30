@@ -581,6 +581,17 @@ export function transformClaimToDisplayStatementData(
 		return highestPercentage;
 	};
 
+	// Helper function to get the highest work level description for tooltip
+	const getHighestWorkLevel = (service: any): string => {
+		if (service.caseFullyCompleted) return "Case Completed";
+		if (service.courtAppearanceCompleted) return "Court Appearance(s)";
+		if (service.lawsuitCaseFiledRespondedCompleted) return "Lawsuit/Case Filed or Responded To";
+		if (service.negotiationCorrespondenceCompleted) return "Negotiation/Correspondence";
+		if (service.officeWorkCompleted) return "Office Work";
+		if (service.consultationCompleted) return "Consultation";
+		return "None";
+	};
+
 	const billingItems = claim.claimServices
 		.filter((service) => !!service.billing)
 		.flatMap((service) =>
@@ -602,6 +613,8 @@ export function transformClaimToDisplayStatementData(
 				// Check if this is a High Fixed Value benefit and get the percentage
 				let highFixedValueInfo = "";
 				let totalAmount = parseFloat(billingItem.totalAmount ?? "0.00");
+				let tooltipData = undefined;
+				const isHighFixedValue = billingItem.type === ClaimServiceBillingType.FlatHigh;
 
 				// Get the benefit to check its type
 				const benefit = claim.claimServices.find((s) => s.serviceId === service.serviceId);
@@ -622,6 +635,14 @@ export function transformClaimToDisplayStatementData(
 
 						// For High Fixed Value, recalculate the total as percentage * network rate
 						totalAmount = (networkRate * percentage) / 100;
+
+						// Create tooltip data
+						tooltipData = {
+							highestWorkLevel: getHighestWorkLevel(benefit),
+							networkMaximum: networkRate.toFixed(0),
+							percentage: percentage,
+							calculatedTotal: totalAmount.toFixed(2)
+						};
 					}
 				}
 
@@ -649,7 +670,9 @@ export function transformClaimToDisplayStatementData(
 					hours: hours === "N/A" ? "N/A" : hours.toFixed(2),
 					networkRate: networkRate.toFixed(2),
 					standardRate: standardRate.toFixed(2),
-					totalAmount: totalAmountString
+					totalAmount: totalAmountString,
+					isHighFixedValue: isHighFixedValue,
+					tooltipData: tooltipData
 				};
 			})
 		);

@@ -1,4 +1,5 @@
-import { Box, Flex, Text, Divider, VStack, Table, Thead, Tbody, Tr, Th, Td, BoxProps } from "@chakra-ui/react";
+import { Box, Flex, Text, Divider, VStack, Table, Thead, Tbody, Tr, Th, Td, BoxProps, Tooltip } from "@chakra-ui/react";
+import { MdInfoOutline } from "react-icons/md";
 import { DisplayCardStatementProps } from "../../utils/types";
 
 interface DataCardDisplayStatementProps {
@@ -74,7 +75,27 @@ const DataCardDisplayStatement = ({
 										${item.standardRate}
 									</Td>
 									<Td color="gray.800" fontSize="16px" fontWeight="400">
-										${item.totalAmount}
+										{item.isHighFixedValue && item.tooltipData ? (
+											<Box display="flex" alignItems="center" gap={2}>
+												<Text fontWeight="400" color="gray.800" fontSize="16px">
+													${item.totalAmount}
+												</Text>
+												<Tooltip
+													label={`The highest level of work done on this case was "${item.tooltipData.highestWorkLevel}". The payout for this level of work is the Network Maximum × Case work percentage = Total. $${item.tooltipData.networkMaximum} × ${item.tooltipData.percentage}% = $${item.tooltipData.calculatedTotal}.`}
+													placement="top"
+													hasArrow
+													bg="gray.700"
+													color="white">
+													<Box display="inline-flex" alignItems="center">
+														<MdInfoOutline style={{ fontSize: "16px", cursor: "pointer" }} />
+													</Box>
+												</Tooltip>
+											</Box>
+										) : (
+											<Text fontWeight="400" color="gray.800" fontSize="16px">
+												${item.totalAmount}
+											</Text>
+										)}
 									</Td>
 								</Tr>
 							))}
