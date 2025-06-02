@@ -145,8 +145,7 @@ export const initEmptyClaim = (): Claim => {
 		billingtotal: new Decimal().setValue("0").getValue(),
 		checklistItems: [],
 		checklistComplete: false,
-		status: ClaimStatus.Draft,
-		dueInDays: 0
+		status: ClaimStatus.Draft
 	};
 	// const newClaim: Claim = {
 	// 	// @DEBUG REMOVE THIS

@@ -181,7 +181,7 @@ export interface Claim {
 	checklistComplete?: boolean;
 	cancelReason?: string;
 	denyReason?: string;
-	dueInDays?: number;
+	dueDate?: Date;
 	submittedAt?: Date;
 	approvedAt?: Date;
 }

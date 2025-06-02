@@ -13,13 +13,7 @@
 
 var jspb = require('google-protobuf');
 var goog = jspb;
-var global =
-    (typeof globalThis !== 'undefined' && globalThis) ||
-    (typeof window !== 'undefined' && window) ||
-    (typeof global !== 'undefined' && global) ||
-    (typeof self !== 'undefined' && self) ||
-    (function () { return this; }).call(null) ||
-    Function('return this')();
+var global = (function() { return this || window || global || self || Function('return this')(); }).call(null);
 
 goog.exportSymbol('proto.auth_messages.AuthRequest', null, global);
 goog.exportSymbol('proto.auth_messages.AuthResponse', null, global);
@@ -669,7 +663,7 @@ proto.auth_messages.AuthRequest.prototype.toObject = function(opt_includeInstanc
  */
 proto.auth_messages.AuthRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-jwt: (f = jspb.Message.getField(msg, 1)) == null ? undefined : f
+    jwt: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -817,7 +811,7 @@ proto.auth_messages.AuthResponse.prototype.toObject = function(opt_includeInstan
  */
 proto.auth_messages.AuthResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
+    user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -968,8 +962,8 @@ proto.auth_messages.LoginRequest.prototype.toObject = function(opt_includeInstan
  */
 proto.auth_messages.LoginRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-usernameOrEmail: jspb.Message.getFieldWithDefault(msg, 1, ""),
-password: jspb.Message.getFieldWithDefault(msg, 2, "")
+    usernameOrEmail: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    password: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -1128,9 +1122,9 @@ proto.auth_messages.LoginResponse.prototype.toObject = function(opt_includeInsta
  */
 proto.auth_messages.LoginResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f),
-jwt: jspb.Message.getFieldWithDefault(msg, 2, ""),
-refreshToken: (f = msg.getRefreshToken()) && proto.auth_messages.RefreshToken.toObject(includeInstance, f)
+    user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f),
+    jwt: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    refreshToken: (f = msg.getRefreshToken()) && proto.auth_messages.RefreshToken.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -1360,10 +1354,10 @@ proto.auth_messages.CreateUserRequest.prototype.toObject = function(opt_includeI
  */
 proto.auth_messages.CreateUserRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-username: jspb.Message.getFieldWithDefault(msg, 1, ""),
-password: jspb.Message.getFieldWithDefault(msg, 2, ""),
-email: jspb.Message.getFieldWithDefault(msg, 3, ""),
-name: jspb.Message.getFieldWithDefault(msg, 4, "")
+    username: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    password: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    email: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    name: jspb.Message.getFieldWithDefault(msg, 4, "")
   };
 
   if (includeInstance) {
@@ -1580,7 +1574,7 @@ proto.auth_messages.CreateUserResponse.prototype.toObject = function(opt_include
  */
 proto.auth_messages.CreateUserResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
+    user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -1731,8 +1725,8 @@ proto.auth_messages.RefreshTokenRequest.prototype.toObject = function(opt_includ
  */
 proto.auth_messages.RefreshTokenRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-userId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-token: jspb.Message.getFieldWithDefault(msg, 2, "")
+    userId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    token: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -1891,8 +1885,8 @@ proto.auth_messages.RefreshTokenResponse.prototype.toObject = function(opt_inclu
  */
 proto.auth_messages.RefreshTokenResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-jwt: jspb.Message.getFieldWithDefault(msg, 1, ""),
-refreshToken: (f = msg.getRefreshToken()) && proto.auth_messages.RefreshToken.toObject(includeInstance, f)
+    jwt: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    refreshToken: (f = msg.getRefreshToken()) && proto.auth_messages.RefreshToken.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -2072,8 +2066,8 @@ proto.auth_messages.RevokeTokenRequest.prototype.toObject = function(opt_include
  */
 proto.auth_messages.RevokeTokenRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-userId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-token: jspb.Message.getFieldWithDefault(msg, 2, "")
+    userId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    token: jspb.Message.getFieldWithDefault(msg, 2, "")
   };
 
   if (includeInstance) {
@@ -2333,8 +2327,8 @@ proto.auth_messages.ConfirmationRequest.prototype.toObject = function(opt_includ
  */
 proto.auth_messages.ConfirmationRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-userId: jspb.Message.getFieldWithDefault(msg, 1, 0),
-confirmationCode: jspb.Message.getFieldWithDefault(msg, 2, 0)
+    userId: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    confirmationCode: jspb.Message.getFieldWithDefault(msg, 2, 0)
   };
 
   if (includeInstance) {
@@ -2594,7 +2588,7 @@ proto.auth_messages.ResendConfirmationCodeRequest.prototype.toObject = function(
  */
 proto.auth_messages.ResendConfirmationCodeRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-userId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    userId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -2825,8 +2819,8 @@ proto.auth_messages.ChangePasswordRequest.prototype.toObject = function(opt_incl
  */
 proto.auth_messages.ChangePasswordRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-oldpasswd: jspb.Message.getFieldWithDefault(msg, 2, ""),
-newpasswd: jspb.Message.getFieldWithDefault(msg, 3, "")
+    oldpasswd: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    newpasswd: jspb.Message.getFieldWithDefault(msg, 3, "")
   };
 
   if (includeInstance) {
@@ -3093,7 +3087,7 @@ proto.auth_messages.GetUsersByRolesRequest.prototype.toObject = function(opt_inc
  */
 proto.auth_messages.GetUsersByRolesRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-rolesList: (f = jspb.Message.getRepeatedField(msg, 1)) == null ? undefined : f
+    rolesList: (f = jspb.Message.getRepeatedField(msg, 1)) == null ? undefined : f
   };
 
   if (includeInstance) {
@@ -3249,7 +3243,7 @@ proto.auth_messages.GetUsersByRolesResponse.prototype.toObject = function(opt_in
  */
 proto.auth_messages.GetUsersByRolesResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-usersList: jspb.Message.toObjectList(msg.getUsersList(),
+    usersList: jspb.Message.toObjectList(msg.getUsersList(),
     proto.auth_messages.User.toObject, includeInstance)
   };
 
@@ -3402,12 +3396,12 @@ proto.auth_messages.User.prototype.toObject = function(opt_includeInstance) {
  */
 proto.auth_messages.User.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, 0),
-username: jspb.Message.getFieldWithDefault(msg, 2, ""),
-email: jspb.Message.getFieldWithDefault(msg, 3, ""),
-name: jspb.Message.getFieldWithDefault(msg, 4, ""),
-role: jspb.Message.getFieldWithDefault(msg, 5, ""),
-externalId: (f = jspb.Message.getField(msg, 6)) == null ? undefined : f
+    id: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    username: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    email: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    name: jspb.Message.getFieldWithDefault(msg, 4, ""),
+    role: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    externalId: jspb.Message.getFieldWithDefault(msg, 6, "")
   };
 
   if (includeInstance) {
@@ -3700,9 +3694,9 @@ proto.auth_messages.RefreshToken.prototype.toObject = function(opt_includeInstan
  */
 proto.auth_messages.RefreshToken.toObject = function(includeInstance, msg) {
   var f, obj = {
-issuedAt: jspb.Message.getFieldWithDefault(msg, 1, 0),
-expires: jspb.Message.getFieldWithDefault(msg, 2, 0),
-token: jspb.Message.getFieldWithDefault(msg, 3, "")
+    issuedAt: jspb.Message.getFieldWithDefault(msg, 1, 0),
+    expires: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    token: jspb.Message.getFieldWithDefault(msg, 3, "")
   };
 
   if (includeInstance) {
@@ -3890,7 +3884,7 @@ proto.auth_messages.GetUserByIdRequest.prototype.toObject = function(opt_include
  */
 proto.auth_messages.GetUserByIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-userId: jspb.Message.getFieldWithDefault(msg, 1, 0)
+    userId: jspb.Message.getFieldWithDefault(msg, 1, 0)
   };
 
   if (includeInstance) {
@@ -4020,7 +4014,7 @@ proto.auth_messages.GetUserByIdResponse.prototype.toObject = function(opt_includ
  */
 proto.auth_messages.GetUserByIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
+    user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -4171,7 +4165,7 @@ proto.auth_messages.GetUserByExternalIdRequest.prototype.toObject = function(opt
  */
 proto.auth_messages.GetUserByExternalIdRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-externalId: jspb.Message.getFieldWithDefault(msg, 1, "")
+    externalId: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -4301,7 +4295,7 @@ proto.auth_messages.GetUserByExternalIdResponse.prototype.toObject = function(op
  */
 proto.auth_messages.GetUserByExternalIdResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
+    user: (f = msg.getUser()) && proto.auth_messages.User.toObject(includeInstance, f)
   };
 
   if (includeInstance) {
@@ -4452,7 +4446,7 @@ proto.auth_messages.RequestPasswordResetRequest.prototype.toObject = function(op
  */
 proto.auth_messages.RequestPasswordResetRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-email: jspb.Message.getFieldWithDefault(msg, 1, "")
+    email: jspb.Message.getFieldWithDefault(msg, 1, "")
   };
 
   if (includeInstance) {
@@ -4683,9 +4677,9 @@ proto.auth_messages.ResetPasswordRequest.prototype.toObject = function(opt_inclu
  */
 proto.auth_messages.ResetPasswordRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-password: jspb.Message.getFieldWithDefault(msg, 1, ""),
-email: jspb.Message.getFieldWithDefault(msg, 2, ""),
-token: jspb.Message.getFieldWithDefault(msg, 3, "")
+    password: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    email: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    token: jspb.Message.getFieldWithDefault(msg, 3, "")
   };
 
   if (includeInstance) {

@@ -401,10 +401,10 @@ export class Claim extends jspb.Message {
   hasMarketValueTotal(): boolean;
   clearMarketValueTotal(): Claim;
 
-  getDueInDays(): number;
-  setDueInDays(value: number): Claim;
-  hasDueInDays(): boolean;
-  clearDueInDays(): Claim;
+  getDueDate(): number;
+  setDueDate(value: number): Claim;
+  hasDueDate(): boolean;
+  clearDueDate(): Claim;
 
   getStatus(): ClaimsStatus;
   setStatus(value: ClaimsStatus): Claim;
@@ -491,7 +491,7 @@ export namespace Claim {
     billingNonCoveredFees?: messages_core_message_pb.Decimal.AsObject,
     billingNonCoveredServicesHours?: messages_core_message_pb.Decimal.AsObject,
     marketValueTotal?: messages_core_message_pb.Decimal.AsObject,
-    dueInDays?: number,
+    dueDate?: number,
     status?: ClaimsStatus,
     cancelReason?: string,
     denyReason?: string,
@@ -528,9 +528,9 @@ export namespace Claim {
     MARKET_VALUE_TOTAL = 11,
   }
 
-  export enum DueInDaysCase { 
-    _DUE_IN_DAYS_NOT_SET = 0,
-    DUE_IN_DAYS = 12,
+  export enum DueDateCase { 
+    _DUE_DATE_NOT_SET = 0,
+    DUE_DATE = 12,
   }
 
   export enum StatusCase { 
