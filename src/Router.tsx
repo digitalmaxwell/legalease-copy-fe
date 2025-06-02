@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-route
 // Privacy Protector
 import PrivateRoute from "./PrivateRoute";
 // import RestrictedRoute from "./RestrictedRoute";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 
 // Pages
 import AttorneyClaimsPage from "./pages/claims/attorney/AttorneyClaimsPage";
@@ -11,7 +11,6 @@ import ClaimsPage from "./pages/claims/ClaimsPage";
 import NewClaim from "./pages/claims/NewClaim";
 import ClaimsDetail from "./pages/claims/detail/Detail";
 import FatalErrorPage from "./pages/error/FatalErrorPage";
-import IndexPage from "./pages/index/IndexPage";
 import LoginPage from "./pages/login/LoginPage";
 import AttorneyCasesPage from "./pages/cases/attorney/AttorneyCasesPage";
 import PaymentsPage from "./pages/payments/PaymentsPage";
@@ -35,7 +34,6 @@ import PasswordReset from "./pages/login/PasswordReset";
 
 export enum RouterPathMapping {
 	Root = "/",
-	Index = "/index",
 	Login = "/login",
 	ForgotPassword = "/forgot-password",
 	ResetPassword = "/reset-password",
@@ -95,6 +93,21 @@ const RootRoute = () => {
 	return null;
 };
 
+/**
+ * Root claims component that handles authentication checking and redirection to the default claims page
+ */
+const DefaultClaimsRoute = () => {
+	const { getUser } = useAuth();
+	const user = getUser();
+	const userRoles = (user?.role?.split(",") as UserRole[]) ?? [];
+	// Analysts and Managers are shown the "My Claims" table by default, everyone else sees the "All Claims" table
+	const navigateTo =
+		userRoles.includes(UserRole.ClaimsAnalyst) || userRoles.includes(UserRole.ClaimsManager)
+			? "/claims/assigned"
+			: "/claims/all";
+	return <Navigate to={navigateTo} replace={true} />;
+};
+
 function Router() {
 	return (
 		<BrowserRouter>
@@ -116,13 +129,8 @@ function Router() {
 								]}
 							/>
 						}>
-						<Route path={RouterPathMapping.Index} element={<IndexPage />} />
-
 						{/* Primary Claims Routes */}
-						<Route
-							path={RouterPathMapping.ClaimsIndexDefault}
-							element={<Navigate to={"/claims/duetoday"} replace={true} />}
-						/>
+						<Route path={RouterPathMapping.ClaimsIndexDefault} element={<DefaultClaimsRoute />} />
 						<Route path={RouterPathMapping.ClaimsTab} element={<ClaimsPage />} />
 						<Route
 							path={RouterPathMapping.ClaimCreate}

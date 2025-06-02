@@ -61,8 +61,8 @@ const PrivateRoute: FunctionComponent<PrivateRouteProps> = (props: PrivateRouteP
 	const processLoginAgain = useCallback(() => {
 		// Store the current URL to redirect back after login
 		const currentPath = location.pathname + location.search;
-		// Only store the path if it's not the login page and not the index page
-		if (currentPath !== "/login" && currentPath !== "/index") {
+		// Only store the path if it's not the login page
+		if (currentPath !== "/login") {
 			localStorage.setItem("lastVisitedPage", currentPath);
 		}
 		toast("Error", "Your session has expired. Please log in again.", "error", 4500, "session-expired", () => {

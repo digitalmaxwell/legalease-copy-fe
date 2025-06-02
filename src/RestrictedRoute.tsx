@@ -17,7 +17,7 @@ interface RestrictedRouteProps {
 
 /**
  * A restricted route for only users of specific roles
- * @param props.redirect `string`: The route to redirect to if access id denied. Defaults to the home index page.
+ * @param props.redirect `string`: The route to redirect to if access id denied. Defaults to the access denied page.
  * @param props.roles `UserRole[]`: The roles allowed for this route
  */
 export default function RestrictedRoute(props: RestrictedRouteProps) {

@@ -1,28 +1,22 @@
-import { FunctionComponent, ReactElement } from "react";
 import { Button, MenuItem, MenuList } from "@chakra-ui/react";
+import { FunctionComponent, ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Components
 import DataTable from "../../../shared/DataTable/DataTable";
 
 // Utils
-import { PaginatedApiResponse, DataTableColumn, SortDirection, KVP } from "../../../utils/types";
+import { RouterPathMapping } from "../../../Router";
+import { getOldestClaimForAnalyst } from "../../../utils/api/claims";
+import { ClaimStatus } from "../../../utils/consts";
+import { DataTableColumn, KVP, PaginatedApiResponse, SortDirection } from "../../../utils/types";
 
 // Hooks
-import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
-import { ClaimStatus } from "../../../utils/consts";
-import { getClaimStatusFromBffStatus } from "../../../utils/helpers";
-import { getOldestClaimForAnalyst } from "../../../utils/api/claims";
-import {
-	Claim,
-	ClaimsStatus as BffClaimsStatus,
-	GetOldestClaimForAnalystResponse
-} from "../../../utils/api/protos/messages/claims.message_pb";
 import useClaimsToast from "../../../hooks/useToast";
-import { RpcError } from "grpc-web";
-import { RouterPathMapping } from "../../../Router";
+import { IParams } from "../../../shared/DataTable/hooks/useSearchParams";
+import { Claim, GetOldestClaimForAnalystResponse } from "../../../utils/api/protos/messages/claims.message_pb";
 
-interface DueTodayProps {
+interface ClaimsIndexTableProps {
 	claimsData: PaginatedApiResponse;
 	columns: Array<DataTableColumn>;
 	searchParams: URLSearchParams;
@@ -37,7 +31,7 @@ const defaultClaimsParams: Partial<IParams> = {
 	sortField: "createdAt"
 };
 
-const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): ReactElement => {
+const ClaimsIndexTable: FunctionComponent<ClaimsIndexTableProps> = (props: ClaimsIndexTableProps): ReactElement => {
 	const { claimsData, columns, searchParams, handleFetchClaims, handleManualRefetchTrigger, handleToggleLoading } =
 		props;
 	const toast = useClaimsToast();
@@ -117,4 +111,4 @@ const DueToday: FunctionComponent<DueTodayProps> = (props: DueTodayProps): React
 	);
 };
 
-export default DueToday;
+export default ClaimsIndexTable;

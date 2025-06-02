@@ -64,17 +64,11 @@ const Sidebar: FunctionComponent<SidebarProps> = (props: SidebarProps): ReactEle
 					{isAdmin && (
 						<>
 							<NavItem
-								label="Home"
-								icon={<HiHome fontSize="25px" />}
-								path={"/index"}
-								sidebarOpen={sidebarOpen}
-								firstElement
-							/>
-							<NavItem
 								label="Claims"
 								icon={<FaFileInvoiceDollar fontSize="25px" />}
 								path={"/claims"}
 								sidebarOpen={sidebarOpen}
+								firstElement
 							/>
 							<NavItem
 								label="Payments"
