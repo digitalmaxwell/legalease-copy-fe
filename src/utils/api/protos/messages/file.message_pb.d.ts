@@ -92,6 +92,103 @@ export namespace UploadFileResponse {
   }
 }
 
+export class FileMetadata extends jspb.Message {
+  getId(): string;
+  setId(value: string): FileMetadata;
+
+  getFileName(): string;
+  setFileName(value: string): FileMetadata;
+
+  getMimeType(): string;
+  setMimeType(value: string): FileMetadata;
+
+  getTotalSize(): number;
+  setTotalSize(value: number): FileMetadata;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): FileMetadata.AsObject;
+  static toObject(includeInstance: boolean, msg: FileMetadata): FileMetadata.AsObject;
+  static serializeBinaryToWriter(message: FileMetadata, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): FileMetadata;
+  static deserializeBinaryFromReader(message: FileMetadata, reader: jspb.BinaryReader): FileMetadata;
+}
+
+export namespace FileMetadata {
+  export type AsObject = {
+    id: string,
+    fileName: string,
+    mimeType: string,
+    totalSize: number,
+  }
+}
+
+export class UploadFileChunkRequest extends jspb.Message {
+  getMetadata(): FileMetadata | undefined;
+  setMetadata(value?: FileMetadata): UploadFileChunkRequest;
+  hasMetadata(): boolean;
+  clearMetadata(): UploadFileChunkRequest;
+
+  getChunkData(): Uint8Array | string;
+  getChunkData_asU8(): Uint8Array;
+  getChunkData_asB64(): string;
+  setChunkData(value: Uint8Array | string): UploadFileChunkRequest;
+
+  getSequenceNumber(): number;
+  setSequenceNumber(value: number): UploadFileChunkRequest;
+
+  getIsLastChunk(): boolean;
+  setIsLastChunk(value: boolean): UploadFileChunkRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UploadFileChunkRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UploadFileChunkRequest): UploadFileChunkRequest.AsObject;
+  static serializeBinaryToWriter(message: UploadFileChunkRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UploadFileChunkRequest;
+  static deserializeBinaryFromReader(message: UploadFileChunkRequest, reader: jspb.BinaryReader): UploadFileChunkRequest;
+}
+
+export namespace UploadFileChunkRequest {
+  export type AsObject = {
+    metadata?: FileMetadata.AsObject,
+    chunkData: Uint8Array | string,
+    sequenceNumber: number,
+    isLastChunk: boolean,
+  }
+}
+
+export class UploadFileChunkResponse extends jspb.Message {
+  getId(): string;
+  setId(value: string): UploadFileChunkResponse;
+
+  getFileId(): FileIdentifier | undefined;
+  setFileId(value?: FileIdentifier): UploadFileChunkResponse;
+  hasFileId(): boolean;
+  clearFileId(): UploadFileChunkResponse;
+
+  getBytesReceived(): number;
+  setBytesReceived(value: number): UploadFileChunkResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UploadFileChunkResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: UploadFileChunkResponse): UploadFileChunkResponse.AsObject;
+  static serializeBinaryToWriter(message: UploadFileChunkResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UploadFileChunkResponse;
+  static deserializeBinaryFromReader(message: UploadFileChunkResponse, reader: jspb.BinaryReader): UploadFileChunkResponse;
+}
+
+export namespace UploadFileChunkResponse {
+  export type AsObject = {
+    id: string,
+    fileId?: FileIdentifier.AsObject,
+    bytesReceived: number,
+  }
+
+  export enum FileIdCase { 
+    _FILE_ID_NOT_SET = 0,
+    FILE_ID = 2,
+  }
+}
+
 export class DownloadFileRequest extends jspb.Message {
   getFileId(): string;
   setFileId(value: string): DownloadFileRequest;
@@ -159,6 +256,72 @@ export class RemoveFileResponse extends jspb.Message {
 
 export namespace RemoveFileResponse {
   export type AsObject = {
+  }
+}
+
+export class DownloadFileChunkRequest extends jspb.Message {
+  getFileId(): string;
+  setFileId(value: string): DownloadFileChunkRequest;
+
+  getSequenceNumber(): number;
+  setSequenceNumber(value: number): DownloadFileChunkRequest;
+
+  getChunkSize(): number;
+  setChunkSize(value: number): DownloadFileChunkRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DownloadFileChunkRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: DownloadFileChunkRequest): DownloadFileChunkRequest.AsObject;
+  static serializeBinaryToWriter(message: DownloadFileChunkRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DownloadFileChunkRequest;
+  static deserializeBinaryFromReader(message: DownloadFileChunkRequest, reader: jspb.BinaryReader): DownloadFileChunkRequest;
+}
+
+export namespace DownloadFileChunkRequest {
+  export type AsObject = {
+    fileId: string,
+    sequenceNumber: number,
+    chunkSize: number,
+  }
+}
+
+export class DownloadFileChunkResponse extends jspb.Message {
+  getChunkData(): Uint8Array | string;
+  getChunkData_asU8(): Uint8Array;
+  getChunkData_asB64(): string;
+  setChunkData(value: Uint8Array | string): DownloadFileChunkResponse;
+
+  getSequenceNumber(): number;
+  setSequenceNumber(value: number): DownloadFileChunkResponse;
+
+  getIsLastChunk(): boolean;
+  setIsLastChunk(value: boolean): DownloadFileChunkResponse;
+
+  getTotalSize(): number;
+  setTotalSize(value: number): DownloadFileChunkResponse;
+
+  getFileName(): string;
+  setFileName(value: string): DownloadFileChunkResponse;
+
+  getMimeType(): string;
+  setMimeType(value: string): DownloadFileChunkResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DownloadFileChunkResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: DownloadFileChunkResponse): DownloadFileChunkResponse.AsObject;
+  static serializeBinaryToWriter(message: DownloadFileChunkResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DownloadFileChunkResponse;
+  static deserializeBinaryFromReader(message: DownloadFileChunkResponse, reader: jspb.BinaryReader): DownloadFileChunkResponse;
+}
+
+export namespace DownloadFileChunkResponse {
+  export type AsObject = {
+    chunkData: Uint8Array | string,
+    sequenceNumber: number,
+    isLastChunk: boolean,
+    totalSize: number,
+    fileName: string,
+    mimeType: string,
   }
 }
 

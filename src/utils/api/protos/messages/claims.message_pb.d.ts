@@ -1,7 +1,7 @@
 import * as jspb from 'google-protobuf'
 
-import * as messages_file_message_pb from '../messages/file.message_pb';
-import * as messages_core_message_pb from '../messages/core.message_pb';
+import * as messages_file_message_pb from '../messages/file.message_pb'; // proto import: "messages/file.message.proto"
+import * as messages_core_message_pb from '../messages/core.message_pb'; // proto import: "messages/core.message.proto"
 
 
 export class BillingHourly extends jspb.Message {
@@ -1601,6 +1601,125 @@ export class PermanentlyRemoveAssociatedDocumentResponse extends jspb.Message {
 
 export namespace PermanentlyRemoveAssociatedDocumentResponse {
   export type AsObject = {
+  }
+}
+
+export class ClaimsAssociateDocsChunkMetadata extends jspb.Message {
+  getId(): string;
+  setId(value: string): ClaimsAssociateDocsChunkMetadata;
+  hasId(): boolean;
+  clearId(): ClaimsAssociateDocsChunkMetadata;
+
+  getClaimId(): number;
+  setClaimId(value: number): ClaimsAssociateDocsChunkMetadata;
+
+  getFileName(): string;
+  setFileName(value: string): ClaimsAssociateDocsChunkMetadata;
+
+  getMimeType(): string;
+  setMimeType(value: string): ClaimsAssociateDocsChunkMetadata;
+
+  getCategory(): DocumentCategory;
+  setCategory(value: DocumentCategory): ClaimsAssociateDocsChunkMetadata;
+
+  getTotalSize(): number;
+  setTotalSize(value: number): ClaimsAssociateDocsChunkMetadata;
+  hasTotalSize(): boolean;
+  clearTotalSize(): ClaimsAssociateDocsChunkMetadata;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsAssociateDocsChunkMetadata.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsAssociateDocsChunkMetadata): ClaimsAssociateDocsChunkMetadata.AsObject;
+  static serializeBinaryToWriter(message: ClaimsAssociateDocsChunkMetadata, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsAssociateDocsChunkMetadata;
+  static deserializeBinaryFromReader(message: ClaimsAssociateDocsChunkMetadata, reader: jspb.BinaryReader): ClaimsAssociateDocsChunkMetadata;
+}
+
+export namespace ClaimsAssociateDocsChunkMetadata {
+  export type AsObject = {
+    id?: string,
+    claimId: number,
+    fileName: string,
+    mimeType: string,
+    category: DocumentCategory,
+    totalSize?: number,
+  }
+
+  export enum IdCase { 
+    _ID_NOT_SET = 0,
+    ID = 1,
+  }
+
+  export enum TotalSizeCase { 
+    _TOTAL_SIZE_NOT_SET = 0,
+    TOTAL_SIZE = 6,
+  }
+}
+
+export class ClaimsAssociateDocsChunkRequest extends jspb.Message {
+  getMetadata(): ClaimsAssociateDocsChunkMetadata | undefined;
+  setMetadata(value?: ClaimsAssociateDocsChunkMetadata): ClaimsAssociateDocsChunkRequest;
+  hasMetadata(): boolean;
+  clearMetadata(): ClaimsAssociateDocsChunkRequest;
+
+  getChunkData(): Uint8Array | string;
+  getChunkData_asU8(): Uint8Array;
+  getChunkData_asB64(): string;
+  setChunkData(value: Uint8Array | string): ClaimsAssociateDocsChunkRequest;
+
+  getSequenceNumber(): number;
+  setSequenceNumber(value: number): ClaimsAssociateDocsChunkRequest;
+
+  getIsLastChunk(): boolean;
+  setIsLastChunk(value: boolean): ClaimsAssociateDocsChunkRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsAssociateDocsChunkRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsAssociateDocsChunkRequest): ClaimsAssociateDocsChunkRequest.AsObject;
+  static serializeBinaryToWriter(message: ClaimsAssociateDocsChunkRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsAssociateDocsChunkRequest;
+  static deserializeBinaryFromReader(message: ClaimsAssociateDocsChunkRequest, reader: jspb.BinaryReader): ClaimsAssociateDocsChunkRequest;
+}
+
+export namespace ClaimsAssociateDocsChunkRequest {
+  export type AsObject = {
+    metadata?: ClaimsAssociateDocsChunkMetadata.AsObject,
+    chunkData: Uint8Array | string,
+    sequenceNumber: number,
+    isLastChunk: boolean,
+  }
+}
+
+export class ClaimsAssociateDocsChunkResponse extends jspb.Message {
+  getId(): string;
+  setId(value: string): ClaimsAssociateDocsChunkResponse;
+
+  getFileId(): string;
+  setFileId(value: string): ClaimsAssociateDocsChunkResponse;
+  hasFileId(): boolean;
+  clearFileId(): ClaimsAssociateDocsChunkResponse;
+
+  getBytesReceived(): number;
+  setBytesReceived(value: number): ClaimsAssociateDocsChunkResponse;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsAssociateDocsChunkResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsAssociateDocsChunkResponse): ClaimsAssociateDocsChunkResponse.AsObject;
+  static serializeBinaryToWriter(message: ClaimsAssociateDocsChunkResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsAssociateDocsChunkResponse;
+  static deserializeBinaryFromReader(message: ClaimsAssociateDocsChunkResponse, reader: jspb.BinaryReader): ClaimsAssociateDocsChunkResponse;
+}
+
+export namespace ClaimsAssociateDocsChunkResponse {
+  export type AsObject = {
+    id: string,
+    fileId?: string,
+    bytesReceived: number,
+  }
+
+  export enum FileIdCase { 
+    _FILE_ID_NOT_SET = 0,
+    FILE_ID = 2,
   }
 }
 

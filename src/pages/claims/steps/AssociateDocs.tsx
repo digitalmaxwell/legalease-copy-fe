@@ -1,8 +1,8 @@
-import { FunctionComponent, ReactElement, useCallback } from "react";
+import { FunctionComponent, ReactElement, useCallback, useState } from "react";
 import { SecondaryButton } from "../../../shared/Button/index.styles";
 import { DocLink } from "../NewClaim.styles";
 import { ClaimDocument } from "../../../utils/types";
-import { Box, HStack, IconButton, Stack, Text, Tooltip } from "@chakra-ui/react";
+import { Box, HStack, IconButton, Stack, Text, Tooltip, Alert, AlertIcon, Progress } from "@chakra-ui/react";
 import { useDropzone } from "react-dropzone";
 import { ClaimServiceProvidedFor } from "../../../utils/consts";
 import { documentCategoryTypeToLocal, handleDocClick } from "../../../utils/helpers";
@@ -11,6 +11,9 @@ import useClaimsToast from "../../../hooks/useToast";
 import { DocumentCategory } from "../../../utils/api/protos/messages/claims.message_pb";
 import StepperFooter from "../../../shared/StickyFooter/footers/StepperFooter";
 import { MdInfoOutline } from "react-icons/md";
+import { createCoreFile } from "../../../utils/api/files";
+import FileOperationProgress, { FileOperationItem } from "../../../shared/FileOperationProgress";
+import LoadingSpinner from "../../../shared/LoadingSpinner/LoadingSpinner";
 
 // Context
 import { useClaim } from "../../../context-providers/claims-provider";
@@ -31,6 +34,12 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 	const { claim, handleDocumentAssociation, handleDocumentDisassociation, handlePermanentlyRemoveDocument } =
 		useClaim();
 
+	// Enhanced state for tracking file uploads and downloads with better progress management
+	const [uploadOperations, setUploadOperations] = useState<FileOperationItem[]>([]);
+	const [downloadOperations, setDownloadOperations] = useState<FileOperationItem[]>([]);
+	const [isUploading, setIsUploading] = useState(false);
+	const [isDownloading, setIsDownloading] = useState(false);
+
 	const showProofOfSchool = claim.claimServices.find(
 		(s) => s.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild
 	);
@@ -45,26 +54,129 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 		}
 	};
 
-	const useOnDrop = (category: DocumentCategory) => {
-		return useCallback((acceptedFiles: Array<File>) => {
-			acceptedFiles.forEach((file: File) => {
-				const result = file;
-				const reader = new FileReader();
-				reader.onload = (event) => {
-					const buffer = reader.result;
-					if (buffer) {
-						const newbuffer = buffer as ArrayBuffer;
-						const bytes = new Uint8Array(newbuffer);
+	// Enhanced download handler with progress tracking and loading screen
+	const handleEnhancedDocClick = useCallback(
+		async (fileId: string, fileName: string) => {
+			// Prevent multiple downloads
+			if (isDownloading) return;
 
-						handleDocumentAssociation(bytes, result, category);
-					} else {
-						toast("Error", "An error was encountered when trying to read the file", "error");
+			setIsDownloading(true);
+
+			// Create a download operation entry
+			const operationId = `${fileId}-${Date.now()}-${Math.random()}`;
+			const newOperation: FileOperationItem = {
+				id: operationId,
+				fileName,
+				progress: 0,
+				status: "processing"
+			};
+
+			setDownloadOperations((prev) => [...prev, newOperation]);
+
+			try {
+				// Call handleDocClick with progress callback
+				await handleDocClick(
+					fileId,
+					toast,
+					true, // openNewTab
+					undefined, // downloadFileName
+					(progress: number) => {
+						// Update progress
+						setDownloadOperations((prev) => prev.map((op) => (op.id === operationId ? { ...op, progress } : op)));
 					}
-				};
+				);
 
-				reader.readAsArrayBuffer(result);
-			});
-		}, []);
+				// Mark as completed
+				setDownloadOperations((prev) =>
+					prev.map((op) => (op.id === operationId ? { ...op, status: "completed" as const, progress: 100 } : op))
+				);
+
+				// Remove completed operation after a delay
+				setTimeout(() => {
+					setDownloadOperations((prev) => prev.filter((op) => op.id !== operationId));
+				}, 3000);
+			} catch (error) {
+				console.error("Error downloading file:", error);
+				const errorMessage = error instanceof Error ? error.message : "Download failed";
+
+				// Mark as failed
+				setDownloadOperations((prev) =>
+					prev.map((op) => (op.id === operationId ? { ...op, status: "failed" as const, error: errorMessage } : op))
+				);
+			} finally {
+				setIsDownloading(false);
+			}
+		},
+		[toast, isDownloading]
+	);
+
+	const useOnDrop = (category: DocumentCategory) => {
+		return useCallback(
+			(acceptedFiles: Array<File>) => {
+				if (acceptedFiles.length === 0) return;
+
+				setIsUploading(true);
+
+				// Create initial upload operations for all files
+				const newOperations: FileOperationItem[] = acceptedFiles.map((file) => ({
+					id: `${file.name}-${Date.now()}-${Math.random()}`,
+					fileName: file.name,
+					progress: 0,
+					status: "queued"
+				}));
+
+				setUploadOperations((prev) => [...prev, ...newOperations]);
+
+				// Process each file
+				acceptedFiles.forEach(async (file: File, index: number) => {
+					const operationId = newOperations[index].id;
+
+					try {
+						// Update status to processing
+						setUploadOperations((prev) =>
+							prev.map((op) => (op.id === operationId ? { ...op, status: "processing" as const } : op))
+						);
+
+						// Upload the file and track progress
+						await handleDocumentAssociation(null, file, category, (progress: number) => {
+							setUploadOperations((prev) => prev.map((op) => (op.id === operationId ? { ...op, progress } : op)));
+						});
+
+						// Mark as completed
+						setUploadOperations((prev) =>
+							prev.map((op) => (op.id === operationId ? { ...op, status: "completed" as const, progress: 100 } : op))
+						);
+
+						// Remove completed operation after a delay
+						setTimeout(() => {
+							setUploadOperations((prev) => prev.filter((op) => op.id !== operationId));
+						}, 3000);
+					} catch (error) {
+						console.error("Error uploading file:", error);
+						const errorMessage = error instanceof Error ? error.message : "Upload failed";
+
+						// Mark as failed
+						setUploadOperations((prev) =>
+							prev.map((op) => (op.id === operationId ? { ...op, status: "failed" as const, error: errorMessage } : op))
+						);
+
+						toast("Error", `Failed to upload ${file.name}: ${errorMessage}`, "error");
+					}
+				});
+
+				// Check if all uploads are complete
+				setTimeout(() => {
+					setUploadOperations((prev) => {
+						const remaining = prev.filter((op) => op.status === "processing" || op.status === "queued");
+						if (remaining.length === 0) {
+							setIsUploading(false);
+						}
+						return prev;
+					});
+				}, 1000);
+			},
+			[handleDocumentAssociation, toast]
+		);
 	};
 
 	const {
@@ -126,7 +238,9 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 								return (
 									<Box key={`document-${doc.file.fileId}`} maxWidth="100%" width="100%" display="flex">
 										<li>
-											<DocLink onClick={() => handleDocClick(doc.file.fileId, toast)}>{doc.file.fileName}</DocLink>
+											<DocLink onClick={() => handleEnhancedDocClick(doc.file.fileId, doc.file.fileName)}>
+												{doc.file.fileName}
+											</DocLink>
 											<IconButton
 												colorScheme="blackAlpha"
 												variant="ghost"
@@ -152,6 +266,16 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 
 	return (
 		<>
+			{/* Loading Screens */}
+			{isUploading && <LoadingSpinner />}
+			{isDownloading && <LoadingSpinner />}
+
+			{/* Enhanced Upload Progress Display */}
+			<FileOperationProgress operations={uploadOperations} operationType="upload" />
+
+			{/* Enhanced Download Progress Display */}
+			<FileOperationProgress operations={downloadOperations} operationType="download" />
+
 			<Stack pb={8} rowGap={5}>
 				<div>
 					<Text as="span" fontSize="16" fontWeight={"700"} lineHeight={10}>
@@ -167,7 +291,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						borderRadius="5px"
 						borderStyle="dashed"
 						display="flex">
-						<Stack rowGap={4}>
+						<Stack rowGap={4} width="100%">
 							{renderDocuments(claim.documents, DocumentCategory.INVOICES)}
 							<input {...getInputPropsInvoices()} />
 							<HStack>
@@ -193,7 +317,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 						borderRadius="5px"
 						borderStyle="dashed"
 						display="flex">
-						<Stack rowGap={4}>
+						<Stack rowGap={4} width="100%">
 							{renderDocuments(claim.documents, DocumentCategory.SUPPORTING_DOCUMENTS)}
 							<input {...getInputPropsSupportingDocuments()} />
 							<HStack>
@@ -229,7 +353,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 							borderRadius="5px"
 							borderStyle="dashed"
 							display="flex">
-							<Stack rowGap={4}>
+							<Stack rowGap={4} width="100%">
 								{renderDocuments(claim.documents, DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT)}
 								<input {...getInputPropsProofOfFullTimeSchool()} />
 								<HStack>

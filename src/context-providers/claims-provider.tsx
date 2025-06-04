@@ -6,11 +6,16 @@ import { useParams } from "react-router-dom";
 // Hooks
 import { useAuth } from "../hooks/useAuth";
 import useClaimsToast from "../hooks/useToast";
+import { Box, Progress, Text } from "@chakra-ui/react";
 
 // Protos
 import { LegalBenefit as BffLegalBenefit } from "../utils/api/protos/messages/benefits.message_pb";
 import { Case } from "../utils/api/protos/messages/cases.message_pb";
 import { ClaimPerson, DocumentCategory } from "../utils/api/protos/messages/claims.message_pb";
+import { File as CoreFile } from "../utils/api/protos/messages/file.message_pb";
+
+// Utils
+import { createCoreFile } from "../utils/api/files";
 
 // Utils
 import { getLegalBenefitById, listLegalBenefits } from "../utils/api/benefits";
@@ -19,6 +24,7 @@ import {
 	deleteService,
 	getClaim,
 	postAssociateDocs,
+	postAssociateDocsChunk,
 	postDisassociateDocs,
 	postSubmitClaim,
 	upsertClaim,
@@ -67,7 +73,12 @@ export interface ClaimContextType {
 	handleFetchClaim: (claimId: number) => Promise<Claim | undefined>;
 	handleFetchCase: (caseId: number) => Promise<Case | undefined>;
 	handleClaimUpsert: (updatedClaim: Claim, updateBilling: boolean) => Promise<boolean>;
-	handleDocumentAssociation: (bytes: Uint8Array, newFile: File, category: DocumentCategory) => Promise<void>;
+	handleDocumentAssociation: (
+		bytes: Uint8Array | null,
+		newFile: File,
+		category: DocumentCategory,
+		onProgress?: (progress: number) => void
+	) => Promise<void>;
 	handleDocumentDisassociation: (fileId: string) => Promise<void>;
 	handleSubmitClaim: () => Promise<void>;
 	handleServiceDelete: (claimId: number, serviceId: number) => Promise<void>;
@@ -300,20 +311,73 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 		}
 	};
 
-	const handleDocumentAssociation = async (bytes: Uint8Array, newFile: File, category: DocumentCategory) => {
-		console.log("File size: ", newFile.size);
+	// State for file upload progress
+	const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+	const [currentUploadFile, setCurrentUploadFile] = useState<string | null>(null);
 
-		const MAX_FILE_SIZE = 252658240; // 245MB in bytes
-		if (newFile.size > MAX_FILE_SIZE) {
-			console.error("File size exceeds the maximum limit of 245MB");
-			toast("Error", `File size exceeds the maximum limit of 245MB. Please upload a smaller file.`, "error");
-			// Don't set isLoading to true since we're rejecting the upload immediately
-			throw new Error(`File size exceeds the maximum limit of 245MB`);
-		}
-		setIsLoading(true);
+	const handleDocumentAssociation = async (
+		bytes: Uint8Array | null,
+		newFile: File,
+		category: DocumentCategory,
+		onProgress?: (progress: number) => void
+	) => {
+		console.log("File size: ", newFile.size);
+		// Set the current file being uploaded
+		setCurrentUploadFile(newFile.name);
+		setUploadProgress(0);
 		if (claim.claimId) {
 			try {
-				await postAssociateDocs(claim.claimId, bytes, newFile, category);
+				// If bytes are not provided, use the createCoreFile function to read the file
+				let fileBytes: Uint8Array;
+				if (bytes) {
+					fileBytes = bytes;
+				} else {
+					// Read the file without progress tracking since we'll track upload progress instead
+					const coreFile = await createCoreFile(newFile);
+					fileBytes = coreFile.getContent_asU8();
+				}
+				// Set loading state for the API call
+				setIsLoading(true);
+				// Chunk size of 5MB
+				const CHUNK_SIZE = 5 * 1024 * 1024;
+				const totalChunks = Math.ceil(fileBytes.length / CHUNK_SIZE);
+				let uploadId: string | undefined;
+
+				console.log("Total chunks: ", totalChunks);
+
+				// Upload chunks
+				for (let i = 0; i < totalChunks; i++) {
+					const start = i * CHUNK_SIZE;
+					const end = Math.min(start + CHUNK_SIZE, fileBytes.length);
+					const chunk = fileBytes.slice(start, end);
+					const isLastChunk = i === totalChunks - 1;
+					const sequenceNumber = i + 1; // Start from 1 instead of 0
+
+					// Update progress based on chunk upload
+					const chunkProgress = Math.round(((i + 1) / totalChunks) * 100);
+					if (onProgress) {
+						onProgress(chunkProgress);
+					}
+					setUploadProgress(chunkProgress);
+
+					// Upload chunk
+					const response = await postAssociateDocsChunk(
+						claim.claimId,
+						chunk,
+						newFile,
+						category,
+						sequenceNumber,
+						isLastChunk,
+						uploadId
+					);
+
+					// Store upload ID from first chunk for subsequent chunks
+					if (i === 0) {
+						uploadId = response.getId();
+					}
+				}
+
+				// Refresh the claim data
 				await handleFetchClaim(claim.claimId);
 			} catch (error) {
 				if ((error as RpcError)?.code === StatusCode.ALREADY_EXISTS) {
@@ -329,11 +393,16 @@ export const ClaimProvider: React.FC<ClaimProviderProps> = ({ children }) => {
 				// Rethrow the error so the calling code knows the operation failed
 				throw error;
 			} finally {
+				// Reset progress state
+				setUploadProgress(null);
+				setCurrentUploadFile(null);
 				setIsLoading(false);
 			}
 		} else {
+			// Reset progress state
+			setUploadProgress(null);
+			setCurrentUploadFile(null);
 			handleError(toast, undefined, "Claim ID is not set", "Error associating document because Claim ID is not set");
-			setIsLoading(false);
 			// Throw a new error so the calling code knows the operation failed
 			throw new Error("Claim ID is not set");
 		}

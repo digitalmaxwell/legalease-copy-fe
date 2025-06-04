@@ -33,7 +33,7 @@ import {
 	UsesPerYearDefinition as BffUsesPerYearDefinition
 } from "./api/protos/messages/benefits.message_pb";
 import { Decimal } from "./api/protos/google/type/decimal_pb";
-import { downloadDoc } from "./api/files";
+import { downloadDocStream } from "./api/files";
 
 /**
  * Helper function to convert a unix timestamp to the local datetime
@@ -147,52 +147,6 @@ export const initEmptyClaim = (): Claim => {
 		checklistComplete: false,
 		status: ClaimStatus.Draft
 	};
-	// const newClaim: Claim = {
-	// 	// @DEBUG REMOVE THIS
-	// 	claimId: 1,
-	// 	caseId: 2,
-	// 	attyId: 3,
-	// 	memberId: 4,
-	// 	dateOfInitialConsultation: new Date(),
-	// 	finalDateOfService: new Date(),
-	// 	assignedAnalyst: 0,
-	// 	claimServices: [
-	// 		{
-	// 			claimId: 1,
-	// 			legalBenefitId: 1,
-	// 			serviceProvidedFor: ClaimServiceProvidedFor.DependentChild,
-	// 			serviceId: 111,
-	// 			billing: []
-	// 		},
-	// 		{
-	// 			claimId: 1,
-	// 			legalBenefitId: 2,
-	// 			serviceProvidedFor: ClaimServiceProvidedFor.ElderParent,
-	// 			serviceId: 222,
-	// 			billing: []
-	// 		},
-	// 		{
-	// 			claimId: 1,
-	// 			legalBenefitId: 3,
-	// 			serviceProvidedFor: ClaimServiceProvidedFor.Spouse,
-	// 			serviceId: 333,
-	// 			billing: []
-	// 		}
-	// 	],
-	// 	documents: [
-	// 		{
-	// 			file: {
-	// 				fileId: "123",
-	// 				fileName: "dummy1.pdf"
-	// 			},
-	// 			category: DocumentCategoryLocal.Invoices
-	// 		}
-	// 	],
-	// 	billingAdditionalFees: "0",
-	// 	billingtotal: "0",
-	// 	status: ClaimStatus.Draft,
-	// 	dueInDays: 0
-	// };
 
 	return newClaim;
 };
@@ -549,6 +503,7 @@ export const getApiToken = (): string => {
 
 	return token;
 };
+
 /**
  * Helper function to convert a Claim object to a DisplayCardStatementProps object
  * @param claim Claim object
@@ -699,32 +654,79 @@ export function transformClaimToDisplayStatementData(
 }
 
 /**
- * Handle clicking a document link
+ * Handle clicking a document link with enhanced error handling and logging
  * @param file_id The file id
  * @param toast Toast reference
  * @param openNewTab Whether or not to open a new tab. Defaults to `true`
  * @param downloadFileName Attempt to download the file with this name
+ * @param onProgress Optional progress callback for download tracking
  */
-export const handleDocClick = async (file_id: string, toast: any, openNewTab = true, downloadFileName?: string) => {
+export const handleDocClick = async (
+	file_id: string,
+	toast: any,
+	openNewTab = true,
+	downloadFileName?: string,
+	onProgress?: (progress: number) => void
+) => {
+	console.log(`[handleDocClick] Starting file open process for file ID: ${file_id}`);
+
 	try {
-		const doc = await downloadDoc(file_id);
+		console.log(`[handleDocClick] Calling downloadDocStream for file ID: ${file_id}`);
+		const doc = await downloadDocStream(file_id, onProgress);
+		console.log(`[handleDocClick] Download completed successfully for file ID: ${file_id}`);
 
 		const file = doc.getFile();
-		if (file) {
-			const mimeType = file.getMimeType();
-			const data = file.getContent();
-			const blob = new Blob([data], { type: mimeType });
-			const fileURL = window.URL.createObjectURL(blob);
+		if (!file) {
+			console.error(`[handleDocClick] No file object returned from download for file ID: ${file_id}`);
+			toast("Error", "Unable to retrieve file data, please try again later", "error");
+			return;
+		}
 
-			// If open in a new tab
-			if (openNewTab) {
-				let tab = window.open();
+		console.log(`[handleDocClick] File object retrieved successfully`);
+
+		const mimeType = file.getMimeType();
+		const data = file.getContent_asU8();
+		const fileName = file.getFileName();
+
+		console.log(`[handleDocClick] File details - Name: ${fileName}, MIME: ${mimeType}, Data length: ${data.length}`);
+
+		if (!data || data.length === 0) {
+			console.error(`[handleDocClick] File data is empty for file ID: ${file_id}`);
+			toast("Error", "File appears to be empty, please try again later", "error");
+			return;
+		}
+
+		console.log(`[handleDocClick] Creating blob for file: ${fileName}`);
+		const blob = new Blob([new Uint8Array(data)], { type: mimeType });
+		console.log(`[handleDocClick] Blob created successfully - Size: ${blob.size} bytes, Type: ${blob.type}`);
+
+		console.log(`[handleDocClick] Creating object URL for blob`);
+		const fileURL = window.URL.createObjectURL(blob);
+		console.log(`[handleDocClick] Object URL created: ${fileURL}`);
+
+		// If open in a new tab
+		if (openNewTab) {
+			console.log(`[handleDocClick] Opening file in new tab`);
+			try {
+				const tab = window.open();
 				if (tab) {
+					console.log(`[handleDocClick] New tab opened successfully, setting location`);
 					tab.location.href = fileURL;
+					console.log(`[handleDocClick] File should now be opening in new tab`);
+				} else {
+					console.error(`[handleDocClick] Failed to open new tab - popup blocker or browser restriction`);
+					toast("Error", "Unable to open new tab. Please check popup blocker settings.", "error");
 				}
-			} else {
-				// Else allow download in the same tab
-				if (downloadFileName) {
+			} catch (tabError) {
+				console.error(`[handleDocClick] Error opening new tab:`, tabError);
+				toast("Error", "Unable to open file in new tab, please try again", "error");
+			}
+		} else {
+			console.log(`[handleDocClick] Opening file in same tab or downloading`);
+			// Else allow download in the same tab
+			if (downloadFileName) {
+				console.log(`[handleDocClick] Creating download link with filename: ${downloadFileName}`);
+				try {
 					// Create an anonymous anchor link, if a custom download file name is requested
 					const link = document.createElement("a");
 					link.setAttribute("href", URL.createObjectURL(blob));
@@ -733,19 +735,28 @@ export const handleDocClick = async (file_id: string, toast: any, openNewTab = t
 
 					// Append the anchor, click it, and remove it
 					document.body.appendChild(link);
+					console.log(`[handleDocClick] Triggering download`);
 					link.click();
 					document.body.removeChild(link);
-				} else {
+					console.log(`[handleDocClick] Download triggered successfully`);
+				} catch (downloadError) {
+					console.error(`[handleDocClick] Error during download:`, downloadError);
+					toast("Error", "Unable to download file, please try again", "error");
+				}
+			} else {
+				console.log(`[handleDocClick] Opening file in same window`);
+				try {
 					window.open(fileURL);
+					console.log(`[handleDocClick] File opened in same window`);
+				} catch (openError) {
+					console.error(`[handleDocClick] Error opening file in same window:`, openError);
+					toast("Error", "Unable to open file, please try again", "error");
 				}
 			}
-		} else {
-			console.error("Attempted to open an uploaded file but no file was found");
-			toast("Error", "Unable to upload file, please try again later", "error");
 		}
 	} catch (e) {
-		console.error(e);
-		toast("Error", "Unable to upload file, please try again later", "error");
+		console.error(`[handleDocClick] Unexpected error for file ID: ${file_id}:`, e);
+		toast("Error", "Unable to open file, please try again later", "error");
 	}
 };
 

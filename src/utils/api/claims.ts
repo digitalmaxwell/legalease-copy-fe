@@ -91,7 +91,10 @@ import {
 	ClaimsInReviewResponse,
 	ClaimsInReviewRequest,
 	GetClaimDetailListingResponse,
-	GetClaimDetailListingRequest
+	GetClaimDetailListingRequest,
+	ClaimsAssociateDocsChunkRequest,
+	ClaimsAssociateDocsChunkResponse,
+	ClaimsAssociateDocsChunkMetadata
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 import { IsPremiumPaidRequest, IsPremiumPaidResponse } from "./protos/messages/members.message_pb";
@@ -1064,6 +1067,45 @@ export const getIsPremiumPaid = async (claimId: number): Promise<IsPremiumPaidRe
 	return client
 		.isPremiumPaid(request, {})
 		.then((response: IsPremiumPaidResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postAssociateDocsChunk = async (
+	claimId: number,
+	bytes: Uint8Array,
+	file: File,
+	category: DocumentCategory,
+	sequenceNumber: number,
+	isLastChunk: boolean,
+	uploadId?: string
+): Promise<ClaimsAssociateDocsChunkResponse> => {
+	const token: string = getApiToken();
+
+	const request: ClaimsAssociateDocsChunkRequest = new ClaimsAssociateDocsChunkRequest();
+
+	// Only include metadata in the first chunk (sequenceNumber === 1)
+	const metadata = new ClaimsAssociateDocsChunkMetadata();
+	metadata.setClaimId(claimId);
+	metadata.setFileName(file.name);
+	metadata.setMimeType(file.type);
+	metadata.setCategory(category);
+	metadata.setTotalSize(file.size);
+	if (uploadId) {
+		metadata.setId(uploadId);
+	}
+	request.setMetadata(metadata);
+	// Set chunk data
+	request.setChunkData(bytes);
+	request.setSequenceNumber(sequenceNumber);
+	request.setIsLastChunk(isLastChunk);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.associateDocsChunk(request, {})
+		.then((response: ClaimsAssociateDocsChunkResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;

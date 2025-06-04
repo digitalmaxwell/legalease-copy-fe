@@ -22,7 +22,7 @@ import { DocLink } from "../../pages/claims/NewClaim.styles";
 import { useDropzone } from "react-dropzone";
 import { SecondaryButton } from "../../shared/Button/index.styles";
 import { FaPencilAlt, FaUndo, FaTimes } from "react-icons/fa";
-import { useCallback, RefObject, useContext, useMemo } from "react";
+import { useCallback, RefObject, useContext, useMemo, useState } from "react";
 import { ClaimStatus, DocumentCategory } from "../../utils/consts";
 import { DocumentCategory as DocumentCategoryRPC } from "../../utils/api/protos/messages/claims.message_pb";
 import { ClaimContext, ClaimContextType } from "../../context-providers/claims-provider";
@@ -30,6 +30,8 @@ import { debounce } from "../../utils/helpers";
 import { ClaimDocument } from "../../utils/types";
 import { StatusCode } from "grpc-web";
 import { RpcError } from "grpc-web";
+import FileOperationProgress, { FileOperationItem } from "../FileOperationProgress";
+import LoadingSpinner from "../LoadingSpinner/LoadingSpinner";
 
 interface DataCardDisplayDocsProps {
 	style?: BoxProps;
@@ -69,6 +71,12 @@ const DataCardDisplayDocs = ({
 }: DataCardDisplayDocsProps) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const claimContext = useSafeClaimContext();
+
+	// Enhanced state for tracking file downloads and uploads with better progress management
+	const [downloadOperations, setDownloadOperations] = useState<FileOperationItem[]>([]);
+	const [uploadOperations, setUploadOperations] = useState<FileOperationItem[]>([]);
+	const [isDownloading, setIsDownloading] = useState(false);
+	const [isUploading, setIsUploading] = useState(false);
 
 	// Extract documents directly from the claim context
 	const documents = useMemo(() => {
@@ -124,7 +132,7 @@ const DataCardDisplayDocs = ({
 	// Determine if the claim is editable based on its status
 	const editable = claimContext?.claim?.status ? isClaimEditable(claimContext.claim.status) : false;
 
-	// Generic document upload handler
+	// Enhanced document upload handler with progress tracking
 	const handleDocumentUpload = useCallback(
 		async (acceptedFiles: Array<File>, category: DocumentCategoryRPC, categoryName: string) => {
 			if (!claimContext?.handleDocumentAssociation || !claimContext?.claim?.claimId) {
@@ -146,103 +154,72 @@ const DataCardDisplayDocs = ({
 				return;
 			}
 
-			// Show upload started toast
-			const uploadingToastId = `uploading-${category}-${Date.now()}`;
-			toast(
-				"Uploading",
-				`Uploading ${acceptedFiles.length} ${categoryName} ${acceptedFiles.length > 1 ? "files" : "file"}...`,
-				"loading",
-				30000,
-				uploadingToastId
-			);
+			setIsUploading(true);
 
-			// Keep track of uploaded files for logging purposes
-			let completedUploads = 0;
-			let uploadErrors = 0;
+			// Create initial upload operations for all files
+			const newOperations: FileOperationItem[] = acceptedFiles.map((file) => ({
+				id: `${file.name}-${Date.now()}-${Math.random()}`,
+				fileName: file.name,
+				progress: 0,
+				status: "queued"
+			}));
 
-			const processResults = () => {
-				if (completedUploads + uploadErrors === acceptedFiles.length) {
-					// Close the uploading toast
-					toast("", "", "loading", 1, uploadingToastId);
+			setUploadOperations((prev) => [...prev, ...newOperations]);
 
-					// Show success toast if there were any successful uploads
-					if (completedUploads > 0) {
-						const successToastId = `success-${category}-${Date.now()}`;
-						toast(
-							"Success",
-							`Successfully uploaded ${completedUploads} ${categoryName} ${completedUploads > 1 ? "files" : "file"}`,
-							"success",
-							5000,
-							successToastId
-						);
-					}
+			// Process each file
+			acceptedFiles.forEach(async (file: File, index: number) => {
+				const operationId = newOperations[index].id;
 
-					// Show error toast if there were any errors
-					if (uploadErrors > 0) {
-						const errorToastId = `error-${category}-${Date.now()}`;
-						toast(
-							"Error",
-							`Failed to upload ${uploadErrors} ${categoryName} ${uploadErrors > 1 ? "files" : "file"}`,
-							"error",
-							5000,
-							errorToastId
-						);
-					}
+				try {
+					// Update status to processing
+					setUploadOperations((prev) =>
+						prev.map((op) => (op.id === operationId ? { ...op, status: "processing" as const } : op))
+					);
+
+					// Upload the file and track progress
+					await claimContext.handleDocumentAssociation(null, file, category, (progress: number) => {
+						setUploadOperations((prev) => prev.map((op) => (op.id === operationId ? { ...op, progress } : op)));
+					});
+
+					// Mark as completed
+					setUploadOperations((prev) =>
+						prev.map((op) => (op.id === operationId ? { ...op, status: "completed" as const, progress: 100 } : op))
+					);
+
+					// Remove completed operation after a delay
+					setTimeout(() => {
+						setUploadOperations((prev) => prev.filter((op) => op.id !== operationId));
+					}, 3000);
 
 					// Refresh the claim data to ensure UI is up to date
-					if (claimContext?.claim?.claimId && completedUploads > 0) {
+					if (claimContext?.claim?.claimId) {
 						claimContext.handleFetchClaim(claimContext.claim.claimId).catch((err) => {
 							console.error("Error refreshing claim after document upload:", err);
 						});
 					}
+				} catch (error) {
+					console.error("Error uploading file:", error);
+					const errorMessage = error instanceof Error ? error.message : "Upload failed";
+
+					// Mark as failed
+					setUploadOperations((prev) =>
+						prev.map((op) => (op.id === operationId ? { ...op, status: "failed" as const, error: errorMessage } : op))
+					);
+
+					toast("Error", `Failed to upload ${file.name}: ${errorMessage}`, "error");
 				}
-			};
+			});
 
-			// Use Promise.all to track multiple uploads in parallel
-			const uploadPromises = acceptedFiles.map((file) => {
-				return new Promise<void>((resolve) => {
-					const reader = new FileReader();
-
-					reader.onload = async () => {
-						const buffer = reader.result;
-						if (buffer && claimContext.claim?.claimId) {
-							const newbuffer = buffer as ArrayBuffer;
-							const bytes = new Uint8Array(newbuffer);
-
-							try {
-								await claimContext.handleDocumentAssociation(bytes, file, category);
-								// If we reached here without an error, the upload was successful
-								completedUploads++;
-								resolve();
-							} catch (error) {
-								// Increment uploadErrors for all errors - we don't count duplicates as successful
-								uploadErrors++;
-								const errorMessage = error instanceof Error ? error.message : String(error);
-								console.error(`Error uploading ${categoryName} ${file.name}:`, errorMessage);
-
-								const rpcError = error as RpcError;
-								resolve();
-							}
-						} else {
-							uploadErrors++;
-							console.error(`Buffer issue for ${categoryName} file: ${file.name}`);
-							resolve();
-						}
-					};
-
-					reader.onerror = (event) => {
-						uploadErrors++;
-						console.error(`FileReader error for ${categoryName} ${file.name}:`, event);
-						resolve();
-					};
-
-					reader.readAsArrayBuffer(file);
+			// Check if all uploads are complete
+			setTimeout(() => {
+				setUploadOperations((prev) => {
+					const remaining = prev.filter((op) => op.status === "processing" || op.status === "queued");
+					if (remaining.length === 0) {
+						setIsUploading(false);
+					}
+					return prev;
 				});
-			});
-
-			Promise.all(uploadPromises).then(() => {
-				processResults();
-			});
+			}, 1000);
 		},
 		[claimContext, toast]
 	);
@@ -308,6 +285,62 @@ const DataCardDisplayDocs = ({
 		noClick: true,
 		noKeyboard: true
 	});
+
+	// Enhanced download handler with progress tracking and loading screen
+	const handleEnhancedDocClick = useCallback(
+		async (fileId: string, fileName: string) => {
+			// Prevent multiple downloads
+			if (isDownloading) return;
+
+			setIsDownloading(true);
+
+			// Create a download operation entry
+			const operationId = `${fileId}-${Date.now()}-${Math.random()}`;
+			const newOperation: FileOperationItem = {
+				id: operationId,
+				fileName,
+				progress: 0,
+				status: "processing"
+			};
+
+			setDownloadOperations((prev) => [...prev, newOperation]);
+
+			try {
+				// Call handleDocClick with progress callback
+				await handleDocClick(
+					fileId,
+					toast,
+					true, // openNewTab
+					undefined, // downloadFileName
+					(progress: number) => {
+						// Update progress
+						setDownloadOperations((prev) => prev.map((op) => (op.id === operationId ? { ...op, progress } : op)));
+					}
+				);
+
+				// Mark as completed
+				setDownloadOperations((prev) =>
+					prev.map((op) => (op.id === operationId ? { ...op, status: "completed" as const, progress: 100 } : op))
+				);
+
+				// Remove completed operation after a delay
+				setTimeout(() => {
+					setDownloadOperations((prev) => prev.filter((op) => op.id !== operationId));
+				}, 3000);
+			} catch (error) {
+				console.error("Error downloading file:", error);
+				const errorMessage = error instanceof Error ? error.message : "Download failed";
+
+				// Mark as failed
+				setDownloadOperations((prev) =>
+					prev.map((op) => (op.id === operationId ? { ...op, status: "failed" as const, error: errorMessage } : op))
+				);
+			} finally {
+				setIsDownloading(false);
+			}
+		},
+		[toast, isDownloading]
+	);
 
 	// Raw handler function with useCallback
 	const handleDeleteDocClickRaw = useCallback(
@@ -553,6 +586,13 @@ const DataCardDisplayDocs = ({
 
 	return (
 		<>
+			{/* Loading Screens */}
+			{isUploading && <LoadingSpinner />}
+			{isDownloading && <LoadingSpinner />}
+
+			{/* Enhanced Download Progress Display - Shows when modal is closed */}
+			{!isOpen && <FileOperationProgress operations={downloadOperations} operationType="download" />}
+
 			<Box bg="offWhite" borderRadius="5px" px={4} py={2} textAlign="left" {...style}>
 				<HStack justifyContent="space-between" mb={2} width="100%">
 					{/* Only show edit button if claim is in Draft status */}
@@ -592,7 +632,7 @@ const DataCardDisplayDocs = ({
 								.filter((doc) => !doc.isDeleted)
 								.map((doc) => (
 									<HStack key={doc.fileId} alignItems="center" mb={1} justifyContent="flex-start" width="100%">
-										<DocLink onClick={() => handleDocClick(doc.fileId, toast)}>{doc.fileName}</DocLink>
+										<DocLink onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}>{doc.fileName}</DocLink>
 									</HStack>
 								))}
 						</GridItem>
@@ -608,7 +648,7 @@ const DataCardDisplayDocs = ({
 								.filter((doc) => !doc.isDeleted)
 								.map((doc) => (
 									<HStack key={doc.fileId} alignItems="center" mb={1} justifyContent="flex-start" width="100%">
-										<DocLink onClick={() => handleDocClick(doc.fileId, toast)}>{doc.fileName}</DocLink>
+										<DocLink onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}>{doc.fileName}</DocLink>
 									</HStack>
 								))}
 						</GridItem>
@@ -624,7 +664,7 @@ const DataCardDisplayDocs = ({
 								.filter((doc) => !doc.isDeleted)
 								.map((doc) => (
 									<HStack key={doc.fileId} alignItems="center" mb={1} justifyContent="flex-start" width="100%">
-										<DocLink onClick={() => handleDocClick(doc.fileId, toast)}>{doc.fileName}</DocLink>
+										<DocLink onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}>{doc.fileName}</DocLink>
 									</HStack>
 								))}
 						</GridItem>
@@ -639,6 +679,12 @@ const DataCardDisplayDocs = ({
 					<ModalHeader>Edit Documents</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody pb={6}>
+						{/* Enhanced Download Progress Display */}
+						<FileOperationProgress operations={downloadOperations} operationType="download" />
+
+						{/* Enhanced Upload Progress Display */}
+						<FileOperationProgress operations={uploadOperations} operationType="upload" />
+
 						{/* INVOICES SECTION */}
 						<Box mb={6}>
 							<Text fontWeight="600" fontSize="lg" mb={2}>
@@ -662,7 +708,7 @@ const DataCardDisplayDocs = ({
 										{invoices.map((doc) => (
 											<HStack key={doc.fileId} alignItems="center" mb={1} width="100%">
 												<DocLink
-													onClick={() => handleDocClick(doc.fileId, toast)}
+													onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}
 													style={doc.isDeleted ? { color: "gray" } : {}}>
 													{doc.fileName}
 												</DocLink>
@@ -713,7 +759,7 @@ const DataCardDisplayDocs = ({
 										{supportingDocuments.map((doc) => (
 											<HStack key={doc.fileId} alignItems="center" mb={1} width="100%">
 												<DocLink
-													onClick={() => handleDocClick(doc.fileId, toast)}
+													onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}
 													style={doc.isDeleted ? { color: "gray" } : {}}>
 													{doc.fileName}
 												</DocLink>
@@ -768,7 +814,7 @@ const DataCardDisplayDocs = ({
 										{additionalDocuments.map((doc) => (
 											<HStack key={doc.fileId} alignItems="center" mb={1} width="100%">
 												<DocLink
-													onClick={() => handleDocClick(doc.fileId, toast)}
+													onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}
 													style={doc.isDeleted ? { color: "gray" } : {}}>
 													{doc.fileName}
 												</DocLink>
