@@ -1,7 +1,7 @@
 #!/bin/bash
 rm -rf ./src/utils/api/protos
 mkdir -p ./src/utils/api/protos
-protoc -I=../monorepo/proto/ ../monorepo/proto/*.proto \
+npx protoc -I=../monorepo/proto/ ../monorepo/proto/*.proto \
   -I=../monorepo/googleapis/ ../monorepo/googleapis/google/type/decimal.proto \
   -I=../monorepo/proto/messages/ ../monorepo/proto/messages/*.proto \
   --plugin=protoc-gen-grpc-web=./node_modules/.bin/protoc-gen-grpc-web \
