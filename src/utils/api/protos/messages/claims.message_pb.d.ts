@@ -1,7 +1,7 @@
 import * as jspb from 'google-protobuf'
 
-import * as messages_file_message_pb from '../messages/file.message_pb'; // proto import: "messages/file.message.proto"
-import * as messages_core_message_pb from '../messages/core.message_pb'; // proto import: "messages/core.message.proto"
+import * as messages_file_message_pb from '../messages/file.message_pb';
+import * as messages_core_message_pb from '../messages/core.message_pb';
 
 
 export class BillingHourly extends jspb.Message {

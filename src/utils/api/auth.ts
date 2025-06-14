@@ -1,7 +1,6 @@
 // Base Client
 import { getApiToken, parseRpcError } from "../helpers";
-import { getAuthRequest, getBffRequest } from "./base/api";
-import { AuthServiceClient } from "./protos/AuthServiceClientPb";
+import { getBffRequest } from "./base/api";
 
 // Protos
 import { ClaimsBFFControllerClient } from "./protos/Claims-bffServiceClientPb";
@@ -30,7 +29,7 @@ export const getCurrentUser = async (): Promise<AuthResponse | never> => {
 	const request: AuthRequest = new AuthRequest();
 	request.setJwt(token);
 
-	const client: AuthServiceClient = getAuthRequest(token);
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
 	return client
 		.me(request, {})
 		.then((response: AuthResponse) => response)
@@ -97,7 +96,7 @@ export const refreshToken = async (userId: number, token: string): Promise<Refre
 	request.setToken(token);
 	request.setUserId(userId);
 
-	const client: AuthServiceClient = getAuthRequest();
+	const client: ClaimsBFFControllerClient = getBffRequest();
 	return client
 		.refreshToken(request, null)
 		.then((response: RefreshTokenResponse) => response)

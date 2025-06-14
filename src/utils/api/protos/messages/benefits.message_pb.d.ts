@@ -1,6 +1,6 @@
 import * as jspb from 'google-protobuf'
 
-import * as google_type_decimal_pb from '../google/type/decimal_pb'; // proto import: "google/type/decimal.proto"
+import * as google_type_decimal_pb from '../google/type/decimal_pb';
 
 
 export class LegalBenefit extends jspb.Message {

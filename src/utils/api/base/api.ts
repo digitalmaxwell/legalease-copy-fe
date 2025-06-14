@@ -193,22 +193,6 @@ class AuthInterceptor {
 	}
 }
 
-/**
- * Utility function to generate an Auth Client
- * @param token JWT Token string
- * @param isLogin Denotes whether this is being used for a Login request, will not set auth headers if so
- * @returns AuthServiceClient object
- */
-export const getAuthRequest = (token?: string): AuthServiceClient => {
-	const clientOptions = token
-		? {
-				unaryInterceptors: [new AuthInterceptor(token)],
-				streamInterceptors: [new AuthInterceptor(token)]
-			}
-		: undefined;
-	return new AuthServiceClient(grpcBase.getEnvoyUrl, null, clientOptions);
-};
-
 export const getBffRequest = (token?: string): ClaimsBFFControllerClient => {
 	const clientOptions = token
 		? {
