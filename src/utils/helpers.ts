@@ -311,11 +311,20 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 export const documentCategoryTypeToLocal = (category: DocumentCategory): DocumentCategoryLocal => {
 	switch (category) {
 		case DocumentCategory.INVOICES:
+		case 0: // Handle numeric value directly
 			return DocumentCategoryLocal.Invoices;
 		case DocumentCategory.SUPPORTING_DOCUMENTS:
+		case 1: // Handle numeric value directly
 			return DocumentCategoryLocal.SupportingDocuments;
+		case DocumentCategory.CLAIM_FORMS:
+		case 3: // Handle numeric value directly since DocumentCategory.CLAIM_FORMS is undefined due to syntax error
+			return DocumentCategoryLocal.ClaimForms;
 		case DocumentCategory.PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT:
+		case 2: // Handle numeric value directly
 			return DocumentCategoryLocal.ProofOfFullTimeSchoolEnrollment;
+		default:
+			console.warn(`Unknown document category: ${category}`);
+			return DocumentCategoryLocal.Invoices; // Default fallback
 	}
 };
 

@@ -75,8 +75,6 @@ const DataCardDisplayDocs = ({
 	// Enhanced state for tracking file downloads and uploads with better progress management
 	const [downloadOperations, setDownloadOperations] = useState<FileOperationItem[]>([]);
 	const [uploadOperations, setUploadOperations] = useState<FileOperationItem[]>([]);
-	const [isDownloading, setIsDownloading] = useState(false);
-	const [isUploading, setIsUploading] = useState(false);
 
 	// Extract documents directly from the claim context
 	const documents = useMemo(() => {
@@ -84,6 +82,7 @@ const DataCardDisplayDocs = ({
 			return {
 				invoices: [],
 				supportingDocuments: [],
+				claimForms: [],
 				additionalDocuments: []
 			};
 		}
@@ -105,6 +104,14 @@ const DataCardDisplayDocs = ({
 				isDeleted: doc.isDeleted
 			}));
 
+		const claimForms = claimContext.claim.documents
+			.filter((doc) => doc.category === DocumentCategory.ClaimForms)
+			.map((doc) => ({
+				fileId: doc.file?.fileId || "",
+				fileName: doc.file?.fileName || "",
+				isDeleted: doc.isDeleted
+			}));
+
 		const additionalDocuments = claimContext.claim.documents
 			.filter((doc) => doc.category === DocumentCategory.ProofOfFullTimeSchoolEnrollment)
 			.map((doc) => ({
@@ -116,11 +123,12 @@ const DataCardDisplayDocs = ({
 		return {
 			invoices,
 			supportingDocuments,
+			claimForms,
 			additionalDocuments
 		};
 	}, [claimContext.claim?.documents]);
 
-	const { invoices, supportingDocuments, additionalDocuments } = documents;
+	const { invoices, supportingDocuments, claimForms, additionalDocuments } = documents;
 
 	// Wrap pendingDeletions in useMemo to avoid dependency warnings
 	const pendingDeletions = useMemo(() => {
@@ -154,7 +162,7 @@ const DataCardDisplayDocs = ({
 				return;
 			}
 
-			setIsUploading(true);
+			claimContext.setIsLoading(true);
 
 			// Create initial upload operations for all files
 			const newOperations: FileOperationItem[] = acceptedFiles.map((file) => ({
@@ -166,9 +174,12 @@ const DataCardDisplayDocs = ({
 
 			setUploadOperations((prev) => [...prev, ...newOperations]);
 
-			// Process each file
-			acceptedFiles.forEach(async (file: File, index: number) => {
+			// Process each file - use for...of loop instead of forEach to properly handle async operations
+			for (let index = 0; index < acceptedFiles.length; index++) {
+				const file = acceptedFiles[index];
 				const operationId = newOperations[index].id;
+				// Capture the category in a local variable to ensure it's preserved
+				const fileCategory = category;
 
 				try {
 					// Update status to processing
@@ -176,10 +187,16 @@ const DataCardDisplayDocs = ({
 						prev.map((op) => (op.id === operationId ? { ...op, status: "processing" as const } : op))
 					);
 
+					// Log the category being uploaded for debugging
+					console.log(`[DataDisplayDocs] Uploading file "${file.name}" with category:`, fileCategory);
+
 					// Upload the file and track progress
-					await claimContext.handleDocumentAssociation(null, file, category, (progress: number) => {
+					await claimContext.handleDocumentAssociation(null, file, fileCategory, (progress: number) => {
 						setUploadOperations((prev) => prev.map((op) => (op.id === operationId ? { ...op, progress } : op)));
 					});
+
+					// Log after successful upload
+					console.log(`[DataDisplayDocs] Successfully uploaded file "${file.name}" with category:`, fileCategory);
 
 					// Mark as completed
 					setUploadOperations((prev) =>
@@ -208,14 +225,14 @@ const DataCardDisplayDocs = ({
 
 					toast("Error", `Failed to upload ${file.name}: ${errorMessage}`, "error");
 				}
-			});
+			}
 
 			// Check if all uploads are complete
 			setTimeout(() => {
 				setUploadOperations((prev) => {
 					const remaining = prev.filter((op) => op.status === "processing" || op.status === "queued");
 					if (remaining.length === 0) {
-						setIsUploading(false);
+						claimContext.setIsLoading(false);
 					}
 					return prev;
 				});
@@ -235,6 +252,14 @@ const DataCardDisplayDocs = ({
 	const handleSupportingDocsUpload = useCallback(
 		(acceptedFiles: Array<File>) => {
 			return handleDocumentUpload(acceptedFiles, DocumentCategoryRPC.SUPPORTING_DOCUMENTS, "supporting document");
+		},
+		[handleDocumentUpload]
+	);
+
+	const handleClaimFormsUpload = useCallback(
+		(acceptedFiles: Array<File>) => {
+			// Use numeric value 3 directly since DocumentCategoryRPC.CLAIM_FORMS has a syntax error in protobuf
+			return handleDocumentUpload(acceptedFiles, 3 as DocumentCategoryRPC, "claim form");
 		},
 		[handleDocumentUpload]
 	);
@@ -275,6 +300,18 @@ const DataCardDisplayDocs = ({
 	});
 
 	const {
+		getRootProps: getRootPropsClaimForms,
+		getInputProps: getInputPropsClaimForms,
+		isDragActive: isDragActiveClaimForms,
+		open: openClaimForms
+	} = useDropzone({
+		onDrop: handleClaimFormsUpload,
+		multiple: true,
+		noClick: true,
+		noKeyboard: true
+	});
+
+	const {
 		getRootProps: getRootPropsProofOfFullTimeSchool,
 		getInputProps: getInputPropsProofOfFullTimeSchool,
 		isDragActive: isDragActiveProofOfFullTimeSchool,
@@ -290,9 +327,9 @@ const DataCardDisplayDocs = ({
 	const handleEnhancedDocClick = useCallback(
 		async (fileId: string, fileName: string) => {
 			// Prevent multiple downloads
-			if (isDownloading) return;
+			if (claimContext.isLoading) return;
 
-			setIsDownloading(true);
+			claimContext.setIsLoading(true);
 
 			// Create a download operation entry
 			const operationId = `${fileId}-${Date.now()}-${Math.random()}`;
@@ -336,10 +373,10 @@ const DataCardDisplayDocs = ({
 					prev.map((op) => (op.id === operationId ? { ...op, status: "failed" as const, error: errorMessage } : op))
 				);
 			} finally {
-				setIsDownloading(false);
+				claimContext.setIsLoading(false);
 			}
 		},
-		[toast, isDownloading]
+		[toast, claimContext]
 	);
 
 	// Raw handler function with useCallback
@@ -517,13 +554,16 @@ const DataCardDisplayDocs = ({
 
 				if (category === "Invoices") categoryDocs = invoices;
 				else if (category === "SupportingDocuments") categoryDocs = supportingDocuments;
+				else if (category === "ClaimForms") categoryDocs = claimForms;
 				else if (category === "AdditionalDocuments") categoryDocs = additionalDocuments;
 
 				return categoryDocs.filter((doc) => !doc.isDeleted).length <= 1 && !isDeleted;
 			};
 
-			// Don't allow deleting the last document in Invoices or SupportingDocuments categories
-			const isLastRequired = (category === "Invoices" || category === "SupportingDocuments") && isLastInCategory();
+			// Don't allow deleting the last document in Invoices, SupportingDocuments, or ClaimForms categories
+			const isLastRequired =
+				(category === "Invoices" || category === "SupportingDocuments" || category === "ClaimForms") &&
+				isLastInCategory();
 
 			// Get appropriate message based on category
 			const getCategoryMessage = () => {
@@ -576,6 +616,7 @@ const DataCardDisplayDocs = ({
 		[
 			invoices,
 			supportingDocuments,
+			claimForms,
 			additionalDocuments,
 			pendingDeletions,
 			handleDeleteDocClick,
@@ -587,8 +628,7 @@ const DataCardDisplayDocs = ({
 	return (
 		<>
 			{/* Loading Screens */}
-			{isUploading && <LoadingSpinner />}
-			{isDownloading && <LoadingSpinner />}
+			{claimContext.isLoading && <LoadingSpinner />}
 
 			{/* Enhanced Download Progress Display - Shows when modal is closed */}
 			{!isOpen && <FileOperationProgress operations={downloadOperations} operationType="download" />}
@@ -645,6 +685,22 @@ const DataCardDisplayDocs = ({
 								Supporting Documents
 							</Text>
 							{supportingDocuments
+								.filter((doc) => !doc.isDeleted)
+								.map((doc) => (
+									<HStack key={doc.fileId} alignItems="center" mb={1} justifyContent="flex-start" width="100%">
+										<DocLink onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}>{doc.fileName}</DocLink>
+									</HStack>
+								))}
+						</GridItem>
+					)}
+
+					{/* Claim Forms Section */}
+					{claimForms.filter((doc) => !doc.isDeleted).length > 0 && (
+						<GridItem>
+							<Text fontWeight="600" color="gray.800" fontSize="16px" mb="8px" textAlign="left" width="100%">
+								Claim Forms
+							</Text>
+							{claimForms
 								.filter((doc) => !doc.isDeleted)
 								.map((doc) => (
 									<HStack key={doc.fileId} alignItems="center" mb={1} justifyContent="flex-start" width="100%">
@@ -787,6 +843,57 @@ const DataCardDisplayDocs = ({
 										Upload Files
 									</SecondaryButton>
 									<Text color={isDragActiveSupportingDocuments ? "orange.600" : "gray"}>or drag & drop</Text>
+								</HStack>
+							</Box>
+						</Box>
+
+						{/* CLAIM FORMS SECTION */}
+						<Box mb={6}>
+							<Text fontWeight="600" fontSize="lg" mb={2}>
+								Claim Forms
+							</Text>
+
+							{/* Claim Forms Upload Area with Existing Documents */}
+							<Box
+								p={4}
+								borderWidth="1px"
+								borderRadius="md"
+								borderStyle="dashed"
+								borderColor="gray.300"
+								bg="gray.50"
+								{...getRootPropsClaimForms()}>
+								<input {...getInputPropsClaimForms()} />
+
+								{/* Existing Claim Forms */}
+								{claimForms.length > 0 && (
+									<Box mb={4}>
+										{claimForms.map((doc) => (
+											<HStack key={doc.fileId} alignItems="center" mb={1} width="100%">
+												<DocLink
+													onClick={() => handleEnhancedDocClick(doc.fileId, doc.fileName)}
+													style={doc.isDeleted ? { color: "gray" } : {}}>
+													{doc.fileName}
+												</DocLink>
+												{editable && (
+													<DocumentButtons fileId={doc.fileId} isDeleted={doc.isDeleted} category="ClaimForms" />
+												)}
+											</HStack>
+										))}
+									</Box>
+								)}
+
+								<HStack>
+									<SecondaryButton
+										colorScheme="blackAlpha"
+										size="sm"
+										onClick={(e) => {
+											e.stopPropagation();
+											openClaimForms();
+										}}
+										isDisabled={!editable}>
+										Upload Files
+									</SecondaryButton>
+									<Text color={isDragActiveClaimForms ? "orange.600" : "gray"}>or drag & drop</Text>
 								</HStack>
 							</Box>
 						</Box>

@@ -74,6 +74,7 @@ export enum UsesPerYearDefinition {
 export enum DocumentCategory {
 	Invoices = "Invoices",
 	SupportingDocuments = "SupportingDocuments",
+	ClaimForms = "ClaimForms",
 	ProofOfFullTimeSchoolEnrollment = "ProofOfFullTimeSchoolEnrollment"
 }
 

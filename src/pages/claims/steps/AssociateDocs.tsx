@@ -31,14 +31,18 @@ interface AssociateDocsProps {
 const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDocsProps): ReactElement => {
 	const { handleStepPrevious, handleStepClick, currentStep } = props;
 
-	const { claim, handleDocumentAssociation, handleDocumentDisassociation, handlePermanentlyRemoveDocument } =
-		useClaim();
+	const {
+		claim,
+		handleDocumentAssociation,
+		handleDocumentDisassociation,
+		handlePermanentlyRemoveDocument,
+		setIsLoading,
+		isLoading
+	} = useClaim();
 
 	// Enhanced state for tracking file uploads and downloads with better progress management
 	const [uploadOperations, setUploadOperations] = useState<FileOperationItem[]>([]);
 	const [downloadOperations, setDownloadOperations] = useState<FileOperationItem[]>([]);
-	const [isUploading, setIsUploading] = useState(false);
-	const [isDownloading, setIsDownloading] = useState(false);
 
 	const showProofOfSchool = claim.claimServices.find(
 		(s) => s.serviceProvidedFor === ClaimServiceProvidedFor.DependentChild
@@ -58,9 +62,9 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 	const handleEnhancedDocClick = useCallback(
 		async (fileId: string, fileName: string) => {
 			// Prevent multiple downloads
-			if (isDownloading) return;
+			if (isLoading) return;
 
-			setIsDownloading(true);
+			setIsLoading(true);
 
 			// Create a download operation entry
 			const operationId = `${fileId}-${Date.now()}-${Math.random()}`;
@@ -104,10 +108,10 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 					prev.map((op) => (op.id === operationId ? { ...op, status: "failed" as const, error: errorMessage } : op))
 				);
 			} finally {
-				setIsDownloading(false);
+				setIsLoading(false);
 			}
 		},
-		[toast, isDownloading]
+		[toast, setIsLoading]
 	);
 
 	const useOnDrop = (category: DocumentCategory) => {
@@ -115,7 +119,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 			(acceptedFiles: Array<File>) => {
 				if (acceptedFiles.length === 0) return;
 
-				setIsUploading(true);
+				setIsLoading(true);
 
 				// Create initial upload operations for all files
 				const newOperations: FileOperationItem[] = acceptedFiles.map((file) => ({
@@ -137,10 +141,16 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 							prev.map((op) => (op.id === operationId ? { ...op, status: "processing" as const } : op))
 						);
 
+						// Log the category being uploaded for debugging
+						console.log(`[AssociateDocs] Uploading file "${file.name}" with category:`, category);
+
 						// Upload the file and track progress
 						await handleDocumentAssociation(null, file, category, (progress: number) => {
 							setUploadOperations((prev) => prev.map((op) => (op.id === operationId ? { ...op, progress } : op)));
 						});
+
+						// Log after successful upload
+						console.log(`[AssociateDocs] Successfully uploaded file "${file.name}" with category:`, category);
 
 						// Mark as completed
 						setUploadOperations((prev) =>
@@ -169,7 +179,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 					setUploadOperations((prev) => {
 						const remaining = prev.filter((op) => op.status === "processing" || op.status === "queued");
 						if (remaining.length === 0) {
-							setIsUploading(false);
+							setIsLoading(false);
 						}
 						return prev;
 					});
@@ -204,6 +214,18 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 	});
 
 	const {
+		getRootProps: getRootPropsClaimForms,
+		getInputProps: getInputPropsClaimForms,
+		isDragActive: isDragActiveClaimForms,
+		open: openClaimForms
+	} = useDropzone({
+		onDrop: useOnDrop(3 as DocumentCategory), // Use numeric value 3 directly since DocumentCategory.CLAIM_FORMS has a syntax error in protobuf
+		multiple: true,
+		noClick: true,
+		noKeyboard: true
+	});
+
+	const {
 		getRootProps: getRootPropsProofOfFullTimeSchool,
 		getInputProps: getInputPropsProofOfFullTimeSchool,
 		isDragActive: isDragActiveProofOfFullTimeSchool,
@@ -220,7 +242,11 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 	};
 
 	const isNextDisabled = (): boolean => {
-		let checkCategories = [DocumentCategory.INVOICES, DocumentCategory.SUPPORTING_DOCUMENTS];
+		let checkCategories = [
+			DocumentCategory.INVOICES,
+			DocumentCategory.SUPPORTING_DOCUMENTS,
+			DocumentCategory.CLAIM_FORMS
+		];
 		const categoriesFilled = checkCategories.filter((category) => {
 			return claim.documents.find((doc) => doc.category === documentCategoryTypeToLocal(category));
 		});
@@ -267,8 +293,7 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 	return (
 		<>
 			{/* Loading Screens */}
-			{isUploading && <LoadingSpinner />}
-			{isDownloading && <LoadingSpinner />}
+			{isLoading && <LoadingSpinner />}
 
 			{/* Enhanced Upload Progress Display */}
 			<FileOperationProgress operations={uploadOperations} operationType="upload" />
@@ -325,6 +350,32 @@ const AssociateDocs: FunctionComponent<AssociateDocsProps> = (props: AssociateDo
 									Upload Files
 								</SecondaryButton>
 								<Text color={isDragActiveSupportingDocuments ? "orange.600" : "gray"}>or drag & drop</Text>
+							</HStack>
+						</Stack>
+					</Box>
+				</div>
+				<div>
+					<Text as="span" fontSize="16" fontWeight={"700"} lineHeight={10}>
+						Claim Forms *
+					</Text>
+					<Box
+						{...getRootPropsClaimForms()}
+						backgroundColor={isDragActiveClaimForms ? "gray.900" : "offWhite"}
+						color="gray.1700"
+						padding="16px"
+						borderColor={isDragActiveClaimForms ? "gray.800" : "gray.400"}
+						borderWidth="1px"
+						borderRadius="5px"
+						borderStyle="dashed"
+						display="flex">
+						<Stack rowGap={4} width="100%">
+							{renderDocuments(claim.documents, DocumentCategory.CLAIM_FORMS)}
+							<input {...getInputPropsClaimForms()} />
+							<HStack>
+								<SecondaryButton colorScheme="blackAlpha" size={"sm"} onClick={openClaimForms}>
+									Upload Files
+								</SecondaryButton>
+								<Text color={isDragActiveClaimForms ? "orange.600" : "gray"}>or drag & drop</Text>
 							</HStack>
 						</Stack>
 					</Box>

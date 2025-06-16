@@ -7,7 +7,7 @@
 	left: 0;
 	background: white;
 	z-index: 99988;
-	opacity: 0.75;
+	opacity: 0.35;
 }
 #spinner.active {
 	display: block;

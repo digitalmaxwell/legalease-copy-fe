@@ -3016,6 +3016,7 @@ export enum DocumentCategory {
   INVOICES = 0,
   SUPPORTING_DOCUMENTS = 1,
   PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT = 2,
+  CLAIM_FORMS =3
 }
 export enum ClaimsStatus { 
   DRAFT = 0,
