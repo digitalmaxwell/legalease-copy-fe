@@ -20,6 +20,7 @@ interface ClaimsIndexTableProps {
 	claimsData: PaginatedApiResponse;
 	columns: Array<DataTableColumn>;
 	searchParams: URLSearchParams;
+	defaultParams?: Partial<IParams>;
 
 	handleFetchClaims: (cacheKey: string) => void;
 	handleManualRefetchTrigger: () => void;
@@ -32,8 +33,15 @@ const defaultClaimsParams: Partial<IParams> = {
 };
 
 const ClaimsIndexTable: FunctionComponent<ClaimsIndexTableProps> = (props: ClaimsIndexTableProps): ReactElement => {
-	const { claimsData, columns, searchParams, handleFetchClaims, handleManualRefetchTrigger, handleToggleLoading } =
-		props;
+	const {
+		claimsData,
+		columns,
+		searchParams,
+		defaultParams,
+		handleFetchClaims,
+		handleManualRefetchTrigger,
+		handleToggleLoading
+	} = props;
 	const toast = useClaimsToast();
 	const navigate = useNavigate();
 
@@ -103,7 +111,7 @@ const ClaimsIndexTable: FunctionComponent<ClaimsIndexTableProps> = (props: Claim
 				customHeaderActions={getCustomHeader()}
 				customSelectedActions={getCustomSelectedActions}
 				customActionsMenuContents={getCustomActionMenuActions}
-				defaultParams={defaultClaimsParams}
+				defaultParams={defaultParams || defaultClaimsParams}
 				existingParams={searchParams}
 				shouldUpdateUrl={true}
 			/>

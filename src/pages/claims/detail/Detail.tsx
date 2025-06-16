@@ -574,6 +574,11 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 												</option>
 											))}
 									</Select>
+									{claim?.dueDate && (
+										<Box fontSize="sm" fontWeight={500} color="gray.700" textAlign="right" marginBottom="8px">
+											Due: {new Date(claim.dueDate).toLocaleDateString()}
+										</Box>
+									)}
 									{claim?.status === ClaimStatus.Draft && (
 										<Button
 											size="sm"

@@ -14,7 +14,7 @@ import ClaimsIndexTable from "./index/ClaimsIndexTable";
 import { useAuth } from "../../hooks/useAuth";
 import useIndex from "../../hooks/useIndex";
 import useClaimsToast from "../../hooks/useToast";
-import { getCacheKeyObject } from "../../shared/DataTable/hooks/useSearchParams";
+import { getCacheKeyObject, IParams } from "../../shared/DataTable/hooks/useSearchParams";
 
 // Utils
 import { RouterPathMapping } from "../../Router";
@@ -26,7 +26,8 @@ import {
 	DataTableColumn,
 	KVP,
 	PaginatedApiResponse,
-	PaginationResponse
+	PaginationResponse,
+	SortDirection
 } from "../../utils/types";
 
 // Protos
@@ -65,6 +66,17 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 	const { getUser } = useAuth();
 	const user = getUser();
 	const userRoles = (user?.role?.split(",") as UserRole[]) ?? [];
+
+	// Define default params for different tabs
+	const assignedClaimsDefaultParams: Partial<IParams> = {
+		sortDirection: SortDirection.Asc,
+		sortField: "dueDate"
+	};
+
+	const allClaimsDefaultParams: Partial<IParams> = {
+		sortDirection: SortDirection.Desc,
+		sortField: "createdAt"
+	};
 
 	// Hooks
 	const { activeTab, setActiveTab, getTabLabel, getTabCacheKey } = useIndex({
@@ -183,6 +195,15 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 			isDate: true
 		},
 		{
+			header: "Due",
+			id: "dueDate",
+			filterable: false,
+			minWidth: "10ch",
+			isHidden: false,
+			isSortable: true,
+			isDate: true
+		},
+		{
 			header: "",
 			id: "actions",
 			filterable: false,
@@ -264,6 +285,9 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 									clientName: member.getName(),
 									createdAt: convertUnixTimestampToLocalDate(claim.getCreatedAt()).toLocaleString(),
 									updatedAt: convertUnixTimestampToLocalDate(claim.getUpdatedAt()).toLocaleString(),
+									dueDate: claim.getDueDate()
+										? convertUnixTimestampToLocalDate(claim.getDueDate()).toLocaleString()
+										: "",
 									status: getClaimStatusFromBffStatus(claim.getStatus())
 								};
 
@@ -368,6 +392,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 										handleFetchClaims={handleFetchClaimsData}
 										handleManualRefetchTrigger={() => handleFetchClaimsData(assignedCacheKey)}
 										handleToggleLoading={toggleLoading}
+										defaultParams={assignedClaimsDefaultParams}
 									/>
 								)}
 							</TabPanel>
@@ -380,6 +405,7 @@ const ClaimsPage: FunctionComponent<ClaimsPageProps> = (props: ClaimsPageProps):
 										handleFetchClaims={handleFetchClaimsData}
 										handleManualRefetchTrigger={() => handleFetchClaimsData(allCacheKey)}
 										handleToggleLoading={toggleLoading}
+										defaultParams={allClaimsDefaultParams}
 									/>
 								)}
 							</TabPanel>

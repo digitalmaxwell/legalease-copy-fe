@@ -104,6 +104,15 @@ const columns: Array<DataTableColumn> = [
 		isDate: true
 	},
 	{
+		header: "Due",
+		id: "dueDate",
+		filterable: false,
+		minWidth: "10ch",
+		isHidden: false,
+		isSortable: true,
+		isDate: true
+	},
+	{
 		header: "",
 		id: "actions",
 		filterable: false,
@@ -184,6 +193,9 @@ const AttorneyClaimsPage: FunctionComponent<AttorneyClaimsPageProps> = (
 									marketValueTotal: claim.getMarketValueTotal()?.getValue() ?? "",
 									submittedAt: claim.getSubmittedAt()
 										? convertUnixTimestampToLocalDate(claim.getSubmittedAt()).toLocaleString()
+										: "",
+									dueDate: claim.getDueDate()
+										? convertUnixTimestampToLocalDate(claim.getDueDate()).toLocaleString()
 										: ""
 								};
 
