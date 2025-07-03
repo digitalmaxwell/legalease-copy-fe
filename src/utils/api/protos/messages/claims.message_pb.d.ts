@@ -4,6 +4,43 @@ import * as messages_file_message_pb from '../messages/file.message_pb';
 import * as messages_core_message_pb from '../messages/core.message_pb';
 
 
+export class BillingFlat extends jspb.Message {
+  getStandardRate(): messages_core_message_pb.Decimal | undefined;
+  setStandardRate(value?: messages_core_message_pb.Decimal): BillingFlat;
+  hasStandardRate(): boolean;
+  clearStandardRate(): BillingFlat;
+
+  getDiscountedRate(): messages_core_message_pb.Decimal | undefined;
+  setDiscountedRate(value?: messages_core_message_pb.Decimal): BillingFlat;
+  hasDiscountedRate(): boolean;
+  clearDiscountedRate(): BillingFlat;
+
+  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
+  setTotalAmount(value?: messages_core_message_pb.Decimal): BillingFlat;
+  hasTotalAmount(): boolean;
+  clearTotalAmount(): BillingFlat;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): BillingFlat.AsObject;
+  static toObject(includeInstance: boolean, msg: BillingFlat): BillingFlat.AsObject;
+  static serializeBinaryToWriter(message: BillingFlat, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): BillingFlat;
+  static deserializeBinaryFromReader(message: BillingFlat, reader: jspb.BinaryReader): BillingFlat;
+}
+
+export namespace BillingFlat {
+  export type AsObject = {
+    standardRate?: messages_core_message_pb.Decimal.AsObject,
+    discountedRate?: messages_core_message_pb.Decimal.AsObject,
+    totalAmount?: messages_core_message_pb.Decimal.AsObject,
+  }
+
+  export enum StandardRateCase { 
+    _STANDARD_RATE_NOT_SET = 0,
+    STANDARD_RATE = 1,
+  }
+}
+
 export class BillingHourly extends jspb.Message {
   getProvidertype(): BillingProviderType;
   setProvidertype(value: BillingProviderType): BillingHourly;
@@ -44,37 +81,10 @@ export namespace BillingHourly {
     hours?: messages_core_message_pb.Decimal.AsObject,
     totalAmount?: messages_core_message_pb.Decimal.AsObject,
   }
-}
 
-export class BillingFlat extends jspb.Message {
-  getStandardRate(): messages_core_message_pb.Decimal | undefined;
-  setStandardRate(value?: messages_core_message_pb.Decimal): BillingFlat;
-  hasStandardRate(): boolean;
-  clearStandardRate(): BillingFlat;
-
-  getDiscountedRate(): messages_core_message_pb.Decimal | undefined;
-  setDiscountedRate(value?: messages_core_message_pb.Decimal): BillingFlat;
-  hasDiscountedRate(): boolean;
-  clearDiscountedRate(): BillingFlat;
-
-  getTotalAmount(): messages_core_message_pb.Decimal | undefined;
-  setTotalAmount(value?: messages_core_message_pb.Decimal): BillingFlat;
-  hasTotalAmount(): boolean;
-  clearTotalAmount(): BillingFlat;
-
-  serializeBinary(): Uint8Array;
-  toObject(includeInstance?: boolean): BillingFlat.AsObject;
-  static toObject(includeInstance: boolean, msg: BillingFlat): BillingFlat.AsObject;
-  static serializeBinaryToWriter(message: BillingFlat, writer: jspb.BinaryWriter): void;
-  static deserializeBinary(bytes: Uint8Array): BillingFlat;
-  static deserializeBinaryFromReader(message: BillingFlat, reader: jspb.BinaryReader): BillingFlat;
-}
-
-export namespace BillingFlat {
-  export type AsObject = {
-    standardRate?: messages_core_message_pb.Decimal.AsObject,
-    discountedRate?: messages_core_message_pb.Decimal.AsObject,
-    totalAmount?: messages_core_message_pb.Decimal.AsObject,
+  export enum StandardRateCase { 
+    _STANDARD_RATE_NOT_SET = 0,
+    STANDARD_RATE = 2,
   }
 }
 

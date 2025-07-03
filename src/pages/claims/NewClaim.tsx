@@ -41,7 +41,7 @@ import { SpecialStep, StepInfoDescription, StepInfoTitle, StepInfoWrapper } from
 // Utils
 import { RouterPathMapping } from "../../Router";
 import { ClaimStatus, DocumentCategory, UserRole } from "../../utils/consts";
-import { Claim, ClaimServiceBillingType } from "../../utils/types";
+import { Claim, ClaimServiceBillingType, User } from "../../utils/types";
 
 /**
  * Defined Steps mapper for the Chakra Stepper
@@ -72,6 +72,7 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 	const navigate = useNavigate();
 	const { state, pathname } = useLocation() as Location<{ from: string }>;
 	const isAttorney = hasRole([UserRole.Provider]);
+	const { getUser } = useAuth();
 
 	useEffect(() => {
 		if (claim?.status !== ClaimStatus.Draft) {
@@ -160,16 +161,30 @@ const NewClaim: FunctionComponent = (): ReactElement => {
 			claim.claimServices.some(
 				(service) =>
 					!service.billing?.length ||
-					service.billing.some(
-						(billing) =>
-							!billing.discountedRate ||
-							parseFloat(billing.discountedRate) <= 0 ||
-							!billing.standardRate ||
-							parseFloat(billing.standardRate) <= 0 ||
-							(billing.type !== ClaimServiceBillingType.Flat &&
-								billing.type !== ClaimServiceBillingType.FlatHigh &&
-								(!billing.hours || parseFloat(billing.hours) <= 0))
-					)
+					service.billing.some((billing) => {
+						let currentUser: User | undefined = getUser();
+						if (currentUser) {
+							if (currentUser.role.split(",").indexOf(UserRole.ClaimsAnalyst) === -1) {
+								return (
+									!billing.discountedRate ||
+									parseFloat(billing.discountedRate) <= 0 ||
+									!billing.standardRate ||
+									parseFloat(billing.standardRate) <= 0 ||
+									(billing.type !== ClaimServiceBillingType.Flat &&
+										billing.type !== ClaimServiceBillingType.FlatHigh &&
+										(!billing.hours || parseFloat(billing.hours) <= 0))
+								);
+							} else {
+								return (
+									!billing.discountedRate ||
+									parseFloat(billing.discountedRate) <= 0 ||
+									(billing.type !== ClaimServiceBillingType.Flat &&
+										billing.type !== ClaimServiceBillingType.FlatHigh &&
+										(!billing.hours || parseFloat(billing.hours) <= 0))
+								);
+							}
+						} else return true;
+					})
 			)
 		) {
 			return 2;

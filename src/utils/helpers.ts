@@ -141,8 +141,10 @@ export const initEmptyClaim = (): Claim => {
 		assignedAnalyst: {} as ClaimPerson,
 		claimServices: [],
 		documents: [],
-		billingAdditionalFees: new Decimal().setValue("0").getValue(),
-		billingtotal: new Decimal().setValue("0").getValue(),
+		billingAdditionalFees: new Decimal().setValue("0.00").getValue(),
+		billingtotal: new Decimal().setValue("0.00").getValue(),
+		otherNonCoveredFees: new Decimal().setValue("0.00").getValue(),
+		otherNonCoveredHours: new Decimal().setValue("0.00").getValue(),
 		checklistItems: [],
 		checklistComplete: false,
 		status: ClaimStatus.Draft

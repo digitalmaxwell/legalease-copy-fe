@@ -322,7 +322,6 @@ export const upsertClaim = async (claim: Partial<Claim>): Promise<UpsertClaimRes
 /**
  * Validates local claim billing items before sending to the server, returning the first error encountered
  * @TODO: I noticed there's a function in the API file that doesn't make an API call. What's a pattern?
- * @TODO: I noticed there's a function in the API file that doesn't make an API call. What's a pattern?
  * @param localClaim - the local claim to validate
  * @param localBenefits - a list of local benefits available
  * @returns string
@@ -367,32 +366,39 @@ export const validateClaimsBilling = (
 	if (
 		localClaim.claimServices
 			.flatMap((item) => item.billing)
-			.some(
-				(charge) =>
-					!charge ||
-					!charge.discountedRate ||
-					!charge.standardRate ||
-					!charge.totalAmount ||
-					!charge.type ||
-					(charge.type !== ClaimServiceBillingType.Flat &&
-						charge.type !== ClaimServiceBillingType.FlatHigh &&
-						!charge.hours)
-			)
+			.some((charge) => {
+				if (currentUser.role.indexOf(UserRole.ClaimsAnalyst) === -1) {
+					return (
+						!charge ||
+						!charge.discountedRate ||
+						!charge.standardRate ||
+						!charge.type ||
+						(charge.type !== "flat" && !charge.hours)
+					);
+				} else {
+					return !charge || !charge.discountedRate || !charge.type || (charge.type !== "flat" && !charge.hours);
+				}
+			})
 	) {
 		return "Each charge must be filled out";
 	}
 	if (
 		localClaim.claimServices
 			.flatMap((item) => item.billing)
-			.some(
-				(charge) =>
-					(charge?.discountedRate && parseFloat(charge.discountedRate) <= 0) ||
-					(charge?.standardRate && parseFloat(charge.standardRate) <= 0) ||
-					(charge?.type !== ClaimServiceBillingType.Flat &&
-						charge?.type !== ClaimServiceBillingType.FlatHigh &&
-						charge?.hours &&
-						parseFloat(charge.hours) <= 0)
-			)
+			.some((charge) => {
+				if (currentUser.role.indexOf(UserRole.ClaimsAnalyst) === -1) {
+					return (
+						(charge?.discountedRate && parseFloat(charge.discountedRate) <= 0) ||
+						(charge?.standardRate && parseFloat(charge.standardRate) <= 0) ||
+						(charge?.type !== "flat" && charge?.hours && parseFloat(charge.hours) <= 0)
+					);
+				} else {
+					return (
+						(charge?.discountedRate && parseFloat(charge.discountedRate) <= 0) ||
+						(charge?.type !== "flat" && charge?.hours && parseFloat(charge.hours) <= 0)
+					);
+				}
+			})
 	) {
 		return "Each value must be a positive number";
 	}
