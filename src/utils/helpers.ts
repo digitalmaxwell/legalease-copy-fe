@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { BillingType, ClaimServiceProvidedFor, ClaimStatus, EnvKeys, UsesPerYearDefinition } from "./consts";
+import { BillingType, ClaimServiceProvidedFor, ClaimStatus, EnvKeys, UserRole, UsesPerYearDefinition } from "./consts";
 import {
 	Claim as BffClaim,
 	ClaimsService as BffClaimService,
@@ -23,7 +23,8 @@ import {
 	ClaimServiceBillingType,
 	ErrorResponse,
 	ChecklistItem,
-	ClaimService
+	ClaimService,
+	User
 } from "./types";
 import { DocumentCategory as DocumentCategoryLocal } from "./consts";
 import { merge } from "lodash";
@@ -302,7 +303,8 @@ export const convertBffClaimToLocalClaim = (bffClaim: BffClaim): Claim => {
 		billingtotal: bffClaim.getMarketValueTotal()?.getValue(),
 		submittedAt:
 			bffClaim.getSubmittedAt() === 0 ? undefined : convertUnixTimestampToLocalDate(bffClaim.getSubmittedAt()),
-		approvedAt: bffClaim.getApprovedAt() === 0 ? undefined : convertUnixTimestampToLocalDate(bffClaim.getApprovedAt())
+		approvedAt: bffClaim.getApprovedAt() === 0 ? undefined : convertUnixTimestampToLocalDate(bffClaim.getApprovedAt()),
+		dueDate: bffClaim.getDueDate() === 0 ? undefined : convertUnixTimestampToLocalDate(bffClaim.getDueDate())
 	};
 
 	// For development purposes, please fill this out later
@@ -873,4 +875,14 @@ export const debounce = <T extends (...args: any[]) => any>(
  */
 export const isPasswordValid = (password: string): boolean => {
 	return password.length >= 8 && password.length <= 64;
+};
+
+export const doesUserHaveRoles = (currentUser: User, roles: Array<UserRole>): boolean => {
+	let hasRole: boolean = false;
+	const roleStrings: Array<string> = roles.map(String);
+	currentUser.role.split(",").forEach((role: string) => {
+		if (roleStrings.indexOf(role) > -1) hasRole = true;
+	});
+
+	return hasRole;
 };

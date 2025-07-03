@@ -1009,10 +1009,10 @@ proto.file_messages.FileMetadata.prototype.toObject = function(opt_includeInstan
  */
 proto.file_messages.FileMetadata.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, ""),
-fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
-mimeType: jspb.Message.getFieldWithDefault(msg, 3, ""),
-totalSize: jspb.Message.getFieldWithDefault(msg, 4, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    fileName: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    mimeType: jspb.Message.getFieldWithDefault(msg, 3, ""),
+    totalSize: jspb.Message.getFieldWithDefault(msg, 4, 0)
   };
 
   if (includeInstance) {
@@ -1229,10 +1229,10 @@ proto.file_messages.UploadFileChunkRequest.prototype.toObject = function(opt_inc
  */
 proto.file_messages.UploadFileChunkRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-metadata: (f = msg.getMetadata()) && proto.file_messages.FileMetadata.toObject(includeInstance, f),
-chunkData: msg.getChunkData_asB64(),
-sequenceNumber: jspb.Message.getFieldWithDefault(msg, 3, 0),
-isLastChunk: jspb.Message.getBooleanFieldWithDefault(msg, 4, false)
+    metadata: (f = msg.getMetadata()) && proto.file_messages.FileMetadata.toObject(includeInstance, f),
+    chunkData: msg.getChunkData_asB64(),
+    sequenceNumber: jspb.Message.getFieldWithDefault(msg, 3, 0),
+    isLastChunk: jspb.Message.getBooleanFieldWithDefault(msg, 4, false)
   };
 
   if (includeInstance) {
@@ -1494,9 +1494,9 @@ proto.file_messages.UploadFileChunkResponse.prototype.toObject = function(opt_in
  */
 proto.file_messages.UploadFileChunkResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-id: jspb.Message.getFieldWithDefault(msg, 1, ""),
-fileId: (f = msg.getFileId()) && proto.file_messages.FileIdentifier.toObject(includeInstance, f),
-bytesReceived: jspb.Message.getFieldWithDefault(msg, 3, 0)
+    id: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    fileId: (f = msg.getFileId()) && proto.file_messages.FileIdentifier.toObject(includeInstance, f),
+    bytesReceived: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -2217,9 +2217,9 @@ proto.file_messages.DownloadFileChunkRequest.prototype.toObject = function(opt_i
  */
 proto.file_messages.DownloadFileChunkRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
-fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
-sequenceNumber: jspb.Message.getFieldWithDefault(msg, 2, 0),
-chunkSize: jspb.Message.getFieldWithDefault(msg, 3, 0)
+    fileId: jspb.Message.getFieldWithDefault(msg, 1, ""),
+    sequenceNumber: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    chunkSize: jspb.Message.getFieldWithDefault(msg, 3, 0)
   };
 
   if (includeInstance) {
@@ -2407,12 +2407,12 @@ proto.file_messages.DownloadFileChunkResponse.prototype.toObject = function(opt_
  */
 proto.file_messages.DownloadFileChunkResponse.toObject = function(includeInstance, msg) {
   var f, obj = {
-chunkData: msg.getChunkData_asB64(),
-sequenceNumber: jspb.Message.getFieldWithDefault(msg, 2, 0),
-isLastChunk: jspb.Message.getBooleanFieldWithDefault(msg, 3, false),
-totalSize: jspb.Message.getFieldWithDefault(msg, 4, 0),
-fileName: jspb.Message.getFieldWithDefault(msg, 5, ""),
-mimeType: jspb.Message.getFieldWithDefault(msg, 6, "")
+    chunkData: msg.getChunkData_asB64(),
+    sequenceNumber: jspb.Message.getFieldWithDefault(msg, 2, 0),
+    isLastChunk: jspb.Message.getBooleanFieldWithDefault(msg, 3, false),
+    totalSize: jspb.Message.getFieldWithDefault(msg, 4, 0),
+    fileName: jspb.Message.getFieldWithDefault(msg, 5, ""),
+    mimeType: jspb.Message.getFieldWithDefault(msg, 6, "")
   };
 
   if (includeInstance) {

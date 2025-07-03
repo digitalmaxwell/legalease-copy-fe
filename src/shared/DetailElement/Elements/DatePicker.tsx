@@ -7,13 +7,14 @@ interface DatePickerProps {
 	max?: string;
 	min?: string;
 	disabled?: boolean;
+	maxH?: string;
 
 	onDateChange: (newDate: string) => void;
 	onDateBlur: () => void;
 }
 
 const DatePicker: FunctionComponent<DatePickerProps> = (props: DatePickerProps): ReactElement => {
-	const { value, max, min, disabled = false, onDateChange, onDateBlur } = props;
+	const { value, max, min, disabled = false, maxH, onDateChange, onDateBlur } = props;
 	const toast = useClaimsToast();
 
 	const handleOnPasteEvent = async (): Promise<void> => {
@@ -33,6 +34,7 @@ const DatePicker: FunctionComponent<DatePickerProps> = (props: DatePickerProps):
 			value={value}
 			max={max}
 			min={min}
+			maxHeight={maxH}
 			onChange={(event) => onDateChange(event.target.value)}
 			onBlur={onDateBlur}
 			disabled={disabled}

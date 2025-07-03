@@ -3010,6 +3010,62 @@ export namespace GetClaimDetailListingResponse {
   }
 }
 
+export class ClaimsDueDates extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): ClaimsDueDates;
+
+  getDueDate(): number;
+  setDueDate(value: number): ClaimsDueDates;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ClaimsDueDates.AsObject;
+  static toObject(includeInstance: boolean, msg: ClaimsDueDates): ClaimsDueDates.AsObject;
+  static serializeBinaryToWriter(message: ClaimsDueDates, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ClaimsDueDates;
+  static deserializeBinaryFromReader(message: ClaimsDueDates, reader: jspb.BinaryReader): ClaimsDueDates;
+}
+
+export namespace ClaimsDueDates {
+  export type AsObject = {
+    claimId: number,
+    dueDate: number,
+  }
+}
+
+export class UpdateClaimsDueDatesRequest extends jspb.Message {
+  getClaimsDueDatesList(): Array<ClaimsDueDates>;
+  setClaimsDueDatesList(value: Array<ClaimsDueDates>): UpdateClaimsDueDatesRequest;
+  clearClaimsDueDatesList(): UpdateClaimsDueDatesRequest;
+  addClaimsDueDates(value?: ClaimsDueDates, index?: number): ClaimsDueDates;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpdateClaimsDueDatesRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UpdateClaimsDueDatesRequest): UpdateClaimsDueDatesRequest.AsObject;
+  static serializeBinaryToWriter(message: UpdateClaimsDueDatesRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpdateClaimsDueDatesRequest;
+  static deserializeBinaryFromReader(message: UpdateClaimsDueDatesRequest, reader: jspb.BinaryReader): UpdateClaimsDueDatesRequest;
+}
+
+export namespace UpdateClaimsDueDatesRequest {
+  export type AsObject = {
+    claimsDueDatesList: Array<ClaimsDueDates.AsObject>,
+  }
+}
+
+export class UpdateClaimsDueDatesResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpdateClaimsDueDatesResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: UpdateClaimsDueDatesResponse): UpdateClaimsDueDatesResponse.AsObject;
+  static serializeBinaryToWriter(message: UpdateClaimsDueDatesResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpdateClaimsDueDatesResponse;
+  static deserializeBinaryFromReader(message: UpdateClaimsDueDatesResponse, reader: jspb.BinaryReader): UpdateClaimsDueDatesResponse;
+}
+
+export namespace UpdateClaimsDueDatesResponse {
+  export type AsObject = {
+  }
+}
+
 export enum MemberType { 
   PRIMARY = 0,
   SPOUSE = 1,
@@ -3026,7 +3082,7 @@ export enum DocumentCategory {
   INVOICES = 0,
   SUPPORTING_DOCUMENTS = 1,
   PROOF_OF_FULL_TIME_SCHOOL_ENROLLMENT = 2,
-  CLAIM_FORMS =3
+  CLAIM_FORMS = 3,
 }
 export enum ClaimsStatus { 
   DRAFT = 0,

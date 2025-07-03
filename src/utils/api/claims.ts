@@ -94,7 +94,10 @@ import {
 	GetClaimDetailListingRequest,
 	ClaimsAssociateDocsChunkRequest,
 	ClaimsAssociateDocsChunkResponse,
-	ClaimsAssociateDocsChunkMetadata
+	ClaimsAssociateDocsChunkMetadata,
+	ClaimsDueDates,
+	UpdateClaimsDueDatesResponse,
+	UpdateClaimsDueDatesRequest
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 import { IsPremiumPaidRequest, IsPremiumPaidResponse } from "./protos/messages/members.message_pb";
@@ -1112,6 +1115,27 @@ export const postAssociateDocsChunk = async (
 	return client
 		.associateDocsChunk(request, {})
 		.then((response: ClaimsAssociateDocsChunkResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const postUpdateClaimsDueDates = async (
+	claimsDates: Array<ClaimsDueDates>
+): Promise<UpdateClaimsDueDatesResponse> => {
+	const token: string = getApiToken();
+
+	const request: UpdateClaimsDueDatesRequest = new UpdateClaimsDueDatesRequest();
+	request.setClaimsDueDatesList(claimsDates);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.updateClaimsDueDates(request, {})
+		.then((response: UpdateClaimsDueDatesResponse) => {
+			console.log(response);
+			return response;
+		})
 		.catch((err) => {
 			console.error(err);
 			throw err;

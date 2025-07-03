@@ -12,6 +12,7 @@ import {
 	ActivityType,
 	ChecklistType,
 	ClaimPerson,
+	ClaimsDueDates,
 	NoteTypeName
 } from "../utils/api/protos/messages/claims.message_pb";
 
@@ -41,9 +42,14 @@ import {
 	postPendingVerificationClaim,
 	postPendingInternalReviewClaim,
 	postInReviewClaim,
-	getIsPremiumPaid
+	getIsPremiumPaid,
+	postUpdateClaimsDueDates
 } from "../utils/api/claims";
-import { convertBffClaimToLocalClaim, convertBffLegalBenefitToLocalLegalBenefit } from "../utils/helpers";
+import {
+	convertBffClaimToLocalClaim,
+	convertBffLegalBenefitToLocalLegalBenefit,
+	dateToInt64UTC
+} from "../utils/helpers";
 import { getLegalBenefitById } from "../utils/api/benefits";
 import {
 	getServiceLabelFn,
@@ -93,6 +99,7 @@ export type ClaimDetailsContextType = {
 	handleLoadMoreNotes: () => void;
 	handleIsPremiumPaid: () => Promise<void>;
 	getServiceLabel: (claimService: any) => string;
+	handleUpdateClaimDueDate: (newDate: Date) => Promise<void>;
 };
 
 interface ClaimDetailsProviderProps {
@@ -709,6 +716,25 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 		}
 	};
 
+	const handleUpdateClaimDueDate = async (newDate: Date): Promise<void> => {
+		setIsLoading(true);
+		try {
+			if (claim && claim.claimId) {
+				const postRequest: Array<ClaimsDueDates> = [];
+				const singleUpdate: ClaimsDueDates = new ClaimsDueDates();
+				singleUpdate.setClaimId(claim.claimId);
+				singleUpdate.setDueDate(dateToInt64UTC(newDate));
+				postRequest.push(singleUpdate);
+				await postUpdateClaimsDueDates(postRequest).then(() => {
+					toast("Success", "Successfully updated Due Date", "success");
+					if (claim && claim.claimId) handleFetchClaim(claim.claimId);
+				});
+			}
+		} catch (err) {
+			handleError(toast, err as RpcError, "Unable to update Due Date", "Unable to update Due Date");
+		}
+	};
+
 	useEffect(() => {
 		if (claim?.claimId) {
 			setNotes([]);
@@ -753,7 +779,8 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleCreateNote,
 				handleLoadMoreNotes,
 				getServiceLabel,
-				handleIsPremiumPaid
+				handleIsPremiumPaid,
+				handleUpdateClaimDueDate
 			}}>
 			{children}
 		</ClaimDetailsContext.Provider>

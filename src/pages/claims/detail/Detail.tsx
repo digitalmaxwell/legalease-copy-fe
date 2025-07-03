@@ -42,12 +42,18 @@ import ServiceBillingEditModal from "./ServiceBillingEditModal";
 
 // Providers
 import { useClaimDetails } from "../../../context-providers/claims-details-provider";
-import { ClaimProvider } from "../../../context-providers/claims-provider";
 
 // Utils
 import { RouterPathMapping } from "../../../Router";
-import { ClaimStatus, EnvKeys } from "../../../utils/consts";
-import { createExternalLinkFromEnv, transformClaimToDisplayStatementData } from "../../../utils/helpers";
+import { ClaimStatus, emptyFunc, EnvKeys, UserRole } from "../../../utils/consts";
+import {
+	createExternalLinkFromEnv,
+	doesUserHaveRoles,
+	transformClaimToDisplayStatementData
+} from "../../../utils/helpers";
+import { useAuth } from "../../../hooks/useAuth";
+import { User } from "../../../utils/types";
+import DatePicker from "../../../shared/DetailElement/Elements/DatePicker";
 
 interface ClaimsDetailProps {}
 
@@ -82,7 +88,8 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 		handlePendingVerification,
 		handlePendingInternalReview,
 		getServiceLabel,
-		handleIsPremiumPaid
+		handleIsPremiumPaid,
+		handleUpdateClaimDueDate
 	} = useClaimDetails();
 	const navigate = useNavigate();
 	const [isInitialLoading, setInitialLoading] = useState(true);
@@ -101,6 +108,7 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 	const [isPendingInternalReviewModalOpen, setIsPendingInternalReviewModalOpen] = useState<boolean>(false);
 	const [isServiceBillingEditModalOpen, setIsServiceBillingEditModalOpen] = useState<boolean>(false);
 	const docEditButtonRef = useRef<HTMLButtonElement>(null);
+	const { getUser } = useAuth();
 
 	const resetModals = (): void => {
 		setIsApproveClaimModalOpen(false);
@@ -316,6 +324,53 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 			);
 		}
 	};
+
+	const getDueDate = (): ReactElement => {
+		const currentUser: User | undefined = getUser();
+		let fragment: ReactElement = <></>;
+
+		if (currentUser && doesUserHaveRoles(currentUser, [UserRole.ClaimsManager])) {
+			if (claim && claim.dueDate) {
+				fragment = (
+					<DatePicker
+						value={claim.dueDate.toISOString().split("T")[0]}
+						min={new Date().toISOString().split("T")[0]}
+						onDateChange={(newDate) => handleUpdateClaimDueDate(new Date(newDate))}
+						onDateBlur={() => emptyFunc}
+						maxH="24px"
+					/>
+				);
+			} else if (claim && !claim.dueDate) {
+				fragment = (
+					<DatePicker
+						value={""}
+						min={new Date().toISOString().split("T")[0]}
+						onDateChange={(newDate) => handleUpdateClaimDueDate(new Date(newDate))}
+						onDateBlur={() => emptyFunc}
+						maxH="24px"
+					/>
+				);
+			} else {
+				fragment = <>Unknown</>;
+			}
+		} else {
+			fragment = (
+				<DatePicker
+					value={claim?.dueDate?.toLocaleDateString() || ""}
+					onDateChange={() => emptyFunc}
+					onDateBlur={() => emptyFunc}
+					disabled={true}
+					maxH="24px"
+				/>
+			);
+		}
+
+		return fragment;
+	};
+
+	// const handleDueDateChange = (pickedDate: string): void => {
+
+	// }
 
 	useEffect(() => {
 		if (id) {
@@ -609,6 +664,11 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 															{
 																title: "Final Date of Service",
 																value: claim ? new Date(claim.finalDateOfService).toLocaleDateString() : ""
+															},
+															{
+																title: "Due Date",
+																value: "",
+																childElements: getDueDate()
 															},
 															{
 																title: "Submitted",
