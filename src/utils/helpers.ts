@@ -808,7 +808,7 @@ export const formatMixedCaseName = (str: string) => {
  *
  * For example: `QUEUED_FOR_PAYMENT` will become `Queued For Payment`
  */
-export const formatUpperSnakeCaseName = (str: string) => {
+export const formatSnakeCaseName = (str: string) => {
 	let value = str;
 	if (value && value.length) {
 		value = value

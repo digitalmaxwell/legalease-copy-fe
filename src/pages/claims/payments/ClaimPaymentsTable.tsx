@@ -23,7 +23,7 @@ import { EnvKeys, UserRole, dummyPaginatedApiResponse } from "../../../utils/con
 import {
 	convertUnixTimestampToLocalDate,
 	createExternalLinkFromEnv,
-	formatUpperSnakeCaseName
+	formatSnakeCaseName
 } from "../../../utils/helpers";
 
 interface ClaimPaymentsTableProps {
@@ -125,7 +125,7 @@ const ClaimPaymentsTable: FunctionComponent<ClaimPaymentsTableProps> = (
 					// Format the status to be based on the key, i.e. "PAYMENTS_STATUS_PAID_IN_FULL" becomes "Paid In Full"
 					status: Object.entries(PaymentsBillStatus)
 						.filter(([_, value]) => value === bill.getStatus())
-						?.map(([key, value]) => formatUpperSnakeCaseName(key.replaceAll("PAYMENTS_STATUS_", "")))?.[0],
+						?.map(([key, value]) => formatSnakeCaseName(key.replaceAll("PAYMENTS_STATUS_", "")))?.[0],
 					memo: bill.getMemo() ?? "",
 					total: bill.getTotal()?.getValue() ? (bill.getTotal() as Decimal).getValue() : "",
 					// Since the date should not have time, display in UTC so the day is correct
