@@ -501,11 +501,20 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 						handleFetchClaim(parseInt(id ?? ""));
 					}}
 				/>
-				<Box width="100%" height="100%" overflow="auto">
+				<Box id="pageBody" width="100%" height="100%" overflow="auto">
 					<Box mx={8}>
-						<Page>
+						<Page overflow="initial">
 							{/* Header Section */}
-							<HStack alignItems="center" width="99%" margin="0 auto">
+							<HStack
+								alignItems="center"
+								width="99%"
+								margin="0 auto"
+								position="sticky"
+								top="0px"
+								zIndex="1"
+								background="white"
+								marginTop="-15px"
+								paddingTop="15px">
 								<Button leftIcon={<HiChevronLeft />} variant="ghost" onClick={() => navigate("/claims")} mr="80px">
 									Back
 								</Button>
@@ -592,7 +601,11 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 									gap="22px"
 									borderColor="chakra-border-color"
 									borderBottomWidth="2px"
-									borderBottomStyle="solid">
+									borderBottomStyle="solid"
+									position="sticky"
+									top="80px"
+									background="white"
+									zIndex="1">
 									{["Details", "Policy", "Payments", "Notes"].map((tab) => (
 										<Tab
 											key={tab}

@@ -43,7 +43,10 @@ import {
 	postPendingInternalReviewClaim,
 	postInReviewClaim,
 	getIsPremiumPaid,
-	postUpdateClaimsDueDates
+	postUpdateClaimsDueDates,
+	getPinnedNotesByClaim,
+	pinNote,
+	unpinNote
 } from "../utils/api/claims";
 import {
 	convertBffClaimToLocalClaim,
@@ -67,6 +70,7 @@ export type ClaimDetailsContextType = {
 	analysts: ClaimPerson[] | undefined;
 	activities: Activity[] | undefined;
 	notes: NotesActivitiesDisplay[];
+	pinnedNotes: NotesActivitiesDisplay[];
 	activityTypes: ActivityType[] | undefined;
 	isLoading: boolean;
 	hasMoreActivities: boolean;
@@ -95,8 +99,11 @@ export type ClaimDetailsContextType = {
 		value: boolean
 	) => Promise<void>;
 	handleFetchNotes: (claimId: number) => Promise<void>;
+	handleFetchPinnedNotes: (claimId: number) => Promise<void>;
 	handleCreateNote: (claimId: number, note: string, noteTypeName: NoteTypeName) => Promise<void>;
 	handleLoadMoreNotes: () => void;
+	handlePinNote: (noteId: number) => Promise<void>;
+	handleUnpinNote: (noteId: number) => Promise<void>;
 	handleIsPremiumPaid: () => Promise<void>;
 	getServiceLabel: (claimService: any) => string;
 	handleUpdateClaimDueDate: (newDate: Date) => Promise<void>;
@@ -115,6 +122,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const [analysts, setAnalysts] = useState<ClaimPerson[] | undefined>();
 	const [activities, setActivities] = useState<Activity[]>([]);
 	const [notes, setNotes] = useState<NotesActivitiesDisplay[]>([]);
+	const [pinnedNotes, setPinnedNotes] = useState<NotesActivitiesDisplay[]>([]);
 	const [activityTypes, setActivityTypes] = useState<ActivityType[] | undefined>();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [hasMoreActivities, setHasMoreActivities] = useState<boolean>(true);
@@ -323,6 +331,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 						color: noteType?.getColor()
 					},
 					message: note.getNote(),
+					isPinned: note.getIsPinned(),
 					createdAt: note.getCreatedAt()
 				};
 			});
@@ -341,6 +350,46 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			handleError(toast, error as RpcError, "Unable to load notes. Please try again later.", "Error fetching notes");
 			setNotes([]);
 			setHasMoreNotes(false);
+		}
+	};
+
+	const handleFetchPinnedNotes = async (claimId: any) => {
+		try {
+			if (!claimId) {
+				console.error("No claim ID provided to handleFetchPinnedNotes");
+				return;
+			}
+			const response = await getPinnedNotesByClaim(claimId);
+			const notesList = response.getNotesList();
+
+			const notesArray = notesList.map((note) => {
+				const noteType = note.getNoteType();
+				return {
+					id: note.getId(),
+					claimId: note.getClaimId(),
+					userId: note.getUserId(),
+					userName: note.getUserName(),
+					userRole: note.getUserRole(),
+					type: {
+						noteType: noteType?.getName(),
+						label: noteType?.getLabel(),
+						color: noteType?.getColor()
+					},
+					message: note.getNote(),
+					isPinned: note.getIsPinned(),
+					createdAt: note.getCreatedAt()
+				};
+			});
+
+			setPinnedNotes(notesArray);
+		} catch (error) {
+			handleError(
+				toast,
+				error as RpcError,
+				"Unable to load pinned notes. Please try again later.",
+				"Error fetching pinned notes"
+			);
+			setPinnedNotes([]);
 		}
 	};
 
@@ -675,6 +724,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 						color: noteType?.getColor()
 					},
 					message: note.getNote(),
+					isPinned: note.getIsPinned(),
 					createdAt: note.getCreatedAt()
 				};
 			});
@@ -699,6 +749,56 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 			setHasMoreNotes(false);
 		}
 	}, [hasMoreNotes, claim?.claimId, currentNotePage]);
+
+	const handlePinNote = async (noteId: number) => {
+		try {
+			// Update note pin
+			await pinNote(noteId);
+			toast("Success", "Successfully pinned note", "success");
+			// If successful, find the note locally (this might actually fail)
+			const updatedNote = notes.find((item) => item.id === noteId);
+			// Try to update main list of notes
+			setNotes(
+				notes.map((note) => {
+					if (note.id === noteId) {
+						return { ...note, isPinned: true };
+					} else {
+						return note;
+					}
+				})
+			);
+			// Inject into the pinned notes list (if note was not found, removing pin should still work)
+			if (updatedNote) {
+				setPinnedNotes(pinnedNotes.concat({ ...updatedNote, isPinned: true }));
+			}
+			return;
+		} catch (error) {
+			handleError(toast, error as RpcError, "Failed to pin note", "Error pinning note");
+		}
+	};
+
+	const handleUnpinNote = async (noteId: number) => {
+		try {
+			// Update note pin
+			await unpinNote(noteId);
+			toast("Success", "Successfully unpinned note", "success");
+			// Try to update main list of notes
+			setNotes(
+				notes.map((note) => {
+					if (note.id === noteId) {
+						return { ...note, isPinned: false };
+					} else {
+						return note;
+					}
+				})
+			);
+			// Remove from the pinned notes list (if note was not found, removing pin should still work)
+			setPinnedNotes(pinnedNotes.filter((note) => note.id !== noteId));
+			return;
+		} catch (error) {
+			handleError(toast, error as RpcError, "Failed to unpin note", "Error unpinning note");
+		}
+	};
 
 	const handleIsPremiumPaid = async (): Promise<void> => {
 		try {
@@ -753,6 +853,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				analysts,
 				activities,
 				notes,
+				pinnedNotes,
 				activityTypes,
 				isLoading,
 				hasMoreActivities,
@@ -776,8 +877,11 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 				handleAssignAnalyst,
 				handleUpsertChecklistItem,
 				handleFetchNotes,
+				handleFetchPinnedNotes,
 				handleCreateNote,
 				handleLoadMoreNotes,
+				handlePinNote,
+				handleUnpinNote,
 				getServiceLabel,
 				handleIsPremiumPaid,
 				handleUpdateClaimDueDate

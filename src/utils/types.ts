@@ -311,6 +311,7 @@ export interface NotesActivitiesDisplay {
 	userRole: string;
 	type?: { noteType?: string; label?: string; color?: string };
 	message: string;
+	isPinned?: boolean;
 	createdAt: number;
 }
 

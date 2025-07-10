@@ -4,12 +4,12 @@ import { NotesActivitiesDisplay } from "../../utils/types";
 
 // Types for reusable component pro
 
-interface NotesAndActivitiesProps {
+interface ActivitiesTileProps {
 	data: NotesActivitiesDisplay[]; // Array of notes or activities
 	noDataMessage: string; // Message to display when no data is available
 }
 
-const NotesAndActivities: FunctionComponent<NotesAndActivitiesProps> = ({ data, noDataMessage }) => {
+const ActivitiesTiles: FunctionComponent<ActivitiesTileProps> = ({ data, noDataMessage }) => {
 	// Utility function to format timestamp
 	const formatTimestamp = (timestamp: number): string => {
 		const date = new Date(timestamp * 1000); // Assuming timestamp is in seconds
@@ -59,4 +59,4 @@ const NotesAndActivities: FunctionComponent<NotesAndActivitiesProps> = ({ data, 
 	);
 };
 
-export default NotesAndActivities;
+export default ActivitiesTiles;

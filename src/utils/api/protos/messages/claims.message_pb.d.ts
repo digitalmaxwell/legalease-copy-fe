@@ -1863,6 +1863,9 @@ export class Note extends jspb.Message {
   hasNoteType(): boolean;
   clearNoteType(): Note;
 
+  getIsPinned(): boolean;
+  setIsPinned(value: boolean): Note;
+
   getCreatedAt(): number;
   setCreatedAt(value: number): Note;
 
@@ -1883,6 +1886,7 @@ export namespace Note {
     userRole: string,
     note: string,
     noteType?: NoteType.AsObject,
+    isPinned: boolean,
     createdAt: number,
   }
 }
@@ -2121,6 +2125,44 @@ export namespace GetNotesByClaimResponse {
   }
 }
 
+export class GetPinnedNotesByClaimRequest extends jspb.Message {
+  getClaimId(): number;
+  setClaimId(value: number): GetPinnedNotesByClaimRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetPinnedNotesByClaimRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: GetPinnedNotesByClaimRequest): GetPinnedNotesByClaimRequest.AsObject;
+  static serializeBinaryToWriter(message: GetPinnedNotesByClaimRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetPinnedNotesByClaimRequest;
+  static deserializeBinaryFromReader(message: GetPinnedNotesByClaimRequest, reader: jspb.BinaryReader): GetPinnedNotesByClaimRequest;
+}
+
+export namespace GetPinnedNotesByClaimRequest {
+  export type AsObject = {
+    claimId: number,
+  }
+}
+
+export class GetPinnedNotesByClaimResponse extends jspb.Message {
+  getNotesList(): Array<Note>;
+  setNotesList(value: Array<Note>): GetPinnedNotesByClaimResponse;
+  clearNotesList(): GetPinnedNotesByClaimResponse;
+  addNotes(value?: Note, index?: number): Note;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): GetPinnedNotesByClaimResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: GetPinnedNotesByClaimResponse): GetPinnedNotesByClaimResponse.AsObject;
+  static serializeBinaryToWriter(message: GetPinnedNotesByClaimResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): GetPinnedNotesByClaimResponse;
+  static deserializeBinaryFromReader(message: GetPinnedNotesByClaimResponse, reader: jspb.BinaryReader): GetPinnedNotesByClaimResponse;
+}
+
+export namespace GetPinnedNotesByClaimResponse {
+  export type AsObject = {
+    notesList: Array<Note.AsObject>,
+  }
+}
+
 export class GetNotesByUserRequest extends jspb.Message {
   getUserId(): number;
   setUserId(value: number): GetNotesByUserRequest;
@@ -2156,6 +2198,70 @@ export class GetNotesByUserResponse extends jspb.Message {
 export namespace GetNotesByUserResponse {
   export type AsObject = {
     notesList: Array<Note.AsObject>,
+  }
+}
+
+export class PinNoteRequest extends jspb.Message {
+  getNoteId(): number;
+  setNoteId(value: number): PinNoteRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PinNoteRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: PinNoteRequest): PinNoteRequest.AsObject;
+  static serializeBinaryToWriter(message: PinNoteRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PinNoteRequest;
+  static deserializeBinaryFromReader(message: PinNoteRequest, reader: jspb.BinaryReader): PinNoteRequest;
+}
+
+export namespace PinNoteRequest {
+  export type AsObject = {
+    noteId: number,
+  }
+}
+
+export class PinNoteResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): PinNoteResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: PinNoteResponse): PinNoteResponse.AsObject;
+  static serializeBinaryToWriter(message: PinNoteResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): PinNoteResponse;
+  static deserializeBinaryFromReader(message: PinNoteResponse, reader: jspb.BinaryReader): PinNoteResponse;
+}
+
+export namespace PinNoteResponse {
+  export type AsObject = {
+  }
+}
+
+export class UnpinNoteRequest extends jspb.Message {
+  getNoteId(): number;
+  setNoteId(value: number): UnpinNoteRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UnpinNoteRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UnpinNoteRequest): UnpinNoteRequest.AsObject;
+  static serializeBinaryToWriter(message: UnpinNoteRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UnpinNoteRequest;
+  static deserializeBinaryFromReader(message: UnpinNoteRequest, reader: jspb.BinaryReader): UnpinNoteRequest;
+}
+
+export namespace UnpinNoteRequest {
+  export type AsObject = {
+    noteId: number,
+  }
+}
+
+export class UnpinNoteResponse extends jspb.Message {
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UnpinNoteResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: UnpinNoteResponse): UnpinNoteResponse.AsObject;
+  static serializeBinaryToWriter(message: UnpinNoteResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UnpinNoteResponse;
+  static deserializeBinaryFromReader(message: UnpinNoteResponse, reader: jspb.BinaryReader): UnpinNoteResponse;
+}
+
+export namespace UnpinNoteResponse {
+  export type AsObject = {
   }
 }
 

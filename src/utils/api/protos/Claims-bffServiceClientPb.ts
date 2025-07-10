@@ -2476,6 +2476,49 @@ export class ClaimsBFFControllerClient {
     this.methodDescriptorGetNotesByClaim);
   }
 
+  methodDescriptorGetPinnedNotesByClaim = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/GetPinnedNotesByClaim',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.GetPinnedNotesByClaimRequest,
+    messages_claims_message_pb.GetPinnedNotesByClaimResponse,
+    (request: messages_claims_message_pb.GetPinnedNotesByClaimRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.GetPinnedNotesByClaimResponse.deserializeBinary
+  );
+
+  getPinnedNotesByClaim(
+    request: messages_claims_message_pb.GetPinnedNotesByClaimRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.GetPinnedNotesByClaimResponse>;
+
+  getPinnedNotesByClaim(
+    request: messages_claims_message_pb.GetPinnedNotesByClaimRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetPinnedNotesByClaimResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.GetPinnedNotesByClaimResponse>;
+
+  getPinnedNotesByClaim(
+    request: messages_claims_message_pb.GetPinnedNotesByClaimRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.GetPinnedNotesByClaimResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/GetPinnedNotesByClaim',
+        request,
+        metadata || {},
+        this.methodDescriptorGetPinnedNotesByClaim,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/GetPinnedNotesByClaim',
+    request,
+    metadata || {},
+    this.methodDescriptorGetPinnedNotesByClaim);
+  }
+
   methodDescriptorGetNotesByUser = new grpcWeb.MethodDescriptor(
     '/claims_bff_api.ClaimsBFFController/GetNotesByUser',
     grpcWeb.MethodType.UNARY,
@@ -2517,6 +2560,92 @@ export class ClaimsBFFControllerClient {
     request,
     metadata || {},
     this.methodDescriptorGetNotesByUser);
+  }
+
+  methodDescriptorPinNote = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/PinNote',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.PinNoteRequest,
+    messages_claims_message_pb.PinNoteResponse,
+    (request: messages_claims_message_pb.PinNoteRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.PinNoteResponse.deserializeBinary
+  );
+
+  pinNote(
+    request: messages_claims_message_pb.PinNoteRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.PinNoteResponse>;
+
+  pinNote(
+    request: messages_claims_message_pb.PinNoteRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.PinNoteResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.PinNoteResponse>;
+
+  pinNote(
+    request: messages_claims_message_pb.PinNoteRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.PinNoteResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/PinNote',
+        request,
+        metadata || {},
+        this.methodDescriptorPinNote,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/PinNote',
+    request,
+    metadata || {},
+    this.methodDescriptorPinNote);
+  }
+
+  methodDescriptorUnpinNote = new grpcWeb.MethodDescriptor(
+    '/claims_bff_api.ClaimsBFFController/UnpinNote',
+    grpcWeb.MethodType.UNARY,
+    messages_claims_message_pb.UnpinNoteRequest,
+    messages_claims_message_pb.UnpinNoteResponse,
+    (request: messages_claims_message_pb.UnpinNoteRequest) => {
+      return request.serializeBinary();
+    },
+    messages_claims_message_pb.UnpinNoteResponse.deserializeBinary
+  );
+
+  unpinNote(
+    request: messages_claims_message_pb.UnpinNoteRequest,
+    metadata: grpcWeb.Metadata | null): Promise<messages_claims_message_pb.UnpinNoteResponse>;
+
+  unpinNote(
+    request: messages_claims_message_pb.UnpinNoteRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UnpinNoteResponse) => void): grpcWeb.ClientReadableStream<messages_claims_message_pb.UnpinNoteResponse>;
+
+  unpinNote(
+    request: messages_claims_message_pb.UnpinNoteRequest,
+    metadata: grpcWeb.Metadata | null,
+    callback?: (err: grpcWeb.RpcError,
+               response: messages_claims_message_pb.UnpinNoteResponse) => void) {
+    if (callback !== undefined) {
+      return this.client_.rpcCall(
+        this.hostname_ +
+          '/claims_bff_api.ClaimsBFFController/UnpinNote',
+        request,
+        metadata || {},
+        this.methodDescriptorUnpinNote,
+        callback);
+    }
+    return this.client_.unaryCall(
+    this.hostname_ +
+      '/claims_bff_api.ClaimsBFFController/UnpinNote',
+    request,
+    metadata || {},
+    this.methodDescriptorUnpinNote);
   }
 
   methodDescriptorGetActivityTypes = new grpcWeb.MethodDescriptor(

@@ -97,7 +97,13 @@ import {
 	ClaimsAssociateDocsChunkMetadata,
 	ClaimsDueDates,
 	UpdateClaimsDueDatesResponse,
-	UpdateClaimsDueDatesRequest
+	UpdateClaimsDueDatesRequest,
+	GetPinnedNotesByClaimRequest,
+	GetPinnedNotesByClaimResponse,
+	PinNoteResponse,
+	PinNoteRequest,
+	UnpinNoteResponse,
+	UnpinNoteRequest
 } from "./protos/messages/claims.message_pb";
 import { File as CoreFile } from "./protos/messages/file.message_pb";
 import { IsPremiumPaidRequest, IsPremiumPaidResponse } from "./protos/messages/members.message_pb";
@@ -998,6 +1004,29 @@ export const getNotesByClaim = async (
 		});
 };
 
+export const getPinnedNotesByClaim = async (claimId: number): Promise<GetPinnedNotesByClaimResponse> => {
+	const token: string = getApiToken();
+
+	if (!claimId) {
+		throw new Error("Claim ID is required");
+	}
+
+	// Ensure values are numbers
+	const request: GetPinnedNotesByClaimRequest = new GetPinnedNotesByClaimRequest();
+	request.setClaimId(Number(claimId));
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.getPinnedNotesByClaim(request, {})
+		.then((response: GetPinnedNotesByClaimResponse) => {
+			return response;
+		})
+		.catch((err) => {
+			console.error("Error in getPinnedNotesByClaim:", err);
+			throw err;
+		});
+};
+
 export const createNote = async (
 	claimId: number,
 	note: string,
@@ -1014,6 +1043,38 @@ export const createNote = async (
 	return client
 		.createNote(request, {})
 		.then((response: CreateNoteResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const pinNote = async (noteId: number): Promise<PinNoteResponse> => {
+	const token: string = getApiToken();
+
+	const request: PinNoteRequest = new PinNoteRequest();
+	request.setNoteId(noteId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.pinNote(request, {})
+		.then((response: PinNoteResponse) => response)
+		.catch((err) => {
+			console.error(err);
+			throw err;
+		});
+};
+
+export const unpinNote = async (noteId: number): Promise<UnpinNoteResponse> => {
+	const token: string = getApiToken();
+
+	const request: UnpinNoteRequest = new UnpinNoteRequest();
+	request.setNoteId(noteId);
+
+	const client: ClaimsBFFControllerClient = getBffRequest(token);
+	return client
+		.unpinNote(request, {})
+		.then((response: UnpinNoteResponse) => response)
 		.catch((err) => {
 			console.error(err);
 			throw err;
