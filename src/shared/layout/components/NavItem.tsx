@@ -21,10 +21,11 @@ const NavItem: FunctionComponent<NavItemProps> = (props: NavItemProps): ReactEle
 
 	const isInnerActiveTab = () => {
 		const { pathname } = location;
-		// Ignore the /attorney url prefix
-		const currentPath = path.replace("/attorney", "").split("/")[0];
-		const innerPath = pathname.replace("/attorney", "").split("/")[0];
-		const isActive = innerPath !== "" && currentPath !== "" && currentPath.indexOf(innerPath) !== -1 ? true : false;
+		// Ignore the /attorney url prefix and remove any beginning forward slash
+		const mainNavPath = path.replace("/attorney", "").slice(1).split("/")[0];
+		const mainCurrentPath = pathname.replace("/attorney", "").slice(1).split("/")[0];
+		const isActive =
+			mainCurrentPath !== "" && mainNavPath !== "" && mainNavPath.indexOf(mainCurrentPath) !== -1 ? true : false;
 		return isActive;
 	};
 
