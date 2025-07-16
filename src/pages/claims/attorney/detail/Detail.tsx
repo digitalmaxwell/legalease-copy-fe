@@ -20,7 +20,6 @@ import DataCardDisplay from "../../../../shared/DataDisplay/DataDisplay";
 import DataCardDisplayDocs from "../../../../shared/DataDisplayDocs";
 import DataCardDisplayStatement from "../../../../shared/DataDisplayStatement";
 import LoadingSpinner from "../../../../shared/LoadingSpinner/LoadingSpinner";
-import Notes from "../../../../shared/Notes";
 import SectionHeader from "../../../../shared/SectionHeader/SectionHeader";
 import LayoutWrapper from "../../../../shared/layout";
 import { Page } from "../../../../shared/layout/index.styles";
@@ -28,11 +27,10 @@ import ClaimPaymentsTable from "../../payments/ClaimPaymentsTable";
 
 // Providers
 import { useClaimDetails } from "../../../../context-providers/claims-details-provider";
-import { ClaimProvider } from "../../../../context-providers/claims-provider";
 
 // Utils
 import { RouterPathMapping } from "../../../../Router";
-import { ClaimStatus, DocumentCategory } from "../../../../utils/consts";
+import { ClaimStatus } from "../../../../utils/consts";
 import { transformClaimToDisplayStatementData } from "../../../../utils/helpers";
 
 interface ClaimsDetailProps {}
@@ -69,7 +67,7 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 					<Box mx={8}>
 						<Page>
 							{/* Header Section */}
-							<HStack alignItems="center" width="99%" margin="0 auto">
+							<HStack alignItems="center" margin="0 auto">
 								<Button
 									leftIcon={<HiChevronLeft />}
 									variant="ghost"
@@ -198,6 +196,7 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 												<SectionHeader title="Documents" width="100%" />
 												<Skeleton isLoaded={!!claim} endColor="gray.200">
 													<DataCardDisplayDocs
+														claim={claim}
 														style={{ width: "100%", alignItems: "start", textAlign: "left" }}
 														isPermanentDeleteEnabled={false}
 													/>
@@ -210,10 +209,6 @@ const AttorneyClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElem
 										<Box>Policy content goes here...</Box>
 									</TabPanel>
 									<TabPanel>{claim && claim.caseId && <ClaimPaymentsTable caseId={claim?.caseId} />}</TabPanel>
-									<TabPanel>
-										{/* Notes Content-> pass claimID for  */}
-										<Notes />
-									</TabPanel>
 								</TabPanels>
 							</Tabs>
 						</Page>

@@ -62,7 +62,7 @@ import {
 	handleClaimUpsertUtil
 } from "../utils/provider/claims-provider-util";
 import { useAuth } from "../hooks/useAuth";
-import { ClaimServiceProvidedFor } from "../utils/consts";
+import { ClaimServiceProvidedFor, UserRole } from "../utils/consts";
 
 export type ClaimDetailsContextType = {
 	claim: Claim | undefined;
@@ -134,11 +134,20 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	const NOTES_PER_PAGE = 10;
 	const toast = useClaimsToast();
 	const { getUser } = useAuth();
+	const user = getUser();
+	const userRoles = (user?.role?.split(",") as UserRole[]) ?? [];
+	const hasAdminAccess =
+		userRoles.includes(UserRole.ClaimsAdministrator) ||
+		userRoles.includes(UserRole.ClaimsAnalyst) ||
+		userRoles.includes(UserRole.ClaimsManager) ||
+		userRoles.includes(UserRole.Payments);
 
 	// On mount, fetch initial data (analysts and activity types)
 	useEffect(() => {
-		handleFetchAnalysts();
-		handleFetchActivityTypes();
+		if (hasAdminAccess) {
+			handleFetchAnalysts();
+			handleFetchActivityTypes();
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
@@ -215,7 +224,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	useEffect(() => {
 		if (claim?.claimId) {
 			const currentClaimId = activities[0]?.getClaimId();
-			if (!activities.length || currentClaimId !== claim.claimId) {
+			if (hasAdminAccess && (!activities.length || currentClaimId !== claim.claimId)) {
 				setActivities([]);
 				setCurrentActivityPage(1);
 				setHasMoreActivities(true);
@@ -836,7 +845,7 @@ export const ClaimDetailsProvider: React.FC<ClaimDetailsProviderProps> = ({ chil
 	};
 
 	useEffect(() => {
-		if (claim?.claimId) {
+		if (hasAdminAccess && claim?.claimId) {
 			setNotes([]);
 			setCurrentNotePage(1);
 			setHasMoreNotes(true);

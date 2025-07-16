@@ -1,39 +1,49 @@
 import {
 	Box,
-	Text,
+	BoxProps,
+	Button,
+	Circle,
 	Grid,
 	GridItem,
-	BoxProps,
 	HStack,
 	IconButton,
-	useDisclosure,
 	Modal,
-	ModalOverlay,
-	ModalContent,
-	ModalHeader,
 	ModalBody,
 	ModalCloseButton,
-	Button,
-	Circle
+	ModalContent,
+	ModalHeader,
+	ModalOverlay,
+	Text,
+	useDisclosure
 } from "@chakra-ui/react";
-import { handleDocClick } from "../../utils/helpers";
-import useClaimsToast from "../../hooks/useToast";
-import { DocLink } from "../../pages/claims/NewClaim.styles";
-import { useDropzone } from "react-dropzone";
-import { SecondaryButton } from "../../shared/Button/index.styles";
-import { FaPencilAlt, FaUndo, FaTimes } from "react-icons/fa";
-import { useCallback, RefObject, useContext, useMemo, useState } from "react";
-import { ClaimStatus, DocumentCategory } from "../../utils/consts";
-import { DocumentCategory as DocumentCategoryRPC } from "../../utils/api/protos/messages/claims.message_pb";
-import { ClaimContext, ClaimContextType } from "../../context-providers/claims-provider";
-import { debounce } from "../../utils/helpers";
-import { ClaimDocument } from "../../utils/types";
 import { StatusCode } from "grpc-web";
-import { RpcError } from "grpc-web";
+import { RefObject, useCallback, useContext, useMemo, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { FaPencilAlt, FaTimes, FaUndo } from "react-icons/fa";
+
+// Components
+import { DocLink } from "../../pages/claims/NewClaim.styles";
+import { SecondaryButton } from "../../shared/Button/index.styles";
 import FileOperationProgress, { FileOperationItem } from "../FileOperationProgress";
 import LoadingSpinner from "../LoadingSpinner/LoadingSpinner";
 
+// Hooks
+import useClaimsToast from "../../hooks/useToast";
+
+// Utils
+import { debounce, handleDocClick } from "../../utils/helpers";
+
+// Providers
+import { ClaimContext, ClaimContextType } from "../../context-providers/claims-provider";
+import { DocumentCategory as DocumentCategoryRPC } from "../../utils/api/protos/messages/claims.message_pb";
+
+// Types
+import { ClaimStatus, DocumentCategory } from "../../utils/consts";
+import { Claim, ClaimDocument } from "../../utils/types";
+
 interface DataCardDisplayDocsProps {
+	/** A manually provided claim just used for display */
+	claim?: Claim;
 	style?: BoxProps;
 	showEditButton?: boolean;
 	useExternalEditButton?: boolean;
@@ -63,6 +73,7 @@ const isClaimEditable = (status: ClaimStatus): boolean => {
 };
 
 const DataCardDisplayDocs = ({
+	claim,
 	style = { alignItems: "flex-start", textAlign: "left" },
 	showEditButton = false,
 	useExternalEditButton = false,
@@ -78,7 +89,8 @@ const DataCardDisplayDocs = ({
 
 	// Extract documents directly from the claim context
 	const documents = useMemo(() => {
-		if (!claimContext?.claim?.documents) {
+		const claimDocuments = claim?.documents ?? claimContext?.claim?.documents;
+		if (!claimDocuments) {
 			return {
 				invoices: [],
 				supportingDocuments: [],
@@ -88,7 +100,7 @@ const DataCardDisplayDocs = ({
 		}
 
 		// Extract and categorize documents from the claim data
-		const invoices = claimContext.claim.documents
+		const invoices = claimDocuments
 			.filter((doc) => doc.category === DocumentCategory.Invoices)
 			.map((doc) => ({
 				fileId: doc.file?.fileId || "",
@@ -96,7 +108,7 @@ const DataCardDisplayDocs = ({
 				isDeleted: doc.isDeleted
 			}));
 
-		const supportingDocuments = claimContext.claim.documents
+		const supportingDocuments = claimDocuments
 			.filter((doc) => doc.category === DocumentCategory.SupportingDocuments)
 			.map((doc) => ({
 				fileId: doc.file?.fileId || "",
@@ -104,7 +116,7 @@ const DataCardDisplayDocs = ({
 				isDeleted: doc.isDeleted
 			}));
 
-		const claimForms = claimContext.claim.documents
+		const claimForms = claimDocuments
 			.filter((doc) => doc.category === DocumentCategory.ClaimForms)
 			.map((doc) => ({
 				fileId: doc.file?.fileId || "",
@@ -112,7 +124,7 @@ const DataCardDisplayDocs = ({
 				isDeleted: doc.isDeleted
 			}));
 
-		const additionalDocuments = claimContext.claim.documents
+		const additionalDocuments = claimDocuments
 			.filter((doc) => doc.category === DocumentCategory.ProofOfFullTimeSchoolEnrollment)
 			.map((doc) => ({
 				fileId: doc.file?.fileId || "",
@@ -126,7 +138,7 @@ const DataCardDisplayDocs = ({
 			claimForms,
 			additionalDocuments
 		};
-	}, [claimContext.claim?.documents]);
+	}, [claim, claimContext.claim?.documents]);
 
 	const { invoices, supportingDocuments, claimForms, additionalDocuments } = documents;
 

@@ -507,7 +507,6 @@ const ClaimsDetail: FunctionComponent<ClaimsDetailProps> = (): ReactElement => {
 							{/* Header Section */}
 							<HStack
 								alignItems="center"
-								width="99%"
 								margin="0 auto"
 								position="sticky"
 								top="0px"
