@@ -54,6 +54,11 @@ export class LoginRequest extends jspb.Message {
   getPassword(): string;
   setPassword(value: string): LoginRequest;
 
+  getAzureToken(): string;
+  setAzureToken(value: string): LoginRequest;
+  hasAzureToken(): boolean;
+  clearAzureToken(): LoginRequest;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): LoginRequest.AsObject;
   static toObject(includeInstance: boolean, msg: LoginRequest): LoginRequest.AsObject;
@@ -66,6 +71,12 @@ export namespace LoginRequest {
   export type AsObject = {
     usernameOrEmail: string,
     password: string,
+    azureToken?: string,
+  }
+
+  export enum AzureTokenCase { 
+    _AZURE_TOKEN_NOT_SET = 0,
+    AZURE_TOKEN = 3,
   }
 }
 

@@ -86,6 +86,31 @@ export const login_ad = async (username: string, password: string): Promise<Logi
 };
 
 /**
+ * Handles the AuthService::login_ad endpoint with Azure token in request body
+ * @param azureToken Azure ID token from MSAL
+ * @returns LoginResponse object
+ */
+export const loginWithAzureToken = async (azureToken: string): Promise<LoginResponse | never> => {
+	console.log("Logging in with Azure token:", azureToken);
+	const request: LoginRequest = new LoginRequest();
+	request.setUsernameOrEmail("azure ad signin");
+	request.setPassword("azure ad signin");
+	request.setAzureToken(azureToken);
+
+	const client: ClaimsBFFControllerClient = getBffRequest();
+
+	return client
+		.loginAD(request, null)
+		.then((response: LoginResponse) => {
+			return response;
+		})
+		.catch((err) => {
+			console.error(err);
+			throw parseRpcError(err.message).errorMessage;
+		});
+};
+
+/**
  * Handles the AuthService::refresh_token endpoint
  * @param userId ID of the current User
  * @param token Refresh Token string
