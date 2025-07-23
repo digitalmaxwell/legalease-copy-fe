@@ -467,6 +467,10 @@ export const getEnvValue = (key: EnvKeys): string => {
 			return process.env.REACT_APP_MEMBER_PASS_URL ?? "";
 		case EnvKeys.NetworkRate:
 			return process.env.REACT_APP_NETWORK_RATE ?? "";
+		case EnvKeys.AzureClientId:
+			return process.env.REACT_APP_AZURE_AD_CLIENT_ID ?? "";
+		case EnvKeys.AzureTenantId:
+			return process.env.REACT_APP_AZURE_AD_TENANT_ID ?? "";
 		default:
 			return "";
 	}
@@ -805,7 +809,7 @@ export const formatMixedCaseName = (str: string) => {
  *
  * For example: `QUEUED_FOR_PAYMENT` will become `Queued For Payment`
  */
-export const formatUpperSnakeCaseName = (str: string) => {
+export const formatSnakeCaseName = (str: string) => {
 	let value = str;
 	if (value && value.length) {
 		value = value

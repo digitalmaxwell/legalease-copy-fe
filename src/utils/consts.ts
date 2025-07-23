@@ -12,7 +12,9 @@ export enum EnvKeys {
 	PassUrl,
 	LampCaseUrl,
 	MemberPassUrl,
-	NetworkRate
+	NetworkRate,
+	AzureClientId,
+	AzureTenantId
 }
 
 /**

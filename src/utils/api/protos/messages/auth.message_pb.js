@@ -963,7 +963,8 @@ proto.auth_messages.LoginRequest.prototype.toObject = function(opt_includeInstan
 proto.auth_messages.LoginRequest.toObject = function(includeInstance, msg) {
   var f, obj = {
     usernameOrEmail: jspb.Message.getFieldWithDefault(msg, 1, ""),
-    password: jspb.Message.getFieldWithDefault(msg, 2, "")
+    password: jspb.Message.getFieldWithDefault(msg, 2, ""),
+    azureToken: jspb.Message.getFieldWithDefault(msg, 3, "")
   };
 
   if (includeInstance) {
@@ -1008,6 +1009,10 @@ proto.auth_messages.LoginRequest.deserializeBinaryFromReader = function(msg, rea
       var value = /** @type {string} */ (reader.readString());
       msg.setPassword(value);
       break;
+    case 3:
+      var value = /** @type {string} */ (reader.readString());
+      msg.setAzureToken(value);
+      break;
     default:
       reader.skipField();
       break;
@@ -1051,6 +1056,13 @@ proto.auth_messages.LoginRequest.serializeBinaryToWriter = function(message, wri
       f
     );
   }
+  f = /** @type {string} */ (jspb.Message.getField(message, 3));
+  if (f != null) {
+    writer.writeString(
+      3,
+      f
+    );
+  }
 };
 
 
@@ -1087,6 +1099,42 @@ proto.auth_messages.LoginRequest.prototype.getPassword = function() {
  */
 proto.auth_messages.LoginRequest.prototype.setPassword = function(value) {
   return jspb.Message.setProto3StringField(this, 2, value);
+};
+
+
+/**
+ * optional string azure_token = 3;
+ * @return {string}
+ */
+proto.auth_messages.LoginRequest.prototype.getAzureToken = function() {
+  return /** @type {string} */ (jspb.Message.getFieldWithDefault(this, 3, ""));
+};
+
+
+/**
+ * @param {string} value
+ * @return {!proto.auth_messages.LoginRequest} returns this
+ */
+proto.auth_messages.LoginRequest.prototype.setAzureToken = function(value) {
+  return jspb.Message.setField(this, 3, value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.auth_messages.LoginRequest} returns this
+ */
+proto.auth_messages.LoginRequest.prototype.clearAzureToken = function() {
+  return jspb.Message.setField(this, 3, undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.auth_messages.LoginRequest.prototype.hasAzureToken = function() {
+  return jspb.Message.getField(this, 3) != null;
 };
 
 

@@ -3380,6 +3380,259 @@ if (jspb.Message.GENERATE_TO_OBJECT) {
  *     http://goto/soy-param-migration
  * @return {!Object}
  */
+proto.claims_messages.BillingFlat.prototype.toObject = function(opt_includeInstance) {
+  return proto.claims_messages.BillingFlat.toObject(opt_includeInstance, this);
+};
+
+
+/**
+ * Static version of the {@see toObject} method.
+ * @param {boolean|undefined} includeInstance Deprecated. Whether to include
+ *     the JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @param {!proto.claims_messages.BillingFlat} msg The msg instance to transform.
+ * @return {!Object}
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.BillingFlat.toObject = function(includeInstance, msg) {
+  var f, obj = {
+    standardRate: (f = msg.getStandardRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    discountedRate: (f = msg.getDiscountedRate()) && messages_core_message_pb.Decimal.toObject(includeInstance, f),
+    totalAmount: (f = msg.getTotalAmount()) && messages_core_message_pb.Decimal.toObject(includeInstance, f)
+  };
+
+  if (includeInstance) {
+    obj.$jspbMessageInstance = msg;
+  }
+  return obj;
+};
+}
+
+
+/**
+ * Deserializes binary data (in protobuf wire format).
+ * @param {jspb.ByteSource} bytes The bytes to deserialize.
+ * @return {!proto.claims_messages.BillingFlat}
+ */
+proto.claims_messages.BillingFlat.deserializeBinary = function(bytes) {
+  var reader = new jspb.BinaryReader(bytes);
+  var msg = new proto.claims_messages.BillingFlat;
+  return proto.claims_messages.BillingFlat.deserializeBinaryFromReader(msg, reader);
+};
+
+
+/**
+ * Deserializes binary data (in protobuf wire format) from the
+ * given reader into the given message object.
+ * @param {!proto.claims_messages.BillingFlat} msg The message object to deserialize into.
+ * @param {!jspb.BinaryReader} reader The BinaryReader to use.
+ * @return {!proto.claims_messages.BillingFlat}
+ */
+proto.claims_messages.BillingFlat.deserializeBinaryFromReader = function(msg, reader) {
+  while (reader.nextField()) {
+    if (reader.isEndGroup()) {
+      break;
+    }
+    var field = reader.getFieldNumber();
+    switch (field) {
+    case 1:
+      var value = new messages_core_message_pb.Decimal;
+      reader.readMessage(value,messages_core_message_pb.Decimal.deserializeBinaryFromReader);
+      msg.setStandardRate(value);
+      break;
+    case 2:
+      var value = new messages_core_message_pb.Decimal;
+      reader.readMessage(value,messages_core_message_pb.Decimal.deserializeBinaryFromReader);
+      msg.setDiscountedRate(value);
+      break;
+    case 3:
+      var value = new messages_core_message_pb.Decimal;
+      reader.readMessage(value,messages_core_message_pb.Decimal.deserializeBinaryFromReader);
+      msg.setTotalAmount(value);
+      break;
+    default:
+      reader.skipField();
+      break;
+    }
+  }
+  return msg;
+};
+
+
+/**
+ * Serializes the message to binary data (in protobuf wire format).
+ * @return {!Uint8Array}
+ */
+proto.claims_messages.BillingFlat.prototype.serializeBinary = function() {
+  var writer = new jspb.BinaryWriter();
+  proto.claims_messages.BillingFlat.serializeBinaryToWriter(this, writer);
+  return writer.getResultBuffer();
+};
+
+
+/**
+ * Serializes the given message to binary data (in protobuf wire
+ * format), writing to the given BinaryWriter.
+ * @param {!proto.claims_messages.BillingFlat} message
+ * @param {!jspb.BinaryWriter} writer
+ * @suppress {unusedLocalVariables} f is only used for nested messages
+ */
+proto.claims_messages.BillingFlat.serializeBinaryToWriter = function(message, writer) {
+  var f = undefined;
+  f = message.getStandardRate();
+  if (f != null) {
+    writer.writeMessage(
+      1,
+      f,
+      messages_core_message_pb.Decimal.serializeBinaryToWriter
+    );
+  }
+  f = message.getDiscountedRate();
+  if (f != null) {
+    writer.writeMessage(
+      2,
+      f,
+      messages_core_message_pb.Decimal.serializeBinaryToWriter
+    );
+  }
+  f = message.getTotalAmount();
+  if (f != null) {
+    writer.writeMessage(
+      3,
+      f,
+      messages_core_message_pb.Decimal.serializeBinaryToWriter
+    );
+  }
+};
+
+
+/**
+ * optional core_messages.Decimal standard_rate = 1;
+ * @return {?proto.core_messages.Decimal}
+ */
+proto.claims_messages.BillingFlat.prototype.getStandardRate = function() {
+  return /** @type{?proto.core_messages.Decimal} */ (
+    jspb.Message.getWrapperField(this, messages_core_message_pb.Decimal, 1));
+};
+
+
+/**
+ * @param {?proto.core_messages.Decimal|undefined} value
+ * @return {!proto.claims_messages.BillingFlat} returns this
+*/
+proto.claims_messages.BillingFlat.prototype.setStandardRate = function(value) {
+  return jspb.Message.setWrapperField(this, 1, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.BillingFlat} returns this
+ */
+proto.claims_messages.BillingFlat.prototype.clearStandardRate = function() {
+  return this.setStandardRate(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.BillingFlat.prototype.hasStandardRate = function() {
+  return jspb.Message.getField(this, 1) != null;
+};
+
+
+/**
+ * optional core_messages.Decimal discounted_rate = 2;
+ * @return {?proto.core_messages.Decimal}
+ */
+proto.claims_messages.BillingFlat.prototype.getDiscountedRate = function() {
+  return /** @type{?proto.core_messages.Decimal} */ (
+    jspb.Message.getWrapperField(this, messages_core_message_pb.Decimal, 2));
+};
+
+
+/**
+ * @param {?proto.core_messages.Decimal|undefined} value
+ * @return {!proto.claims_messages.BillingFlat} returns this
+*/
+proto.claims_messages.BillingFlat.prototype.setDiscountedRate = function(value) {
+  return jspb.Message.setWrapperField(this, 2, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.BillingFlat} returns this
+ */
+proto.claims_messages.BillingFlat.prototype.clearDiscountedRate = function() {
+  return this.setDiscountedRate(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.BillingFlat.prototype.hasDiscountedRate = function() {
+  return jspb.Message.getField(this, 2) != null;
+};
+
+
+/**
+ * optional core_messages.Decimal total_amount = 3;
+ * @return {?proto.core_messages.Decimal}
+ */
+proto.claims_messages.BillingFlat.prototype.getTotalAmount = function() {
+  return /** @type{?proto.core_messages.Decimal} */ (
+    jspb.Message.getWrapperField(this, messages_core_message_pb.Decimal, 3));
+};
+
+
+/**
+ * @param {?proto.core_messages.Decimal|undefined} value
+ * @return {!proto.claims_messages.BillingFlat} returns this
+*/
+proto.claims_messages.BillingFlat.prototype.setTotalAmount = function(value) {
+  return jspb.Message.setWrapperField(this, 3, value);
+};
+
+
+/**
+ * Clears the message field making it undefined.
+ * @return {!proto.claims_messages.BillingFlat} returns this
+ */
+proto.claims_messages.BillingFlat.prototype.clearTotalAmount = function() {
+  return this.setTotalAmount(undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.claims_messages.BillingFlat.prototype.hasTotalAmount = function() {
+  return jspb.Message.getField(this, 3) != null;
+};
+
+
+
+
+
+if (jspb.Message.GENERATE_TO_OBJECT) {
+/**
+ * Creates an object representation of this proto.
+ * Field names that are reserved in JavaScript and will be renamed to pb_name.
+ * Optional fields that are not set will be set to undefined.
+ * To access a reserved field use, foo.pb_<name>, eg, foo.pb_default.
+ * For the list of reserved names please see:
+ *     net/proto2/compiler/js/internal/generator.cc#kKeyword.
+ * @param {boolean=} opt_includeInstance Deprecated. whether to include the
+ *     JSPB instance for transitional soy proto support:
+ *     http://goto/soy-param-migration
+ * @return {!Object}
+ */
 proto.claims_messages.BillingFlatHigh.prototype.toObject = function(opt_includeInstance) {
   return proto.claims_messages.BillingFlatHigh.toObject(opt_includeInstance, this);
 };
@@ -15306,8 +15559,7 @@ proto.claims_messages.Note.toObject = function(includeInstance, msg) {
     userRole: jspb.Message.getFieldWithDefault(msg, 5, ""),
     note: jspb.Message.getFieldWithDefault(msg, 6, ""),
     noteType: (f = msg.getNoteType()) && proto.claims_messages.NoteType.toObject(includeInstance, f),
-    isPinned: jspb.Message.getBooleanFieldWithDefault(msg, 8, false),
-    createdAt: jspb.Message.getFieldWithDefault(msg, 9, 0)
+    createdAt: jspb.Message.getFieldWithDefault(msg, 8, 0)
   };
 
   if (includeInstance) {

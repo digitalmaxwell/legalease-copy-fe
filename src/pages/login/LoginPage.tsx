@@ -1,9 +1,22 @@
-import { Alert, AlertIcon, Button, Flex, FormControl, Heading, HStack, Link, Input } from "@chakra-ui/react";
+import {
+	Alert,
+	AlertIcon,
+	Button,
+	Flex,
+	FormControl,
+	Heading,
+	HStack,
+	Link,
+	Input,
+	Text,
+	Divider
+} from "@chakra-ui/react";
 import React, { FunctionComponent, ReactElement, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 // Components
 import { MainPageCard } from "../../shared/layout/index.styles";
+import { SignInButton } from "../../components/SignInButton";
 
 // Images
 import logo from "../../assets/images/logo.png";
@@ -16,6 +29,7 @@ import { LoginResponse } from "../../utils/api/protos/messages/auth.message_pb";
 // Hooks
 import { useAuth } from "../../hooks/useAuth";
 import useClaimsToast from "../../hooks/useToast";
+import { useAzureLogin } from "../../hooks/useAzureLogin";
 import { UserRole } from "../../utils/consts";
 import ClaimHyperlink from "../../shared/DetailElement/Elements/ClaimHyperlink";
 
@@ -30,9 +44,13 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 
 	// Hooks
 	const navigate = useNavigate();
+	const location = useLocation();
 	const { getUser, setUser } = useAuth();
 	const user = getUser();
 	const toast = useClaimsToast();
+
+	// Always call useAzureLogin at the top level
+	useAzureLogin();
 
 	// Check for last visited page in localStorage
 	useEffect(() => {
@@ -74,12 +92,46 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 		try {
 			response = await login(username, password);
 			setUser(response);
+
+			// Handle navigation for traditional login
+			const lastVisitedPage = localStorage.getItem("lastVisitedPage");
+			let destination;
+			if (
+				lastVisitedPage &&
+				lastVisitedPage !== "/login" &&
+				!lastVisitedPage.includes("login") &&
+				lastVisitedPage !== "/index"
+			) {
+				destination = lastVisitedPage;
+				localStorage.removeItem("lastVisitedPage");
+			} else {
+				// Default navigation based on role
+				destination = RouterPathMapping.ClaimsIndexDefault;
+			}
+			navigate(destination, { replace: true });
 		} catch (err) {
 			console.error("Internal login failed: " + err);
 			// Second, try the AD user login if first login failed
 			try {
 				response = await login_ad(username, password);
 				setUser(response);
+
+				// Handle navigation for AD login
+				const lastVisitedPage = localStorage.getItem("lastVisitedPage");
+				let destination;
+				if (
+					lastVisitedPage &&
+					lastVisitedPage !== "/login" &&
+					!lastVisitedPage.includes("login") &&
+					lastVisitedPage !== "/index"
+				) {
+					destination = lastVisitedPage;
+					localStorage.removeItem("lastVisitedPage");
+				} else {
+					// Default navigation based on role
+					destination = RouterPathMapping.ClaimsIndexDefault;
+				}
+				navigate(destination, { replace: true });
 			} catch (err) {
 				error = err;
 			}
@@ -90,35 +142,6 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 		}
 		setIsLoading(false);
 	};
-
-	/**
-	 * Handle redirection after successful login
-	 */
-	useEffect(() => {
-		if (user) {
-			// Check if there's a stored last visited page
-			const lastVisitedPage = localStorage.getItem("lastVisitedPage");
-			// Determine where to navigate
-			let destination;
-			if (
-				lastVisitedPage &&
-				lastVisitedPage !== "/login" &&
-				!lastVisitedPage.includes("login") &&
-				lastVisitedPage !== "/index"
-			) {
-				destination = lastVisitedPage;
-				// Clear the stored page
-				localStorage.removeItem("lastVisitedPage");
-			} else {
-				// Default navigation based on role
-				destination = user.role?.split(",").includes(UserRole.Provider)
-					? RouterPathMapping.AttorneyCases
-					: RouterPathMapping.ClaimsIndexDefault;
-			}
-			// Use React Router navigation
-			navigate(destination, { replace: true });
-		}
-	}, [user, navigate]);
 
 	return (
 		<Flex flexDirection={"column"} justifyContent="center" alignItems={"center"} p={7} w="100%">
@@ -177,6 +200,17 @@ const LoginPage: FunctionComponent<LoginPageProps> = (props: LoginPageProps): Re
 							linkText="Forgot Password?"
 						/>
 					</HStack>
+
+					{/* Divider and Microsoft Sign-in */}
+					<Flex alignItems="center" width="100%" maxW={400} my={4}>
+						<Divider />
+						<Text px={3} color="gray.500" fontSize="sm">
+							OR
+						</Text>
+						<Divider />
+					</Flex>
+
+					<SignInButton />
 				</Flex>
 			</MainPageCard>
 		</Flex>

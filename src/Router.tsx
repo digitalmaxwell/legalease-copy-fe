@@ -31,10 +31,12 @@ import AttorneyCaseDetail from "./pages/cases/detail/Detail";
 import { useAuth } from "./hooks/useAuth";
 import ForgotPassword from "./pages/login/ForgotPassword";
 import PasswordReset from "./pages/login/PasswordReset";
+import AuthRedirect from "./components/AuthRedirect";
 
 export enum RouterPathMapping {
 	Root = "/",
 	Login = "/login",
+	AuthCallback = "/auth/callback",
 	ForgotPassword = "/forgot-password",
 	ResetPassword = "/reset-password",
 	Error = "/error",
@@ -206,6 +208,8 @@ function Router() {
 						/>
 					</Route>
 				</Route>
+				{/* Azure AD Authentication Callback */}
+				<Route path={RouterPathMapping.AuthCallback} element={<AuthRedirect />} />
 				{/* Unauthenticated Pages */}
 				<Route path={RouterPathMapping.Login} element={<LoginPage />} />
 				<Route path={RouterPathMapping.ForgotPassword} element={<ForgotPassword />} />

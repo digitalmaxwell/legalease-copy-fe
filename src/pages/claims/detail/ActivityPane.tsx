@@ -13,7 +13,7 @@ import { useClaimDetails } from "../../../context-providers/claims-details-provi
 
 // Utils
 import { UserRole } from "../../../utils/consts";
-import { convertUnixTimestampToLocalDate, formatMixedCaseName, formatUpperSnakeCaseName } from "../../../utils/helpers";
+import { convertUnixTimestampToLocalDate, formatMixedCaseName, formatSnakeCaseName } from "../../../utils/helpers";
 import * as jsondiffpatch from "jsondiffpatch";
 import DiffModal from "../../../shared/JsonDiffViewer";
 
@@ -42,13 +42,15 @@ export default function ActivityPane() {
 		const activityLog = activity.getActivityLog();
 		// First parse to get the actual JSON string
 		const firstParse = JSON.parse(activityLog);
-		const parsedLog = typeof firstParse === "string" ? JSON.parse(firstParse) : firstParse;
+		const parsedLog = typeof firstParse === "string" ? JSON.parse(firstParse.replaceAll("\n", "\\n")) : firstParse;
 
 		if (parsedLog.note) {
 			setSelectedActivity(parsedLog.note.note);
-		} else {
+		} else if (parsedLog.old && parsedLog.new) {
 			const diff = getJsonDiff(parsedLog);
 			setSelectedActivity(diff);
+		} else {
+			setSelectedActivity(getFormattedJson(parsedLog));
 		}
 		setIsModalOpen(true);
 	};
@@ -75,13 +77,19 @@ export default function ActivityPane() {
 		}
 	}
 
+	function getFormattedJson(parsedLog: any) {
+		return Object.keys(parsedLog)
+			.map((key) => `${formatSnakeCaseName(key) ?? ""}: ${(parsedLog[key] as object)?.toString()}`)
+			.join("\n");
+	}
+
 	const shownActivitiesText = useMemo(() => {
 		if (appliedFilterActivityType === "" && appliedFilterRole === "") return "All";
 		if (appliedFilterActivityType !== "" && appliedFilterRole !== "") return "Role & Activity Type";
 		if (appliedFilterActivityType === "" && appliedFilterRole !== "")
 			return formatMixedCaseName(appliedFilterRole.toString()) + " Role";
 		if (appliedFilterActivityType !== "" && appliedFilterRole === "")
-			return formatUpperSnakeCaseName(appliedFilterActivityType.toString()) + " Type";
+			return formatSnakeCaseName(appliedFilterActivityType.toString()) + " Type";
 	}, [appliedFilterRole, appliedFilterActivityType]);
 
 	const filteredActivities = useMemo(() => {
@@ -259,11 +267,14 @@ export default function ActivityPane() {
 							{/* Conditionally render details */}
 							{activity.getActivityType()?.getLabel() === "General" ||
 							activity.getActivityType()?.getLabel() === "Note" ? (
-								<button onClick={() => viewActivityDetails(activity.getId(), activity.getActivityType()?.getLabel())}>
-									<Text fontSize="xs" color="blue" textDecoration="underline">
-										View Details
-									</Text>
-								</button>
+								<Button
+									color="orange.500"
+									variant="ghost"
+									padding="0"
+									__css={{ background: "transparent", fontWeight: 500 }}
+									onClick={() => viewActivityDetails(activity.getId(), activity.getActivityType()?.getLabel())}>
+									View
+								</Button>
 							) : null}
 						</Box>
 					))}

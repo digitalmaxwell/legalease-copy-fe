@@ -1,6 +1,6 @@
 import * as jspb from 'google-protobuf'
 
-import * as messages_core_message_pb from '../messages/core.message_pb';
+import * as messages_core_message_pb from '../messages/core.message_pb'; // proto import: "messages/core.message.proto"
 
 
 export class Case extends jspb.Message {
